@@ -32,7 +32,7 @@
 ## What's new in 1.1.9
 
 A vulnerability report that covers many servers goes in with one upload, the posture score waits for real scan data,
-CISO Assistant joins the connectors and the DefectDojo connector is removed. The full list is in the
+CISO Assistant joins the connectors The full list is in the
 [1.1.9 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9).
 
 - **One upload for many assets**: on **Connect → Import → Add Findings**, choose **Many assets**, upload the report as
