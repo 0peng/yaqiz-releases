@@ -4,7 +4,7 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 1.1.10**. Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on,
+Written for **Yaqiz 1.1.11**. Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on,
 email, backups) is covered by the installation guide, `docs/on-prem-installation.md`, and the command-line reference,
 `docs/cli-reference.md`, both in the release package, and summarized in the [main README](../../README.md).
 
@@ -16,7 +16,7 @@ email, backups) is covered by the installation guide, `docs/on-prem-installation
   Scanners and reports            Yaqiz                                             Your teams
  ──────────────────────  ┌──────────────────────────────────────────────────┐  ─────────────────────
   Nessus, ZAP, Trivy,  ──▶  Import      deduplicate, enrich (EPSS, KEV),   ──▶  My Work, findings lists
-  Semgrep, … 98 types    │  Connectors  prioritize by business context,     │   Jira and other trackers
+  Semgrep, … 143 types   │  Connectors  prioritize by business context,     │   Jira and other trackers
   Excel / Word / CSV   ──▶  CI/CD API   set SLA due dates                  ──▶  email, Slack, Teams
   pentest reports        │              Triage Engine rules act on them     │   dashboards and reports
   advisory feeds       ──▶  Advisories  match new CVEs to your findings    ──▶  alerts on new CVEs
@@ -41,10 +41,10 @@ email, backups) is covered by the installation guide, `docs/on-prem-installation
 |---|---|---|
 | [1. First steps](01-first-steps.md) | Sign in, two-step verification, signing out after inactivity, the layout, Home and My Work, why menus differ between users | Everyone |
 | [2. Inventory](02-inventory.md) | Organizations, assets, the hierarchy and change plans, engagements and tests, members and roles, assigning an owner to many assets at once | Everyone; asset owners |
-| [3. Bringing in findings](03-bringing-in-findings.md) | Importing scanner reports, one upload for many assets, Excel / Word / CSV findings, the Universal Parser, the 26 connectors (including CISO Assistant), CI/CD | Analysts, DevOps |
-| [4. Working with findings](04-working-with-findings.md) | Finding lists and filters (category, end of life, age, owner), the finding page, statuses, risk acceptances, groups, the Vulnerability Explorer, Advisories | Analysts, asset owners |
+| [3. Bringing in findings](03-bringing-in-findings.md) | Importing scanner reports, one upload for many assets (matched by host or by an Asset column), Excel / Word / CSV findings, the Universal Parser, the 54 connectors and the tool catalog, collecting report files, CI/CD | Analysts, DevOps |
+| [4. Working with findings](04-working-with-findings.md) | Finding lists and filters (category, end of life, age, owner), what a number opens, the finding page, statuses, risk acceptances, groups, the Vulnerability Explorer, Advisories | Analysts, asset owners |
 | [5. Automation and integrations](05-automation.md) | Triage Engine rules, runs and deliveries, webhook receivers, Jira, ServiceDesk Plus and other issue trackers, Slack and Teams, advisory alerts | Analysts, team leads |
-| [6. Dashboards and reports](06-dashboards-and-reports.md) | Home and the posture score, dashboards, insights with their filters (owner, category, age) and charts, reports and schedules, the calendar | Team leads, managers |
+| [6. Dashboards and reports](06-dashboards-and-reports.md) | Home and the posture score, dashboards, insights with their filters (owner, category, age), cards and charts that open the findings they count, reports and schedules, the calendar | Team leads, managers |
 | [7. Administration](07-administration.md) | Users, groups and roles, sign-in and sign-out after inactivity, resetting two-step verification, SLAs and prioritization, advisory feeds, notifications, license, System Status, audit log, command-line help | Administrators |
 
 New to Yaqiz? Read chapters 1 to 4 in order: after them you can import your first report and work through its

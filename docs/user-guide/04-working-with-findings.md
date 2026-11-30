@@ -53,6 +53,25 @@ To filter by what a finding is about, how old it is and who owns it:
   user or group. You rarely need to type them: a number on an Insights page filtered by **Owner** or **Group** opens
   the findings list with this filter set ([chapter 6](06-dashboards-and-reports.md#insights)).
 
+**Opened from a number.** A number or a chart element on Home, a dashboard, an Insights page, an asset, location,
+component, vulnerability or advisory page, or a link in an SLA notification opens this list with exactly the findings it
+counted: the page's own filters (for example the organization chosen on Insights) plus the condition of the number. Each
+of them shows as a chip, so you see what the list is filtered by, and removing a chip widens the list. Filters that
+such links set, and that you can also add yourself:
+
+* **Tags on finding or asset** (group Details): findings that carry one of the tags themselves or whose asset carries
+  it, as Insights counts them. **Tags (any)** looks at the finding's own tags only.
+* **Tool (of the test)** and **Tool category** (group Source): the tool of the test the finding was imported with, and
+  that tool's category (for example Infrastructure or SAST), as Insights, dashboards and Home count. **Found by tool
+  (any)** keeps the findings that a tool reported at any time, also when it was another tool's test.
+* **Needs attention (past-SLA Critical/High or KEV)** and **In progress (under review or ticketed)** (group Triage),
+  **Mitigated within SLA** (group SLA) and **Highly exploitable (EPSS ≥ 20% or KEV)** (group Exploitability): the
+  findings behind the Home and Insights tiles of the same names.
+* **Status at the location** (group Context): the findings whose status at a location is, for example, **Active** or
+  **Mitigated**; together with **Location ID**, at that location only.
+* **Vulnerability ID (exact)**, **Component (exact)** and **Component version (exact)** (group Details): an exact match,
+  so CVE-2021-1234 does not also find CVE-2021-12345, and the component "portal" does not find "portal-2".
+
 There is no separate "saved view": filters, sorting and paging are kept in the page address, so bookmark the page or
 send the link to a colleague (who sees only what their own permissions allow). **Overview › My Work** has ready-made
 shortcuts such as "My open findings" and "Unassigned urgent findings".
