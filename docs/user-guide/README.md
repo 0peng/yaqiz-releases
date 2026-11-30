@@ -5,8 +5,10 @@ administrators. It follows the path a finding takes, from the scanner report to 
 use along the way.
 
 Written for **Yaqiz 1.1.11**. Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on,
-email, backups) is covered by the installation guide, `docs/on-prem-installation.md`, and the command-line reference,
-`docs/cli-reference.md`, both in the release package, and summarized in the [main README](../../README.md).
+email, backups) is covered by the installation guide, `docs/on-prem-installation.md`, in the release package, and
+summarized in the [main README](../../README.md). The [support guide](../support/README.md) holds the server commands,
+every **Filters (JSON)** key of dashboards and reports with ready-made queries, the API calls, read-only database queries
+and troubleshooting.
 
 ![The Yaqiz Command Center](images/01-home.png)
 

@@ -1,0 +1,34 @@
+# Yaqiz support guide
+
+Commands and queries for running, checking and troubleshooting a Yaqiz installation, for administrators and for the
+vendor's support engineers. Written for **Yaqiz 1.1.11**. Using Yaqiz day to day is described in the
+[user guide](../user-guide/README.md); installing and upgrading in the [main README](../../README.md) and in the
+installation guide in the release package (`docs/on-prem-installation.md`).
+
+| Page | What it holds | Where you use it |
+|---|---|---|
+| [1. Server commands](01-server-commands.md) | Every deployment script, management command and `docker compose` command: status, logs, restarts, backups and restores, license, accounts, the queue, TLS, configuration | A shell on the Yaqiz server |
+| [2. Filter queries](02-filter-queries.md) | Every key of the **Filters (JSON)** boxes, with a cookbook of ready-to-paste queries: dashboard widgets, report blocks (Metrics, Chart, Findings table, Assets table), report schedules, the Findings page and the API | Dashboards, reports and the Findings page |
+| [3. API queries](03-api-queries.md) | A ready-to-run API call for every function: organizations and assets, imports (also **Many assets**), findings, bulk changes and exports, risk acceptances, advisories, Insights, dashboards and reports, rules, connectors, users and roles, administration | Any computer that reaches Yaqiz, with an API token |
+| [4. Database queries](04-database-queries.md) | Read-only SQL for support checks: what is in the database, assets never scanned, open findings per organization and tool, imports, who has which role, failed rules and syncs, expiring risk acceptances, the audit log | A shell on the Yaqiz server (or on the external database server) |
+| [5. Troubleshooting](05-troubleshooting.md) | Symptom, check and fix: the site and signing in, certificates, people who see nothing, imports, numbers that look wrong, connectors and email, scripts, upgrades | Start here when something is wrong |
+
+## Before you start
+
+* **Go to the installation folder** on the server: `cd /opt/yaqiz`. Run the commands as `root`, or with `sudo`.
+* **Start with the overview**: `sudo ./deploy/status.sh` shows the services, the health checks and the recent errors.
+* **Read-only first.** Status, logs, API `GET` calls and the database queries change nothing. Commands and calls marked
+  **changes data** are run only with a fresh backup (`sudo ./deploy/backup.sh`). Never change data with SQL: use
+  Yaqiz, its API or the management commands.
+* **Never share secrets.** `.env`, API tokens, passwords, keys and backups stay on your side. For the vendor, collect a
+  support bundle, which leaves them out: `sudo ./deploy/support-bundle.sh`.
+
+## Asking the vendor for help
+
+Send:
+
+1. the file written by `sudo ./deploy/support-bundle.sh` (in the installation folder, under `support/`);
+2. the version (`cat VERSION`);
+3. what you did, what you expected, what happened and when, with a screenshot of the page and its message.
+
+The examples in this guide use fictional names (`vm.example.com`, the organizations Retail and Payments Platform).

@@ -1,0 +1,1511 @@
+# 4. Database queries
+
+Read-only SQL queries that check every function of Yaqiz 1.1.11 directly in its PostgreSQL database, for
+administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
+to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
+the 1.1.11 migrations (PostgreSQL 16) and filled with example data; they use only SQL that PostgreSQL 14 to 19
+support.
+
+**The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
+([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
+that writes. Yaqiz keeps history, notes, audit entries, scores and tickets in step with every change it makes itself;
+a change made with SQL skips all of that and leaves the data inconsistent.
+
+**Where to run them.** On the Yaqiz server, in the installation folder (`/opt/yaqiz` by default), as `root` (or with
+`sudo`), like the [server commands](01-server-commands.md). Nothing here needs internet access.
+
+In this reference:
+
+* [Connect in read-only mode](#connect-in-read-only-mode)
+* [Conventions](#conventions)
+* [1. Database](#1-database)
+* [2. Organizations and assets](#2-organizations-and-assets)
+* [3. Findings](#3-findings)
+* [4. Imports](#4-imports)
+* [5. Users and access](#5-users-and-access)
+* [6. Automation](#6-automation)
+* [7. Connectors](#7-connectors)
+* [8. Notifications and email](#8-notifications-and-email)
+* [9. Risk acceptances](#9-risk-acceptances)
+* [10. Advisories](#10-advisories)
+* [11. Audit log](#11-audit-log)
+* [What is not in the database](#what-is-not-in-the-database)
+
+---
+
+## Connect in read-only mode
+
+Open `psql` exactly as in section 5 of [1. Server commands](01-server-commands.md), with one addition: `PGOPTIONS` makes
+every transaction of the session read-only, so a mistyped query cannot change anything.
+
+| Task | Command |
+|---|---|
+| Open `psql`, read-only (bundled database) | `docker compose exec -e PGOPTIONS='-c default_transaction_read_only=on' postgres psql -U yaqiz -d yaqiz` |
+| Run a file of queries, read-only | `docker compose exec -T -e PGOPTIONS='-c default_transaction_read_only=on' postgres psql -U yaqiz -d yaqiz < checks.sql` |
+| External database (on the database server, or another machine with `psql` that may connect) | `PGOPTIONS='-c default_transaction_read_only=on' psql "host=db.example.com port=5432 dbname=yaqiz user=yaqiz sslmode=require"` |
+| Already in `psql` without the option | `SET default_transaction_read_only = on;` (the rest of the session), or `BEGIN READ ONLY;` … `ROLLBACK;` around the queries |
+| Leave `psql` | `\q` |
+
+The database user and name are `YQ_DATABASE_USER` and `YQ_DATABASE_NAME` in `.env` (default `yaqiz`). With an
+external database, use the host, port and `YQ_DATABASE_SSLMODE` from `.env` (with `verify-ca` or `verify-full`, add
+`sslrootcert=` and the path of the server's CA file); `psql` asks for the password (`YQ_DATABASE_PASSWORD`). Keep the
+password out of the command line and out of support tickets.
+
+Check that the session is read-only before you run anything else:
+
+```sql
+SHOW transaction_read_only;
+```
+
+The answer must be `on`. Any statement that would change data then fails, for example with
+`ERROR:  cannot execute UPDATE in a read-only transaction`, and nothing is changed. Read-only mode protects against
+mistakes; it is not a permission. The `yaqiz` database user may write, so never switch the mode off.
+
+**Readable output.** `\x auto` shows wide rows one field per line; `\pset pager off` prints long results without
+paging. Long texts (errors, descriptions) are cut to 200 characters in the queries below.
+
+---
+
+## Conventions
+
+**Open findings.** Yaqiz counts a finding as open when it is active and none of duplicate, false positive, out of
+scope, risk accepted or mitigated (the `is_open` filter of the findings list, **Inventory › Findings › Open**, and
+the counts on Home and Insights). Every query below that says "open" uses exactly this condition:
+
+```text
+f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope AND NOT f.risk_accepted AND NOT f.is_mitigated
+```
+
+A false positive or out-of-scope finding also has `is_mitigated` set and a `mitigated` date. "Mitigated" in Yaqiz
+(the **Mitigated** list and the Insights pages) therefore means `is_mitigated` and not false positive and not out of
+scope.
+
+**Today.** Yaqiz works out "today" (age, SLA, "past SLA") in its own time zone, `YQ_TIME_ZONE` in `.env` (default
+`UTC`). The queries use the database session's time zone: `SHOW TimeZone;` shows it. If it differs, run
+`SET TIME ZONE 'Asia/Dubai';` (with the value of `YQ_TIME_ZONE`) first; this is allowed in read-only mode.
+
+**Names.** Table and column names are those of the database, which are not always the words on screen: an asset is
+`inventory_asset`, a "tool" is a test type (`inventory_testtype`), a "Global role" is `core_user.global_role_id`.
+
+**Secrets.** No query below reads password hashes, token digests, two-step verification secrets or recovery codes,
+or the encrypted credentials of connectors, issue trackers, webhooks, rules and advisory feeds. Do not add those
+columns to a query, and do not paste query results that contain personal data into public places.
+
+---
+
+## 1. Database
+
+### 1.1 Version and size
+
+Purpose: which PostgreSQL runs, and how big the Yaqiz database is.
+
+```sql
+SELECT version() AS postgresql,
+       current_database() AS database,
+       pg_size_pretty(pg_database_size(current_database())) AS size;
+```
+
+The bundled database is PostgreSQL 19. An external server must run PostgreSQL 14 to 19.
+
+### 1.2 Largest tables
+
+Purpose: where the space goes (tables with their indexes), with the estimated number of rows.
+
+```sql
+SELECT relname AS table_name,
+       pg_size_pretty(pg_total_relation_size(relid)) AS total_size,
+       pg_size_pretty(pg_relation_size(relid)) AS data_size,
+       n_live_tup AS estimated_rows
+FROM pg_catalog.pg_stat_user_tables
+ORDER BY pg_total_relation_size(relid) DESC
+LIMIT 15;
+```
+
+On most installations the findings (`findings_finding`), their status history, notes, locations, import history
+(`inventory_testimport`, `inventory_testimportfindingaction`), in-app alerts (`core_alert`) and the audit log
+(`core_auditlog`) are the largest. `estimated_rows` comes from the statistics and can lag behind; 1.3 counts exactly.
+
+### 1.3 Row counts of the main tables
+
+Purpose: how much data each function holds, counted exactly.
+
+```sql
+SELECT 'organizations' AS what, count(*) AS row_count FROM inventory_organization
+UNION ALL SELECT 'assets', count(*) FROM inventory_asset
+UNION ALL SELECT 'engagements', count(*) FROM inventory_engagement
+UNION ALL SELECT 'tests', count(*) FROM inventory_test
+UNION ALL SELECT 'imports and reimports', count(*) FROM inventory_testimport
+UNION ALL SELECT 'findings (all)', count(*) FROM findings_finding
+UNION ALL SELECT 'findings (open)', count(*) FROM findings_finding f
+    WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+      AND NOT f.risk_accepted AND NOT f.is_mitigated
+UNION ALL SELECT 'locations', count(*) FROM inventory_location
+UNION ALL SELECT 'vulnerability ids (CVE ...)', count(*) FROM findings_vulnerability
+UNION ALL SELECT 'risk acceptances', count(*) FROM findings_riskacceptance
+UNION ALL SELECT 'users', count(*) FROM core_user
+UNION ALL SELECT 'groups', count(*) FROM core_usergroup
+UNION ALL SELECT 'triage rules', count(*) FROM automation_rule
+UNION ALL SELECT 'upstream connectors', count(*) FROM ingest_connectorconfig
+UNION ALL SELECT 'issue trackers', count(*) FROM integrations_issuetrackerinstance
+UNION ALL SELECT 'tracker tickets', count(*) FROM integrations_ticketlink
+UNION ALL SELECT 'advisories', count(*) FROM advisories_advisory
+UNION ALL SELECT 'in-app alerts', count(*) FROM core_alert
+UNION ALL SELECT 'audit log entries', count(*) FROM core_auditlog;
+```
+
+Compare `assets` and active users with the license (`./deploy/license.sh`). The difference between all and open
+findings is the closed history, which Yaqiz keeps.
+
+### 1.4 Applied migrations (the schema version)
+
+Purpose: the newest applied database migration of each part of Yaqiz, which shows the schema level.
+
+```sql
+SELECT app,
+       count(*) AS applied_migrations,
+       max(name) AS latest_migration,
+       max(applied) AS applied_at
+FROM django_migrations
+GROUP BY app
+ORDER BY app;
+```
+
+On 1.1.11 the Yaqiz parts show these latest migrations:
+
+| `app` | `latest_migration` |
+|---|---|
+| `advisories` | `0002_seed_sources` |
+| `automation` | `0003_encrypt_rule_and_receiver_secrets` |
+| `core` | `0012_enforce_mfa_admins` |
+| `findings` | `0004_category_end_of_life` |
+| `ingest` | `0003_disable_removed_connectors` |
+| `insights` | `0001_initial` |
+| `integrations` | `0005_alter_notificationrule_event` |
+| `inventory` | `0004_value_ranges_and_unique_memberships` |
+
+The other rows (`admin`, `auth`, `authtoken`, `contenttypes`, `sessions`) belong to the framework. A lower number than
+in the table means that the `api` service has not finished migrating: check `docker compose logs api` and `docker
+compose exec api python manage.py showmigrations --plan` ([1. Server commands](01-server-commands.md), section 3). The
+`api` service applies the migrations when it starts.
+
+---
+
+## 2. Organizations and assets
+
+### 2.1 Assets per organization
+
+Purpose: how many assets each organization has, with their open findings (**Inventory › Organizations**).
+
+```sql
+SELECT o.name AS organization,
+       count(DISTINCT a.id) AS assets,
+       count(f.id) FILTER (WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+                                 AND NOT f.risk_accepted AND NOT f.is_mitigated) AS open_findings
+FROM inventory_organization o
+LEFT JOIN inventory_asset a ON a.organization_id = o.id
+LEFT JOIN findings_finding f ON f.asset_id = a.id
+GROUP BY o.name
+ORDER BY o.name;
+```
+
+An organization with `0` assets is empty; it still appears in lists and can be deleted in Yaqiz.
+
+### 2.2 Assets never scanned
+
+Purpose: assets that have no test and no finding: nothing was ever imported into them.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       a.created::date AS created,
+       a.last_scanned,
+       (SELECT count(*) FROM inventory_engagement e WHERE e.asset_id = a.id) AS engagements
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE NOT EXISTS (SELECT 1 FROM inventory_engagement e
+                  JOIN inventory_test t ON t.engagement_id = e.id
+                  WHERE e.asset_id = a.id)
+  AND NOT EXISTS (SELECT 1 FROM findings_finding f WHERE f.asset_id = a.id)
+ORDER BY o.name, a.name;
+```
+
+Such an asset was created by hand, by a CSV of assets or by a connector mapping, and no scan has reached it yet. An
+asset can also have been scanned long ago: the **Not scanned in last N days** filter of **Inventory › Assets › All**
+uses `last_scanned`, which every import sets. The same check for 30 days:
+
+```sql
+SELECT o.name AS organization, a.name AS asset, a.last_scanned
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE a.last_scanned IS NULL OR a.last_scanned < now() - interval '30 days'
+ORDER BY a.last_scanned NULLS FIRST, o.name, a.name;
+```
+
+### 2.3 Assets without any member
+
+Purpose: assets that no user or group is a member of, neither on the asset nor on its organization.
+
+```sql
+SELECT o.name AS organization, a.name AS asset
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE NOT EXISTS (SELECT 1 FROM inventory_assetmember am WHERE am.asset_id = a.id)
+  AND NOT EXISTS (SELECT 1 FROM inventory_organizationmember om WHERE om.organization_id = a.organization_id)
+ORDER BY o.name, a.name;
+```
+
+Only superusers and users with a **Global role** see these assets, and notifications about them reach nobody else.
+Add members on the asset's or the organization's **Members** tab.
+
+A member can also be a deactivated user, a service user or an empty group. This variant lists every asset with the
+number of active people (not service users) that reach it through a membership, and keeps those with none:
+
+```sql
+WITH reach AS (
+    SELECT am.asset_id, am.user_id
+    FROM inventory_assetmember am WHERE am.user_id IS NOT NULL
+    UNION
+    SELECT am.asset_id, gm.user_id
+    FROM inventory_assetmember am JOIN core_usergroupmember gm ON gm.group_id = am.group_id
+    UNION
+    SELECT a.id, om.user_id
+    FROM inventory_asset a JOIN inventory_organizationmember om ON om.organization_id = a.organization_id
+    WHERE om.user_id IS NOT NULL
+    UNION
+    SELECT a.id, gm.user_id
+    FROM inventory_asset a
+    JOIN inventory_organizationmember om ON om.organization_id = a.organization_id
+    JOIN core_usergroupmember gm ON gm.group_id = om.group_id
+)
+SELECT o.name AS organization,
+       a.name AS asset,
+       count(u.id) AS member_accounts,
+       count(u.id) FILTER (WHERE u.is_active AND NOT u.is_service_user) AS active_people
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN reach r ON r.asset_id = a.id
+LEFT JOIN core_user u ON u.id = r.user_id
+GROUP BY o.name, a.name
+HAVING count(u.id) FILTER (WHERE u.is_active AND NOT u.is_service_user) = 0
+ORDER BY o.name, a.name;
+```
+
+### 2.4 Assets with incomplete business context
+
+Purpose: the assets of **Inventory › Assets › Needs Attention**: business criticality, user records or revenue not
+set.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       concat_ws(', ',
+                 CASE WHEN a.business_criticality IS NULL THEN 'business criticality' END,
+                 CASE WHEN a.user_records IS NULL THEN 'user records' END,
+                 CASE WHEN a.revenue IS NULL THEN 'revenue' END) AS missing,
+       a.internet_accessible,
+       a.external_audience
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE a.business_criticality IS NULL OR a.user_records IS NULL OR a.revenue IS NULL
+ORDER BY o.name, a.name;
+```
+
+The asset page of each warns "Prioritization is using incomplete business context", and the missing fields carry no
+weight in the risk score of its findings. `0` is a value: only empty fields count as missing. **Internet accessible**
+and **External audience** are yes/no and never missing; they are shown because they are set in the same
+**Business context** dialog.
+
+With the example data, three child assets have no business context yet:
+
+```text
+   organization    |       asset       |        missing        | internet_accessible | external_audience
+-------------------+-------------------+-----------------------+---------------------+-------------------
+ Payments Platform | Gateway Tokenizer | user records, revenue | t                   | t
+ Retail            | Checkout API      | user records, revenue | t                   | t
+ Retail            | Storefront        | user records, revenue | t                   | t
+(3 rows)
+```
+
+### 2.5 Asset names that differ only in letter case
+
+Purpose: assets whose names are the same apart from upper and lower case, such as `Web shop` and `web shop`.
+
+```sql
+SELECT lower(a.name) AS name_in_any_case,
+       count(*) AS assets,
+       string_agg(a.name || ' (id ' || a.id || ', ' || o.name || ')', '; ' ORDER BY a.id) AS spellings
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+GROUP BY lower(a.name)
+HAVING count(*) > 1
+ORDER BY 1;
+```
+
+Asset names are unique only with the exact spelling. An import that names its asset (API `asset_name` with
+`auto_create_context`) creates a second asset when the case differs. A **Many assets** import matches asset names
+(the **Asset** column of a findings spreadsheet) in any case, so such a name is ambiguous there and its findings are
+not imported. Rename one of the assets in Yaqiz so that the names differ. Organization names behave the same way:
+
+```sql
+SELECT lower(name) AS name_in_any_case,
+       count(*) AS organizations,
+       string_agg(name || ' (id ' || id || ')', '; ' ORDER BY id) AS spellings
+FROM inventory_organization
+GROUP BY lower(name)
+HAVING count(*) > 1
+ORDER BY 1;
+```
+
+### 2.6 Asset manager of each asset
+
+Purpose: the **People** of each asset: **Asset manager**, **Team manager** and **Technical contact**.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       am.username AS asset_manager,
+       tm.username AS team_manager,
+       tc.username AS technical_contact,
+       CASE WHEN am.id IS NOT NULL AND NOT am.is_active THEN 'asset manager is deactivated' END AS note
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN core_user am ON am.id = a.asset_manager_id
+LEFT JOIN core_user tm ON tm.id = a.team_manager_id
+LEFT JOIN core_user tc ON tc.id = a.technical_contact_id
+ORDER BY o.name, a.name;
+```
+
+An empty `asset_manager` means nobody is set; the asset lists and the Insights "past SLA by asset" table show the
+asset without a manager. Deleting a user empties these fields; deactivating keeps them (see `note`).
+
+### 2.7 IP addresses written in asset descriptions
+
+Purpose: the IPv4 addresses that a **Many assets** import finds in the **Description** of assets to match hosts.
+
+```sql
+SELECT ip.address,
+       count(*) AS assets,
+       string_agg(o.name || ' / ' || a.name, '; ' ORDER BY o.name, a.name) AS where_written
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+CROSS JOIN LATERAL (
+    SELECT DISTINCT m[1] AS address
+    FROM regexp_matches(a.description, '(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9.])', 'g') AS m
+) ip
+WHERE ip.address ~ '^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$'
+GROUP BY ip.address
+ORDER BY assets DESC, ip.address;
+```
+
+Each row is an address and the assets whose description holds it. An address written on more than one asset
+(`assets` above 1) matches none of them: the hosts with that address are reported as ambiguous and their findings are
+not imported. Keep each address on one asset only. A name or host location of the asset is stronger evidence than the
+description.
+
+---
+
+## 3. Findings
+
+All queries in this section count open findings as defined in [Conventions](#conventions), unless they say otherwise.
+
+### 3.1 Open findings by severity, per organization and per asset
+
+Purpose: the open findings of each organization, by severity (the tiles of the organization page).
+
+```sql
+SELECT o.name AS organization,
+       count(*) FILTER (WHERE f.severity = 'Critical') AS critical,
+       count(*) FILTER (WHERE f.severity = 'High') AS high,
+       count(*) FILTER (WHERE f.severity = 'Medium') AS medium,
+       count(*) FILTER (WHERE f.severity = 'Low') AS low,
+       count(*) FILTER (WHERE f.severity = 'Info') AS info,
+       count(*) AS open_total
+FROM findings_finding f
+JOIN inventory_asset a ON a.id = f.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+GROUP BY o.name
+ORDER BY o.name;
+```
+
+With the example data of this reference the result looks like this:
+
+```text
+   organization    | critical | high | medium | low | info | open_total
+-------------------+----------+------+--------+-----+------+------------
+ Data Platform     |        4 |    9 |      6 |   0 |    0 |         19
+ Internal IT       |        6 |    8 |      8 |   0 |    0 |         22
+ Payments Platform |       11 |   22 |     22 |  10 |    2 |         67
+ Retail            |       19 |   22 |     18 |   5 |    2 |         66
+(4 rows)
+```
+
+The same per asset, with its grade:
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       a.grade,
+       count(*) FILTER (WHERE f.severity = 'Critical') AS critical,
+       count(*) FILTER (WHERE f.severity = 'High') AS high,
+       count(*) FILTER (WHERE f.severity = 'Medium') AS medium,
+       count(*) FILTER (WHERE f.severity = 'Low') AS low,
+       count(*) FILTER (WHERE f.severity = 'Info') AS info,
+       count(f.id) AS open_total
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN findings_finding f
+       ON f.asset_id = a.id
+      AND f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+      AND NOT f.risk_accepted AND NOT f.is_mitigated
+GROUP BY o.name, a.name, a.grade
+ORDER BY o.name, a.name;
+```
+
+These numbers must match **Inventory › Findings › Open** filtered by organization or asset, for a user who sees
+everything (a superuser). A user who sees fewer assets sees smaller numbers. An asset with `0` open findings is listed
+too. `grade` (**A** to **F**) is recalculated after imports and by the hourly job.
+
+### 3.2 Findings per tool
+
+Purpose: open and all findings per tool, that is the test type of the test the finding belongs to.
+
+```sql
+SELECT tt.name AS tool,
+       tt.category AS tool_category,
+       count(*) FILTER (WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+                              AND NOT f.risk_accepted AND NOT f.is_mitigated) AS open_findings,
+       count(*) FILTER (WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+                              AND NOT f.risk_accepted AND NOT f.is_mitigated
+                              AND f.severity IN ('Critical', 'High')) AS open_critical_high,
+       count(*) FILTER (WHERE f.duplicate) AS duplicates,
+       count(*) AS all_findings,
+       count(DISTINCT f.asset_id) AS assets
+FROM findings_finding f
+JOIN inventory_test t ON t.id = f.test_id
+JOIN inventory_testtype tt ON tt.id = t.test_type_id
+GROUP BY tt.name, tt.category
+ORDER BY open_findings DESC, tt.name;
+```
+
+A tool is the scan type chosen at import (`Trivy Scan`, `Nessus Scan`, `Generic Findings Import`, a connector's
+type ...). Many duplicates for one tool usually mean that the same reports reach Yaqiz twice, for example by upload
+and by a connector.
+
+### 3.3 Open findings past their SLA
+
+Purpose: open findings whose SLA date has passed, per asset with its manager (the **Past SLA** tiles and the Insights
+table "past SLA by asset").
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       u.username AS asset_manager,
+       count(*) AS past_sla,
+       count(*) FILTER (WHERE f.severity IN ('Critical', 'High')) AS past_sla_critical_high,
+       max(current_date - f.sla_expiration_date) AS most_days_over
+FROM findings_finding f
+JOIN inventory_asset a ON a.id = f.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN core_user u ON u.id = a.asset_manager_id
+WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+  AND f.sla_expiration_date < current_date
+GROUP BY o.name, a.name, u.username
+ORDER BY past_sla DESC, o.name, a.name;
+```
+
+The findings themselves, most overdue first:
+
+```sql
+SELECT f.id,
+       a.name AS asset,
+       f.severity,
+       left(f.title, 80) AS title,
+       f.sla_expiration_date,
+       current_date - f.sla_expiration_date AS days_over,
+       au.username AS assignee
+FROM findings_finding f
+JOIN inventory_asset a ON a.id = f.asset_id
+LEFT JOIN core_user au ON au.id = f.assignee_id
+WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+  AND f.sla_expiration_date < current_date
+ORDER BY days_over DESC, f.id
+LIMIT 50;
+```
+
+A finding is past its SLA from the day after its SLA date. Open findings without an SLA date (an SLA configuration
+that does not enforce that severity) never count. `f.id` is the number in the finding's address (`/findings/<id>`).
+
+### 3.4 Known exploited and open
+
+Purpose: open findings whose vulnerability is in the CISA KEV catalog (**Known exploited**).
+
+```sql
+SELECT f.id,
+       o.name AS organization,
+       a.name AS asset,
+       f.severity,
+       f.risk,
+       left(f.title, 70) AS title,
+       (SELECT string_agg(v.vuln_id, ', ' ORDER BY v.vuln_id)
+          FROM findings_finding_vulnerabilities fv
+          JOIN findings_vulnerability v ON v.id = fv.vulnerability_id
+         WHERE fv.finding_id = f.id) AS vulnerability_ids,
+       f.kev_due_date,
+       f.ransomware_used,
+       round(f.epss_score::numeric, 3) AS epss
+FROM findings_finding f
+JOIN inventory_asset a ON a.id = f.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE f.known_exploited
+  AND f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+ORDER BY f.kev_due_date NULLS LAST, o.name, a.name, f.id;
+```
+
+`known_exploited` is copied onto each finding from its CVE when the CISA KEV feed is loaded (daily, or with
+`manage.py enrich`). If this list is empty while you expect entries, check `kev` in
+`SELECT feeds FROM core_operationsstate;` (time and result of the last EPSS and KEV refresh) and
+**Settings › System Status**.
+
+### 3.5 Aging of open findings
+
+Purpose: open findings per age bucket and severity (the Insights "open by age" chart). The age is counted from the
+finding's date (when it was found).
+
+```sql
+SELECT CASE
+         WHEN current_date - f.date <= 30 THEN '0-30 days'
+         WHEN current_date - f.date <= 60 THEN '31-60 days'
+         WHEN current_date - f.date <= 90 THEN '61-90 days'
+         WHEN current_date - f.date <= 180 THEN '91-180 days'
+         WHEN current_date - f.date <= 365 THEN '181-365 days'
+         ELSE 'Over 365 days'
+       END AS age,
+       count(*) FILTER (WHERE f.severity = 'Critical') AS critical,
+       count(*) FILTER (WHERE f.severity = 'High') AS high,
+       count(*) FILTER (WHERE f.severity = 'Medium') AS medium,
+       count(*) FILTER (WHERE f.severity = 'Low') AS low,
+       count(*) FILTER (WHERE f.severity = 'Info') AS info,
+       count(*) AS open_total
+FROM findings_finding f
+WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+GROUP BY 1
+ORDER BY min(current_date - f.date);
+```
+
+Buckets without findings are not listed. A large "Over 365 days" bucket is old backlog, or findings whose date was
+taken from an old scan report.
+
+### 3.6 Duplicates
+
+Purpose: findings marked as duplicates, grouped by the original they duplicate (**Duplicate cluster** on a finding).
+
+```sql
+SELECT orig.id AS original_id,
+       oa.name AS original_asset,
+       left(orig.title, 70) AS title,
+       CASE WHEN orig.active AND NOT orig.duplicate AND NOT orig.false_p AND NOT orig.out_of_scope
+                 AND NOT orig.risk_accepted AND NOT orig.is_mitigated
+            THEN 'open' ELSE 'closed' END AS original_status,
+       count(d.id) AS duplicates,
+       string_agg(DISTINCT da.name, ', ') AS duplicate_assets
+FROM findings_finding d
+JOIN findings_finding orig ON orig.id = d.duplicate_finding_id
+JOIN inventory_asset oa ON oa.id = orig.asset_id
+JOIN inventory_asset da ON da.id = d.asset_id
+WHERE d.duplicate
+GROUP BY orig.id, oa.name, orig.title, original_status
+ORDER BY duplicates DESC, orig.id;
+```
+
+And the overall picture, with duplicates whose original no longer exists:
+
+```sql
+SELECT count(*) FILTER (WHERE duplicate) AS duplicates,
+       count(*) FILTER (WHERE duplicate AND duplicate_finding_id IS NULL) AS duplicates_without_original,
+       count(*) FILTER (WHERE NOT duplicate AND duplicate_finding_id IS NOT NULL) AS pointer_without_flag
+FROM findings_finding;
+```
+
+Duplicates are never open. When an original is deleted, its duplicates keep the flag but lose the pointer
+(`duplicates_without_original`); they stay closed until someone resets their duplicate status. The last column should
+be `0`. With **Delete excess duplicates** on (**Settings › System Settings**, **Deduplication**), the hourly job
+deletes the duplicates of an original beyond **Maximum duplicates**.
+
+### 3.7 Mitigated in the last 30 days
+
+Purpose: findings fixed in the last 30 days, per organization and asset, and how many were fixed within their SLA.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       count(*) AS mitigated,
+       count(*) FILTER (WHERE f.mitigated_within_sla) AS within_sla,
+       count(*) FILTER (WHERE f.mitigated_within_sla = false) AS after_sla,
+       max(f.mitigated) AS last_mitigated
+FROM findings_finding f
+JOIN inventory_asset a ON a.id = f.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE f.is_mitigated AND NOT f.false_p AND NOT f.out_of_scope
+  AND f.mitigated >= now() - interval '30 days'
+GROUP BY o.name, a.name
+ORDER BY mitigated DESC, o.name, a.name;
+```
+
+False positives and out-of-scope findings are left out, as on the **Mitigated** list and in Insights. Findings closed
+by a reimport ("closed" in the import history) and by hand are both counted; `mitigated_within_sla` is empty for
+findings without an SLA date.
+
+### 3.8 Open findings without an assignee
+
+Purpose: how many open findings have nobody assigned, per asset, and how many of them are Critical or High.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       count(*) AS open_unassigned,
+       count(*) FILTER (WHERE f.severity IN ('Critical', 'High')) AS critical_high,
+       count(*) FILTER (WHERE f.risk = 'urgent') AS urgent_risk,
+       count(*) FILTER (WHERE f.owner_group_id IS NOT NULL) AS with_owner_team
+FROM findings_finding f
+JOIN inventory_asset a ON a.id = f.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE f.assignee_id IS NULL
+  AND f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+GROUP BY o.name, a.name
+ORDER BY critical_high DESC, open_unassigned DESC, o.name, a.name;
+```
+
+`with_owner_team` counts unassigned findings that still have an **Owner team** (a group). Accepting a risk removes the
+assignee, so risk-accepted findings would show up here if they counted as open; they do not.
+
+### 3.9 Findings per category and end of life
+
+Purpose: what the findings are about (**Category**) and how many concern end-of-life software (**End of life
+(EOS/EOL)**).
+
+```sql
+SELECT f.category,
+       f.end_of_life,
+       count(*) FILTER (WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+                              AND NOT f.risk_accepted AND NOT f.is_mitigated) AS open_findings,
+       count(*) AS all_findings,
+       count(*) FILTER (WHERE f.category_manual) AS category_set_by_hand
+FROM findings_finding f
+GROUP BY f.category, f.end_of_life
+ORDER BY f.category, f.end_of_life;
+```
+
+The categories are `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config` and `other`
+(**Windows OS**, **Unix / Linux OS**, **Application**, **Web (servers, CMS, web apps)**, **Database**,
+**Network / hardware**, **TLS & configuration**, **Other**). Yaqiz works the category out from the title, component,
+description and tool on every save, unless it was set by hand (`category_set_by_hand`); `end_of_life` is always worked
+out from the title.
+
+---
+
+## 4. Imports
+
+Every upload, reimport, API import and connector sync that completes is recorded in the import history
+(`inventory_testimport`, **Connect › Import › Import History**). An import that fails is rolled back completely and
+leaves no row: look for it in the logs (see [What is not in the database](#what-is-not-in-the-database)).
+
+### 4.1 Last import per tool and asset
+
+Purpose: when each tool last delivered results for each asset, and what that import changed.
+
+```sql
+SELECT * FROM (
+SELECT DISTINCT ON (a.id, tt.id)
+       o.name AS organization,
+       a.name AS asset,
+       tt.name AS tool,
+       ti.created AS last_import,
+       ti.import_type,
+       u.username AS imported_by,
+       ti.created_count AS created,
+       ti.closed_count AS closed,
+       ti.reactivated_count AS reactivated,
+       ti.untouched_count AS untouched
+FROM inventory_testimport ti
+JOIN inventory_test t ON t.id = ti.test_id
+JOIN inventory_testtype tt ON tt.id = t.test_type_id
+JOIN inventory_engagement e ON e.id = t.engagement_id
+JOIN inventory_asset a ON a.id = e.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN core_user u ON u.id = ti.created_by_id
+ORDER BY a.id, tt.id, ti.created DESC
+) last_imports
+ORDER BY organization, asset, tool;
+```
+
+A tool that stopped reporting for an asset shows an old `last_import`. `imported_by` is the account that uploaded, the
+service user of a pipeline, or the user who ran a connector sync by hand; it is empty for scheduled syncs.
+
+### 4.2 Imports in the last 7 days
+
+Purpose: every import and reimport of the last 7 days with what it created and closed.
+
+```sql
+SELECT ti.created,
+       ti.import_type,
+       a.name AS asset,
+       tt.name AS tool,
+       e.name AS engagement,
+       ti.file_name,
+       u.username AS imported_by,
+       ti.created_count AS created,
+       ti.closed_count AS closed,
+       ti.reactivated_count AS reactivated,
+       ti.untouched_count AS untouched,
+       ti.duplicate_count AS duplicates,
+       round(ti.duration_ms / 1000.0, 1) AS seconds
+FROM inventory_testimport ti
+JOIN inventory_test t ON t.id = ti.test_id
+JOIN inventory_testtype tt ON tt.id = t.test_type_id
+JOIN inventory_engagement e ON e.id = t.engagement_id
+JOIN inventory_asset a ON a.id = e.asset_id
+LEFT JOIN core_user u ON u.id = ti.created_by_id
+WHERE ti.created >= now() - interval '7 days'
+ORDER BY ti.created DESC;
+```
+
+Per day, as totals:
+
+```sql
+SELECT ti.created::date AS day,
+       count(*) AS imports,
+       count(*) FILTER (WHERE ti.import_type = 'reimport') AS reimports,
+       sum(ti.created_count) AS created,
+       sum(ti.closed_count) AS closed,
+       sum(ti.reactivated_count) AS reactivated
+FROM inventory_testimport ti
+WHERE ti.created >= now() - interval '7 days'
+GROUP BY 1
+ORDER BY 1 DESC;
+```
+
+`created` counts new findings, including those then marked as duplicates (`duplicates`). A reimport that closes many
+findings at once usually received a partial report: the findings come back (`reactivated`) at the next complete
+report. The details per finding are in `inventory_testimportfindingaction` (`action` = `created`, `closed`,
+`reactivated`, `untouched`).
+
+### 4.3 Tests with no findings
+
+Purpose: tests that never had a finding: empty reports, or reports that the parser could not read.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       e.name AS engagement,
+       t.id AS test_id,
+       tt.name AS tool,
+       t.created,
+       (SELECT count(*) FROM inventory_testimport ti WHERE ti.test_id = t.id) AS imports
+FROM inventory_test t
+JOIN inventory_testtype tt ON tt.id = t.test_type_id
+JOIN inventory_engagement e ON e.id = t.engagement_id
+JOIN inventory_asset a ON a.id = e.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE NOT EXISTS (SELECT 1 FROM findings_finding f WHERE f.test_id = t.id)
+ORDER BY t.created DESC;
+```
+
+A clean scan is a good result. Repeated empty tests from a tool that normally finds something point to a wrong
+**Scan type** or a report in another format. A test whose findings were all fixed still has its (closed) findings and
+is not listed.
+
+### 4.4 Background imports
+
+Background import jobs are not stored in the database: a queued or running job lives in the queue (Valkey) and the
+worker; see section 6 of [1. Server commands](01-server-commands.md) (`celery -A yaqiz inspect active`, `llen celery`).
+When a background import finishes or fails, Yaqiz sends an in-app alert to the person who started it, which is stored:
+
+Purpose: the outcome of background imports of the last 7 days, from those alerts.
+
+```sql
+SELECT al.created,
+       u.username AS requested_by,
+       al.title,
+       left(al.description, 200) AS details,
+       al.read
+FROM core_alert al
+JOIN core_user u ON u.id = al.user_id
+WHERE (al.title LIKE 'Background import%' OR al.title LIKE 'Import finished:%')
+  AND al.created >= now() - interval '7 days'
+ORDER BY al.created DESC;
+```
+
+"Background import failed" alerts carry the reason in `details`. A completed background import also appears in 4.2. An
+import that is queued but never produces an alert is still in the queue, or was lost when the worker restarted:
+`docker compose logs --since 2h worker`.
+
+---
+
+## 5. Users and access
+
+### 5.1 Users, last sign-in and status
+
+Purpose: every account with its type, sign-in source, **Global role**, two-step verification and last sign-in
+(**Settings › Users**).
+
+```sql
+SELECT u.username,
+       u.is_active AS active,
+       u.is_superuser AS superuser,
+       u.is_service_user AS service_user,
+       u.auth_source AS sign_in,
+       r.name AS global_role,
+       u.mfa_enabled AS two_step,
+       u.last_login,
+       current_date - u.last_login::date AS days_since_sign_in,
+       u.date_joined::date AS created
+FROM core_user u
+LEFT JOIN core_role r ON r.id = u.global_role_id
+ORDER BY u.is_active DESC, u.is_superuser DESC, u.username;
+```
+
+`last_login` is the last successful sign-in to the web interface; API tokens do not change it (see 5.6). `sign_in` is
+`local` (password), `ldap` or `oidc` (single sign-on). Deactivated users (`active` false) cannot sign in, their tokens
+stop working, and they keep their history. The summary:
+
+```sql
+SELECT count(*) FILTER (WHERE is_active) AS active,
+       count(*) FILTER (WHERE NOT is_active) AS deactivated,
+       count(*) FILTER (WHERE is_active AND is_superuser) AS active_superusers,
+       count(*) FILTER (WHERE is_active AND is_service_user) AS active_service_users,
+       count(*) FILTER (WHERE is_active AND NOT is_service_user AND last_login IS NULL) AS never_signed_in,
+       count(*) FILTER (WHERE is_active AND NOT is_service_user
+                        AND last_login < now() - interval '90 days') AS not_signed_in_90_days
+FROM core_user;
+```
+
+Service users are not counted against the license's user limit.
+
+### 5.2 Two-step verification
+
+Purpose: who has two-step verification on, and who would have to set it up under the current settings.
+
+```sql
+SELECT enforce_mfa AS required_for_everyone,
+       enforce_mfa_admins AS required_for_administrators,
+       allow_local_login AS password_sign_in_allowed
+FROM core_systemsettings;
+```
+
+```sql
+SELECT u.username,
+       u.auth_source AS sign_in,
+       u.is_superuser AS superuser,
+       r.name AS global_role,
+       u.mfa_enabled AS two_step
+FROM core_user u
+LEFT JOIN core_role r ON r.id = u.global_role_id
+WHERE u.is_active AND NOT u.is_service_user
+ORDER BY u.mfa_enabled, u.is_superuser DESC, u.username;
+```
+
+The first query shows **Require two-step verification**, **Require two-step verification for administrators** and
+**Allow password sign-in** of **Settings › System Settings**. Single sign-on users (`oidc`) use their identity
+provider's verification and service users need none. Administrators are superusers and users whose global role (their
+own or a group's) manages users, roles or system settings. Someone who lost the authenticator is helped with
+**Reset MFA** or `manage.py reset_mfa <username>`.
+
+### 5.3 Group members
+
+Purpose: the members of each group with their **Role in group** and the group's **Global role**
+(**Settings › Groups**).
+
+```sql
+SELECT g.name AS group_name,
+       gr.name AS group_global_role,
+       u.username,
+       u.is_active AS active,
+       mr.name AS role_in_group
+FROM core_usergroup g
+LEFT JOIN core_role gr ON gr.id = g.global_role_id
+LEFT JOIN core_usergroupmember gm ON gm.group_id = g.id
+LEFT JOIN core_user u ON u.id = gm.user_id
+LEFT JOIN core_role mr ON mr.id = gm.role_id
+ORDER BY g.name, u.username;
+```
+
+A group without members shows one row with an empty `username`. The **Role in group** only says who manages the group
+(Owner); what members may do on organizations and assets comes from the group's memberships (5.4) and global role.
+
+### 5.4 Who has which role on which organization and asset
+
+Purpose: every membership, for users and groups, on organizations and assets.
+
+```sql
+SELECT 'organization' AS scope,
+       o.name AS organization,
+       '' AS asset,
+       CASE WHEN m.user_id IS NOT NULL THEN 'user' ELSE 'group' END AS member_type,
+       coalesce(u.username, g.name) AS member,
+       r.name AS role
+FROM inventory_organizationmember m
+JOIN inventory_organization o ON o.id = m.organization_id
+JOIN core_role r ON r.id = m.role_id
+LEFT JOIN core_user u ON u.id = m.user_id
+LEFT JOIN core_usergroup g ON g.id = m.group_id
+UNION ALL
+SELECT 'asset',
+       o.name,
+       a.name,
+       CASE WHEN m.user_id IS NOT NULL THEN 'user' ELSE 'group' END,
+       coalesce(u.username, g.name),
+       r.name
+FROM inventory_assetmember m
+JOIN inventory_asset a ON a.id = m.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+JOIN core_role r ON r.id = m.role_id
+LEFT JOIN core_user u ON u.id = m.user_id
+LEFT JOIN core_usergroup g ON g.id = m.group_id
+ORDER BY 2, 3, 1, 4, 5;
+```
+
+A user's permissions on an asset are the union of their superuser status, their global role and their groups' global
+roles, the roles on the asset's organization and the roles on the asset itself, directly or through a group. The
+user's page in Yaqiz shows the result as **Effective permissions**. For one person, add
+`WHERE coalesce(u.username, g.name) = 'maria.lopez'` to both halves, and check their groups in 5.3. The roles
+themselves and their permissions are listed with `SELECT name, is_system, permissions FROM core_role ORDER BY id;`.
+
+### 5.5 Users with no membership at all
+
+Purpose: accounts that are in no group and have no role on any organization or asset.
+
+```sql
+SELECT u.username,
+       u.is_active AS active,
+       u.is_superuser AS superuser,
+       u.is_service_user AS service_user,
+       r.name AS global_role,
+       u.last_login
+FROM core_user u
+LEFT JOIN core_role r ON r.id = u.global_role_id
+WHERE NOT EXISTS (SELECT 1 FROM core_usergroupmember gm WHERE gm.user_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM inventory_organizationmember om WHERE om.user_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM inventory_assetmember am WHERE am.user_id = u.id)
+ORDER BY u.is_active DESC, u.username;
+```
+
+A superuser or a user with a global role still sees data. Anyone else here signs in to an empty Yaqiz: typically a
+new LDAP or single sign-on user whom nobody has given access yet (see **Default group** in **Settings › System
+Settings**).
+
+### 5.6 API tokens
+
+Purpose: which accounts have an API token, whether it expires, and when it was last used. Token values cannot be
+read: only a digest is stored, and this query does not read it.
+
+```sql
+SELECT u.username,
+       u.is_active AS active,
+       u.is_service_user AS service_user,
+       t.created,
+       t.expires_at,
+       CASE WHEN t.expires_at IS NULL THEN 'never expires'
+            WHEN t.expires_at <= now() THEN 'expired'
+            ELSE 'valid' END AS expiry,
+       t.last_used_at,
+       current_date - t.last_used_at::date AS days_since_use
+FROM core_apitoken t
+JOIN core_user u ON u.id = t.user_id
+ORDER BY u.username;
+```
+
+Each account has at most one token. `last_used_at` is updated at most once a minute and is empty for a token never
+used. A pipeline that gets "Invalid token." uses a token that was replaced or revoked; "Token expired." an expired one
+([1. Server commands](01-server-commands.md), section 10). Tokens of deactivated users do not work.
+
+The old token table of Yaqiz before 1.1.10 must be empty after the upgrade; this counts its rows without reading them:
+
+```sql
+SELECT count(*) AS old_tokens FROM authtoken_token;
+```
+
+---
+
+## 6. Automation
+
+### 6.1 Triage rules
+
+Purpose: each rule of **Act › Triage Engine** with owner, state, last run and the result of its latest run.
+
+```sql
+SELECT r.name AS rule,
+       r.enabled,
+       r.mode,
+       r.trigger_type,
+       r.trigger_event,
+       r.schedule_minutes,
+       ou.username AS owner,
+       ou.is_active AS owner_active,
+       og.name AS owner_group,
+       r.visibility,
+       r.last_run,
+       r.next_run,
+       lr.status AS latest_run_status,
+       lr.started AS latest_run_started,
+       (SELECT count(*) FROM automation_rulerun x
+         WHERE x.rule_id = r.id AND x.status = 'error'
+           AND x.started >= now() - interval '7 days') AS errors_7_days
+FROM automation_rule r
+LEFT JOIN core_user ou ON ou.id = r.owner_id
+LEFT JOIN core_usergroup og ON og.id = r.owner_group_id
+LEFT JOIN LATERAL (SELECT x.status, x.started FROM automation_rulerun x
+                   WHERE x.rule_id = r.id ORDER BY x.started DESC LIMIT 1) lr ON true
+ORDER BY r.name;
+```
+
+`mode` is `live` or `dry_run` (**Dry run** only records what would happen). A rule acts with its owner's permissions:
+with no owner or a deactivated owner its runs are `skipped`. `next_run` is set for scheduled rules only. Rules
+triggered by events (`trigger_type` `finding`, `import` ...) run when the event happens. The rule's steps are not
+shown: they can hold encrypted secrets.
+
+### 6.2 Failed rule runs in the last 7 days
+
+Purpose: runs that ended with an error, were skipped or never finished (**Act › Triage Engine › Runs**).
+
+```sql
+SELECT x.started,
+       r.name AS rule,
+       x.status,
+       x.trigger,
+       x.dry_run,
+       x.items_considered,
+       x.findings_changed,
+       left(x.error, 200) AS error
+FROM automation_rulerun x
+JOIN automation_rule r ON r.id = x.rule_id
+WHERE x.started >= now() - interval '7 days'
+  AND (x.status IN ('error', 'skipped')
+       OR (x.status = 'running' AND x.started < now() - interval '1 hour'))
+ORDER BY x.started DESC;
+```
+
+`error` is the reason; for `error` runs the rule's owner received a **Rule run failed** alert, and `skipped` runs
+had no active owner. A run still `running` an hour after it started was interrupted, for example by a worker restart.
+A run with status `success` can also have text in `error`: those are the warnings that Yaqiz shows as **Finished with
+warnings**.
+
+---
+
+## 7. Connectors
+
+### 7.1 Upstream connectors: last sync, status and error
+
+Purpose: each connector of **Connect › Upstream** with its state, last discover and sync, and its last error.
+
+```sql
+SELECT c.name,
+       c.connector AS connector_type,
+       c.enabled,
+       c.schedule_minutes,
+       c.state,
+       c.last_discover,
+       c.last_sync,
+       left(c.last_error, 200) AS last_error,
+       op.kind AS last_operation,
+       op.status AS last_operation_status,
+       op.started AS last_operation_started
+FROM ingest_connectorconfig c
+LEFT JOIN LATERAL (SELECT o.kind, o.status, o.started FROM ingest_connectoroperation o
+                   WHERE o.config_id = c.id ORDER BY o.started DESC LIMIT 1) op ON true
+ORDER BY c.name;
+```
+
+`state` is `ok` (**Healthy**), `warning`, `error`, `never_run` or `disabled`. `schedule_minutes` `0` means manual
+only; otherwise the scheduler syncs when that many minutes have passed since `last_sync`. The **Operations log**
+shows the latest runs from `ingest_connectoroperation`, with their counts. The connector's credentials are encrypted
+and are never read here.
+
+### 7.2 Records per connector
+
+Purpose: what each connector discovered (projects, targets, repositories) and how much of it is mapped to assets.
+
+```sql
+SELECT c.name AS connector,
+       count(rec.id) AS records,
+       count(*) FILTER (WHERE rec.state = 'mapped') AS mapped,
+       count(*) FILTER (WHERE rec.state = 'new') AS new,
+       count(*) FILTER (WHERE rec.state = 'ignored') AS ignored,
+       count(*) FILTER (WHERE rec.state = 'missing') AS missing_upstream,
+       coalesce(sum(rec.finding_count), 0) AS findings_last_sync,
+       max(rec.last_synced) AS last_record_sync
+FROM ingest_connectorconfig c
+LEFT JOIN ingest_connectorrecord rec ON rec.config_id = c.id
+GROUP BY c.name
+ORDER BY c.name;
+```
+
+Only `mapped` records are synced. `new` records wait for someone to map or ignore them (or are mapped at discovery
+when **Auto-map new records** is on and a default organization is set); `missing` ones were not found upstream at
+the last discover. `findings_last_sync` adds up the number of findings each record delivered at its last sync.
+
+### 7.3 Issue-tracker mappings
+
+Purpose: which organization or asset sends findings to which tracker project (**Connect › Downstream › Mappings**).
+
+```sql
+SELECT i.name AS tracker,
+       i.kind,
+       i.enabled AS tracker_enabled,
+       coalesce('asset: ' || a.name, 'organization: ' || o.name) AS mapped_to,
+       m.project_key,
+       m.issue_type,
+       m.push_mode,
+       m.minimum_severity,
+       m.close_on_mitigation,
+       m.enabled AS mapping_enabled
+FROM integrations_issuetrackermapping m
+JOIN integrations_issuetrackerinstance i ON i.id = m.instance_id
+LEFT JOIN inventory_asset a ON a.id = m.asset_id
+LEFT JOIN inventory_organization o ON o.id = m.organization_id
+ORDER BY i.name, mapped_to;
+```
+
+A mapping on an asset applies before one on its organization. `push_mode` `manual` creates tickets only on request
+(or from a rule); `auto_new` and `auto_all` push automatically. The tracker's token is encrypted and never read here.
+
+### 7.4 Tickets and sync errors
+
+Purpose: how many tickets each tracker holds, and which tickets failed their last update or status read-back
+(**Connect › Downstream › Tickets**, **Sync error**).
+
+```sql
+SELECT i.name AS tracker,
+       count(tl.id) AS tickets,
+       count(*) FILTER (WHERE tl.external_status = 'open') AS open_in_tracker,
+       count(*) FILTER (WHERE tl.external_status = 'closed') AS closed_in_tracker,
+       count(*) FILTER (WHERE tl.sync_error <> '') AS with_sync_error,
+       max(tl.last_synced) AS last_synced
+FROM integrations_issuetrackerinstance i
+LEFT JOIN integrations_ticketlink tl ON tl.instance_id = i.id
+GROUP BY i.name
+ORDER BY i.name;
+```
+
+The tickets with an error:
+
+```sql
+SELECT i.name AS tracker,
+       tl.external_key,
+       tl.finding_id,
+       a.name AS asset,
+       tl.external_status,
+       tl.tracker_status,
+       tl.last_synced,
+       left(tl.sync_error, 200) AS sync_error
+FROM integrations_ticketlink tl
+JOIN integrations_issuetrackerinstance i ON i.id = tl.instance_id
+LEFT JOIN findings_finding f ON f.id = tl.finding_id
+LEFT JOIN inventory_asset a ON a.id = f.asset_id
+WHERE tl.sync_error <> ''
+ORDER BY tl.last_synced DESC NULLS LAST;
+```
+
+Tickets of a finding group have an empty `finding_id`. Every 30 minutes Yaqiz reads the status of the tickets back;
+the error clears at the next successful update or read-back. Errors that name only the host, such as
+"Connection timed out (jira.example.com)", are network problems: see **Settings › System Settings › Outbound
+connections** and section 7 of [1. Server commands](01-server-commands.md).
+
+---
+
+## 8. Notifications and email
+
+Email notifications (personal and system) are handed to the mail server and are not stored, and neither are Slack and
+Teams messages of notifications. What is stored: the messages that triage rules send (**Deliveries**), the state of
+notification webhooks, and in-app alerts.
+
+### 8.1 Pending or failed rule deliveries
+
+Purpose: messages from rules (email, Slack, Teams, webhook, ticket, alert) of the last 7 days that were not sent
+(**Act › Triage Engine › Deliveries**).
+
+```sql
+SELECT d.created,
+       r.name AS rule,
+       d.channel,
+       d.destination,
+       d.status,
+       d.attempts,
+       d.response_code,
+       left(d.response_body, 200) AS reason
+FROM automation_delivery d
+LEFT JOIN automation_rulerun x ON x.id = d.run_id
+LEFT JOIN automation_rule r ON r.id = x.rule_id
+WHERE d.status IN ('pending', 'failed')
+  AND d.created >= now() - interval '7 days'
+ORDER BY d.created DESC;
+```
+
+For URL destinations `destination` holds only the host, because the URL is a credential. The newest failed email
+delivery is what **Settings › System Status** reports under **Email** once email is set up. A reason such as "Email is
+not configured" means that `YQ_EMAIL_BACKEND` still points to the console: set up the mail server with
+`./deploy/install.sh --smtp-host` (installation guide, section 2). Deliveries with status `dry_run` were never meant
+to be sent.
+
+### 8.2 Notification webhooks
+
+Purpose: the state of the webhooks of **Settings › Notifications › Webhooks**.
+
+```sql
+SELECT name,
+       status,
+       first_error,
+       last_error,
+       left(note, 200) AS note
+FROM integrations_notificationwebhook
+ORDER BY name;
+```
+
+`status` is `active`, `tmp_inactive` (the receiver answered with a server error or not at all; Yaqiz keeps sending)
+or `inactive` (failing for more than a day: Yaqiz stops sending to it). `note` holds the last error. The URL and the
+header value are not read: they are credentials.
+
+### 8.3 In-app alerts
+
+Purpose: how many alerts each user received in the last 7 days and how many are unread (the bell menu).
+
+```sql
+SELECT u.username,
+       count(*) AS alerts_7_days,
+       count(*) FILTER (WHERE NOT al.read) AS unread,
+       max(al.created) AS newest
+FROM core_alert al
+JOIN core_user u ON u.id = al.user_id
+WHERE al.created >= now() - interval '7 days'
+GROUP BY u.username
+ORDER BY alerts_7_days DESC;
+```
+
+Someone who says they get no notifications and has no rows here has no personal rule for the event
+(**Settings › Notifications › Personal**) or cannot see the asset concerned.
+
+---
+
+## 9. Risk acceptances
+
+### 9.1 Expiring in the next 30 days
+
+Purpose: active risk acceptances that end within 30 days (**Act › Risk Acceptances**; **Acceptance Expiring** in
+**Overview › My Work** of their owner).
+
+```sql
+SELECT ra.id,
+       ra.name,
+       a.name AS asset,
+       ow.username AS owner,
+       ra.accepted_by,
+       ra.expiration_date,
+       ra.expiration_date::date - current_date AS days_left,
+       ra.expiration_date_warned AS warned,
+       (SELECT count(*) FROM findings_riskacceptance_accepted_findings af
+         JOIN findings_finding f ON f.id = af.finding_id
+        WHERE af.riskacceptance_id = ra.id AND f.risk_accepted) AS findings_accepted,
+       ra.reactivate_expired
+FROM findings_riskacceptance ra
+JOIN inventory_asset a ON a.id = ra.asset_id
+LEFT JOIN core_user ow ON ow.id = ra.owner_id
+WHERE ra.workflow_state = 'active'
+  AND ra.expiration_date > now()
+  AND ra.expiration_date <= now() + interval '30 days'
+ORDER BY ra.expiration_date;
+```
+
+A number of days before the end (**Notify before expiration** in **Settings › System Settings**), Yaqiz sends the
+**Risk acceptance expiring/expired** notification to the users who follow that event and can see the asset;
+`warned` is when it did. On expiry the findings are reopened when `reactivate_expired` is true.
+
+### 9.2 Expired but still applied
+
+Purpose: risk acceptances past their end whose findings are still risk accepted.
+
+```sql
+SELECT ra.id,
+       ra.name,
+       a.name AS asset,
+       ra.workflow_state,
+       ra.expiration_date,
+       ra.expiration_date_handled,
+       ra.reactivate_expired,
+       count(f.id) AS findings_still_accepted,
+       CASE WHEN ra.workflow_state = 'active'
+            THEN 'not processed yet: is the hourly job running?'
+            ELSE 'kept by choice: findings are not reactivated on expiry' END AS why
+FROM findings_riskacceptance ra
+JOIN inventory_asset a ON a.id = ra.asset_id
+JOIN findings_riskacceptance_accepted_findings af ON af.riskacceptance_id = ra.id
+JOIN findings_finding f ON f.id = af.finding_id AND f.risk_accepted
+WHERE ra.expiration_date <= now()
+  AND ra.workflow_state IN ('active', 'expired')
+GROUP BY ra.id, ra.name, a.name, ra.workflow_state, ra.expiration_date, ra.expiration_date_handled,
+         ra.reactivate_expired
+ORDER BY ra.expiration_date;
+```
+
+The hourly maintenance job expires due acceptances. An `active` row here more than an hour after its end means the
+scheduler or the worker is not running: `docker compose ps beat worker` and [1. Server commands](01-server-commands.md),
+section 6. An `expired` row keeps its findings accepted because **Reactivate findings on expiry** was off (the risk
+acceptance page shows "keep findings accepted" under **On expiry**): reopen them in Yaqiz if that was not intended.
+
+---
+
+## 10. Advisories
+
+### 10.1 Feeds: last fetch and error
+
+Purpose: each feed of **Settings › Risk & Matching › Advisory Feeds** with its last poll, last success and error.
+
+```sql
+SELECT s.name,
+       s.kind,
+       s.builtin,
+       s.enabled,
+       s.last_polled_at,
+       s.last_ok_at,
+       s.last_error,
+       (SELECT count(*) FROM advisories_advisory a WHERE a.source_id = s.id) AS advisories,
+       (SELECT max(a.first_seen) FROM advisories_advisory a WHERE a.source_id = s.id) AS newest_advisory_seen
+FROM advisories_advisorysource s
+ORDER BY s.id;
+```
+
+Enabled feeds are polled every hour. `last_polled_at` much older than an hour means the scheduler is not running;
+`last_polled_at` newer than `last_ok_at` means the latest polls failed, and `last_error` says why (often an
+unreachable address: **Outbound connections**). The feed's token is encrypted and not read here. The EPSS and KEV data
+used for prioritization are a separate refresh: `SELECT feeds FROM core_operationsstate;`.
+
+### 10.2 Advisories matching open findings
+
+Purpose: advisories with a CVE that is a vulnerability of an open finding (**Act › Advisories**, "affects N
+findings").
+
+```sql
+SELECT s.name AS feed,
+       adv.external_id,
+       left(adv.title, 70) AS title,
+       adv.severity,
+       adv.known_exploited,
+       count(DISTINCT f.id) AS open_findings,
+       count(DISTINCT f.asset_id) AS assets,
+       string_agg(DISTINCT a.name, ', ') AS asset_names
+FROM advisories_advisory adv
+JOIN advisories_advisorysource s ON s.id = adv.source_id
+JOIN advisories_advisorycve c ON c.advisory_id = adv.id
+JOIN findings_vulnerability v ON v.vuln_id = c.cve_id AND v.id_type = 'cve'
+JOIN findings_finding_vulnerabilities fv ON fv.vulnerability_id = v.id
+JOIN findings_finding f ON f.id = fv.finding_id
+JOIN inventory_asset a ON a.id = f.asset_id
+WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+GROUP BY s.name, adv.external_id, adv.title, adv.severity, adv.known_exploited
+ORDER BY adv.known_exploited DESC, open_findings DESC, adv.external_id;
+```
+
+This is the count of a user who sees everything; in Yaqiz each user sees the count of the findings they may view. The
+same CVE can appear once per feed (KEV, NVD, GitHub). An advisory without a match here concerns no open finding.
+
+---
+
+## 11. Audit log
+
+**Settings › Audit Logs** shows the same entries. They cannot be changed in Yaqiz.
+
+### 11.1 Latest changes
+
+Purpose: the 50 newest changes, with who made them, from where, and which fields changed.
+
+```sql
+SELECT l.timestamp,
+       l.actor_name AS actor,
+       l.action,
+       l.model_name AS object_type,
+       l.object_id,
+       left(l.object_repr, 80) AS object,
+       (SELECT string_agg(k, ', ' ORDER BY k) FROM jsonb_object_keys(l.changes) AS k) AS changed_fields,
+       l.remote_addr
+FROM core_auditlog l
+WHERE l.action IN ('create', 'update', 'delete', 'action')
+ORDER BY l.timestamp DESC
+LIMIT 50;
+```
+
+`action` is `create`, `update`, `delete` or `action` (a named action such as a two-step verification reset, a token
+replacement or a sign-in lock). `system` is a change made without a signed-in user: a background job, a scheduled
+connector sync or a triage rule (rules act with their owner's permissions, but their changes are recorded as `system`).
+An empty `actor` belongs to an entry about a sign-in that did not succeed, such as a sign-in lock.
+`_context` among the fields names the change plan that made the change. To see the values of one entry, select
+`changes` for its `id`: secret values are recorded only as a short fingerprint. Add
+`AND l.model_name = 'asset'` (or `finding`, `user`, `systemsettings` ...) to follow one type of object.
+
+### 11.2 Failed sign-ins in the last 24 hours
+
+Purpose: refused sign-ins (wrong password, unknown user or five wrong verification codes), per account and address.
+
+```sql
+SELECT l.object_repr AS user_name_entered,
+       l.remote_addr,
+       count(*) AS failures,
+       count(*) FILTER (WHERE l.changes->>'reason' = 'mfa') AS wrong_codes,
+       min(l.timestamp) AS first_failure,
+       max(l.timestamp) AS last_failure,
+       EXISTS (SELECT 1 FROM core_user u WHERE lower(u.username) = lower(l.object_repr)) AS account_exists
+FROM core_auditlog l
+WHERE l.action = 'login'
+  AND l.changes->>'success' = 'false'
+  AND l.timestamp >= now() - interval '24 hours'
+GROUP BY l.object_repr, l.remote_addr
+ORDER BY failures DESC, last_failure DESC;
+```
+
+Many failures for an account from one address are usually a forgotten password; failures for names that do not exist
+(`account_exists` false), or from many addresses, are password guessing. `remote_addr` is the client's address as
+the bundled nginx passed it on. Failed requests for an API token with a password (`/api/v2/api-token-auth/`) are not
+recorded here, but they count toward the locks.
+
+### 11.3 Sign-in locks in the last 24 hours
+
+Purpose: accounts that were locked after too many failed attempts.
+
+```sql
+SELECT l.timestamp,
+       l.object_repr AS lock,
+       l.changes->>'lockout' AS locked_for,
+       l.changes->>'attempts' AS attempts,
+       l.remote_addr
+FROM core_auditlog l
+WHERE l.action = 'action'
+  AND l.model_name = 'user'
+  AND l.changes ? 'lockout'
+  AND l.timestamp >= now() - interval '24 hours'
+ORDER BY l.timestamp DESC;
+```
+
+`locked_for` is `address` (one address locked out of the account for `YQ_LOGIN_LOCKOUT_SECONDS`, 15 minutes by
+default) or `account` (the account refuses sign-in from browsers that never signed in to it; superusers get an
+alert). Whether a lock is still in force is not in the database: the counters are kept in the cache (the `redis`
+service) and run out on their own. Lift every lock at once with
+`docker compose exec api python manage.py unlock_account <username>`.
+
+---
+
+## What is not in the database
+
+| Question | Where to look |
+|---|---|
+| Is a background import queued or running? | `docker compose exec worker celery -A yaqiz inspect active`, `docker compose exec redis valkey-cli llen celery` ([1. Server commands](01-server-commands.md), section 6) |
+| Why did an upload or API import fail? | The error shown to the user or returned by the API; `docker compose logs --since 1h api worker \| grep -i -e error -e traceback` |
+| Was a notification email sent? | `docker compose logs --since 1h worker api`; with `YQ_EMAIL_BACKEND` set to the console backend, emails are only printed there. Test with `manage.py system_status --test-email you@company.com` |
+| Is an account locked right now? | Not stored: the counters are in the cache. `manage.py unlock_account <username>` lifts the locks |
+| Who is signed in? | Sessions are not meant to be read; use the audit log's `login` and `logout` entries (11.1 with `l.action IN ('login', 'logout')`) |
+| License, backups, disk, TLS | `./deploy/status.sh`, `./deploy/license.sh`, **Settings › System Status** |
+| Report files, attachments, uploaded reports | The `media` volume (`/app/media` in the `api` and `worker` containers); the database holds only their names |
