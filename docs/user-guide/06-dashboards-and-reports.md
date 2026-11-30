@@ -19,7 +19,10 @@ In this chapter:
 
 **Overview › Home** shows how findings flow from your tools to remediation;
 [chapter 1](01-first-steps.md#home-the-command-center) introduces the page. Choose the time window at the top right:
-**7d**, **30d**, **90d** or **1y**. Most numbers and bars link to the matching filtered list.
+**7d**, **30d**, **90d** or **1y**. Every number and bar opens the findings or assets it counted, over the same window:
+**Processed**, **Unique after dedupe**, **Resolved**, **Top sources**, **Needs attention** (known exploited findings
+included), **In progress** (ticketed findings included), **Vulnerable assets** and **Assets scanned** as much as the
+severity counts.
 
 * **Posture Score**: a score out of 1000. The bands are **Strong** (800 and above), **Needs attention** (600 to 799)
   and **At risk** (below 600). The score adds five parts: **Open severity burden** (up to 300 points), **SLA posture**
@@ -64,8 +67,10 @@ To build your own dashboard:
 6. Click **Save widget**. Drag widgets by their title and resize them from the corner, then click **Save**.
 
 The widget menu (⋮) offers **Refresh** and **Download CSV**, and in edit mode **Configure** and **Remove**. Click a
-bar or slice of a finding chart, or a count tile, to open the matching list. The dashboard menu also has
-**Duplicate**, **Set as my default** (marked ★ in the list) and **Delete**. A dashboard holds at most 100 widgets.
+count tile to open the findings list with the widget's own filters, or a bar or slice of a finding chart to open the
+findings of that bar or slice (by severity, status, risk, category, tool, assignee, tags, environment or date). The
+dashboard menu also has **Duplicate**, **Set as my default** (marked ★ in the list) and **Delete**. A dashboard holds at
+most 100 widgets.
 
 ![The Default Dashboard with count tiles and charts](images/06-dashboard.png)
 
@@ -95,8 +100,14 @@ bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 da
 **Tool category** filters.
 
 On every chart, the menu (⋮) offers **View as table** and **Download CSV**, and some charts let you switch the chart
-type. Tables have a **CSV** button. Most bars and numbers open the matching findings when you click them, with the
-same filters. **Export as PDF** opens your browser's print dialog with a print layout; choose to save as PDF there.
+type. Tables have a **CSV** button. **Export as PDF** opens your browser's print dialog with a print layout; choose to
+save as PDF there.
+
+**Every number opens what it counted.** Click a card, a chart element (a bar, a point, a slice) or a table cell, and the
+findings list opens with the page's filters (organization, asset, owner, group, tool, tool category, tags, category,
+end of life, age and timeframe) plus the condition of what you clicked. With **Organization: Retail**, **Critical &
+High Open Findings** opens the open Critical and High findings of Retail only, and their number matches the card. The
+findings list shows each filter as a chip ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)).
 
 * **Executive**: *How is our posture overall?* A summary strip, active findings by severity over time, the status mix,
   past-SLA findings by organization and asset, mean time to remediate, average age by severity and risk, and open
@@ -108,13 +119,18 @@ same filters. **Export as PDF** opens your browser's print dialog with a print l
 * **Program**: *Is the program productive, and how much noise do we remove?* Findings fixed per period, noise by
   category, tests performed, assets tested, **Noise reduction & hours saved** from deduplication and false positives,
   and tests by type.
-* **Remediation**: *Are we keeping up?* The open backlog over time and the part of it past SLA, **Velocity** (opened
-  versus closed per period), mean time to remediate, risk accepted over time, past-SLA findings by organization and
-  asset, and average age by severity.
+* **Remediation**: *Are we keeping up?* The cards **Total Open Findings**, **Critical & High Open Findings**,
+  **Mitigated** (the findings closed in the timeframe), **Mitigated Within SLA** (the share of those closed before
+  their SLA due date), **Highly Exploitable Findings** (EPSS 20% or more, or known exploited) and **Open Past SLA**;
+  then the open backlog over time and the part of it past SLA, **Velocity** (opened versus closed per period), mean
+  time to remediate, risk accepted over time, past-SLA findings by organization and asset, and average age by
+  severity.
 * **Tool**: *What does each security tool contribute?* Severity by tool, false positives by tool, EPSS by tool, a
   **Tools** table, and **Severity by tool, monthly** with severity and risk counts per tool and month.
 
 ![Executive Insights with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
+
+![Remediation Insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Mitigated 115 closed in the timeframe, Mitigated Within SLA 66.96% (77 of 115), Highly Exploitable Findings 5 and Open Past SLA 37, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
 
 Two charts of the **Executive** page show where the open findings are and how old they are:
 

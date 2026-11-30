@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><strong>⬇ Download the latest release</strong></a> ·
-  <a href="#whats-new-in-1110"><strong>What's new</strong></a> ·
+  <a href="#whats-new-in-1111"><strong>What's new</strong></a> ·
   <a href="#what-yaqiz-does"><strong>What it does</strong></a> ·
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#install-step-by-step"><strong>Install</strong></a> ·
@@ -29,71 +29,75 @@
 
 ---
 
-## What's new in 1.1.10
+## What's new in 1.1.11
 
-A security release that also brings every tool Yaqiz imports into **Upstream**. An independent penetration test found
-one High and five Low or informational findings; 1.1.10 fixes all of them, with automated tests for every item the
-testers asked to retest. The full list is in the
-[1.1.10 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10).
+Every number in Yaqiz now opens exactly the findings it counted, and a findings spreadsheet can send each row to its own
+asset by name, so a penetration test or audit report goes in with one upload. The full list is in the
+[1.1.11 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11).
 
-- **Outbound connections reach internal addresses only when allowed**: webhooks, Slack and Teams, issue trackers,
-  connectors, Report from URL and the advisory feeds connect to public addresses; internal servers need an entry under
-  the new **Settings → System Settings → Outbound connections** (superusers only). Cloud metadata services and Yaqiz's
-  own containers are always refused, and errors never repeat what a server answered.
-- **API tokens are shown once**: Yaqiz keeps only a fingerprint. **Profile → API token** creates, replaces or revokes a
-  token, which can expire after 30, 90, 180 or 365 days. Existing tokens keep working.
-- **Sign-in protection** is shown under **Settings → System Settings → Users**, with a new option **Require two-step
-  verification for administrators**. Only a superuser can switch the two-step verification options off.
-- **The same rights everywhere**: copying findings, triage rules and risk-acceptance approvals need the same
-  permissions as triage and risk acceptance themselves.
-- **Who sees whom**: user pickers and @mentions list the people who share an organization with you.
-- **Secrets stay out of the page**, and **security headers** are sent once, with HSTS on every HTTPS response.
-- **Every tool in Upstream**: Yaqiz now reads **143 report formats** (98 in 1.1.9) and offers **54 connectors** (26):
-  - **Report files are collected automatically** from a web server, a shared folder on the server, an S3-compatible
-    bucket, GitLab CI, GitHub Actions, Azure DevOps or Jenkins, so command-line scanners (Trivy, Gitleaks, Bandit,
-    Checkov, Nmap, …) feed Yaqiz without uploads.
-  - **Tool catalog** on **Connect → Upstream**: one card per tool, in groups, with **Connect to the API** where Yaqiz
-    has a connector and **Collect report files** with the format already chosen.
-  - **New API connectors**: Prisma Cloud Compute, Aqua, Anchore Enterprise, Sysdig Secure, AWS Security Hub, Amazon
-    Inspector, Microsoft Defender for Cloud, Google Cloud Security Command Center, Trivy Operator, Black Duck, Mend,
-    JFrog Xray, Sonatype Nexus IQ, Veracode, Checkmarx SAST, Kiuwan, HCL AppScan, StackHawk, MobSF, Greenbone /
-    OpenVAS, Wazuh and Qualys SSL Labs.
-  - **New report formats**: GitLab security reports, code linters (PMD, RuboCop, PHPStan, Psalm, ShellCheck,
-    Staticcheck, Coverity, Slither, …), secret scanners (Nosey Parker, Kingfisher, secretlint, 2ms, …), dependency
-    scanners (Nancy, AuditJS, `dotnet list package --vulnerable`, uv audit, xeol, FOSSA, …) and Trivy Operator.
-- **Fixes**:
-  - the right version everywhere (git-checkout installations showed 1.0.0);
-  - running `install.sh` again on a server installed from the release package works without `--no-build`;
-  - **Report from URL** no longer closes findings when the downloaded file is a wrong or empty file;
-  - **Assign owner…** is offered to everyone who manages members of an organization or an asset;
-  - the Posture Score labels no longer overlap at narrow widths;
-  - a project renamed in a tool is renamed in Yaqiz at the next discovery.
+- **Every number opens what it counted**:
+  - **Insights**: a card, a chart element or a table cell opens the findings list with the page's filters
+    (organization, asset, owner, group, tool, tool category, tags, category, end of life, age, timeframe) and its own
+    condition. Before, with an organization chosen, **Total Open Findings** and **Critical & High Open Findings**
+    opened the open findings of every organization.
+  - **Insights → Remediation** shows **Mitigated**, the findings closed in the timeframe, next to **Mitigated Within
+    SLA**. With a **Tags** filter, the counts are right again.
+  - **Home**, **dashboards**, **SLA notifications**, and the asset, location, component, vulnerability, root-cause and
+    advisory pages open the findings they count. Their links match exact names and ids: CVE-2021-1234 no longer opens
+    CVE-2021-12345.
+  - The findings list shows a filter chip for every filter a link sets. New filters: **Tags on finding or asset**,
+    **Tool category**, **Needs attention**, **In progress**, **Highly exploitable**, **Mitigated within SLA**,
+    **Location status**, and exact component and vulnerability id matches.
+- **One upload for a penetration test or audit report**: on **Connect → Import → Add Findings**, choose **Many
+  assets** and **Generic Findings Import**. An **Asset** column in the spreadsheet (CSV, Excel or Word) sends each row
+  to the asset of exactly that name, in any letter case, whatever the name looks like ("Payments API", "HR System").
+  **Check matches** shows the result before anything is imported. The templates include the column, and a **Host**
+  column is now read even next to a **Url** column. See the
+  [user guide](docs/user-guide/03-bringing-in-findings.md#name-each-findings-asset-in-an-asset-column).
 
-### New in 1.1.9
+<p align="center">
+  <img src="docs/user-guide/images/03-many-assets-asset-column.png" alt="Preview of a Many assets import of a penetration test spreadsheet: 5 findings will go to 4 assets, all matched by Asset column, and the asset name Partner Portal listed under No matching asset" width="85%">
+</p>
 
-Coming from 1.1.8 or earlier, you also get the changes of 1.1.9
-([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9)):
+### New in 1.1.10
 
-- **One upload for many assets**: on **Connect → Import → Add Findings**, choose **Many assets**, upload the report as
-  the scanner exported it (Qualys, Nessus or OpenVAS, or a findings spreadsheet with a Host column) and click **Check
-  matches**. Yaqiz matches each host to its asset by IP address or host name and shows a preview before importing.
-  See the [user guide](docs/user-guide/03-bringing-in-findings.md#one-upload-for-many-assets).
-- **Posture score**: Home shows **No score yet** until the first scan is imported.
-- **CISO Assistant connector**, and **commands for operating and troubleshooting** (`docs/cli-reference.md` in the
-  package, `sudo ./deploy/help.sh` on the server, `reset_mfa <username>`).
+Coming from 1.1.9 or earlier, you also get the changes of 1.1.10
+([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10)), a security release that fixes the
+findings of an independent penetration test and brings every tool Yaqiz imports into **Upstream**:
 
-This builds on **1.1.8** (advisories, backups that are verified, encrypted and copied off the server, **Assign owner…**,
-finding categories and EOS/EOL, connectors for Qualys, Rapid7, Tenable Security Center, Burp Suite DAST, Acunetix,
-Invicti, ZAP, Nuclei, Microsoft Defender for Endpoint, CrowdStrike, Checkmarx One, Fortify, Wiz, Harbor and GitLab,
-sign-out after inactivity, PostgreSQL 19 and Valkey 9.2), **1.1.7** (signing out clears the screen in every tab, change
-plans delete assets, Qualys CSV), **1.1.6** (51 more scanner formats, working connectors, issue-tracker mappings that do
-what they say), **1.1.5** (security fixes from an independent assessment, Settings → System Status, email, backups and
-external PostgreSQL set up by the installer, encrypted stored credentials, Excel and Word findings import) and **1.1.4**
-and **1.1.3** (hardening; no demo data or demo accounts in release packages).
+- **Outbound connections reach internal addresses only when allowed**: internal servers need an entry under
+  **Settings → System Settings → Outbound connections** (superusers only); cloud metadata services and Yaqiz's own
+  containers are always refused.
+- **API tokens are shown once** and can expire; **Profile → API token** creates, replaces or revokes one. Existing
+  tokens keep working.
+- **Require two-step verification for administrators**, under **Settings → System Settings → Users**, and the same
+  rights everywhere for copying findings, triage rules and risk-acceptance approvals.
+- **143 report formats** and **54 connectors**: report files are collected automatically from a web server, a shared
+  folder, an S3-compatible bucket, GitLab CI, GitHub Actions, Azure DevOps or Jenkins, and the **tool catalog** on
+  **Connect → Upstream** shows how each tool reaches Yaqiz.
+
+This builds on **1.1.9** (one upload for many assets, matched by host; **No score yet** until the first scan; the CISO
+Assistant connector; commands for operating and troubleshooting), **1.1.8** (advisories, backups that are verified,
+encrypted and copied off the server, **Assign owner…**, finding categories and EOS/EOL, connectors for Qualys, Rapid7,
+Tenable Security Center, Burp Suite DAST, Acunetix, Invicti, ZAP, Nuclei, Microsoft Defender for Endpoint, CrowdStrike,
+Checkmarx One, Fortify, Wiz, Harbor and GitLab, sign-out after inactivity, PostgreSQL 19 and Valkey 9.2), **1.1.7**
+(signing out clears the screen in every tab, change plans delete assets, Qualys CSV), **1.1.6** (51 more scanner
+formats, working connectors, issue-tracker mappings that do what they say), **1.1.5** (security fixes from an
+independent assessment, Settings → System Status, email, backups and external PostgreSQL set up by the installer,
+encrypted stored credentials, Excel and Word findings import) and **1.1.4** and **1.1.3** (hardening; no demo data or
+demo accounts in release packages).
 
 > [!IMPORTANT]
 > **Upgrading from an earlier version?**
 >
+> - **1.1.11** needs no configuration change and no database change. Three things count differently:
+>   - The findings filter **Tool** (`test_type`) now means the tool of the finding's test, as Insights, dashboards and
+>     Home count. **Found by** (`found_by`) still means any tool that reported the finding. Saved filters and
+>     dashboard widgets that use `test_type` can show fewer findings than before: those that only another tool
+>     reported.
+>   - An asset's **Mitigated** tile counts the findings closed as fixed only, no longer false positives or
+>     out-of-scope findings.
+>   - A connector record's finding number is the number in its last report.
 > - **1.1.10**:
 >   - **Internal destinations need an entry**: the upgrade allows the internal servers your integrations already use
 >     (*Allowed the internal destinations of existing integrations* in the audit log). Review the list under
@@ -147,7 +151,8 @@ and **1.1.3** (hardening; no demo data or demo accounts in release packages).
 >   backups dump that server (see the 1.1.5 release notes).
 > - Upgrading from **1.1.3 or earlier**: a scan import larger than 8 MB returns a background job that finishes
 >   shortly after, rather than a synchronous response.
-> - **The full list** is in the [1.1.10](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10),
+> - **The full list** is in the [1.1.11](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11),
+>   [1.1.10](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10),
 >   [1.1.9](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9) and
 >   [1.1.8](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.8) release notes. Coming from an older version,
 >   also read the [1.1.7](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.7),
@@ -173,13 +178,13 @@ data from Yaqiz. The server does not need internet access at all: one download c
 
 | | |
 |---|---|
-| 🔌 **Collect** | 143 report formats (Tenable Nessus, Qualys, Rapid7, OpenVAS, Trivy, Grype, Snyk, Semgrep, SonarQube, Checkmarx, Fortify, Veracode, ZAP, Burp, Nuclei, Checkov, Prowler, AWS Security Hub, GitLab security reports, CycloneDX, SARIF, CISO Assistant, …), Excel / Word / CSV findings and a no-code parser for any CSV / JSON / XML; one upload for a report that covers many servers, each server's findings going to its own asset; report files collected automatically from a web server, a shared folder, S3, GitLab CI, GitHub Actions, Azure DevOps or Jenkins; 47 API connectors, from Qualys, Rapid7, Tenable, Greenbone and Wazuh to Burp Suite DAST, Veracode, Checkmarx, Black Duck, Snyk, Wiz, Prisma Cloud, AWS Security Hub, Microsoft Defender and Google Cloud SCC; a tool catalog that shows how each tool reaches Yaqiz; and a REST API for CI/CD pipelines |
+| 🔌 **Collect** | 143 report formats (Tenable Nessus, Qualys, Rapid7, OpenVAS, Trivy, Grype, Snyk, Semgrep, SonarQube, Checkmarx, Fortify, Veracode, ZAP, Burp, Nuclei, Checkov, Prowler, AWS Security Hub, GitLab security reports, CycloneDX, SARIF, CISO Assistant, …), Excel / Word / CSV findings and a no-code parser for any CSV / JSON / XML; one upload for a report that covers many servers or a penetration test report that names each finding's asset, each finding going to its own asset; report files collected automatically from a web server, a shared folder, S3, GitLab CI, GitHub Actions, Azure DevOps or Jenkins; 47 API connectors, from Qualys, Rapid7, Tenable, Greenbone and Wazuh to Burp Suite DAST, Veracode, Checkmarx, Black Duck, Snyk, Wiz, Prisma Cloud, AWS Security Hub, Microsoft Defender and Google Cloud SCC; a tool catalog that shows how each tool reaches Yaqiz; and a REST API for CI/CD pipelines |
 | 🧹 **Deduplicate** | The same issue reported twice, by one tool or several, becomes one finding; re-imports close what was fixed and reopen what came back |
 | 🎯 **Prioritize** | A 0–100 risk score and risk bands from severity, **EPSS** exploit probability, the **CISA Known Exploited Vulnerabilities** list, internet exposure and business criticality — so the urgent work rises to the top |
 | 🚨 **Watch** | The **Advisories** page: new CVEs and zero-days from CISA KEV, NVD, the GitHub Advisory Database and RSS feeds, with the open findings and assets each one affects, a watchlist of your products and vendors, and alerts in the app, by e-mail, Slack, Teams or webhook |
 | ⏱ **Track** | SLAs by severity or risk, due dates, breach alerts, risk acceptances with expiry and approval, full history of every change; a category for every finding (Windows OS, Unix / Linux OS, application, web, database, network …) and a flag for end-of-life software (EOS/EOL) |
 | ⚙️ **Automate** | A visual rule engine: when a finding or import matches your conditions, change it, notify Slack / Teams / e-mail, or open a ticket in Jira, GitHub, GitLab, Azure DevOps or ManageEngine ServiceDesk Plus |
-| 📊 **Report** | Command Center with a posture score, drag-and-drop dashboards, executive and program insights filtered by owner, group, category, end of life and age, a CVE explorer and scheduled reports (HTML, Excel, CSV, JSON) |
+| 📊 **Report** | Command Center with a posture score, drag-and-drop dashboards, executive and program insights filtered by owner, group, category, end of life and age, where every number opens exactly the findings it counted, a CVE explorer and scheduled reports (HTML, Excel, CSV, JSON) |
 | 🗂 **Organize** | Organizations and assets with owners, criticality and exposure; give a person or group a role on many assets at once; import and reorganize your asset inventory from Excel or CSV with review and undo |
 | 🔐 **Control access** | Roles per organization and asset for users and groups, two-step verification, LDAP / Active Directory and single sign-on (Entra ID, Okta, Keycloak, ADFS, Google), audit log |
 
@@ -305,7 +310,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.10
+VERSION=1.1.11
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -387,7 +392,8 @@ minutes.
 6. Bring in findings: connect your tools under **Connect → Upstream** (the tool catalog lists all 143 tools: 47 API
    connectors, from Qualys, Rapid7 and Tenable to Microsoft Defender, Wiz and AWS Security Hub, and report-file
    collection from a web server, a shared folder, S3 or your CI pipelines), upload scanner reports under **Connect → Import → Add Findings** (for
-   a report that covers many servers, choose **Many assets**: each server's findings go to its own asset), or send
+   a report that covers many servers, or a findings spreadsheet with an **Asset** column, choose **Many assets**: each
+   finding goes to its own asset), or send
    results from CI/CD with an API token.
 7. **Settings → Risk & Matching → Advisory Feeds**: add the products and vendors you run to the watchlist, then
    subscribe to the advisory alerts under **Settings → Notifications → Personal** (for Slack, Teams and webhooks:
@@ -412,7 +418,7 @@ installation folder** and upgrade. Your settings, certificates, data and backups
 backup first. Read the release notes on the release page first: they list the changes you may notice.
 
 ```bash
-VERSION=1.1.10
+VERSION=1.1.11
 ```
 
 ```bash
@@ -426,7 +432,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see the upgrade notes under
-[What's new](#whats-new-in-1110)).
+[What's new](#whats-new-in-1111)).
 
 **A renewed license or more users and assets.** Your vendor sends you a new license file. Install it under
 **Settings → License**, or on the server — it takes effect immediately, without a restart:

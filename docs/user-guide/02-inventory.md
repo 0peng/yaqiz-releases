@@ -89,11 +89,12 @@ To create an asset you need `asset.add` in its organization, through a role on t
 
 The asset page has the tabs **Overview**, **Findings**, **Engagements**, **Tests**, **Locations**, **Components**,
 **Members** and **Risk Acceptances**. The **Overview** shows tiles (**Open**, **Past SLA**, **Known exploited**,
-**Mitigated**, **Engagements**, **Tests**), the grade under **Posture**, the **Priority drivers** (how each business
-field changes the priority of the asset's findings), **Child assets** and all **Details**. At the top, **Import scan**
-imports a report straight into this asset and **Edit** opens the form. The **…** menu offers **New engagement**,
-**New risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete asset**. Deleting an asset deletes its
-engagements, tests and findings; its child assets are kept and become top-level.
+**Mitigated**, **Engagements**, **Tests**; each tile opens the findings or items it counts, and **Mitigated** counts the
+findings closed as fixed, not false positives or out-of-scope findings), the grade under **Posture**, the **Priority
+drivers** (how each business field changes the priority of the asset's findings), **Child assets** and all **Details**.
+At the top, **Import scan** imports a report straight into this asset and **Edit** opens the form. The **…** menu offers
+**New engagement**, **New risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete asset**. Deleting an
+asset deletes its engagements, tests and findings; its child assets are kept and become top-level.
 
 To change many assets at once, tick them in the list, click **Bulk edit…**, set **Business criticality**, **Internet
 accessible**, **External audience** or **Add tags**, and click **Apply** (up to 1,000 assets; assets you may not edit

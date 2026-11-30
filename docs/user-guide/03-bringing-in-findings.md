@@ -1,15 +1,17 @@
 # 3. Bringing in findings
 
-Yaqiz collects findings from scanner reports you upload, from spreadsheets and Word reports, from tools it pulls
-from on a schedule, and from your CI/CD pipelines. A report that covers many servers goes in with one upload, and each
-server's findings land on its own asset. Every import is deduplicated against what is already there and prioritized
-as it arrives, and a re-import of the same scan closes what was fixed and adds what is new.
+Yaqiz collects findings from scanner reports you upload, from spreadsheets and Word reports, from tools it pulls from on
+a schedule, and from your CI/CD pipelines. A report that covers many servers goes in with one upload, and each server's
+findings land on its own asset; a penetration test or audit spreadsheet can name each finding's asset in an **Asset**
+column. Every import is deduplicated against what is already there and prioritized as it arrives, and a re-import of the
+same scan closes what was fixed and adds what is new.
 
 In this chapter:
 
 * [Before you start](#before-you-start)
 * [Import a scan report](#import-a-scan-report)
 * [One upload for many assets](#one-upload-for-many-assets)
+* [Name each finding's asset in an Asset column](#name-each-findings-asset-in-an-asset-column)
 * [Supported scanners](#supported-scanners)
 * [Generic Findings Import (CSV, Excel, Word, JSON)](#generic-findings-import-csv-excel-word-json)
 * [Universal Parser](#universal-parser)
@@ -78,7 +80,7 @@ asset owner sees exactly their findings. Nothing is split by hand.
 
 1. Go to **Connect › Import › Add Findings** and choose the **Scan type** and the file, as for any import.
 2. Under **2. Destination**, choose **Many assets** ("Each host's findings go to its own asset, matched by IP address
-   or host name").
+   or host name, or by the Asset column of a findings spreadsheet").
 3. Enter the **Engagement** that the findings go to on each asset. It is created on each asset that does not have it
    yet. Optionally enter a **Test title**.
 4. Optionally add organizations under **Only these organizations**: only their assets are matched. Leave it empty to
@@ -96,7 +98,10 @@ Changing the file or an option clears the preview, so what you import is always 
 
 **Which reports.** Any scan type works whose findings name the host they were found on: an IP address, a host name or
 a URL. Typical are Qualys (XML or CSV), Tenable Nessus and OpenVAS exports, and a
-[Generic Findings Import](#generic-findings-import-csv-excel-word-json) spreadsheet with a **Host** column. Yaqiz reads
+[Generic Findings Import](#generic-findings-import-csv-excel-word-json) spreadsheet with a **Host** column (read
+even when the spreadsheet also has a **Url** column). A spreadsheet can instead name each finding's asset in an
+**Asset** column, whatever the asset is called; see
+[Name each finding's asset in an Asset column](#name-each-findings-asset-in-an-asset-column). Yaqiz reads
 the report host by host. One issue seen on several servers becomes one finding per server, with only that server's
 details and locations; the same issue on several ports of one server stays one finding. A spreadsheet row that names
 several hosts becomes one finding on each. Findings without a host are listed as **(no host in the report)** and are
@@ -114,6 +119,7 @@ not matter. The **Matched by** column of the preview shows which evidence decide
 | **Host name** | whose name is the host's full host name, for example `storefront.retail.example` |
 | **IP address in description** | whose **Description** contains the host's IP address (asset inventories imported from a CMDB keep it there) |
 | **Short host name** | whose name has the same first part as the host name, up to the first dot: the asset **Storefront** for the host `storefront.retail.example` |
+| **Asset column** | whose name is exactly the name in the row's **Asset** column (Generic Findings Import spreadsheets) |
 | **New asset** | that the import creates, because the host matched no asset and you chose **Create an asset for each one** |
 
 Evidence that fits several assets, for example two assets with the same short name, decides nothing, and Yaqiz tries
@@ -213,6 +219,45 @@ New in Yaqiz 1.1.9:
   name instead of the IP and DNS columns, a **Parent** column with the server's host name, and an **Application**
   column, which is shown with each host in the finding's description.
 
+## Name each finding's asset in an Asset column
+
+Penetration test and audit reports often cover systems that are not hosts: an application, a directory service, a
+group of user accounts. Their findings have no IP address or host name that Yaqiz could match, or a URL that belongs
+to another system. Name the asset in an **Asset** column instead, and the whole report goes in with one upload.
+
+1. Download the **Excel**, **Word** or **CSV** template of **Generic Findings Import** (see
+   [Generic Findings Import](#generic-findings-import-csv-excel-word-json)); it has the **Asset** column.
+2. Fill in one finding per row, and in **Asset** the name of its asset exactly as in Yaqiz (**Inventory › Assets**).
+   Letter case does not matter, and the name may look like anything: "Payments API", "HR System", "Branch Wi-Fi".
+   Rows of one asset may follow each other or be spread over the sheet.
+3. Upload the file with **Many assets** as described in [One upload for many assets](#one-upload-for-many-assets),
+   and click **Check matches**. The rows matched by their asset name show **Asset column** under **Matched by**.
+
+![Preview of a Many assets import of a penetration test spreadsheet into the engagement Q4 application pentest: 5 findings will go to 4 assets, Corporate VPN, HR System, Payments API and Storefront, all matched by Asset column with a new engagement, and Asset: Partner Portal under No matching asset](images/03-many-assets-asset-column.png)
+
+How the Asset column decides:
+
+* **It wins over the URL.** A row with an Asset name goes to that asset, even when its **Url** names a host of another
+  asset. The URL stays on the finding as its location.
+* **A name that no asset has** falls back to the row's hosts, so a column that holds something else (a CMDB number,
+  an IP address) changes nothing. A row with neither a known asset nor a host is listed under **No matching asset**
+  as **Asset: *name***; with **Create an asset for each one in organization**, the import creates an asset of that
+  name in the organization you choose.
+* **A name that several assets share**, for example in two organizations or written in different letter case, is
+  listed under **More than one possible asset**. Choose only one organization under **Only these organizations** to
+  make it unique.
+* **Only the assets you may import into** are matched. A name of an asset you cannot see is treated as a name that no
+  asset has, and the preview never names it.
+* **An upload to a single asset** (**Import** or **Reimport**) ignores the column: every finding goes to the asset you
+  chose.
+
+In a JSON report, give each finding an `"asset"` field the same way:
+
+```json
+{"findings": [{"title": "Default administrator password", "severity": "High", "asset": "HR System",
+  "unique_id_from_tool": "PT-04"}]}
+```
+
 ## Generic Findings Import (CSV, Excel, Word, JSON)
 
 Use **Generic Findings Import** for findings that do not come from a supported scanner, such as penetration test
@@ -223,13 +268,15 @@ reports, audit results or your own lists.
    (headers and instructions only, so an untouched template imports nothing).
 3. Fill in one finding per row (or per table in Word), then import the file as described above.
 
-**Columns.** **Title** and **Severity** (Critical, High, Medium, Low or Info) are required; other cells may stay
-empty, and rows without a title are skipped. Optional columns: **Description**, **Mitigation**, **Impact**,
-**References**, **CVE** (comma separated), **CweId**, **CVSSV3** (vector), **Url** (URLs or hosts, comma separated;
-each becomes a location), **ComponentName**, **ComponentVersion**, **FilePath**, **Line**, **Date** (YYYY-MM-DD),
-**UniqueIdFromTool**, **Tags**, and also **Active**, **Verified**, **FalsePositive**, **Mitigated** (true, yes, y, 1
-or x), **VulnerabilityIds**, **VulnIdFromTool** and **Service**. Names are not case sensitive and spaces and
-punctuation are ignored ("Component Name" works). When a standard column is missing, these wordings are accepted:
+**Columns.** **Title** and **Severity** (Critical, High, Medium, Low or Info) are required; other cells may stay empty,
+and rows without a title are skipped. Optional columns: **Description**, **Mitigation**, **Impact**, **References**,
+**CVE** (comma separated), **CweId**, **CVSSV3** (vector), **Url** (URLs or hosts, comma separated; each becomes a
+location), **Asset** (with **Many assets**, the name of the asset the finding goes to; see [Name each finding's asset in
+an Asset column](#name-each-findings-asset-in-an-asset-column)), **ComponentName**, **ComponentVersion**, **FilePath**,
+**Line**, **Date** (YYYY-MM-DD), **UniqueIdFromTool**, **Tags**, and also **Active**, **Verified**, **FalsePositive**,
+**Mitigated** (true, yes, y, 1 or x), **VulnerabilityIds**, **VulnIdFromTool** and **Service**. Names are not case
+sensitive and spaces and punctuation are ignored ("Component Name" works). When a standard column is missing, these
+wordings are accepted:
 
 | Standard column | Also accepted |
 |---|---|
@@ -239,6 +286,9 @@ punctuation are ignored ("Component Name" works). When a standard column is miss
 | Description | Details, Observation, Summary |
 | Url | Affected host(s), Affected URL(s), Affected systems, Location, Endpoint, Host |
 | CVE, CweId, References, CVSSV3 | CVEs; CWE; Reference; CVSS or CVSS Vector |
+
+A **Host** column next to a **Url** column is read as well: its hosts come first among the finding's locations, so
+that **Many assets** sends the row to the asset of its host, and the URLs follow.
 
 **Excel.** Yaqiz uses the first sheet with a Title and a Severity column; the header row may follow a few title or
 note rows. The Excel template has a **Findings** sheet (with a Severity drop-down) and an **Instructions** sheet.
