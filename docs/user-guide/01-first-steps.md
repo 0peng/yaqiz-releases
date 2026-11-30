@@ -123,8 +123,14 @@ Open **Profile** from the menu under your initials. Besides the password and two
 * **Personal information**: **First name**, **Last name**, **Email** (used for email notifications), **Title**,
   **Phone number** and **Time zone**. Click **Save** after a change.
 * **API token**: a personal token for scripts and CI/CD pipelines, with an example `curl` command for importing a scan.
-  Click **Reveal** to show it, **Copy** to copy it, **Rotate** to replace it. Treat it like a password: it has all of
-  your permissions. The menu entry **API token** jumps straight to this card.
+  Click **Create token** and choose when it expires (after 30, 90, 180 or 365 days, or never). The token is shown
+  **once**, when it is created: copy it into your script's or CI system's secrets. Yaqiz keeps only a fingerprint, so
+  afterwards the card shows only the token's first characters and when it was created, last used and expires. If a
+  token is lost, click **Replace token** (the old one stops working at once); **Revoke** deletes it. Treat a token like
+  a password: it has all of your permissions. A token cannot create a new token or change two-step verification:
+  those need a sign-in in the web interface. The menu entry **API token** jumps straight to this card.
+
+  ![The API token card on the profile page: the token's first characters, when it was created, last used and expires, with Replace token and Revoke](images/01-api-token.png)
 * **Account**: your username, how you sign in, your **Global role**, your **Groups**, and your last login.
 * **Your permissions**: the permissions you hold everywhere. If it says you have none, your access comes from
   memberships on organizations and assets (chapter 2).

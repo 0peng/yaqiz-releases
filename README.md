@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><strong>⬇ Download the latest release</strong></a> ·
-  <a href="#whats-new-in-119"><strong>What's new</strong></a> ·
+  <a href="#whats-new-in-1110"><strong>What's new</strong></a> ·
   <a href="#what-yaqiz-does"><strong>What it does</strong></a> ·
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#install-step-by-step"><strong>Install</strong></a> ·
@@ -29,65 +29,86 @@
 
 ---
 
-## What's new in 1.1.9
+## What's new in 1.1.10
 
-A vulnerability report that covers many servers goes in with one upload, the posture score waits for real scan data,
-CISO Assistant joins the connectors The full list is in the
-[1.1.9 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9).
+A security release that also brings every tool Yaqiz imports into **Upstream**. An independent penetration test found
+one High and five Low or informational findings; 1.1.10 fixes all of them, with automated tests for every item the
+testers asked to retest. The full list is in the
+[1.1.10 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10).
+
+- **Outbound connections reach internal addresses only when allowed**: webhooks, Slack and Teams, issue trackers,
+  connectors, Report from URL and the advisory feeds connect to public addresses; internal servers need an entry under
+  the new **Settings → System Settings → Outbound connections** (superusers only). Cloud metadata services and Yaqiz's
+  own containers are always refused, and errors never repeat what a server answered.
+- **API tokens are shown once**: Yaqiz keeps only a fingerprint. **Profile → API token** creates, replaces or revokes a
+  token, which can expire after 30, 90, 180 or 365 days. Existing tokens keep working.
+- **Sign-in protection** is shown under **Settings → System Settings → Users**, with a new option **Require two-step
+  verification for administrators**. Only a superuser can switch the two-step verification options off.
+- **The same rights everywhere**: copying findings, triage rules and risk-acceptance approvals need the same
+  permissions as triage and risk acceptance themselves.
+- **Who sees whom**: user pickers and @mentions list the people who share an organization with you.
+- **Secrets stay out of the page**, and **security headers** are sent once, with HSTS on every HTTPS response.
+- **Every tool in Upstream**: Yaqiz now reads **143 report formats** (98 in 1.1.9) and offers **54 connectors** (26):
+  - **Report files are collected automatically** from a web server, a shared folder on the server, an S3-compatible
+    bucket, GitLab CI, GitHub Actions, Azure DevOps or Jenkins, so command-line scanners (Trivy, Gitleaks, Bandit,
+    Checkov, Nmap, …) feed Yaqiz without uploads.
+  - **Tool catalog** on **Connect → Upstream**: one card per tool, in groups, with **Connect to the API** where Yaqiz
+    has a connector and **Collect report files** with the format already chosen.
+  - **New API connectors**: Prisma Cloud Compute, Aqua, Anchore Enterprise, Sysdig Secure, AWS Security Hub, Amazon
+    Inspector, Microsoft Defender for Cloud, Google Cloud Security Command Center, Trivy Operator, Black Duck, Mend,
+    JFrog Xray, Sonatype Nexus IQ, Veracode, Checkmarx SAST, Kiuwan, HCL AppScan, StackHawk, MobSF, Greenbone /
+    OpenVAS, Wazuh and Qualys SSL Labs.
+  - **New report formats**: GitLab security reports, code linters (PMD, RuboCop, PHPStan, Psalm, ShellCheck,
+    Staticcheck, Coverity, Slither, …), secret scanners (Nosey Parker, Kingfisher, secretlint, 2ms, …), dependency
+    scanners (Nancy, AuditJS, `dotnet list package --vulnerable`, uv audit, xeol, FOSSA, …) and Trivy Operator.
+- **Fixes**:
+  - the right version everywhere (git-checkout installations showed 1.0.0);
+  - running `install.sh` again on a server installed from the release package works without `--no-build`;
+  - **Report from URL** no longer closes findings when the downloaded file is a wrong or empty file;
+  - **Assign owner…** is offered to everyone who manages members of an organization or an asset;
+  - the Posture Score labels no longer overlap at narrow widths;
+  - a project renamed in a tool is renamed in Yaqiz at the next discovery.
+
+### New in 1.1.9
+
+Coming from 1.1.8 or earlier, you also get the changes of 1.1.9
+([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9)):
 
 - **One upload for many assets**: on **Connect → Import → Add Findings**, choose **Many assets**, upload the report as
   the scanner exported it (Qualys, Nessus or OpenVAS, or a findings spreadsheet with a Host column) and click **Check
-  matches**. Yaqiz matches each host to its asset by IP address or host name and shows a preview: which host goes to
-  which asset, how it was matched, and which hosts match no asset. **Import to N assets** then imports each asset's
-  findings exactly like an upload to that asset (the same permissions, deduplication, SLAs and triage rules), so every
-  owner sees exactly their findings. See the
-  [user guide](docs/user-guide/03-bringing-in-findings.md#one-upload-for-many-assets).
-- **Posture score**: Home shows **No score yet** until the first scan is imported, instead of a good score for an
-  estate that nothing has scanned. Areas without data of their own earn points only as far as recent scans cover your
-  assets, so scores change after the upgrade.
-- **CISO Assistant connector** (community or enterprise edition): pulls the open findings (pentests, audits, red-team
-  exercises) and the open vulnerabilities of each CISO Assistant asset with a personal access token, optionally for
-  one domain. Items closed in CISO Assistant are closed in Yaqiz at the next sync. The same JSON can be uploaded under
-  **Connect → Import → Add Findings** (scan type **CISO Assistant**): Yaqiz now imports 98 report formats and offers
-  26 upstream connectors.
-- **Commands for operating and troubleshooting**: `docs/cli-reference.md` in the package documents every deployment
-  script and management command, how to check each part of the server, and the fix for common problems.
-  `sudo ./deploy/help.sh` prints them on the server, and every script answers `--help` without changing anything. The
-  new `reset_mfa <username>` command removes the two-step verification of the only administrator after a lost phone
-  (other accounts: **Reset MFA** on the user's page).
+  matches**. Yaqiz matches each host to its asset by IP address or host name and shows a preview before importing.
+  See the [user guide](docs/user-guide/03-bringing-in-findings.md#one-upload-for-many-assets).
+- **Posture score**: Home shows **No score yet** until the first scan is imported.
+- **CISO Assistant connector**, and **commands for operating and troubleshooting** (`docs/cli-reference.md` in the
+  package, `sudo ./deploy/help.sh` on the server, `reset_mfa <username>`).
 
-### New in 1.1.8
-
-Coming from 1.1.7 or earlier, you also get the changes of 1.1.8
-([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.8)):
-
-- **Advisories**: new CVEs and zero-days from CISA KEV, NVD, the GitHub Advisory Database and RSS feeds, polled every
-  hour, with the open findings and assets each one affects, a watchlist of your products and vendors, and alerts in
-  the app, by e-mail, Slack, Teams or webhook. Feeds and watchlist: **Settings → Risk & Matching → Advisory Feeds**.
-- **Backups** are read back after writing, and can be encrypted, written to a mounted share and copied to another
-  server.
-- **Owners, categories and age**: **Assign owner…** on **Inventory → Assets → All** gives a person or group a role on
-  many assets at once. Every finding gets a category (Windows OS, Unix / Linux OS, application, web, database,
-  network …) and an end-of-life flag (EOS/EOL), and the findings list and the Insights pages filter by owner, group,
-  category, EOS/EOL and age.
-- **Connectors** for Qualys VMDR and WAS, Rapid7 InsightVM, Tenable Security Center, Burp Suite DAST, Acunetix,
-  Invicti, ZAP, Nuclei, Microsoft Defender for Endpoint, CrowdStrike Falcon Spotlight, Checkmarx One, Fortify, Wiz,
-  Harbor, GitLab and report files on a web server (**Report from URL**); **ManageEngine ServiceDesk Plus** tickets.
-- **Sign out after inactivity** (30 minutes by default), and the bundled database and job queue on **PostgreSQL 19**
-  and **Valkey 9.2**.
-
-This builds on **1.1.7** (signing out clears the screen in every tab, change plans delete assets, Qualys CSV),
-**1.1.6** (51 more scanner formats, working connectors, issue-tracker mappings that do what they say), **1.1.5**
-(security fixes from an independent assessment, Settings → System Status, email, backups and external PostgreSQL set up
-by the installer, encrypted stored credentials, Excel and Word findings import) and **1.1.4** and **1.1.3** (hardening;
-no demo data or demo accounts in release packages).
+This builds on **1.1.8** (advisories, backups that are verified, encrypted and copied off the server, **Assign owner…**,
+finding categories and EOS/EOL, connectors for Qualys, Rapid7, Tenable Security Center, Burp Suite DAST, Acunetix,
+Invicti, ZAP, Nuclei, Microsoft Defender for Endpoint, CrowdStrike, Checkmarx One, Fortify, Wiz, Harbor and GitLab,
+sign-out after inactivity, PostgreSQL 19 and Valkey 9.2), **1.1.7** (signing out clears the screen in every tab, change
+plans delete assets, Qualys CSV), **1.1.6** (51 more scanner formats, working connectors, issue-tracker mappings that do
+what they say), **1.1.5** (security fixes from an independent assessment, Settings → System Status, email, backups and
+external PostgreSQL set up by the installer, encrypted stored credentials, Excel and Word findings import) and **1.1.4**
+and **1.1.3** (hardening; no demo data or demo accounts in release packages).
 
 > [!IMPORTANT]
 > **Upgrading from an earlier version?**
 >
-> - **1.1.9** needs no configuration change. The upgrade switches DefectDojo connectors off (see above), and posture
->   scores change. Browser tabs left open during the upgrade keep the previous version of the app until they are
->   reloaded: reload Yaqiz after upgrading (sessions are kept).
+> - **1.1.10**:
+>   - **Internal destinations need an entry**: the upgrade allows the internal servers your integrations already use
+>     (*Allowed the internal destinations of existing integrations* in the audit log). Review the list under
+>     **Settings → System Settings → Outbound connections**; internal servers you add later need an entry first.
+>   - **API tokens can no longer be displayed**. Existing tokens keep working, and scripts that send
+>     `Authorization: Token …` need no change. A script that read its token from `GET /api/v2/auth/api-token/` must
+>     store it instead; `POST /api/v2/api-token-auth/` returns a new token on every call and the previous one stops
+>     working, so pipelines that run in parallel under one account should store one token as a secret.
+>   - **Require two-step verification for administrators** is added switched off: switch it on when your
+>     administrators are ready, then check **Settings → System Status**.
+>   - **Triage rules**: if a run lists findings left unchanged, give the rule's owner the permission named there.
+>   - **Going back to 1.1.9**: API tokens do not work there (create new ones in 1.1.9).
+> - **1.1.9** needs no configuration change; posture scores change.
+> - Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload
+>   Yaqiz after upgrading (sessions are kept).
 > - Upgrading from **1.1.7 or earlier** (the changes of 1.1.8):
 >   - **The bundled database moves from PostgreSQL 16 to PostgreSQL 19**, automatically and once: Yaqiz stops, the
 >     data is copied in one transaction and the row count of every table is compared before the new version starts.
@@ -126,7 +147,8 @@ no demo data or demo accounts in release packages).
 >   backups dump that server (see the 1.1.5 release notes).
 > - Upgrading from **1.1.3 or earlier**: a scan import larger than 8 MB returns a background job that finishes
 >   shortly after, rather than a synchronous response.
-> - **The full list** is in the [1.1.9](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9) and
+> - **The full list** is in the [1.1.10](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10),
+>   [1.1.9](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9) and
 >   [1.1.8](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.8) release notes. Coming from an older version,
 >   also read the [1.1.7](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.7),
 >   [1.1.6](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.6),
@@ -151,7 +173,7 @@ data from Yaqiz. The server does not need internet access at all: one download c
 
 | | |
 |---|---|
-| 🔌 **Collect** | 98 report formats (Tenable Nessus, Qualys, Rapid7, OpenVAS, Trivy, Grype, Snyk, Semgrep, SonarQube, Checkmarx, Fortify, ZAP, Burp, Nuclei, Checkov, Prowler, AWS Security Hub, CycloneDX, SARIF, CISO Assistant, …), Excel / Word / CSV findings and a no-code parser for any CSV / JSON / XML; one upload for a report that covers many servers, each server's findings going to its own asset; 26 scheduled connectors, grouped as in the app: vulnerability management (Qualys VMDR, Rapid7 InsightVM, Tenable, ManageEngine), web application scanning (Burp Suite DAST, Acunetix, Invicti, ZAP, Nuclei, Qualys WAS), code and dependencies (GitHub, GitLab, SonarQube, Checkmarx One, Fortify, Snyk, Semgrep, Dependency-Track), cloud and containers (Wiz, Harbor), endpoint security (Microsoft Defender for Endpoint, CrowdStrike Falcon Spotlight), platforms and report feeds (CISO Assistant, report files on a web server, generic JSON feeds); and a REST API for CI/CD pipelines |
+| 🔌 **Collect** | 143 report formats (Tenable Nessus, Qualys, Rapid7, OpenVAS, Trivy, Grype, Snyk, Semgrep, SonarQube, Checkmarx, Fortify, Veracode, ZAP, Burp, Nuclei, Checkov, Prowler, AWS Security Hub, GitLab security reports, CycloneDX, SARIF, CISO Assistant, …), Excel / Word / CSV findings and a no-code parser for any CSV / JSON / XML; one upload for a report that covers many servers, each server's findings going to its own asset; report files collected automatically from a web server, a shared folder, S3, GitLab CI, GitHub Actions, Azure DevOps or Jenkins; 47 API connectors, from Qualys, Rapid7, Tenable, Greenbone and Wazuh to Burp Suite DAST, Veracode, Checkmarx, Black Duck, Snyk, Wiz, Prisma Cloud, AWS Security Hub, Microsoft Defender and Google Cloud SCC; a tool catalog that shows how each tool reaches Yaqiz; and a REST API for CI/CD pipelines |
 | 🧹 **Deduplicate** | The same issue reported twice, by one tool or several, becomes one finding; re-imports close what was fixed and reopen what came back |
 | 🎯 **Prioritize** | A 0–100 risk score and risk bands from severity, **EPSS** exploit probability, the **CISA Known Exploited Vulnerabilities** list, internet exposure and business criticality — so the urgent work rises to the top |
 | 🚨 **Watch** | The **Advisories** page: new CVEs and zero-days from CISA KEV, NVD, the GitHub Advisory Database and RSS feeds, with the open findings and assets each one affects, a watchlist of your products and vendors, and alerts in the app, by e-mail, Slack, Teams or webhook |
@@ -283,7 +305,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.9
+VERSION=1.1.10
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -362,8 +384,9 @@ minutes.
 4. **Settings → System Status**: fix anything it lists, and send a test email.
 5. Connect **LDAP / Active Directory** or **single sign-on**, and create users, groups and roles. To give a team a
    role on many assets at once, tick them on **Inventory → Assets → All** and click **Assign owner…**.
-6. Bring in findings: connect your tools under **Connect → Upstream** (26 connectors, from Qualys, Rapid7 and Tenable
-   to Microsoft Defender, Wiz and CISO Assistant), upload scanner reports under **Connect → Import → Add Findings** (for
+6. Bring in findings: connect your tools under **Connect → Upstream** (the tool catalog lists all 143 tools: 47 API
+   connectors, from Qualys, Rapid7 and Tenable to Microsoft Defender, Wiz and AWS Security Hub, and report-file
+   collection from a web server, a shared folder, S3 or your CI pipelines), upload scanner reports under **Connect → Import → Add Findings** (for
    a report that covers many servers, choose **Many assets**: each server's findings go to its own asset), or send
    results from CI/CD with an API token.
 7. **Settings → Risk & Matching → Advisory Feeds**: add the products and vendors you run to the watchlist, then
@@ -389,7 +412,7 @@ installation folder** and upgrade. Your settings, certificates, data and backups
 backup first. Read the release notes on the release page first: they list the changes you may notice.
 
 ```bash
-VERSION=1.1.9
+VERSION=1.1.10
 ```
 
 ```bash
@@ -403,7 +426,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see the upgrade notes under
-[What's new](#whats-new-in-119)).
+[What's new](#whats-new-in-1110)).
 
 **A renewed license or more users and assets.** Your vendor sends you a new license file. Install it under
 **Settings → License**, or on the server — it takes effect immediately, without a restart:
