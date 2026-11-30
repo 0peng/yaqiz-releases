@@ -12,6 +12,7 @@ In this chapter:
 * [Users, groups and roles](#users-groups-and-roles)
 * [Sign-in methods](#sign-in-methods)
 * [System Settings](#system-settings)
+* [Outbound connections](#outbound-connections)
 * [Feature Flags](#feature-flags)
 * [License](#license)
 * [System Status](#system-status)
@@ -114,10 +115,18 @@ the command lists them and asks for the exact name.
 
 **Service users and API tokens.** A service user (checkbox **Service user**) is meant for CI/CD. It cannot sign in to
 the web interface and does not need two-step verification. Give it the **API_Importer** role on the organizations it
-imports into. To give a pipeline its token, open the service user under **Settings › Users** and click **Generate API
-token**: the token is shown once, so copy it into the CI system's secrets; generating a new one replaces the old one at
-once, and both actions are written to the audit log. The pipeline sends it as `Authorization: Token <token>`. People
-find their own token in the user menu under **API token**, where they can **Reveal**, copy or **Rotate** it.
+imports into. To give a pipeline its token, open the service user under **Settings › Users** and click **Create
+token** on its **API token** card: the token is shown once, to you, so copy it into the CI system's secrets.
+**Replace token** stops the old one at once, and **Revoke** deletes it; a leaked token can be revoked even while the
+license has expired or read-only mode is on. Creating, replacing and revoking tokens is written to the audit log (with
+the token's first characters only). The pipeline sends it as `Authorization: Token <token>`. People create their own
+token in the user menu under **API token** ([chapter 1](01-first-steps.md#your-profile)); Yaqiz cannot show a token
+again after it was created.
+
+**Who sees whom.** User pickers (assignee, reviewer, owner) and @mentions list the people who share an organization
+with you: members of your organizations and of their assets, the members of your groups, and the people who see every
+organization. User administrators and people who manage the members of an organization or asset (they add people who
+are not members yet) still find everyone.
 
 ## Sign-in methods
 
@@ -132,6 +141,17 @@ installation guide. In the web interface you then see:
 * The user's page shows the **Sign-in** source: **Local password**, **Directory (LDAP)** or **Single sign-on**.
 * **Require two-step verification** (section **Users**) makes local and LDAP users enroll an authenticator app at
   their next sign-in. Single sign-on users rely on the identity provider's MFA.
+* **Require two-step verification for administrators** (section **Users**) does the same for superusers and for users
+  whose global role manages users, roles or system settings; nobody is locked out. It is on for new installations and
+  off after an upgrade from 1.1.9: switch it on when your administrators are ready. **Settings › System Status** warns
+  while administrators sign in with a password alone.
+* Only a superuser can switch either two-step verification option **off**; any settings administrator can switch them
+  on.
+* **Sign-in protection** (section **Users**) shows the limits that protect accounts from password guessing: 10 failed
+  attempts from one address lock that address out of the account for 15 minutes, 50 failed attempts from all addresses
+  lock the account, and at most 20 sign-in requests per minute come from one address. They are set on the server
+  (`YQ_LOGIN_LOCKOUT_ATTEMPTS`, `YQ_LOGIN_LOCKOUT_SECONDS`, `YQ_LOGIN_LOCKOUT_ACCOUNT_ATTEMPTS`, `YQ_LOGIN_RATE` in
+  `.env`).
 * Once everyone uses single sign-on or LDAP, turn off **Allow password sign-in**. Superusers can always sign in with a
   password as a break-glass path.
 
@@ -152,7 +172,8 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 | **Notifications** | **Email** and **Recipients for system emails**, **Slack** and its URL, **Microsoft Teams** and its URL, **Webhooks** and **Webhook timeout** |
 | **Enrichment** | **EPSS scores**, **CISA KEV catalog** and their feed URLs |
 | **Banners** | **Announcement** with style, **Login banner**, **Report disclaimer** |
-| **Users** | **Default group**, **Role in the default group**, **Minimum password length**, **Sign out after inactivity**, **Require two-step verification**, **Allow password sign-in** |
+| **Users** | **Default group**, **Role in the default group**, **Minimum password length**, **Sign out after inactivity**, **Require two-step verification**, **Require two-step verification for administrators**, **Allow password sign-in**, sign-in protection |
+| **Outbound connections** | **Allowed internal destinations** (superusers only); see [Outbound connections](#outbound-connections) |
 
 ![System Settings, Notifications section](images/07-system-settings.png)
 
@@ -170,10 +191,34 @@ Whatever the activity, a session also ends after its maximum length: 12 hours af
 is set on the server (`YQ_SESSION_AGE_SECONDS` in `.env`; installation guide, section 9). An open page notices within a
 minute that its session ended, also when you deactivate the account, and shows the sign-in page with the reason.
 
+## Outbound connections
+
+Yaqiz connects only to public addresses. Webhooks, Slack and Teams, issue trackers, upstream connectors, the
+report-file connectors and the advisory feeds reach a server on your internal network (such as 10.x.x.x,
+172.16.x.x–172.31.x.x and 192.168.x.x) only once a superuser lists it under **Settings › System Settings › Outbound
+connections**:
+
+1. In **Allowed internal destinations**, enter one entry per line: a host name (`jira.corp.example`), an IP address
+   (`10.1.2.3`) or a network (`10.20.0.0/16`, no broader than /8; IPv6 /32). Every port of a listed host is allowed.
+2. Click **Save settings**. The change is recorded in the audit log.
+
+![The Outbound connections card in System Settings with the list of allowed internal destinations](images/07-outbound-connections.png)
+
+* Loopback, link-local and cloud metadata addresses (169.254.169.254 and its IPv6 counterparts) and Yaqiz's own
+  services are always refused, even when listed.
+* Every destination is checked when it is saved and again when the connection is made, so a name that later resolves
+  to a different address is caught.
+* A refused destination says how to allow it, for example: *Requests to jira.corp.example are not allowed: it is an
+  internal address. A superuser can allow it under Settings › System Settings › Outbound connections.*
+* The server administrator can also list destinations in `.env` (`YQ_OUTBOUND_ALLOW`); the card shows them under
+  **From the server configuration**, and names an entry there that is broader than allowed (it is ignored).
+* The upgrade to 1.1.10 allowed the internal servers your integrations already used (*Allowed the internal
+  destinations of existing integrations* in the audit log). Review the list and remove what you no longer need.
+
 ## Feature Flags
 
 **Settings › Feature Flags** turns optional modules on or off for every user at once. Only superusers can change
-them. In 1.1.9 these flags have a visible effect:
+them. In 1.1.10 these flags have a visible effect:
 
 * **Locations**, **Upstream Connectors**, **Triage Engine** and **Root Cause Correlation** show or hide the menu entries
   **Inventory › Locations**, **Connect › Upstream**, **Act › Triage Engine** and **Act › Root Causes**.

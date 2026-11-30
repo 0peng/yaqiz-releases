@@ -17,7 +17,7 @@ In this chapter:
 * [Import History](#import-history)
 * [Upstream connectors](#upstream-connectors)
 * [Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector)
-* [Report from URL](#report-from-url)
+* [Collect report files](#collect-report-files)
 * [The DefectDojo connector (removed)](#the-defectdojo-connector-removed)
 * [Send results from CI/CD](#send-results-from-cicd)
 * [Add a single finding by hand](#add-a-single-finding-by-hand)
@@ -176,7 +176,7 @@ the matches. The **Automate from CI/CD** card on **Add Findings** shows the comm
 
 ## Supported scanners
 
-Yaqiz reads 98 report formats out of the box. For the full list, open the **Scan type** picker on **Add Findings**:
+Yaqiz reads 143 report formats out of the box. For the full list, open the **Scan type** picker on **Add Findings**:
 the search box shows how many scan types exist, and each entry lists its file types and alternative names ("Also:
 …"). Every scan type name is also listed under **Settings › Data Model › Test Types**.
 
@@ -184,13 +184,13 @@ the search box shows how many scan types exist, and each entry lists its file ty
 |---|---|
 | Infrastructure | Tenable Nessus, Tenable.io and Tenable.sc, Qualys VM/VMDR (XML or CSV), Rapid7 InsightVM / Nexpose, Microsoft Defender for Endpoint, CrowdStrike Falcon Spotlight, Greenbone/OpenVAS, ManageEngine Vulnerability Manager Plus / Endpoint Central, Wazuh, OpenSCAP, Lynis, Nmap, kube-bench |
 | TLS | testssl.sh, SSLyze, SSL Labs |
-| DAST and APIs | Burp Suite, OWASP ZAP, Acunetix, Invicti / Netsparker / Acunetix 360, HCL AppScan, Fortify WebInspect, Rapid7 AppSpider, Qualys WAS, Nuclei, Nikto, Wapiti, WPScan, StackHawk |
-| SAST | SARIF (any tool), Checkmarx, Checkmarx One, Fortify SCA (`.fpr`, `.fvdl`), Veracode, Semgrep, SonarQube/SonarCloud, GitHub code scanning (CodeQL), SpotBugs / Find Security Bugs, Bandit, Brakeman, gosec, ESLint, Horusec, njsscan, Bearer, Cppcheck, Kiuwan |
-| SCA | Snyk, Black Duck, JFrog Xray, Sonatype Nexus IQ, Mend, OWASP Dependency-Check, Dependency-Track, CycloneDX (BOM or VEX), npm audit, yarn audit, pip-audit, Safety, bundler-audit, cargo-audit, govulncheck, Composer audit, OSV-Scanner, Retire.js, GitHub Dependabot |
-| Container | Trivy, Grype, Anchore Engine/Enterprise, Aqua, Prisma Cloud Compute / Twistlock, Harbor, Sysdig, Clair, Docker Scout |
+| DAST and APIs | Burp Suite, OWASP ZAP, GitLab DAST and API fuzzing, Acunetix, Invicti / Netsparker / Acunetix 360, HCL AppScan, Fortify WebInspect, Rapid7 AppSpider, Qualys WAS, Nuclei, Nikto, Wapiti, WPScan, StackHawk |
+| SAST | SARIF (any tool), Checkmarx, Checkmarx One, Fortify SCA (`.fpr`, `.fvdl`), Veracode, Semgrep, SonarQube/SonarCloud, GitHub code scanning (CodeQL), GitLab SAST, Snyk Code, Coverity (JSON), SpotBugs / Find Security Bugs, Bandit, Brakeman, gosec, ESLint, Horusec, njsscan, Bearer, Cppcheck, Kiuwan, Flawfinder, PMD, RuboCop, PHPStan, Psalm, ShellCheck, Staticcheck, Microsoft DevSkim, CodeChecker, Infer, Slither, VisualCodeGrepper, Code Climate / GitLab Code Quality, Checkstyle |
+| SCA | Snyk, Black Duck, JFrog Xray, Sonatype Nexus IQ, Mend, OWASP Dependency-Check, Dependency-Track, CycloneDX (BOM or VEX), GitLab dependency scanning, npm audit, yarn audit, pip-audit, Safety, bundler-audit, cargo-audit, govulncheck, Composer audit, OSV-Scanner, Retire.js, GitHub Dependabot, Nancy, AuditJS, OSS Index DevAudit, mix_audit, `dotnet list package --vulnerable`, uv audit, bomber, Meterian, xeol (end-of-life packages), Scantist, Symfony security check, FOSSA |
+| Container | Trivy, Trivy Operator, Grype, Anchore Engine/Enterprise, Aqua, Prisma Cloud Compute / Twistlock, Harbor, Sysdig, Clair, Docker Scout, GitLab container scanning |
 | IaC | Checkov, KICS, tfsec, Terrascan, Kubescape, kubeaudit, Hadolint |
 | Cloud | AWS Security Hub (ASFF), Amazon Inspector, Microsoft Defender for Cloud, Google Cloud Security Command Center, Prowler, ScoutSuite, Wiz |
-| Secrets | Gitleaks, TruffleHog, detect-secrets, GitGuardian ggshield, Talisman (secrets are stored masked) |
+| Secrets | Gitleaks, TruffleHog, detect-secrets, GitGuardian ggshield, Talisman, GitLab secret detection, GitHub secret scanning alerts, Nosey Parker, Kingfisher, secretlint, n0s1, tartufo, Whispers, Rusty Hog, 2ms, Microsoft CredScan (secrets are stored masked) |
 | Mobile | MobSF and mobsfscan |
 | Pentests and bug bounty | CISO Assistant, HackerOne, Bugcrowd |
 | Other | Generic Findings Import |
@@ -198,6 +198,11 @@ the search box shows how many scan types exist, and each entry lists its file ty
 Fortify `.fpr` and Black Duck report `.zip` files are uploaded as they are. Most formats accept several names (for
 example "Nessus Scan" for "Tenable Scan"). For a format that is not listed, use the Generic Findings Import or a
 Universal Parser.
+
+New in Yaqiz 1.1.10: 45 formats, listed in the table above: GitLab's security reports (SAST, dependency scanning,
+container scanning, DAST, API fuzzing, secret detection), code linters and analyzers, secret scanners, dependency
+scanners and Trivy Operator reports. Every format can also be collected automatically
+([Collect report files](#collect-report-files)).
 
 New in Yaqiz 1.1.9:
 
@@ -316,18 +321,26 @@ every open finding and matched none, which usually means the wrong report was up
 
 ## Upstream connectors
 
-Upstream connectors pull findings from your tools on a schedule. A connector signs in to the tool's API (**Report from
-URL** downloads report files instead), lists its targets (scans, sites, hosts, projects …) as *records*, and pulls
+Upstream connectors pull findings from your tools on a schedule. An API connector signs in to the tool's API (the
+report-file connectors download report files instead, see [Collect report files](#collect-report-files)), lists its targets (scans, sites, hosts, projects …) as *records*, and pulls
 their open findings; findings the tool no longer reports are closed. **Connect › Upstream** is shown only when the
 **Upstream Connectors** feature flag is on (it is by default, under **Settings › Feature Flags**) and you have the
 permission "Manage upstream and downstream connectors".
 
 The page lists your **Configured connectors** first, each with its **State** (**Healthy**, **Warning** when some
 records failed, **Error**, **Never run** or **Disabled**), its mapped records, its last discovery and sync and its
-**Schedule**. Below, **Available connectors** offers 26 connector types in six groups; type in **Search connectors**
-to find one. Each card describes what the connector pulls and lists the fields of its form.
+**Schedule**. A report-file connector shows the tool whose files it collects, for example "Trivy · Web server (URL)".
 
-![Available connectors on the Upstream page: the group Endpoint security with CrowdStrike Falcon Spotlight and Microsoft Defender for Endpoint, and the group Platforms and report feeds with CISO Assistant, Generic JSON Feed and Report from URL, each card with its fields and Add configuration](images/03-upstream-catalog.png)
+Below, the **Tool catalog** lists every tool whose reports Yaqiz imports (143 tools), one card per report format, in
+groups: Vulnerability management, Endpoint security, Web application scanning, Code, Dependencies, Secrets,
+Infrastructure as code, Cloud and containers, Mobile, Pentests and bug bounty, Platforms and report feeds and Other.
+Choose a group in the list, or type in **Search tools or groups** (a tool's name, another name of its format, or a
+group). Each card shows the file types of the format and whether the tool is configured, and offers:
+
+* **Connect to the API** (cards marked **API**): add the tool's API connector (47 tools have one);
+* **Collect report files**: add a report-file connector with the tool's report format already chosen.
+
+![Tool catalog on the Upstream page: 143 tools, 47 API connectors and 7 ways to collect report files, with the group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to the API and Collect report files](images/03-upstream-catalog.png)
 
 | Group | Connector | What it pulls (one record per …) |
 |---|---|---|
@@ -336,11 +349,15 @@ to find one. Each card describes what the connector pulls and lists the fields o
 | | Rapid7 InsightVM / Nexpose | Open vulnerabilities of each site of the Security Console, as an XML Export 2.0 report (site) |
 | | Tenable Nessus | Latest results of each scan, from Nessus Professional / Manager or Tenable Vulnerability Management (scan) |
 | | Tenable Security Center | Latest completed result of each scan, as a `.nessus` file (scan) |
+| | Greenbone / OpenVAS | Results of the last finished report of each scan task, read from gvmd over the Greenbone Management Protocol (GMP, TLS) (task) |
+| | Wazuh | Vulnerability states of each agent, from the Wazuh indexer (4.8 and later) or the server API (agent) |
+| | Qualys SSL Labs | TLS assessments of your public host names (grade, protocols, cipher suites, TLS vulnerabilities, certificate issues), SSL Labs API v4 (host name) |
 | Web application scanning (DAST) | Acunetix | Open vulnerabilities of each target: Acunetix Premium, Acunetix 360 on premises or Acunetix Online (target) |
 | | Burp Suite DAST | Issues of the latest completed scan of each site, without false positives; formerly Burp Suite Enterprise Edition (site) |
 | | Invicti Enterprise | Open issues of each website (website) |
 | | Nuclei (ProjectDiscovery Cloud) | Open Nuclei results of each scan in ProjectDiscovery Cloud Platform, also of runs uploaded with `nuclei -dashboard` (scan) |
 | | Qualys Web Application Scanning | Open vulnerabilities of each web application (web application) |
+| | StackHawk | Findings of the latest HawkScan of each application environment; running or failed scans close nothing (application and environment) |
 | | ZAP | Alerts of each site known to a running ZAP, without false positives (site) |
 | Code and dependencies (SAST / SCA) | Checkmarx One | Open SAST, SCA and IaC (KICS) results of each project's latest completed scan (project) |
 | | Dependency-Track | The project's open findings, under the same scan type as the tool's report files (project) |
@@ -350,17 +367,35 @@ to find one. Each card describes what the connector pulls and lists the fields o
 | | Semgrep | The project's open findings, under the same scan type as the tool's report files (project) |
 | | Snyk | The project's open findings, under the same scan type as the tool's report files (project) |
 | | SonarQube | Open vulnerabilities of each SonarQube or SonarCloud project (project) |
+| | Veracode | Static (SAST) and software composition (SCA) findings of each application's policy scan, optionally of its sandboxes (application, plus one per sandbox) |
+| | Checkmarx SAST (CxSAST) | Results of the latest finished full scan of each project, Checkmarx's on-premises SAST (project) |
+| | Kiuwan | Security defects of each application's last analysis, Kiuwan cloud or on premises (application) |
+| | HCL AppScan | Static, dynamic and open-source issues of each application, AppScan on Cloud or AppScan 360° (application) |
+| | Black Duck | Open vulnerabilities of the bill of materials of each project version (project version) |
+| | Mend | Active security alerts (vulnerable open-source libraries) of each project or product (project, or product) |
+| | JFrog Xray | Security violations of each Xray watch, for the repositories and builds it covers (watch) |
+| | Sonatype Nexus IQ | Security issues of each application's latest policy evaluation, at the stage you choose (application) |
 | Cloud and containers | Harbor | Vulnerability reports of the newest image, or a chosen tag, of each repository (repository) |
 | | Wiz | Open vulnerability findings, open issues, or both (Wiz project, or the whole tenant) |
+| | Prisma Cloud Compute | Vulnerabilities, and optionally compliance issues, of deployed images, registry images or hosts, SaaS or self-hosted (image repository, or host) |
+| | Aqua Security | Vulnerabilities of the images Aqua scanned, Aqua Enterprise or SaaS (image, or repository for a chosen tag) |
+| | Anchore Enterprise | Vulnerabilities of the newest analyzed image, or a chosen tag, of each repository (repository) |
+| | Sysdig Secure | Vulnerability results of running workloads and hosts, registry images or pipeline scans (workload or host, or image repository) |
+| | AWS Security Hub | Active findings of Security Hub and its integrated products (Amazon Inspector, GuardDuty, Macie …) for every account the access key sees (account and Region) |
+| | Amazon Inspector | Active findings: package vulnerabilities of EC2 instances, ECR images and Lambda functions, network reachability and code vulnerabilities (account) |
+| | Microsoft Defender for Cloud | Unhealthy security recommendations of the resources of each Azure subscription, with a Microsoft Entra ID application (subscription) |
+| | Google Cloud Security Command Center | Active findings of every Security Command Center source, with a service-account key (organization, folder or project) |
+| | Trivy Operator | Vulnerability, configuration audit and exposed secret reports of a Kubernetes cluster, from the Kubernetes API (namespace) |
 | Endpoint security | CrowdStrike Falcon Spotlight | Open vulnerabilities of Falcon hosts (host, or all hosts) |
 | | Microsoft Defender for Endpoint | Open software vulnerabilities of devices, from Defender Vulnerability Management (device, or the whole tenant) |
 | Platforms and report feeds | CISO Assistant | Open findings and vulnerabilities (CISO Assistant asset); see [Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector) |
 | | Generic JSON Feed | Findings in the generic JSON format from any HTTP endpoint (one URL per record) |
-| | Report from URL | Report files from a web server, in any format that Yaqiz imports (URL); see [Report from URL](#report-from-url) |
+| | Report-file connectors | Report files in any format Yaqiz imports, from a web server, a shared folder, an S3 bucket, GitLab CI, GitHub Actions, Azure DevOps or Jenkins; see [Collect report files](#collect-report-files) |
+| Mobile | MobSF | Static analysis findings of the latest scan of each Android and iOS app (app) |
 
 **Add a connector**
 
-1. On **Connect › Upstream**, find the tool under **Available connectors** and click **Add configuration**.
+1. On **Connect › Upstream**, find the tool in the **Tool catalog** and click **Connect to the API**.
 2. Enter a unique **Name**. Synced findings land in the engagement "Connector - <name>" of each mapped asset.
 3. Fill in the connection fields; many have a hint that says where to find the value in the tool. **Tenable
    Nessus**: **Server URL** (`https://<host>:8834`, or `https://cloud.tenable.com`), **API access key** and **API
@@ -451,30 +486,47 @@ next sync finds nothing open for it.
 **Upload instead.** The same JSON can be uploaded by hand: on **Add Findings**, choose the scan type **CISO Assistant**
 and upload the answer of `/api/findings/` or `/api/vulnerabilities/`.
 
-## Report from URL
+## Collect report files
 
-**Report from URL** pulls report files instead of calling an API. Use it for tools without an API connector, for
-example self-hosted Nuclei, Trivy or OpenVAS reports that a script publishes on an internal web server. Each sync
-downloads the files again and imports them with the parser of the chosen format, which can be any of the 98 formats
-Yaqiz imports.
+Report-file connectors pull report files instead of calling an API. Use them for command-line scanners and for tools
+without an API connector: Trivy, Gitleaks, Bandit, Checkov, Nmap and every other format Yaqiz imports. Each line of the
+connector's list becomes a record (mapped to an asset like any other record), and each sync imports that record's
+newest file again with the parser of the chosen **Report format**.
 
-1. On **Connect › Upstream**, find **Report from URL** under **Platforms and report feeds** and click **Add
-   configuration**.
-2. Enter a **Name** and the **Web server URL**: the server that publishes the report files.
-3. In **Report URLs**, enter each report file: a path on the web server, for example `/nuclei/latest.jsonl`, or a full
-   `https://` address. Separate several with spaces. Each one becomes a record, named after its file name.
-4. Choose the **Report format**: the tool that wrote the files, the same choice as the scan type of a file import.
-5. Only if the web server requires a sign-in, enter the **Authorization header name**, for example `Authorization` or
-   `X-API-Key`, and the **Header value**, for example `Bearer <token>`. The header is sent to the web server only,
-   never to a full address on another server. Do not put a user name or password into a URL: it is refused.
-6. Set the schedule and the other settings, click **Add connector**, then **Discover**, map each record to an asset and
+| Connector | Where the files are | One line of the list |
+|---|---|---|
+| **Report from URL** | a web server | a path on it, for example `/nuclei/latest.jsonl`, or a full `https://` address |
+| **Shared folder** | `imports/` in the installation folder on the Yaqiz server | a file pattern, for example `trivy/*.json` or `nightly/**/openvas-*.xml` |
+| **S3-compatible bucket** | AWS S3, MinIO, Ceph Object Gateway, Wasabi | a key prefix (`trivy/`) or the exact key of an object |
+| **GitLab CI artifacts** | the latest successful pipeline of a branch or tag | `project \| branch \| job \| file` |
+| **GitHub Actions artifacts** | the newest artifact of a name that has not expired | `owner/repository \| artifact \| file \| branch` |
+| **Azure DevOps pipeline artifacts** | the latest successful run of a pipeline | `project \| pipeline ID \| artifact \| file \| branch` |
+| **Jenkins** | the archived artifacts of the last successful build | `job path \| artifact path` |
+
+1. On **Connect › Upstream**, find the tool that writes the files in the **Tool catalog** and click **Collect report
+   files**, then choose where the files are. The **Report format** is already set to that tool.
+2. Enter a **Name**, the server address and sign-in the form asks for (none for the shared folder), and the list of
+   files, one per line.
+3. Set the schedule and the other settings, click **Add connector**, then **Discover**, map each record to an asset and
    click **Sync**.
 
 Every sync after the first imports the file again into the record's test, so findings that are no longer in the file
-are closed, as a re-upload would close them. A file that the parser reads but that lists no findings closes all of the
-record's findings, so make sure each address always serves the complete, current report. A file that the parser
-cannot read, for example a sign-in page instead of the report, is not imported: the sync reports the error and closes
-nothing. Files larger than the upload limit are not imported either; the sync reports the error.
+are closed, as a re-upload would close them. **A file that lists no findings closes nothing** unless Yaqiz recognises
+it as an empty report of the chosen format (a scan that found nothing). A wrong file, an empty JSON list or a sign-in
+page instead of the report is not imported: the operations log says why and the connector shows a warning. Files
+larger than the upload limit are not imported either.
+
+Tips:
+
+* **Report from URL**: only if the web server requires a sign-in, enter the **Authorization header name** (for example
+  `Authorization` or `X-API-Key`) and the **Header value**. The header is sent to the web server only, never to a full
+  address on another server. Do not put a user name or password into a URL: it is refused.
+* **CI artifacts**: the connectors read the report of a job or run that succeeded. Many scanners end with an error when
+  they find something (Gitleaks and Checkov by default, Trivy with `--exit-code 1`), which fails the job; let the
+  scanner end without an error in the job that writes the report.
+* **Servers on your internal network** (MinIO, GitLab, Jenkins, Azure DevOps Server, a report web server) must be
+  allowed by a superuser under **Settings › System Settings › Outbound connections**
+  ([chapter 7](07-administration.md#outbound-connections)).
 
 ## The DefectDojo connector (removed)
 
@@ -499,10 +551,10 @@ Yaqiz 1.1.8 had a connector that pulled findings from another DefectDojo server.
 Pipelines import through the REST API with the same options as the Add Findings page.
 
 1. **Get a token.** For a pipeline, ask your administrator for a service user with the API_Importer role: the
-   administrator clicks **Generate API token** on that user's page and gives you the token (it is shown once). For
-   your own scripts, choose **API token** in the user menu at the top right and use **Reveal** and the copy button. A
-   token carries all of its user's permissions, so treat it like a password; **Rotate** (or generating a new service
-   user token) replaces it and stops the old one at once.
+   administrator clicks **Create token** on that user's page and gives you the token. For your own scripts, choose
+   **API token** in the user menu at the top right and click **Create token** ([chapter 1](01-first-steps.md#your-profile)).
+   A token is shown once, when it is created: Yaqiz keeps only a fingerprint and cannot show it again. A token carries
+   all of its user's permissions, so treat it like a password; **Replace token** stops the old one at once.
 2. **Store it** in your CI system as a secret, for example `YAQIZ_API_TOKEN`.
 3. **Build the command.** On **Add Findings**, choose the scan type, destination and options; the **Automate from
    CI/CD** card shows the matching `curl` command to copy into your pipeline.

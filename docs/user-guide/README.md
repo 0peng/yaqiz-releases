@@ -4,7 +4,7 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 1.1.9**. Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on,
+Written for **Yaqiz 1.1.10**. Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on,
 email, backups) is covered by the installation guide, `docs/on-prem-installation.md`, and the command-line reference,
 `docs/cli-reference.md`, both in the release package, and summarized in the [main README](../../README.md).
 
