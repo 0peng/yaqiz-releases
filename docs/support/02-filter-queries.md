@@ -1,0 +1,1243 @@
+# 2. Filter queries
+
+Every key that the **Filters (JSON)** boxes understand, what it does and which values it takes, with a cookbook of
+ready-to-paste queries. The same keys filter the Findings page (in its address), dashboard widgets, report blocks,
+report previews and schedules, and the API. Written for **Yaqiz 1.1.11**; every key and every example on this page was
+run against 1.1.11.
+
+The examples use the fictional sample organizations **Payments Platform** (id 1), **Retail** (id 2), **Data Platform**
+(id 3) and **Internal IT** (id 4), the host `vm.example.com`, and the people alice (user id 2) and bob (user id 3). Your
+ids differ: see [Find an id](#find-an-id).
+
+In this page:
+
+1. [Where filter queries are used](#1-where-filter-queries-are-used)
+2. [Finding filter keys](#2-finding-filter-keys)
+3. [Insights filters and their Findings keys](#3-insights-filters-and-their-findings-keys)
+4. [Asset, engagement and test filter keys](#4-asset-engagement-and-test-filter-keys)
+5. [Dashboard widgets](#5-dashboard-widgets)
+6. [Report blocks](#6-report-blocks)
+7. [Cookbook](#7-cookbook)
+8. [Troubleshooting](#8-troubleshooting)
+
+---
+
+## 1. Where filter queries are used
+
+| Where | Box or place | Keys | Good to know |
+|---|---|---|---|
+| **Inventory › Findings** (**Open**, **Mitigated**, **Risk Accepted**, **All**), and the findings tables on asset, engagement and test pages | The page address, and the chips of **Add filter** and **Keyword search** | [Finding keys](#2-finding-filter-keys) | `https://vm.example.com/findings?is_open=true&severity=Critical,High`. Bookmark it or send it: the receiver sees only what their own permissions allow. |
+| **Overview › Dashboards**, **Customize**, **Add widget** or **Configure** | **Filters (JSON, same keys as the list pages)** | Finding, asset, engagement or test keys, after the **Data model** | Clicking a count tile, or an element of a finding chart, opens the list with the same keys. |
+| **Overview › Reporting › Templates**, blocks **Metrics**, **Chart**, **Findings table** and **Finding details** | **Filters (JSON)** | Finding keys | **Metrics** always adds `"is_open": "true"`. |
+| Same, block **Assets table** | **Asset filters (JSON)** | [Asset keys](#41-asset-keys) | Runtime filters do not reach this block. |
+| A template's **Preview** | **Runtime filters (JSON, optional)** | Finding keys | Shows what you may view, in the browser; no report file is kept. |
+| **Overview › Reporting › Generated**, **Generate report** | **Runtime filters (JSON)** | Finding keys | "Applied on top of every block's own filters", except the **Assets table**. |
+| **Overview › Reporting › Schedules**, **New schedule** | **Runtime filters (JSON)** | Finding keys | The report is generated as the schedule's owner: `me` means the owner. |
+| **Inventory › Assets › All**, **Inventory › Engagements**, **Inventory › Tests** | The page address and **Add filter** | [Asset, engagement and test keys](#4-asset-engagement-and-test-filter-keys) | |
+| **Act › Triage Engine › Rules**, a rule's **Scope** (**Add filter** or **Raw JSON**) | The rule's scope | Finding keys (asset keys for **Asset scope**) | `me` matches nobody in a rule; enter a user id. See the [user guide, chapter 5](../user-guide/05-automation.md). |
+| **Overview › Insights** | Its own filter bar (no JSON box) | [Insights keys](#3-insights-filters-and-their-findings-keys) | Every number opens the Findings page with the matching finding keys. |
+| The API | Query string, or the `filters` object of a JSON body | All of the above | See [The API](#the-api) below. |
+
+### Rules for the JSON
+
+A filter query is one JSON object: each key is a filter, each value says what to keep. All keys must hold at the same
+time (AND); the values of one key are alternatives (OR).
+
+```json
+{"is_open": "true", "severity": "Critical,High", "organization": "2"}
+```
+
+* **Write values as strings.** The Findings address only has text, so strings let you copy a query between a widget, a
+  report and the address. In the JSON boxes, numbers (`2`), `true`/`false` and JSON lists (`["Critical", "High"]`) work
+  too.
+* **Lists are comma separated**: `"Critical,High"`. Spaces after the commas are ignored. In the address, a repeated key
+  (`severity=Critical&severity=High`) also works.
+* **Yes/no keys** take `"true"` or `"false"` (also `1`/`0`, `yes`/`no`, `on`/`off`, in any case). Anything else, such as
+  `"flase"`, is refused.
+* **Ids are whole numbers**, as strings: `"organization": "2"` or `"organization": "1,2"`. A name where an id belongs
+  (`"organization": "Retail"`) is refused with "Enter a whole number."
+* **Dates** are `YYYY-MM-DD`. The `_after` and `_before` keys include the day itself.
+* **Day counts** (`_past_days`, `age_gte`, `sla_days_remaining_…`) are whole numbers from -36500 to 36500.
+* **Choice values** (severity, risk, status, category, criticality, reachability, …) are matched in any case:
+  `"critical"` works. **Names** (tool names, tool categories, tags, grades) must be written exactly, in the same case;
+  an unknown name matches nothing.
+* **`me`** stands for the person who looks at the page: allowed in `assignee`, `reviewer` and `owned_by`. In a scheduled
+  report it is the schedule's owner. **`none`** (no assignee) is allowed in `assignee` only.
+* **An empty value** (`""` or `null`) means "no filter" for that key.
+* **Size limits** of a stored query (widget, report block, runtime filters): at most 100 keys, 500 values per list and
+  2,000 characters per text.
+
+### When a key or a value is wrong
+
+| Mistake | Findings page and API | Dashboard widget | Report block and runtime filters |
+|---|---|---|---|
+| **Unknown key**, for example the typo `"severty"` | **Ignored, without a message.** The list is not filtered by it and shows no chip for it. | Saved and ignored: the count includes everything the key was meant to exclude. | Saved and ignored, as for widgets. |
+| **Bad value of a known key**, for example `"severity": "Critcal"` | HTTP 400 that names the key: `severity: Unknown value 'Critcal'. Use one of: Critical, High, Medium, Low, Info.` | Saved; the widget shows the same message in red instead of its number or chart. | **Preview** shows the message. A generated or scheduled report ends **failed** with it. A **Chart** block prints "Chart unavailable: …" in the report. |
+| **Not a JSON object**, for example `is_open=true` | — | The editor says "Filters must be a JSON object, e.g. {"is_open": "true"}" and **Save widget** stays disabled. | The editor says "Must be a JSON object, e.g. {"is_open": "true"}". |
+
+Only one place refuses unknown keys: a bulk change that selects findings by filters through the API
+(`POST /api/v2/findings/bulk/` with `filters`) answers `Unknown filter.` for a misspelt key. Everywhere else, **check
+the spelling of every key**: a typo silently widens the result.
+
+A few yes/no keys only act on `"true"`; their `"false"` is ignored and selects everything: `is_open` (findings),
+`missing_priority_data` (assets) and `overdue` (engagements). For the opposite, see [Closed
+findings](#subtle-differences).
+
+### How runtime filters combine with block filters
+
+Runtime filters (preview, **Generate report**, schedules) are added to the filters of each block:
+
+* **Different keys add up.** Block `{"is_open": "true"}` plus runtime `{"organization": "2"}` shows Retail's open
+  findings.
+* **The same key is replaced, not narrowed.** Block `{"severity": "Critical"}` with runtime `{"severity": "High"}` shows
+  High findings only. A runtime `{"is_open": "false"}` even removes a block's `"is_open": "true"`, so the block then
+  shows closed findings too. Use runtime keys that the blocks do not set.
+* **Metrics** adds `"is_open": "true"` after the runtime filters, so its tiles always count open findings.
+* **Chart**, **Findings table** and **Finding details** take the runtime filters.
+* **Assets table** does not take them: give it its own **Asset filters (JSON)**, for example `{"organization": "2"}`.
+
+Who the report is for: **Preview** shows what you may view. A generated or scheduled report covers only the assets on
+which its requester (for a schedule: its owner) holds the **Generate reports** permission.
+
+### Find an id
+
+The id is the number in the address of the object's page:
+
+| Object | Where | Address | Filter |
+|---|---|---|---|
+| Organization | **Inventory › Organizations**, open one | `/organizations/2` | `"organization": "2"` |
+| Asset | **Inventory › Assets › All**, open one | `/assets/6` | `"asset": "6"` |
+| Engagement | **Inventory › Engagements** | `/engagements/6` | `"engagement": "6"` |
+| Test | **Inventory › Tests** | `/tests/40` | `"test": "40"` |
+| Location | **Inventory › Locations** | `/locations/351` | `"location": "351"` |
+| Finding | Any findings list | `/findings/57` | `"id": "57"` |
+| User | **Settings › Users** (user administrators), or `me` | `/settings/users/3` | `"assignee": "3"` |
+| Group | **Settings › Groups** | `/settings/groups/1` | `"owned_by_group": "1"` |
+| Finding group | **Inventory › Findings › Groups**: the group's link | `/findings?finding_group=4` | `"finding_group": "4"` |
+| Import | The result of an import (**Created findings**, **Closed findings**) | `/findings?import_id=229&import_action=created` | `"import_id": "229"` |
+| Environment | `GET /api/v2/environments/` (the API) | — | `"environment": "8"` |
+| Tool | No id needed: use its name from **Settings › Data Model › Test Types** | — | `"test_type": "Nessus Scan"` |
+
+### The API
+
+The keys are the same. With an API token (see [3. API queries](03-api-queries.md)):
+
+```bash
+curl -H "Authorization: Token $TOKEN" "https://vm.example.com/api/v2/findings/?is_open=true&severity=Critical,High&organization=2"
+```
+
+| Endpoint | Takes |
+|---|---|
+| `GET /api/v2/findings/` | Finding keys, `o` (order), `limit` (25 by default, at most 1,000 per page), `offset` |
+| `GET /api/v2/findings/counts/` | Finding keys: the total and the count per severity |
+| `GET /api/v2/findings/export/?format_type=csv` (or `xlsx`, `json`) | Finding keys: up to 50,000 findings |
+| `GET /api/v2/assets/`, `/engagements/`, `/tests/` | Asset, engagement and test keys, `o`, `limit`, `offset` |
+| `POST /api/v2/widget-data/count/` and `/widget-data/top_records/` | A widget query: `{"model": "finding", "filters": {…}, …}` |
+| `GET /api/v2/widget-data/catalog/` | The data models, the **Group by** values per model and the endpoint of each widget type, charts included |
+| `POST /api/v2/report-templates/{id}/preview/` | `{"filters": {…}}` (runtime filters); answers the report HTML |
+
+---
+
+## 2. Finding filter keys
+
+The backend accepts 119 finding keys. The tables follow the groups of the **Add filter** menu of the Findings page; the
+label is what the chip shows. Keys marked *(no chip)* work in the address, the JSON boxes and the API, but the **Add
+filter** menu does not offer them and no chip shows them.
+
+### Triage
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `severity` | **Severity** | `Critical`, `High`, `Medium`, `Low`, `Info`; a list keeps any of them | `{"severity": "Critical,High"}` |
+| `not_severity` | *(no chip)* | Same values; leaves them out | `{"not_severity": "Info,Low"}` |
+| `risk` | **Risk** | `urgent`, `needs_action`, `medium`, `low`, `unscored` (`Needs Action` also works) | `{"risk": "urgent,needs_action"}` |
+| `status_any` | **Status** | One or more statuses (below); keeps findings with **any** of them | `{"status_any": "Mitigated,Risk Accepted"}` |
+| `status_all` | *(no chip)* | Same values; keeps findings with **all** of them | `{"status_all": "Active,Verified"}` |
+| `status_none` | *(no chip)* | Same values; keeps findings with **none** of them | `{"status_none": "Duplicate,False Positive"}` |
+| `is_open` | **Open (actionable)** | `true`: active, and not mitigated, false positive, out of scope, risk accepted or a duplicate. `false` is ignored. | `{"is_open": "true"}` |
+| `active` | **Active** | `true` / `false` | `{"active": "true"}` |
+| `verified` | **Verified** | `true` / `false` | `{"verified": "true"}` |
+| `is_mitigated` | **Mitigated (closed)** | `true` / `false` | `{"is_mitigated": "true"}` |
+| `false_p` | **False positive** | `true` / `false` | `{"false_p": "true"}` |
+| `out_of_scope` | **Out of scope** | `true` / `false` | `{"out_of_scope": "false"}` |
+| `risk_accepted` | **Risk accepted** | `true` / `false` | `{"risk_accepted": "true"}` |
+| `under_review` | **Under review** | `true` / `false` | `{"under_review": "true"}` |
+| `in_progress` | **In progress (under review or ticketed)** | `true`: under review, or linked to a ticket; `false`: neither | `{"is_open": "true", "in_progress": "true"}` |
+| `needs_attention` | **Needs attention (past-SLA Critical/High or KEV)** | `true`: Critical or High with an SLA date in the past, or known exploited. Not limited to open findings. | `{"is_open": "true", "needs_attention": "true"}` |
+| `category` | **Category** | `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config`, `other` (the keys, not the labels) | `{"category": "windows_os,unix_os"}` |
+| `end_of_life` | **End of life (EOS/EOL)** | `true` / `false` | `{"end_of_life": "true"}` |
+| `duplicate` | **Duplicate** | `true` / `false` | `{"duplicate": "false"}` |
+| `static_finding` | *(no chip)* | `true` / `false`: reported by static analysis | `{"static_finding": "true"}` |
+| `dynamic_finding` | *(no chip)* | `true` / `false`: reported by dynamic testing | `{"dynamic_finding": "true"}` |
+
+**Status values** for `status_any`, `status_all` and `status_none` (any case; `False Positive` and `false_positive` both
+work):
+
+| Value | Keeps findings that are |
+|---|---|
+| `Open` | Active, and not a duplicate, false positive, out of scope, risk accepted or mitigated (as `is_open`) |
+| `Active` / `Inactive` | Active / not active |
+| `Verified` / `Unverified` | Verified / not verified |
+| `Mitigated` | Mitigated, and not false positive or out of scope (the **Mitigated** list) |
+| `Closed` | Mitigated, false positive or out of scope |
+| `False Positive`, `Out Of Scope`, `Risk Accepted`, `Duplicate`, `Under Review`, `Under Defect Review` | In that state |
+
+The **Category** labels are **Windows OS** (`windows_os`), **Unix / Linux OS** (`unix_os`), **Application**
+(`application`), **Web (servers, CMS, web apps)** (`web`), **Database** (`database`), **Network / hardware**
+(`network`), **TLS & configuration** (`tls_config`) and **Other** (`other`). A label such as `"Windows OS"` is refused.
+
+### SLA
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `outside_of_sla` | **Outside of SLA** | `true`: not mitigated and the SLA date is past, or mitigated after the SLA date. `false`: all others. | `{"is_open": "true", "outside_of_sla": "true"}` |
+| `sla_days_remaining_less_than_equal_to` | **SLA days remaining ≤** | Days. SLA date at most N days from today; **overdue findings included** | `{"sla_days_remaining_less_than_equal_to": "7"}` |
+| `sla_days_remaining_greater_than_equal_to` | *(no chip)* | Days. SLA date at least N days from today (`0`: not overdue) | `{"sla_days_remaining_greater_than_equal_to": "0"}` |
+| `has_sla` | **Has an SLA date** | `true` / `false` | `{"has_sla": "false"}` |
+| `mitigated_within_sla` | **Mitigated within SLA** | `true` / `false`. Set when a finding is closed; open findings match neither. | `{"mitigated_within_sla": "true"}` |
+| `sla_expiration_after` | **SLA date on or after** | `YYYY-MM-DD` | `{"sla_expiration_after": "2026-12-01"}` |
+| `sla_expiration_before` | **SLA date on or before** | `YYYY-MM-DD` | `{"sla_expiration_before": "2026-12-31"}` |
+| `sla_expiration_past_days` | *(no chip)* | Days. SLA date on or after today minus N days (future dates included) | `{"sla_expiration_past_days": "7"}` |
+
+### Dates
+
+"Discovered" is the finding's date (from the scan); "Created" is when Yaqiz stored it; "Status changed" is the last
+status change.
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `date_past_days` | **Discovered in last N days** | Days | `{"date_past_days": "30"}` |
+| `created_past_days` | **Created in last N days** | Days | `{"created_past_days": "7"}` |
+| `mitigated_past_days` | **Mitigated in last N days** | Days | `{"mitigated_past_days": "30"}` |
+| `last_status_update_past_days` | **Status changed in last N days** | Days | `{"last_status_update_past_days": "7"}` |
+| `date_after` | **Discovered after** | `YYYY-MM-DD`, the day included | `{"date_after": "2026-11-01"}` |
+| `date_before` | **Discovered before** | `YYYY-MM-DD`, the day included | `{"date_before": "2026-11-30"}` |
+| `created_after` | **Created on or after** | `YYYY-MM-DD` | `{"created_after": "2026-11-01"}` |
+| `created_before` | **Created on or before** | `YYYY-MM-DD` | `{"created_before": "2026-11-30"}` |
+| `mitigated_after` | **Mitigated on or after** | `YYYY-MM-DD` | `{"mitigated_after": "2026-11-01"}` |
+| `mitigated_before` | **Mitigated on or before** | `YYYY-MM-DD` | `{"mitigated_before": "2026-11-30"}` |
+| `last_status_update_after` | *(no chip)* | `YYYY-MM-DD` | `{"last_status_update_after": "2026-11-01"}` |
+| `last_status_update_before` | *(no chip)* | `YYYY-MM-DD` | `{"last_status_update_before": "2026-11-30"}` |
+| `age_gte` | **Age at least (days)** | Days since discovery, at least N | `{"age_gte": "91"}` |
+| `age_lte` | **Age at most (days)** | Days since discovery, at most N | `{"age_gte": "31", "age_lte": "60"}` |
+
+### Details
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `title` | **Title contains** | Text, any case | `{"title": "injection"}` |
+| `title_exact` | *(no chip)* | The whole title, same case | `{"title_exact": "SQL Injection"}` |
+| `description` | *(no chip)* | Text the description contains | `{"description": "end of support"}` |
+| `vulnerability_id` | **Vulnerability ID** | Part of an id; a list keeps any | `{"vulnerability_id": "CVE-2021-4422"}` |
+| `vulnerability_id_exact` | **Vulnerability ID (exact)** | Whole ids, any case; a list keeps any | `{"vulnerability_id_exact": "CVE-2021-44228,CVE-2022-22965"}` |
+| `cwe` | **CWE** | Numbers; `CWE-89` also works; a list keeps any | `{"cwe": "89,79"}` |
+| `component_name` | **Component** | Part of the component name | `{"component_name": "log4j"}` |
+| `component_name_exact` | **Component (exact)** | The whole name, same case | `{"component_name_exact": "log4j-core"}` |
+| `component_version` | **Component version contains** | Part of the version | `{"component_version": "2.14"}` |
+| `component_version_exact` | **Component version (exact)** | The whole version | `{"component_version_exact": "2.14.1"}` |
+| `has_component` | **Has a component** | `true` / `false` | `{"has_component": "true"}` |
+| `has_component_version` | **Has a component version** | `true` / `false` | `{"has_component_version": "false"}` |
+| `file_path` | **File path contains** | Text | `{"file_path": "pom.xml"}` |
+| `location_value` | **Location contains** | Part of a location (host, URL, file, IP) | `{"location_value": "10.0.188"}` |
+| `unique_id_from_tool` | *(no chip)* | Part of the tool's unique id | `{"unique_id_from_tool": "a1b2"}` |
+| `vuln_id_from_tool` | *(no chip)* | Part of the tool's vulnerability id | `{"vuln_id_from_tool": "SNYK-"}` |
+| `tags` | **Tags (any)** | Tag names on the **finding**, exact; a list keeps any | `{"tags": "pci,pentest"}` |
+| `any_tags` | **Tags on finding or asset** | Tag names on the finding **or its asset**; a list keeps any | `{"any_tags": "payments"}` |
+| `not_tags` | **Without tags** | Leaves out findings with any of these tags | `{"not_tags": "accepted-noise"}` |
+| `tag_contains` | *(no chip)* | One text that is part of a finding tag | `{"tag_contains": "pci"}` |
+| `q` (or `search`) | **Keyword search** box | Text found in the title, component, file path, vulnerability ids or the tool's id; a number also finds that finding id | `{"q": "log4j"}` |
+
+### Source
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `test_type` | **Tool (of the test)** | Tool names (exact) or tool ids; a list keeps any | `{"test_type": "Nessus Scan"}` |
+| `found_by` | **Found by tool (any)** | Tool names or ids: any tool that reported the finding | `{"found_by": "Gitleaks Scan"}` |
+| `test_type_category` | **Tool category** | `SAST`, `DAST`, `SCA`, `Container`, `Infrastructure`, `Secrets`, `Cloud`, `IaC`, `Mobile`, `API`, `Pentest`, `Other`, written exactly so | `{"test_type_category": "SAST,DAST"}` |
+| `asset_name` | **Asset name contains** | Text | `{"asset_name": "pay"}` |
+| `organization_name` | **Organization contains** | Text | `{"organization_name": "retail"}` |
+| `service` | **Service** | Part of the service name | `{"service": "https"}` |
+| `scan_type` | *(no chip)* | The test's scan type, exact (usually the tool name) | `{"scan_type": "Trivy Scan"}` |
+| `engagement_status` | *(no chip)* | `Not Started`, `Blocked`, `Cancelled`, `Completed`, `In Progress`, `On Hold`, `Scheduled`, `Waiting for Resource` | `{"engagement_status": "In Progress"}` |
+
+### Exploitability
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `epss_score_gte` | **EPSS score ≥ (0-1)** | 0 to 1 (0.2 = 20%) | `{"epss_score_gte": "0.2"}` |
+| `epss_score_lte`, `epss_score_lt` | *(no chip)* | 0 to 1: at most, below | `{"epss_score_lt": "0.01"}` |
+| `epss_percentile_gte` | **EPSS percentile ≥ (0-1)** | 0 to 1 | `{"epss_percentile_gte": "0.9"}` |
+| `epss_percentile_lte`, `epss_percentile_lt` | *(no chip)* | 0 to 1 | `{"epss_percentile_lt": "0.5"}` |
+| `known_exploited` | **Known exploited (KEV)** | `true` / `false` | `{"known_exploited": "true"}` |
+| `highly_exploitable` | **Highly exploitable (EPSS ≥ 20% or KEV)** | `true` / `false` | `{"highly_exploitable": "true"}` |
+| `ransomware_used` | **Used in ransomware** | `true` / `false` | `{"ransomware_used": "true"}` |
+| `priority_gte` | **Priority ≥** | A number, 0 or more (priorities have no upper limit) | `{"priority_gte": "400"}` |
+| `priority_lt` | **Priority <** | A number | `{"priority_lt": "100"}` |
+| `priority_lte` | *(no chip)* | A number | `{"priority_lte": "100"}` |
+| `risk_score_gte`, `risk_score_lte`, `risk_score_lt` | *(no chip)* | 0 to 100 | `{"risk_score_gte": "70"}` |
+| `cvssv3_score_gte`, `cvssv3_score_lte`, `cvssv3_score_lt` | *(no chip)* | 0 to 10 | `{"cvssv3_score_gte": "9"}` |
+| `reachability` | **Reachability** | `reachable_runtime`, `reachable_static`, `potentially_reachable`, `unreachable`, `unknown` | `{"reachability": "reachable_runtime,reachable_static"}` |
+| `fix_available` | **Fix available** | `true` / `false` | `{"fix_available": "true"}` |
+
+A value outside the scale (`"epss_score_gte": "20"`) is refused with "Must be at most 1."
+
+### Asset context
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `internet_accessible` | **Asset internet accessible** | `true` / `false` | `{"internet_accessible": "true"}` |
+| `business_criticality` | **Asset criticality** | `very high`, `high`, `medium`, `low`, `very low`, `none` | `{"business_criticality": "very high,high"}` |
+| `asset_tags` | *(no chip)* | Tag names on the asset only, exact | `{"asset_tags": "customer"}` |
+| `include_child_assets` | *(no chip)* | `true`: with `asset` (or `product`), also the child assets | `{"asset": "6", "include_child_assets": "true"}` |
+
+### People
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `assignee` | **Assignee (id or 'me')** | User ids, `me`, `none` (unassigned); a list keeps any | `{"assignee": "me,none"}` |
+| `reviewer` | **Reviewer (id or 'me')** | User ids or `me` | `{"reviewer": "me"}` |
+| `has_tickets` | **Has ticket** | `true` / `false`: linked to an issue-tracker ticket | `{"has_tickets": "true"}` |
+| `has_notes` | *(no chip)* | `true` / `false` | `{"has_notes": "false"}` |
+| `reporter` | *(no chip)* | User ids of the person (or API account) that created the finding | `{"reporter": "5"}` |
+
+### Context
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `organization` | **Organization ID** | Organization ids | `{"organization": "1,2"}` |
+| `prod_type` | *(no chip)* | Older name of `organization` | `{"prod_type": "2"}` |
+| `asset` | **Asset ID** | Asset ids | `{"asset": "6"}` |
+| `product` | *(no chip)* | Older name of `asset` | `{"product": "6"}` |
+| `engagement` | **Engagement ID** | Engagement ids | `{"engagement": "6"}` |
+| `test` | **Test ID** | Test ids | `{"test": "40"}` |
+| `location` | **Location ID** | Location ids | `{"location": "351"}` |
+| `location_status` | **Status at the location** | `active`, `mitigated`, `false_positive`, `risk_accepted`, `out_of_scope`. With `location`: at that location only. | `{"location": "351", "location_status": "active"}` |
+| `environment` | **Environment ID** | Environment ids (of the test) | `{"environment": "8"}` |
+| `finding_group` | **Finding group ID** | Finding group ids | `{"finding_group": "4"}` |
+| `owner_group` | **Owner team ID** | Group ids: the finding's **Owner team** | `{"owner_group": "1"}` |
+| `owned_by` | **Owned by user ID (or me)** | User ids or `me` (see below) | `{"owned_by": "me"}` |
+| `owned_by_group` | **Owned by group ID** | Group ids (see below) | `{"owned_by_group": "2"}` |
+| `import_id` | **Import ID** | Import ids | `{"import_id": "229"}` |
+| `import_action` | **Import action** | `created`, `closed`, `reactivated`, `untouched` | `{"import_id": "229", "import_action": "created"}` |
+| `duplicate_of` | *(no chip)* | The id of the original finding: lists its duplicates | `{"duplicate_of": "14"}` |
+| `id` | *(no chip)* | Finding ids | `{"id": "13,14,57"}` |
+
+### Order and paging (Findings page and API)
+
+| Key | Values |
+|---|---|
+| `o` (or `ordering`) | `priority`, `severity`, `date`, `created`, `mitigated`, `title`, `risk_score`, `epss_score`, `cvssv3_score`, `sla_expiration_date`, `asset__name`, `component_name`, `category`, `id`, each with `-` in front for descending; several separated by commas. Unknown names are ignored. The lists sort by `-priority` (highest first) by default. |
+| `limit`, `offset` | Rows per page (25 by default, at most 1,000) and the first row. |
+
+These keys do not filter: widgets, report blocks and bulk changes ignore them. Report tables always sort by priority,
+highest first.
+
+### Subtle differences
+
+**Open, active and closed.** `"is_open": "true"` (**Open (actionable)**, the **Open** list) is the same as
+`"status_any": "Open"`: active and not mitigated, false positive, out of scope, risk accepted or a duplicate.
+`"active": "true"` reads the active flag only; it usually gives the same count. `"is_open": "false"` does nothing. For
+closed findings use `{"status_any": "Closed"}` (mitigated, false positive or out of scope), `{"status_none": "Open"}`
+(everything that is not open) or `{"is_mitigated": "true"}`.
+
+**Tool of the test, found by and scan type.** `test_type` (**Tool (of the test)**) looks at the tool of the test the
+finding was imported with, as Insights, dashboards and Home count by tool. `found_by` (**Found by tool (any)**) also
+keeps findings that another tool reported later and that Yaqiz matched to the existing finding. In the sample data,
+`{"is_open": "true", "test_type": "Gitleaks Scan"}` gives 13 findings and
+`{"is_open": "true", "found_by": "Gitleaks Scan"}` gives 14. `test_type_category` is the category of the test's tool
+(**Infrastructure**, **SAST**, …), written exactly as on **Settings › Data Model › Test Types**: `"infrastructure"`
+matches nothing.
+
+**Four kinds of tags.** `tags` (**Tags (any)**) reads the finding's own tags; `asset_tags` the asset's tags only;
+`any_tags` (**Tags on finding or asset**) either of them, as the **Tags** filter of Insights. `not_tags` leaves out
+findings carrying a tag, `tag_contains` matches part of a tag name (`pci` also finds `pci-scope`).
+
+**Assignee, owner team and ownership.** `assignee` is the one person a finding is assigned to. `owner_group` (**Owner
+team ID**) is the group set as the finding's **Owner team**. `owned_by` and `owned_by_group` are wider, as the **Owner**
+and **Group** filters of Insights: a person owns the findings assigned to them, those whose owner team is one of their
+groups, and every finding on an asset where they or one of their groups is a member (on the asset or on its
+organization). A group owns the findings whose owner team it is, those assigned to its members, and those on assets
+where the group is a member. A member of a group with access to every organization therefore owns every finding.
+
+**Contains or exact.** `vulnerability_id` matches part of an id: `CVE-2021-4422` also finds `CVE-2021-44228`.
+`vulnerability_id_exact` matches whole ids only. Likewise `component_name` (part, any case) and `component_name_exact`
+(whole name: `log4j` does not find `log4j-core`).
+
+**SLA.** `sla_days_remaining_less_than_equal_to` includes overdue findings (their remaining days are below zero). For
+"due soon but not yet overdue" add `"sla_days_remaining_greater_than_equal_to": "0"`. `outside_of_sla` also keeps closed
+findings that were mitigated late, and `needs_attention` is not limited to open findings: add `"is_open": "true"` to
+both for the open backlog.
+
+**Known exploited: yes, no and unknown.** `known_exploited` and `fix_available` have three states. `"false"` keeps the
+findings checked and found not exploited (or without a fix); findings that were never checked (for example without a
+CVE) match neither `"true"` nor `"false"`.
+
+**Category of the vulnerability or of the tool.** The filter key `category` is what the vulnerability is about (Windows
+OS, Web, …). The widget and report chart setting **Group by** `category` groups by the **tool** category (SAST,
+Container, …). See [Group by values](#group-by-values).
+
+**Discovered, created and age.** `date_*` and `age_*` use the discovery date reported by the scan; `created_*` uses the
+day Yaqiz stored the finding. "Age" counts days since discovery: `age_gte` 91 is "Older than 90 days" on Insights.
+
+---
+
+## 3. Insights filters and their Findings keys
+
+**Overview › Insights** has a filter bar instead of a JSON box. Its parameters are kept in the page address, and each
+number on the page opens the Findings page with the matching finding keys:
+
+| Insights filter | Insights parameter | Findings key | Values |
+|---|---|---|---|
+| **Timeframe** | `date_range` (also `timeframe`; or `start_date` and `end_date`) | — (the page adds `date_after`/`date_before` or `mitigated_after`/`mitigated_before` to its links) | 1 to 730 days; the menu offers 7, 14, 30, 90, 180 and 365 (**Last 12 months**); 90 by default |
+| **Organization** | `organization` | `organization` | Organization ids |
+| **Asset** | `asset` | `asset` | Asset ids |
+| **Owner** | `owned_by` | `owned_by` | User ids or `me` |
+| **Group** | `owned_by_group` | `owned_by_group` | Group ids |
+| **Category** | `category` | `category` | `windows_os`, `unix_os`, … |
+| **EOS / EOL** | `end_of_life` | `end_of_life` | `true` (**Only end of life**), `false` (**Without end of life**) |
+| **Age** | `age_gte`, `age_lte` | `age_gte`, `age_lte` | **0–30 days** = 0 and 30, **31–60 days** = 31 and 60, …, **Over 365 days** = 366 and nothing, **Older than 90 days** = 91 and nothing |
+| **Tool** | `test_type` | `test_type` | Tool names |
+| **Tool category** | `test_type_category` | `test_type_category` | Tool categories |
+| **Tags** | `tags` | **`any_tags`** (not `tags`) | Tag names, on the finding or its asset |
+
+`date_range` and Insights' `tags` mean something else, or nothing, on the Findings page: copy `any_tags` there, and use
+`date_past_days` (or `date_after` and `date_before`) for a timeframe.
+
+---
+
+## 4. Asset, engagement and test filter keys
+
+Widgets whose **Data model** is `asset`, `engagement` or `test` take these keys, and so do the **Assets table** block
+(asset keys only) and the lists **Inventory › Assets › All**, **Inventory › Engagements** and **Inventory › Tests**.
+Finding keys are ignored there: `{"severity": "Critical"}` on an asset widget counts every asset. The rules of [the
+JSON](#rules-for-the-json) are the same.
+
+### 4.1 Asset keys
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `organization` | **Organization** | Organization ids | `{"organization": "2"}` |
+| `has_parent` | **Is a child asset** | `true` / `false` | `{"has_parent": "true"}` |
+| `tags` | **Tags (any)** | Asset tag names, exact; a list keeps any | `{"tags": "payments,customer"}` |
+| `grade` | **Grade** | `A`, `B`, `C`, `D`, `F` (capitals; an asset without a grade has none) | `{"grade": "D,F"}` |
+| `last_scanned_past_days` | **Scanned in last N days** | Days | `{"last_scanned_past_days": "90"}` |
+| `not_scanned_past_days` | **Not scanned in last N days** | Days; never-scanned assets included | `{"not_scanned_past_days": "30"}` |
+| `has_open_findings` | **Has open findings** | `true` / `false` (open as `is_open`) | `{"has_open_findings": "true"}` |
+| `business_criticality` | **Business criticality** | `very high`, `high`, `medium`, `low`, `very low`, `none` | `{"business_criticality": "very high,high"}` |
+| `internet_accessible` | **Internet accessible** | `true` / `false` | `{"internet_accessible": "true"}` |
+| `external_audience` | **External audience** | `true` / `false` | `{"external_audience": "true"}` |
+| `missing_priority_data` | **Missing priority data** | `true`: no criticality, user records or revenue. `false` is ignored. | `{"missing_priority_data": "true"}` |
+| `name` | *(no chip)* | Part of the asset name | `{"name": "pay"}` |
+| `parent` | *(no chip)* | Parent asset ids: lists the children | `{"parent": "6"}` |
+| `sla_configuration` | *(no chip)* | SLA configuration ids | `{"sla_configuration": "1"}` |
+| `prioritization_engine` | *(no chip)* | Prioritization engine ids | `{"prioritization_engine": "1"}` |
+| `q` (or `search`) | **Keyword search** box | Text in the name or description | `{"q": "bank"}` |
+
+The Assets list sorts with `o`: `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`,
+`last_scanned`, `business_criticality`, `id` (with `-` for descending).
+
+### 4.2 Engagement keys
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `status` | **Status** | `Not Started`, `Scheduled`, `In Progress`, `On Hold`, `Waiting for Resource`, `Blocked`, `Completed`, `Cancelled` | `{"status": "In Progress,On Hold"}` |
+| `engagement_type` | **Type** | `Interactive`, `CI/CD` | `{"engagement_type": "CI/CD"}` |
+| `active` | **Active** | `true`: not completed or cancelled; `false`: completed or cancelled | `{"active": "true"}` |
+| `overdue` | **Overdue** | `true`: target end in the past and not completed or cancelled. `false` is ignored. | `{"overdue": "true"}` |
+| `organization` | **Organization** | Organization ids | `{"organization": "2"}` |
+| `asset` (or `product`) | **Asset** | Asset ids | `{"asset": "6"}` |
+| `name` | **Name contains** | Text | `{"name": "release"}` |
+| `lead` | **Lead** | User ids (`me` is not accepted) | `{"lead": "3"}` |
+| `tags` | **Tags (any)** | Engagement tag names | `{"tags": "q4"}` |
+| `created_past_days` | **Created in last N days** | Days | `{"created_past_days": "30"}` |
+| `q` (or `search`) | **Keyword search** box | Text in the name, description or asset name | `{"q": "threat"}` |
+
+### 4.3 Test keys
+
+| Key | Label on screen | Values | Example |
+|---|---|---|---|
+| `test_type` | **Test type** | Tool names or ids | `{"test_type": "Trivy Scan"}` |
+| `category` | **Category** | Tool categories: `SAST`, `DAST`, `SCA`, `Container`, `Infrastructure`, `Secrets`, `Cloud`, `IaC`, `Mobile`, `API`, `Pentest`, `Other` (any case) | `{"category": "SAST,DAST"}` |
+| `title` | **Title contains** | Text | `{"title": "pipeline"}` |
+| `created_past_days` | **Created in last N days** | Days | `{"created_past_days": "30"}` |
+| `organization` | **Organization** | Organization ids | `{"organization": "2"}` |
+| `asset` (or `product`) | **Asset** | Asset ids | `{"asset": "6"}` |
+| `engagement` | **Engagement** | Engagement ids | `{"engagement": "6"}` |
+| `tags` | **Tags (any)** | Test tag names | `{"tags": "nightly"}` |
+| `q` (or `search`) | **Keyword search** box | Text in the title, scan type, engagement or asset name | `{"q": "release"}` |
+
+On tests, `category` is the tool category and is matched in any case; on findings the tool category key is
+`test_type_category` and must be written exactly.
+
+---
+
+## 5. Dashboard widgets
+
+**Overview › Dashboards** › **Customize** › **Add widget** (or a widget's menu › **Configure**) opens the widget editor.
+A dashboard holds at most 100 widgets. Widgets cache their data for a minute: click **Refresh** (on the widget's menu or
+the page) after a change.
+
+### Widget types and their settings
+
+| **Widget type** | Settings shown | Data it shows |
+|---|---|---|
+| **Count tile** | **Data model**, **Unit label**, **Color**, **Filters (JSON, same keys as the list pages)** | One number; click it to open the list with the same filters |
+| **Pie**, **Donut**, **Bar**, **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar** | **Data model**, **Group by**, **Split series by**, **Time bucket (for date groupings)**, **Limit**, **Filters (JSON, …)** | One value per group (and per series); click an element of a finding chart to open its findings |
+| **Top records** | **Data model** (`asset`, `finding` or `engagement`), **Rank by**, **Order** (**Highest first**, **Lowest first**), **Filters (JSON, …)** | A ranked table of 10 rows |
+| **Text** | **Text** | Your text; no filters |
+
+### Data models
+
+| **Data model** | What is counted | Filter keys |
+|---|---|---|
+| `finding` | Findings | [Finding keys](#2-finding-filter-keys) |
+| `asset` | Assets | [Asset keys](#41-asset-keys) |
+| `engagement` | Engagements | [Engagement keys](#42-engagement-keys) |
+| `test` | Tests (scans) | [Test keys](#43-test-keys) |
+
+Through the API, a widget query can also use `product` (the same as `asset`) and `risk_acceptance` (risk acceptances,
+grouped by `workflow_state`, `asset` or `created`; it ignores filters).
+
+### Group by values
+
+The editor lists the values of the chosen **Data model**. Pick **Group by** again after changing the **Data model**:
+otherwise the widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
+
+| Data model | **Group by** | Groups | A click opens |
+|---|---|---|---|
+| finding | `severity` | Critical to Info, in that order | `severity=…` |
+| finding | `risk` | Urgent, Needs Action, Medium, Low, Unscored, in that order | `risk=…` |
+| finding | `status` | The one status a finding shows: Duplicate, False Positive, Out Of Scope, Risk Accepted, Mitigated, Under Review, Active or Inactive (first that applies) | The matching yes/no keys |
+| finding | `test_type` | The tool of the test | `test_type=…` |
+| finding | `category` | The **tool** category (SAST, Container, …), not the vulnerability category | `test_type_category=…` |
+| finding | `asset` | Asset name | `asset=<id>` |
+| finding | `organization` | Organization name | `organization=<id>` |
+| finding | `engagement` | Engagement name (engagements with the same name share a bar) | `engagement=<ids>` |
+| finding | `cwe` | CWE-… | `cwe=…` |
+| finding | `component` | Component name ("None" for findings without one) | `component_name_exact=…` |
+| finding | `assignee` | User name ("None" for unassigned) | `assignee=<id>` or `assignee=none` |
+| finding | `reachability` | Reachability value | `reachability=…` |
+| finding | `known_exploited` | Known exploited, Not in KEV, None (never checked) | `known_exploited=true` or `false` |
+| finding | `environment` | Environment of the test | `environment=<id>` |
+| finding | `tags` | Finding tag (a finding with two tags counts in both) | `tags=…` |
+| finding | `business_criticality` | The asset's criticality | `business_criticality=…` |
+| finding | `date`, `created`, `mitigated` | Discovery date, creation time, mitigation time; use a **Time bucket** | `date_after`/`date_before` (or `created_…`, `mitigated_…`) of the bucket |
+| finding | `exploit_maturity` | Exploit maturity (the widget editor does not list it; the report **Chart** block does) | — |
+| asset | `organization`, `business_criticality`, `grade`, `platform`, `lifecycle`, `origin`, `asset_type`, `created` | As named | — |
+| engagement | `status`, `engagement_type`, `asset`, `organization`, `created`, `target_start` | As named | — |
+| test | `test_type`, `category` (tool category), `asset`, `environment`, `created` | As named | — |
+
+"None" collects the findings without a value. Groups are sorted by value, largest first, except severity and risk (fixed
+order) and date groups with a **Time bucket** (oldest first).
+
+### Split series by, Time bucket and Limit
+
+* **Split series by** splits each group by a second field: any **Group by** value of the same model except the dates.
+  Example: **Group by** `organization`, **Split series by** `severity`. Use a **Stacked bar** to show it.
+* **Time bucket (for date groupings)**: `day`, `week` (weeks start on Monday) or `month`. It applies to `date`,
+  `created`, `mitigated` and `target_start`. Always choose one: without it, `date` gets one bar per day sorted by size,
+  and `created` and `mitigated` one bar per timestamp, with repeated labels.
+* **Limit**: the number of groups shown, 0 to 1,000; empty or 0 shows all. With a split, it limits the groups (the
+  bars), not the series.
+
+### Rank by (Top records)
+
+| **Data model** | **Rank by** | Value shown |
+|---|---|---|
+| `asset` | `numeric_grade` (an asset without a grade counts as 100, grade A), `open_findings`, `user_records`, `revenue` | The grade score, open findings, user records or revenue |
+| `finding` | `priority`, `risk_score`, `epss_score`, `cvssv3_score` | The finding with its severity and risk |
+| `engagement` | `open` | The number of **active** findings |
+
+**Order** is **Highest first** or **Lowest first**. The editor always shows 10 rows; through the API a widget can show
+up to 100. A finding without an EPSS or CVSS score is ranked by the database's rule for empty values: add
+`"epss_score_gte": "0"` (or `"cvssv3_score_gte": "0"`) to rank only scored findings.
+
+### Sums and averages
+
+The editor counts. Widgets saved through the API can instead sum, average, or take the largest or smallest value of a
+number: for findings `priority`, `risk_score`, `epss_score` or `cvssv3_score`; for assets `grade_numeric`,
+`user_records` or `revenue`. In the widget's `query`, set `"aggregation"` to `"sum"`, `"avg"`, `"max"` or `"min"` and
+`"metric"` to the number, for example `"aggregation": "avg", "metric": "risk_score"`; the chart data comes from
+`/api/v2/widget-data/aggregate/`. See [3. API queries](03-api-queries.md). In the sample data, the average risk score of
+open findings per organization is Retail 42.21, Payments Platform 36.91, Internal IT 33.39, Data Platform 19.05.
+
+### A widget as stored
+
+The editor stores a widget like this (plus its id and display options); the API answers the same query. A dashboard
+saved with a typo in a filter key is accepted (see [When a key or a value is wrong](#when-a-key-or-a-value-is-wrong)).
+
+```json
+{
+  "title": "Open Critical and High by organization",
+  "type": "stacked_bar",
+  "query": {
+    "model": "finding",
+    "group_by": "organization",
+    "series_by": "severity",
+    "filters": {"is_open": "true", "severity": "Critical,High"}
+  }
+}
+```
+
+---
+
+## 6. Report blocks
+
+**Overview › Reporting › Templates** › **New template** (or **View**) › **Add block**. A template holds at most 100
+blocks; they render top to bottom. HTML shows every block; CSV, Excel and JSON contain the tabular blocks only
+(**Metrics**, **Findings table**, **Finding details**, **Assets table**).
+
+### Block types
+
+| Block | API type | Settings | Filters |
+|---|---|---|---|
+| **Cover page** | `cover` | **Title** (empty: the report title), **Subtitle** | — |
+| **Heading** | `heading` | **Text** | — |
+| **Text** | `text` | **Text (Markdown)**: paragraphs, `#` sub-headings, `-` lists, code fences | — |
+| **Metrics** | `metrics` | — | **Filters (JSON)**; open findings only |
+| **Findings table** | `findings_table` | **Section header**, **Maximum rows** (500 by default), **Columns** | **Filters (JSON)** |
+| **Finding details** | `findings_detail` | **Section header**, **Maximum findings** (100 by default), **Include public notes** | **Filters (JSON)** |
+| **Assets table** | `assets_table` | **Section header** | **Asset filters (JSON)** |
+| **Chart** | `chart` | **Section header**, **Group findings by**, **Time bucket**, **Maximum bars** | **Filters (JSON)** |
+
+New blocks start with useful filters: **Findings table** `{"is_open": "true"}`, **Finding details**
+`{"is_open": "true", "severity": "Critical,High"}`, **Chart** `{"is_open": "true"}` grouped by severity.
+
+### Metrics
+
+Tiles counting open findings (the block's filters, the runtime filters, then `"is_open": "true"`): **Critical**,
+**High**, **Medium**, **Low**, **Info**, **Past SLA** (open with an SLA date before today) and **Known exploited**. In
+CSV, Excel and JSON the block is an "Open findings" table with the count per severity only. The block has no header
+setting.
+
+### Chart
+
+A bar chart of findings (the editor always uses the `finding` model). **Group findings by** offers: severity, risk,
+asset, organization, engagement, test type, category (the tool category), cwe, component, assignee, reachability, known
+exploited, status, date, created, mitigated, environment, tags, business criticality and exploit maturity. They group as
+in [Group by values](#group-by-values). **Time bucket** (**Default**, **Day**, **Week**, **Month**) appears for date,
+created and mitigated; choose **Day**, **Week** or **Month**. **Maximum bars**: 1 to 1,000, "Empty = all groups". A
+chart block has no series split.
+
+### Findings table columns
+
+**Columns** shows every column as a chip; selected chips carry their position. With none selected the table uses the
+default set; clicking a chip then starts from the default set. **Reset to default** clears the choice. The table is
+sorted by priority, highest first.
+
+| Column key (API) | Column label | Shows | Default set |
+|---|---|---|---|
+| `id` | ID | The finding id | 1st |
+| `severity` | Severity | | 2nd |
+| `risk` | Risk | Risk band | 3rd |
+| `title` | Title | | 4th |
+| `asset` | Asset | Asset name | 5th |
+| `status` | Status | The status shown on the finding | 6th |
+| `age` | Age (days) | Days since discovery | 7th |
+| `sla` | SLA date | SLA due date | 8th |
+| `vulnerability_ids` | Vulnerability IDs | CVE and other ids | 9th |
+| `priority` | Priority | | — |
+| `organization` | Organization | | — |
+| `date` | Discovered | Discovery date | — |
+| `cwe` | CWE | | — |
+| `epss` | EPSS | EPSS score | — |
+| `kev` | KEV | "yes" when known exploited | — |
+| `component` | Component | Name and version | — |
+| `location` | Location | File path and line | — |
+| `tool` | Tool | The test's scan type | — |
+| `assignee` | Assignee | User name | — |
+
+### Finding details
+
+One section per finding: severity, title, asset, tool, risk, priority and vulnerability ids, then **Description** and
+**Mitigation**. **Include public notes** adds the finding's public notes, for readers allowed to see notes on that
+asset. Sorted by priority, highest first.
+
+### Assets table
+
+Columns **Asset**, **Organization**, **Grade**, **Critical**, **High** and **Open** (open findings), sorted by name, at
+most 1,000 assets. It takes [asset keys](#41-asset-keys), for example
+`{"organization": "1", "grade": "F", "tags": "pci"}`, and ignores runtime filters. An asset without a grade shows as A.
+
+### Limits
+
+| What | Limit |
+|---|---|
+| **Maximum rows** of a **Findings table** | The field's arrows go from 1 to 5,000; the server accepts 1 to 100,000. Default 500. |
+| **Maximum findings** of **Finding details** | The field's arrows go from 1 to 1,000; the server accepts 1 to 100,000. Default 100. |
+| **Assets table** | The first 1,000 assets |
+| **Maximum bars** of a **Chart** | 1 to 1,000 |
+| Blocks per template | 100 |
+
+The quick report (**Generate report** without a template) has a cover, a **Summary** heading, **Metrics**, a chart "Open
+findings by risk" and the table "Open findings" (`{"is_open": "true"}`, 500 rows).
+
+---
+
+## 7. Cookbook
+
+Every query below was run on the sample data: the widgets through the widget data API, the report blocks through
+**Preview**, and the Findings addresses through the findings list. "Sample result" shows what the fictional sample data
+returned on 30 November 2026; your numbers differ.
+
+Where a query says **Count tile**, it works unchanged as a chart (add a **Group by**), as a **Findings table** or
+**Finding details** filter, as runtime filters, and in the Findings address shown with it. Replace the ids with yours.
+
+### 7.1 Scope and SLA
+
+**1. Open Critical and High findings per organization.** **Stacked bar**, **Data model** `finding`, **Group by**
+`organization`, **Split series by** `severity`.
+
+```json
+{"is_open": "true", "severity": "Critical,High"}
+```
+
+Sample result: Retail 19 Critical and 22 High, Payments Platform 11 and 22, Internal IT 6 and 10, Data Platform 4 and
+9. Findings address: `/findings?is_open=true&severity=Critical,High` (103 findings).
+
+**2. One organization's open findings.** **Count tile**, or a **Findings table** block.
+
+```json
+{"is_open": "true", "organization": "2"}
+```
+
+Findings address: `/findings?is_open=true&organization=2`. Sample result: 65 (Retail).
+
+**3. Open findings past their SLA date.** **Count tile**, color `red`.
+
+```json
+{"is_open": "true", "outside_of_sla": "true"}
+```
+
+Findings address: `/findings?is_open=true&outside_of_sla=true`. Sample result: 101.
+
+**4. Open findings due in the next 7 days, not yet overdue.** **Count tile**, color `amber`.
+
+```json
+{"is_open": "true", "sla_days_remaining_less_than_equal_to": "7", "sla_days_remaining_greater_than_equal_to": "0"}
+```
+
+Sample result: 2. Without the second key the count includes the overdue findings too (103), as the starter tile
+**Approaching SLA Violation** does.
+
+**5. Needs attention: past-SLA Critical and High, or known exploited.** **Count tile**, as the Home tile of the same
+name.
+
+```json
+{"is_open": "true", "needs_attention": "true"}
+```
+
+Findings address: `/findings?is_open=true&needs_attention=true`. Sample result: 72.
+
+### 7.2 Exploitability
+
+**6. Known exploited (CISA KEV) open findings.** **Count tile**, or a **Findings table** with the columns ID, Severity,
+Title, Asset, Vulnerability IDs, EPSS, KEV, SLA date.
+
+```json
+{"is_open": "true", "known_exploited": "true"}
+```
+
+Findings address: `/findings?is_open=true&known_exploited=true`. Sample result: 15.
+
+**7. EPSS score of at least 20%.** **Count tile**.
+
+```json
+{"is_open": "true", "epss_score_gte": "0.2"}
+```
+
+Findings address: `/findings?is_open=true&epss_score_gte=0.2`. Sample result: 15.
+
+**8. Highly exploitable: EPSS 20% or more, or known exploited.** **Count tile**, as the Remediation Insights card
+**Highly Exploitable Findings**.
+
+```json
+{"is_open": "true", "highly_exploitable": "true"}
+```
+
+Sample result: 15.
+
+**9. Critical and High findings with a fix available.** **Findings table** with the column Component added.
+
+```json
+{"is_open": "true", "fix_available": "true", "severity": "Critical,High"}
+```
+
+Findings address: `/findings?is_open=true&fix_available=true&severity=Critical,High`. Sample result: 65.
+
+**10. Vulnerabilities used in ransomware.** **Count tile**.
+
+```json
+{"is_open": "true", "ransomware_used": "true"}
+```
+
+Sample result: 7.
+
+### 7.3 Asset context
+
+**11. Open findings on internet-facing assets, top assets.** **Horizontal bar**, **Group by** `asset`, **Limit** 10.
+
+```json
+{"is_open": "true", "internet_accessible": "true"}
+```
+
+Sample result: Payment Gateway 22, Payments API 21, Web shop 19, Checkout API 16, Storefront 16, … (135 findings).
+
+**12. Open findings on business-critical assets.** **Count tile**.
+
+```json
+{"is_open": "true", "business_criticality": "very high,high"}
+```
+
+Findings address: `/findings?is_open=true&business_criticality=very%20high,high`. Sample result: 145.
+
+**13. Internet-facing assets that have open findings.** **Count tile** with **Data model** `asset`, or an **Assets
+table** block (**Asset filters (JSON)**).
+
+```json
+{"internet_accessible": "true", "has_open_findings": "true"}
+```
+
+Assets address: `/assets?internet_accessible=true&has_open_findings=true`. Sample result: 8 assets.
+
+### 7.4 Age, category and end of life
+
+**14. Open findings older than 90 days.** **Count tile**; as **Age** **Older than 90 days** on Insights.
+
+```json
+{"is_open": "true", "age_gte": "91"}
+```
+
+Findings address: `/findings?is_open=true&age_gte=91`. Sample result: 88.
+
+**15. Open findings aged 31 to 60 days.**
+
+```json
+{"is_open": "true", "age_gte": "31", "age_lte": "60"}
+```
+
+Sample result: 3.
+
+**16. Open findings about end-of-life software.** **Count tile**, or a **Findings table** with the column Component.
+
+```json
+{"is_open": "true", "end_of_life": "true"}
+```
+
+Findings address: `/findings?is_open=true&end_of_life=true`. Sample result: 2.
+
+**17. Open findings of one category: Windows OS.** **Count tile**. Use `unix_os`, `application`, `web`, `database`,
+`network`, `tls_config` or `other` for the other categories, or a list (`"windows_os,unix_os"`).
+
+```json
+{"is_open": "true", "category": "windows_os"}
+```
+
+Sample result: Windows OS 3, Web 39, Application 122. A chart **Group by** `category` shows tool categories, not these:
+for one bar per vulnerability category, use one **Count tile** per category, or the chart **Open findings by category**
+on **Overview › Insights › Executive**.
+
+### 7.5 People and ownership
+
+**18. Open findings owned by a group.** **Count tile**; the same as **Group** on Insights.
+
+```json
+{"is_open": "true", "owned_by_group": "2"}
+```
+
+Sample result: 29 (Platform Engineering).
+
+**19. Open findings I own.** **Count tile** on your own dashboard (`me` is whoever views it).
+
+```json
+{"is_open": "true", "owned_by": "me"}
+```
+
+Findings address: `/findings?is_open=true&owned_by=me`. Sample result: 34 for the sample administrator.
+
+**20. Open findings assigned to a person.** **Count tile**; use `"me"` for yourself.
+
+```json
+{"is_open": "true", "assignee": "3"}
+```
+
+Sample result: 6 (bob).
+
+**21. Unassigned open findings.**
+
+```json
+{"is_open": "true", "assignee": "none"}
+```
+
+Findings address: `/findings?is_open=true&assignee=none`. Sample result: 128.
+
+**22. Open findings of an owner team.** The **Owner team** set on the finding only (compare with 18).
+
+```json
+{"is_open": "true", "owner_group": "1"}
+```
+
+Sample result: 3.
+
+### 7.6 Tools
+
+**23. Open findings from one tool (the test's tool).**
+
+```json
+{"is_open": "true", "test_type": "Gitleaks Scan"}
+```
+
+Findings address: `/findings?is_open=true&test_type=Gitleaks%20Scan`. Sample result: 13.
+
+**24. Open findings that a tool reported at any time.**
+
+```json
+{"is_open": "true", "found_by": "Gitleaks Scan"}
+```
+
+Sample result: 14 (one finding was imported by another tool and also reported by this one).
+
+**25. Open findings per tool category.**
+
+```json
+{"is_open": "true", "test_type_category": "SAST,DAST"}
+```
+
+Sample result: 61.
+
+**26. Open findings by tool (chart).** **Horizontal bar**, **Group by** `test_type`, **Limit** 10; as the starter widget
+**Open Findings by Tool**.
+
+```json
+{"is_open": "true"}
+```
+
+Sample result: Trivy Scan 92, Semgrep JSON Report 40, ZAP Scan 21, Gitleaks Scan 13, Nessus Scan 8.
+
+### 7.7 Status over time
+
+**27. Mitigated in the last 30 days.** **Count tile**; as the starter tile **Closed in Last 7 Days** with 30.
+
+```json
+{"status_any": "Mitigated", "mitigated_past_days": "30"}
+```
+
+Findings address: `/findings?status_any=Mitigated&mitigated_past_days=30`. Sample result: 134.
+
+**28. Mitigated within SLA in the last 90 days.** Two **Count tiles**: within SLA and late.
+
+```json
+{"status_any": "Mitigated", "mitigated_past_days": "90", "mitigated_within_sla": "true"}
+```
+
+```json
+{"status_any": "Mitigated", "mitigated_past_days": "90", "mitigated_within_sla": "false"}
+```
+
+Sample result: 189 within SLA, 114 late.
+
+**29. Risk accepted.**
+
+```json
+{"status_any": "Risk Accepted"}
+```
+
+Findings address: `/findings?status_any=Risk%20Accepted`. Sample result: 4.
+
+**30. False positives by tool.** **Bar**, **Group by** `test_type`.
+
+```json
+{"false_p": "true"}
+```
+
+Sample result: Trivy Scan 10, Nessus Scan 1, ZAP Scan 1.
+
+**31. Under review.**
+
+```json
+{"under_review": "true"}
+```
+
+Sample result: 10.
+
+**32. In progress: under review or ticketed.** As the Home tile **In progress**.
+
+```json
+{"is_open": "true", "in_progress": "true"}
+```
+
+Sample result: 12. For ticketed findings only: `{"is_open": "true", "has_tickets": "true"}` (2).
+
+**33. New this week.** Created in Yaqiz in the last 7 days; use `date_past_days` instead for "discovered by the scan in
+the last 7 days".
+
+```json
+{"created_past_days": "7"}
+```
+
+Findings address: `/findings?created_past_days=7`. Sample result: 2.
+
+### 7.8 Tags, CVEs and components
+
+**34. Findings with a tag of their own.**
+
+```json
+{"is_open": "true", "tags": "pci"}
+```
+
+Sample result: 5.
+
+**35. A tag on the finding or on its asset.** As the **Tags** filter of Insights.
+
+```json
+{"is_open": "true", "any_tags": "payments"}
+```
+
+Findings address: `/findings?is_open=true&any_tags=payments`. Sample result: 53. With `asset_tags` instead of
+`any_tags`, only the asset's tags count: `{"is_open": "true", "asset_tags": "customer"}` gave 33.
+
+**36. One CVE exactly, open and closed.** **Pie**, **Group by** `status`.
+
+```json
+{"vulnerability_id_exact": "CVE-2021-44228"}
+```
+
+Sample result: Mitigated 10, Active 5, Duplicate 2.
+
+**37. Several CVEs, open, per asset.** **Horizontal bar**, **Group by** `asset`.
+
+```json
+{"is_open": "true", "vulnerability_id_exact": "CVE-2021-44228,CVE-2022-22965"}
+```
+
+Sample result: 11 findings on 6 assets.
+
+**38. One component and version exactly.**
+
+```json
+{"is_open": "true", "component_name_exact": "log4j-core", "component_version_exact": "2.14.1"}
+```
+
+Findings address: `/findings?is_open=true&component_name_exact=log4j-core&component_version_exact=2.14.1`. Sample
+result: 5.
+
+### 7.9 Assets, engagements, tests and quality
+
+**39. One asset.**
+
+```json
+{"is_open": "true", "asset": "6"}
+```
+
+Sample result: 19 (Web shop). With its child assets (Storefront, Checkout API): add `"include_child_assets": "true"`
+(51).
+
+**40. One engagement.**
+
+```json
+{"is_open": "true", "engagement": "6"}
+```
+
+Sample result: 19.
+
+**41. One test (one scan).**
+
+```json
+{"test": "40"}
+```
+
+Sample result: 9.
+
+**42. Findings discovered in the last 180 days, duplicates left out, per month.** **Stacked bar**, **Group by** `date`,
+**Time bucket** `month`, **Split series by** `severity`; as the starter widget **Findings by Month (Last 6 Months)**.
+
+```json
+{"duplicate": "false", "date_past_days": "180"}
+```
+
+Sample result: 599 findings in 6 months.
+
+**43. Verified open findings.**
+
+```json
+{"is_open": "true", "verified": "true"}
+```
+
+Sample result: 28.
+
+### 7.10 Charts
+
+| # | Question | Widget type | Settings | Filters | Sample result |
+|---|---|---|---|---|---|
+| 44 | Open findings by risk | **Donut** | **Group by** `risk` | `{"is_open": "true"}` | Urgent 33, Needs Action 6, Medium 128, Low 7 |
+| 45 | Open findings by severity | **Pie** | **Group by** `severity` | `{"is_open": "true"}` | Critical 40, High 63, Medium 53, Low 14, Info 4 |
+| 46 | Top 10 assets by open findings | **Horizontal bar** | **Group by** `asset`, **Limit** 10 | `{"is_open": "true"}` | Payment Gateway 22, Payments API 21, Web shop 19, … |
+| 47 | Open findings by organization | **Bar** | **Group by** `organization` | `{"is_open": "true"}` | Payments Platform 67, Retail 65, Internal IT 23, Data Platform 19 |
+| 48 | Findings by month of discovery | **Bar** | **Group by** `date`, **Time bucket** `month` | `{"date_past_days": "180"}` | One bar per month, oldest first |
+| 49 | Findings by status, last 90 days | **Pie** | **Group by** `status` | `{"date_past_days": "90"}` | Mitigated 186, Active 79, Duplicate 13, Under Review 7, False Positive 6, Risk Accepted 2 |
+| 50 | Open findings by assignee | **Horizontal bar** | **Group by** `assignee` | `{"is_open": "true"}` | None 128, admin 34, alice 6, bob 6 |
+| 51 | Mitigated per week | **Line** | **Group by** `mitigated`, **Time bucket** `week` | `{"status_any": "Mitigated", "mitigated_past_days": "90"}` | One point per week |
+| 52 | Open findings by tool category | **Pie** | **Group by** `category` | `{"is_open": "true"}` | Container 92, SAST 40, DAST 21, Secrets 13, Infrastructure 8 |
+
+The same charts work as report **Chart** blocks (**Group findings by**, **Time bucket**, **Maximum bars**), without the
+series split.
+
+### 7.11 Top records and other data models
+
+| # | Question | Settings | Filters | Sample result |
+|---|---|---|---|---|
+| 53 | Highest-priority open findings of one organization | **Top records**, `finding`, **Rank by** `priority`, **Highest first** | `{"is_open": "true", "organization": "2"}` | Spring4Shell on Web shop first |
+| 54 | Open findings most likely to be exploited | **Top records**, `finding`, **Rank by** `epss_score`, **Highest first** | `{"is_open": "true", "epss_score_gte": "0"}` | Log4Shell findings first (0.975) |
+| 55 | Worst-graded assets of one organization | **Top records**, `asset`, **Rank by** `numeric_grade`, **Lowest first** | `{"organization": "2"}` | Checkout API and Storefront (20) first |
+| 56 | Assets with the most open findings | **Top records**, `asset`, **Rank by** `open_findings`, **Highest first** | `{}` | Payment Gateway 22, Payments API 21, … |
+| 57 | Engagements with the most active findings | **Top records**, `engagement`, **Rank by** `open`, **Highest first** | `{"organization": "2"}` | CI/CD Pipeline on Web shop 19 |
+| 58 | Failing assets (grade D or F) | **Count tile**, `asset` | `{"grade": "D,F"}` | 10, as the starter tile **Failing Assets** |
+| 59 | Assets not scanned in 30 days | **Count tile**, `asset` | `{"not_scanned_past_days": "30"}` | 0 |
+| 60 | Assets of one organization by grade | **Pie**, `asset`, **Group by** `grade` | `{"organization": "2"}` | F 4, A 1 |
+| 61 | Overdue engagements | **Count tile**, `engagement` | `{"overdue": "true"}` | 0 |
+| 62 | Running engagements by status | **Bar**, `engagement`, **Group by** `status` | `{"active": "true"}` | In Progress 18, Scheduled 4 |
+| 63 | Scans of the last 30 days by tool | **Bar**, `test`, **Group by** `test_type` | `{"created_past_days": "30"}` | Trivy Scan 18, Gitleaks Scan 11, … |
+
+### 7.12 An executive monthly report
+
+A template for management: one page of numbers, the trend, and the decisions to take. Generate it with **Format** **HTML
+(printable, use Print to PDF)**, or schedule it every 720 hours (**Every 30 days**). For one organization, add the
+runtime filters `{"organization": "2"}` and give the **Assets table** the same organization in its own filters.
+
+| # | Block | Settings | Filters (JSON) |
+|---|---|---|---|
+| 1 | **Cover page** | **Title** "Monthly vulnerability summary" | — |
+| 2 | **Heading** | "Summary" | — |
+| 3 | **Metrics** | — | *(empty)* |
+| 4 | **Chart** | "Open findings by risk", **Group findings by** risk | `{"is_open": "true"}` |
+| 5 | **Chart** | "Open Critical and High findings by organization", **Group findings by** organization | `{"is_open": "true", "severity": "Critical,High"}` |
+| 6 | **Chart** | "Findings discovered per month", **Group findings by** date, **Time bucket** **Month** | `{"date_past_days": "180", "duplicate": "false"}` |
+| 7 | **Chart** | "Findings mitigated per month", **Group findings by** mitigated, **Time bucket** **Month** | `{"status_any": "Mitigated", "mitigated_past_days": "180"}` |
+| 8 | **Heading** | "What needs a decision" | — |
+| 9 | **Findings table** | "Critical and High findings past SLA", **Maximum rows** 50, columns ID, Severity, Title, Organization, Asset, Age (days), SLA date, Assignee | `{"is_open": "true", "outside_of_sla": "true", "severity": "Critical,High"}` |
+| 10 | **Findings table** | "Known exploited vulnerabilities", **Maximum rows** 50, columns ID, Severity, Title, Asset, Vulnerability IDs, EPSS, KEV, SLA date | `{"is_open": "true", "known_exploited": "true"}` |
+| 11 | **Assets table** | "Assets graded D or F" | `{"grade": "D,F"}` |
+
+The same blocks as the API's `blocks` list:
+
+```json
+[
+  {"type": "cover", "title": "Monthly vulnerability summary", "subtitle": "Open findings, SLA and exploitability"},
+  {"type": "heading", "text": "Summary"},
+  {"type": "metrics", "filters": {}},
+  {"type": "chart", "header": "Open findings by risk", "query": {"model": "finding", "group_by": "risk", "filters": {"is_open": "true"}}},
+  {"type": "chart", "header": "Open Critical and High findings by organization", "query": {"model": "finding", "group_by": "organization", "filters": {"is_open": "true", "severity": "Critical,High"}}},
+  {"type": "chart", "header": "Findings discovered per month", "query": {"model": "finding", "group_by": "date", "time_bucket": "month", "filters": {"date_past_days": "180", "duplicate": "false"}}},
+  {"type": "chart", "header": "Findings mitigated per month", "query": {"model": "finding", "group_by": "mitigated", "time_bucket": "month", "filters": {"status_any": "Mitigated", "mitigated_past_days": "180"}}},
+  {"type": "heading", "text": "What needs a decision"},
+  {"type": "findings_table", "header": "Critical and High findings past SLA", "filters": {"is_open": "true", "outside_of_sla": "true", "severity": "Critical,High"}, "columns": ["id", "severity", "title", "organization", "asset", "age", "sla", "assignee"], "limit": 50},
+  {"type": "findings_table", "header": "Known exploited vulnerabilities", "filters": {"is_open": "true", "known_exploited": "true"}, "columns": ["id", "severity", "title", "asset", "vulnerability_ids", "epss", "kev", "sla"], "limit": 50},
+  {"type": "assets_table", "header": "Assets graded D or F", "filters": {"grade": "D,F"}}
+]
+```
+
+Sample result (preview without runtime filters): **Metrics** Critical 40, High 63, Medium 53, Low 14, Info 4, Past SLA
+101, Known exploited 15; the past-SLA table full at 50 rows; 15 known exploited findings; 10 assets graded D or F. With
+the runtime filters `{"organization": "2"}`: Critical 19, High 22, 29 past-SLA Critical and High findings, and still 10
+assets in the **Assets table** (it ignores runtime filters).
+
+### 7.13 An asset owner's weekly report
+
+One template for every asset owner: the blocks carry no asset, and each owner's schedule (**Run every (hours)** 168,
+**Weekly**) sets the scope in its **Runtime filters (JSON)**:
+
+```json
+{"asset": "6", "include_child_assets": "true"}
+```
+
+or, for everything the schedule's owner owns (`me` is the owner in a schedule):
+
+```json
+{"owned_by": "me"}
+```
+
+| # | Block | Settings | Filters (JSON) |
+|---|---|---|---|
+| 1 | **Cover page** | **Title** "Weekly asset report" | — |
+| 2 | **Metrics** | — | *(empty)* |
+| 3 | **Findings table** | "Due in the next 7 days", columns ID, Severity, Title, Asset, SLA date, Assignee | `{"is_open": "true", "sla_days_remaining_less_than_equal_to": "7", "sla_days_remaining_greater_than_equal_to": "0"}` |
+| 4 | **Findings table** | "Past SLA", columns ID, Severity, Title, Asset, Age (days), SLA date, Assignee | `{"is_open": "true", "outside_of_sla": "true"}` |
+| 5 | **Findings table** | "New this week", columns ID, Severity, Title, Asset, Tool, Status | `{"created_past_days": "7"}` |
+| 6 | **Findings table** | "Mitigated this week", columns ID, Severity, Title, Asset | `{"status_any": "Mitigated", "mitigated_past_days": "7"}` |
+| 7 | **Chart** | "Open findings by component", **Group findings by** component, **Maximum bars** 10 | `{"is_open": "true", "has_component": "true"}` |
+| 8 | **Finding details** | "Critical and High findings to fix", **Maximum findings** 20 | `{"is_open": "true", "severity": "Critical,High"}` |
+
+```json
+[
+  {"type": "cover", "title": "Weekly asset report", "subtitle": "Your assets: what is due, overdue, new and fixed"},
+  {"type": "metrics", "filters": {}},
+  {"type": "findings_table", "header": "Due in the next 7 days", "filters": {"is_open": "true", "sla_days_remaining_less_than_equal_to": "7", "sla_days_remaining_greater_than_equal_to": "0"}, "columns": ["id", "severity", "title", "asset", "sla", "assignee"], "limit": 200},
+  {"type": "findings_table", "header": "Past SLA", "filters": {"is_open": "true", "outside_of_sla": "true"}, "columns": ["id", "severity", "title", "asset", "age", "sla", "assignee"], "limit": 200},
+  {"type": "findings_table", "header": "New this week", "filters": {"created_past_days": "7"}, "columns": ["id", "severity", "title", "asset", "tool", "status"], "limit": 200},
+  {"type": "findings_table", "header": "Mitigated this week", "filters": {"status_any": "Mitigated", "mitigated_past_days": "7"}, "columns": ["id", "severity", "title", "asset"], "limit": 200},
+  {"type": "chart", "header": "Open findings by component", "query": {"model": "finding", "group_by": "component", "filters": {"is_open": "true", "has_component": "true"}, "limit": 10}},
+  {"type": "findings_detail", "header": "Critical and High findings to fix", "filters": {"is_open": "true", "severity": "Critical,High"}, "limit": 20, "include_notes": false}
+]
+```
+
+Sample result with `{"asset": "6", "include_child_assets": "true"}` (Web shop with Storefront and Checkout API):
+**Metrics** Critical 15, High 19, Medium 15, Low 1, Info 1, Past SLA 29; 1 finding due in the next 7 days; 29 past SLA;
+1 new this week; 20 detailed findings.
+
+---
+
+## 8. Troubleshooting
+
+**A widget shows "group_by: Cannot group asset by 'severity'. Use one of: …"** (or "series_by: Cannot split …"). The
+**Group by** or **Split series by** value does not exist for the widget's **Data model**, usually after the data model
+was changed. Open **Configure**, pick **Group by** again from the list, **Save widget**, then **Save** the dashboard.
+Saving a dashboard with such a widget is refused with "Widget '…': query 'group_by': Cannot group …". See [Group by
+values](#group-by-values).
+
+**A widget, a preview or a report shows "severity: Unknown value 'Critcal'. Use one of: …"** (or "Enter a whole
+number.", "Must be true or false.", "Enter a valid date as YYYY-MM-DD."). The message names the key whose value is
+wrong; fix the value in the **Filters (JSON)** box. In a report, a **Chart** block prints "Chart unavailable: …" with
+the same message, and a generated report ends **failed**: check the runtime filters too.
+
+**The number did not change after adding a filter.** The key is misspelt or does not belong to the **Data model**:
+unknown keys are ignored without a message. Click the count tile: the Findings page opens with the widget's filters, and
+a key without a chip there is either misspelt or one of the *(no chip)* keys of [section 2](#2-finding-filter-keys).
+Finding keys on an `asset`, `engagement` or `test` widget, and on an **Assets table**, are ignored too.
+
+**A count differs from the Findings page.**
+
+* **Metrics** counts open findings only: it adds `"is_open": "true"` to whatever its filters say. Compare it with
+  `/findings?is_open=true&…`.
+* Runtime filters replace a block's value for the same key, and do not apply to the **Assets table** ([section
+  1](#how-runtime-filters-combine-with-block-filters)).
+* A generated or scheduled report covers only the assets where its requester (a schedule: its owner) holds **Generate
+  reports**; the Findings page shows everything you may view.
+* `me` is the viewer on a dashboard and a preview, but the schedule's owner in a scheduled report.
+* "SLA days remaining ≤ 7" includes overdue findings; `outside_of_sla` and `needs_attention` without `"is_open": "true"`
+  include closed findings.
+* Insights' **Tags** is `any_tags` on the Findings page, and its **Timeframe** adds a date window.
+* A chart **Group by** `category` counts tool categories, the `category` filter vulnerability categories.
+* `import_action` without `import_id` can list a finding once per import that acted on it, so the list and a count tile
+  can count some findings twice; combine it with `import_id`.
+* Widgets keep their data for a minute: click **Refresh**.
+
+**A list or ranking looks wrong at the top.** Rank by `epss_score` or `cvssv3_score` with `"epss_score_gte": "0"` or
+`"cvssv3_score_gte": "0"` so that unscored findings are left out.
+
+**`"is_open": "false"` shows everything.** It is ignored; use `{"status_any": "Closed"}` or `{"status_none": "Open"}`.
+The same holds for `"missing_priority_data": "false"` (assets) and `"overdue": "false"` (engagements).
+
+**Row limits.**
+
+| Where | Limit |
+|---|---|
+| **Findings table** block | **Maximum rows**: the form's arrows stop at 5,000, the server accepts up to 100,000 (default 500) |
+| **Finding details** block | **Maximum findings**: the form's arrows stop at 1,000 (default 100) |
+| **Assets table** block | The first 1,000 assets |
+| **Chart** block, chart widgets | 1,000 groups |
+| **Top records** widget | 10 rows in the editor, 100 through the API |
+| Bulk changes on the Findings page | At most 5,000 findings per bulk action; a bulk change by filters through the API takes the first 5,000 |
+| **Export** on the Findings page | Up to 50,000 findings |
+| Findings API | 1,000 rows per page (`limit`); page with `offset` |
+
+A table that ends exactly at its limit is probably cut: raise **Maximum rows**, or narrow the filters.

@@ -24,6 +24,7 @@
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#install-step-by-step"><strong>Install</strong></a> ·
   <a href="docs/user-guide/README.md"><strong>User guide</strong></a> ·
+  <a href="docs/support/README.md"><strong>Support guide</strong></a> ·
   <a href="#upgrades-renewals-and-support"><strong>Upgrade</strong></a>
 </p>
 
@@ -441,8 +442,9 @@ bundled database to PostgreSQL 19: check the free disk space first (see the upgr
 cd /opt/yaqiz && sudo ./deploy/license.sh ~/renewal.lic
 ```
 
-**Support.** Create a support bundle (versions, status and logs; passwords and secrets are removed) and send the file
-it prints to your vendor:
+**Support.** The [support guide](docs/support/README.md) holds the server commands, the filter queries of dashboards and
+reports, the API calls, read-only database queries and a troubleshooting guide. To ask your vendor for help, create a
+support bundle (versions, status and logs; passwords and secrets are removed) and send the file it prints:
 
 ```bash
 cd /opt/yaqiz && sudo ./deploy/support-bundle.sh
@@ -457,7 +459,7 @@ Run these in `/opt/yaqiz`:
 | Task | Command |
 |---|---|
 | Status, configuration check and recent errors | `sudo ./deploy/status.sh` (the same as **Settings → System Status**) |
-| Every command for operating and troubleshooting | `sudo ./deploy/help.sh` (one topic: `sudo ./deploy/help.sh backup`, or `database`, `queue`, `tls`, …), explained in **`docs/cli-reference.md`** in the package. Every script answers `--help` without changing anything |
+| Every command for operating and troubleshooting | `sudo ./deploy/help.sh` (one topic: `sudo ./deploy/help.sh backup`, or `database`, `queue`, `tls`, …), explained in **`docs/cli-reference.md`** in the package and in the [support guide](docs/support/01-server-commands.md). Every script answers `--help` without changing anything |
 | Backup (database, files, settings, certificates), checked after writing | Nightly by default; now: `sudo ./deploy/backup.sh --keep 14` |
 | Check the backup settings / check a backup | `sudo ./deploy/backup.sh --check` / `sudo ./deploy/backup.sh --verify` (add `--identity <key file>` to also read the content of an encrypted backup) |
 | Encrypt the backups | `sudo ./deploy/backup.sh --new-key yaqiz-backup.key` creates a key pair (keep the key file off the server), then `sudo ./deploy/install.sh --host vm.example.com --no-build --backup-encrypt-to age1…` with the public key it prints (`--no-build`: use the images already loaded) |

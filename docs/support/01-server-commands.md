@@ -1,0 +1,356 @@
+# 1. Server commands
+
+Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
+support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
+docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
+one topic). Written for **Yaqiz 1.1.11**.
+
+**First, go to the installation folder.** Every command below assumes it:
+
+```bash
+cd /opt/yaqiz
+```
+
+**Where to run them.** In the installation folder (`/opt/yaqiz` by default), as `root` (or with `sudo`): `.env` is
+readable by root only, so `docker compose` and the scripts need root even for members of the `docker` group. Commands
+that start with `docker compose` must be run in that folder: it holds `docker-compose.yml` and `.env`. Nothing on this
+page needs internet access. Commands are written so that they can be copied as they are; the ones that combine commands
+are in code blocks below the tables. Add `sudo` in front of each when you are not `root`.
+
+**The services** (`docker compose ps` lists them):
+
+| Service | What it is | Typical problem it explains |
+|---|---|---|
+| `web` | nginx: the web interface and the HTTPS endpoint (ports 80 / 443) | the site does not open, certificate warnings |
+| `api` | the application (gunicorn); runs database migrations when it starts | errors on pages, sign-in, imports |
+| `worker` | background jobs (Celery): imports, syncs, reports, emails, enrichment | imports stay "queued", emails not sent |
+| `beat` | the scheduler: nightly and hourly jobs, connector syncs, advisory feeds | nothing happens on a schedule |
+| `postgres` | the bundled PostgreSQL 19 database (with an external database it still starts, empty, and the API waits for it) | the API cannot start |
+| `redis` | the job queue (Valkey 9.2); holds no business data | jobs are not picked up |
+
+**Rules of thumb.** Read-only commands (status, logs, checks) are always safe. Commands marked **changes data** are run
+only with a fresh backup (`./deploy/backup.sh`). Never run `docker compose down -v` or `docker volume rm` on a running
+installation: the volumes hold the database and the uploaded files.
+
+---
+
+## 1. Quick reference
+
+| Task | Command |
+|---|---|
+| Everything at a glance: services, health, configuration checks, recent errors | `./deploy/status.sh` |
+| The same checks as Settings › System status, as text or JSON | `docker compose exec api python manage.py system_status [--json]` |
+| Collect a support bundle for the vendor (secrets removed) | `./deploy/support-bundle.sh` |
+| Which version runs | `cat VERSION` and `docker compose images` |
+| Service list and health | `docker compose ps` |
+| Recent errors of the application | the first command below the table |
+| Follow a service's log | `docker compose logs -f --tail 200 api` |
+| Restart one service | `docker compose restart worker` |
+| Start everything (after a reboot, or after changing `.env`) | `docker compose up -d` |
+| License status / install a renewed license | `./deploy/license.sh` / `./deploy/license.sh customer.lic` |
+| Back up now / check the newest backup | `./deploy/backup.sh` / `./deploy/backup.sh --verify` |
+| Account locked after failed sign-ins | `docker compose exec api python manage.py unlock_account <username>` |
+| Forgotten password | `docker compose exec api python manage.py changepassword <username>` |
+| Lost authenticator (MFA) | `docker compose exec api python manage.py reset_mfa <username>` |
+| Send a test email | `docker compose exec api python manage.py system_status --test-email you@company.com` |
+| Is the web address answering? | `curl -fsSk https://<host>/api/v2/health/` |
+| Upgrade with a release package | `./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.gz` |
+
+```bash
+docker compose logs --since 30m api worker | grep -i -e error -e traceback
+```
+
+---
+
+## 2. Deployment scripts (`./deploy/…`)
+
+Every script prints its usage with `--help` and checks its options before it changes anything.
+
+### `install.sh`: install or reconfigure
+
+Installs Yaqiz on this host, or applies new options to an existing installation. Running it again keeps the data, the
+secrets and every setting its options do not change, the site address, TLS mode and ports included: to set up email
+later, `./deploy/install.sh --smtp-host mail.example.com --smtp-from yaqiz@example.com` is enough.
+
+```
+./deploy/install.sh --host vm.example.com [--tls self-signed|provided|none] [--http-port 80] [--https-port 443]
+                    [--offline yaqiz-<version>-images.tar.gz | --no-build]
+                    [--license customer.lic] [--admin-email you@company.com] [--time-zone Asia/Dubai]
+```
+
+Without `--offline` or `--no-build`, a git checkout builds the images and a release package runs the images it loaded
+when it was installed (it has no sources to build from; when they are missing, the message names the `--offline`
+archive). `--no-build` still uses images already loaded or pulled from `YQ_IMAGE_REGISTRY`.
+
+| Option group | Options |
+|---|---|
+| Email (SMTP) | `--smtp-host`, `--smtp-port 587`, `--smtp-security starttls`, `ssl` or `none`, `--smtp-user`, `--smtp-password-file FILE`, `--smtp-from`, `--smtp-test you@company.com` (sends a test email at the end; the install fails if it is refused) |
+| External PostgreSQL (14-19) | `--db-host`, `--db-port 5432`, `--db-name yaqiz`, `--db-user yaqiz`, `--db-password-file FILE`, `--db-sslmode require`, `verify-ca`, `verify-full` or `prefer`, `--db-move` (confirms moving an existing installation to another database server) |
+| Nightly backups | `--backup-time 02:30`, `--backup-keep 14`, `--no-backup-schedule`, `--backup-dir /mnt/backup/yaqiz [--backup-target share]`, `--backup-encrypt-to age1…`, `--backup-offsite user@host:/path [--backup-offsite-key FILE]`; `none` removes a setting (`--backup-offsite none`) |
+| After going back a version | `--use-database previous` or `--use-database current` (only when the script asks for it) |
+
+Passwords come from a file, the `YQ_SMTP_PASSWORD` / `YQ_DB_PASSWORD` environment variables, or a prompt; never from
+the command line (they would show in the shell history and the process list).
+
+### `upgrade.sh`: upgrade to a new version
+
+Gets the new images first (nothing running changes), takes a backup, lets background jobs finish, then switches over.
+
+```
+./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.gz   # after extracting the new release over this folder
+./deploy/upgrade.sh                                         # connected host, after `git pull` (or a package's images loaded)
+./deploy/upgrade.sh --no-build [--version <version>]       # images already loaded, or from YQ_IMAGE_REGISTRY
+```
+
+Add `--license customer.lic` to install a new license in the same step, and `--use-database previous|current` only
+when the upgrade asks for it.
+
+### `status.sh`: status at a glance
+
+`./deploy/status.sh` shows the services, whether the web address answers, the configuration and health checks of
+Settings › System status, whether a nightly backup is scheduled, and the errors of the last 30 minutes. Start here.
+
+### `support-bundle.sh`: diagnostics for the vendor
+
+```
+./deploy/support-bundle.sh [--since 24h] [--no-logs]
+```
+
+Writes `support/yaqiz-support-<time>.tar.gz` (in the installation folder) with versions, service status, health, recent
+logs, the non-sensitive settings and application diagnostics. Passwords, tokens, API keys, session cookies and
+credentials in URLs are removed; database contents, uploaded files, certificates and backups are never included. Send
+this file when asking for support.
+
+### `backup.sh`: back up, verify, encrypt
+
+```
+./deploy/backup.sh [--keep 14]                                  write a backup now
+./deploy/backup.sh --verify [<backup>] [--identity key.txt]     check a backup (default: the newest)
+./deploy/backup.sh --check                                      check the backup settings, write nothing
+./deploy/backup.sh --new-key key.txt                            create an encryption key (keep it off this server)
+./deploy/backup.sh --decrypt <file>.age --identity key.txt > <file>   open one encrypted file
+```
+
+Exit status: `0` done, `1` failed (no backup was written), `3` written but not copied off-site. Settings in `.env`:
+`YQ_BACKUP_DIR`, `YQ_BACKUP_TARGET=share`, `YQ_BACKUP_KEEP`, `YQ_BACKUP_ENCRYPT_TO`, `YQ_BACKUP_OFFSITE`,
+`YQ_BACKUP_OFFSITE_SSH_KEY`.
+
+### `restore.sh`: restore a backup (**changes data**)
+
+```
+./deploy/restore.sh backups/<time> [--identity key.txt] [--no-safety-backup]
+./deploy/restore.sh <time>                                      a backup in YQ_BACKUP_DIR, by name
+```
+
+The database and uploaded files are **replaced**. The backup is checked completely first; the current data is saved to
+`<backup folder>/pre-restore-<time>` (`backups/`, or the folder in `YQ_BACKUP_DIR`) unless `--no-safety-backup` is
+given. `.env` and certificates are not restored (`env.backup` and `certs.tar.gz` in the backup hold them).
+
+### `schedule-backups.sh`: the nightly backup schedule
+
+```
+./deploy/schedule-backups.sh [--time 02:30] [--keep 14]
+./deploy/schedule-backups.sh --remove
+```
+
+Uses a systemd timer named `yaqiz-backup` (for `/opt/yaqiz`), or `/etc/cron.d` without systemd. See section 8.
+
+### `license.sh`: license status and renewal
+
+```
+./deploy/license.sh                  show the current status
+./deploy/license.sh customer.lic     install (replaces the current license immediately)
+```
+
+### `gen-self-signed-cert.sh`: a self-signed certificate (**changes the certificate**)
+
+`./deploy/gen-self-signed-cert.sh vm.example.com` writes `deploy/certs/tls.crt` and `tls.key` (valid 825 days), for
+evaluation or internal use. Restart `web` afterwards: `docker compose restart web`.
+
+### `load-offline-bundle.sh`: load images
+
+`./deploy/load-offline-bundle.sh yaqiz-<version>-images.tar.gz` loads the images of a release package into Docker
+(`install.sh --offline` and `upgrade.sh --offline` do this themselves).
+
+### `help.sh`: this reference on the server
+
+`./deploy/help.sh` prints the command summary; `./deploy/help.sh <topic>` (for example `backup`, `logs`, `database`,
+`queue`, `sign-in`, `tls`) shows one topic.
+
+### `build-offline-bundle.sh`: build a release package (vendor build machine only)
+
+`./deploy/build-offline-bundle.sh <version>` builds the images and the package `dist/yaqiz-<version>-onprem.tar.gz`.
+Not used on customer servers.
+
+---
+
+## 3. Management commands (inside the `api` container)
+
+Run as `docker compose exec api python manage.py <command> [options]`. `--help` after a command shows its options.
+
+| Command | What it does | Changes data |
+|---|---|---|
+| `system_status [--json] [--strict] [--test-email ADDRESS] [--wait-background SECONDS]` | The checks of Settings › System status: configuration, database, queue, background jobs, email, backups, license, disk. `--strict`: exit 1 when a check reports an error. `--test-email`: also send a test email (exit 2 if the mail server refuses it). | no |
+| `install_license [<file> or -] [--status]` | Install a license file (`-` reads standard input), or show the status. `./deploy/license.sh` wraps it. | license only |
+| `unlock_account <username>` | Lift every sign-in lock on an account after failed attempts, for all addresses at once. Recorded in the audit log. | yes (locks) |
+| `reset_mfa <username>` | Remove an account's two-step verification (authenticator and recovery codes), e.g. for the only administrator after losing the phone. Confirm the person's identity first. Recorded in the audit log. Other users: Settings › Users › the user › **Reset MFA**. | yes |
+| `changepassword <username>` | Set a new password for an account (asks for it twice). | yes |
+| `createsuperuser` | Create an extra administrator account, e.g. when the only one was deleted. | yes |
+| `drf_create_token [-r] [--expires-in-days 30\|90\|180\|365] <username>` | Create an API token for an account and print it once, e.g. for a service user that imports from CI/CD. Only a digest of the token is stored (1.1.10), so it cannot be printed again: for an account that has a token, `-r` replaces it (the old one stops working at once). `--expires-in-days`: the token expires (default: never). Treat the token like a password. | yes (token) |
+| `rotate_data_key` | Re-encrypt every stored credential (connector credentials, issue-tracker tokens, webhook secrets and headers, Slack/Teams URLs, secrets in rule steps, advisory feed tokens, two-step verification secrets) with the first key in `YQ_DATA_KEYS`. In this order: put the new key first in `YQ_DATA_KEYS` (keep the old one after a comma), run `docker compose up -d` (a running container keeps the keys it started with), run `rotate_data_key`, check Settings › System status › Stored credentials, then remove the old key and run `docker compose up -d` again. Removing the old key before the containers know the new one makes the credentials unreadable. | yes |
+| `enrich [--epss-file /app/feeds/<file>] [--kev-file /app/feeds/<file>]` | Refresh EPSS and CISA KEV data now: downloads the feeds, or loads them from files on air-gapped servers. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `--epss-file /app/feeds/epss_scores-current.csv.gz`). | yes (intelligence) |
+| `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, engines, environments, test types, feature flags) if missing. Idempotent; install and upgrade run it. | adds missing rows only |
+| `showmigrations --plan` | The database schema migrations and whether each is applied (`[X]`). The `api` service applies them when it starts. | no |
+| `check --deploy` | Django's production configuration checks. | no |
+| `purge_demo [--dry-run] [--yes] [--include-audit]` | Remove the demo organizations, users and data of an evaluation installation. | yes |
+| `record_backup …` | Internal: called by `backup.sh` to record a finished backup for Settings › System status. | status only |
+
+For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
+
+---
+
+## 4. Services, logs and resources (`docker compose`)
+
+| Task | Command |
+|---|---|
+| Services, their state and health | `docker compose ps` |
+| Logs of one service (last hour) | `docker compose logs --since 1h api` |
+| Follow logs live (Ctrl+C stops) | `docker compose logs -f --tail 100 worker` |
+| Only errors, all application services | the first command below the table |
+| Web server access and errors | `docker compose logs --since 1h web` |
+| Restart one service | `docker compose restart api` (also `web`, `worker`, `beat`) |
+| Start all services / apply a changed `.env` | `docker compose up -d` |
+| Stop all services (data is kept) | `docker compose stop` |
+| CPU and memory per container | `docker stats --no-stream` |
+| Disk space used by Docker | `docker system df` and `df -h /var/lib/docker` |
+| Image versions in use | `docker compose images` |
+| Open a shell in the application container | `docker compose exec api sh` |
+
+```bash
+docker compose logs --since 24h api worker beat | grep -i -e error -e traceback -e critical
+```
+
+The application writes its logs to standard output: `docker compose logs` is the log. Set `YQ_LOG_LEVEL=DEBUG` in
+`.env` and run `docker compose up -d` for more detail; set it back to `INFO` afterwards.
+
+---
+
+## 5. Database (bundled PostgreSQL)
+
+Read-only checks; with an external database, run the same SQL with `psql` on that server.
+
+| Task | Command |
+|---|---|
+| Is the database accepting connections? | `docker compose exec postgres pg_isready -U yaqiz -d yaqiz` |
+| Version | `docker compose exec postgres psql -U yaqiz -d yaqiz -c "select version();"` |
+| Database size | `docker compose exec postgres psql -U yaqiz -d yaqiz -c "select pg_size_pretty(pg_database_size('yaqiz'));"` |
+| Largest tables | `docker compose exec postgres psql -U yaqiz -d yaqiz -c "select relname, pg_size_pretty(pg_total_relation_size(relid)) from pg_catalog.pg_statio_user_tables order by pg_total_relation_size(relid) desc limit 10;"` |
+| Open connections by state | `docker compose exec postgres psql -U yaqiz -d yaqiz -c "select state, count(*) from pg_stat_activity group by state;"` |
+| Long-running queries | `docker compose exec postgres psql -U yaqiz -d yaqiz -c "select pid, now() - query_start as running, left(query, 80) from pg_stat_activity where state = 'active' order by running desc;"` |
+
+The database user and name are `YQ_DATABASE_USER` and `YQ_DATABASE_NAME` in `.env` (default `yaqiz`). Do not change
+data with SQL: use Yaqiz, or ask the vendor.
+
+---
+
+## 6. Background jobs and the queue
+
+| Task | Command |
+|---|---|
+| Is the queue (Valkey) up? | `docker compose exec redis valkey-cli ping` (answers `PONG`) |
+| Jobs waiting in the queue | `docker compose exec redis valkey-cli llen celery` |
+| Is the worker alive? | `docker compose exec worker celery -A yaqiz inspect ping` |
+| Jobs running now | `docker compose exec worker celery -A yaqiz inspect active` |
+| Jobs reserved by the worker | `docker compose exec worker celery -A yaqiz inspect reserved` |
+| Worker statistics | `docker compose exec worker celery -A yaqiz inspect stats` |
+| Scheduler log (scheduled syncs, feeds, nightly jobs) | `docker compose logs --since 2h beat` |
+
+A growing `llen celery` with a live worker means the worker is busy (large imports); with no answer to
+`inspect ping`, restart it: `docker compose restart worker`. Background imports and connector syncs are listed in the
+application too: Import › Import History and Connect › Upstream.
+
+---
+
+## 7. Web address, TLS and connectivity
+
+| Task | Command |
+|---|---|
+| Does the web address answer? | `curl -fsSk https://<host>/api/v2/health/` |
+| Certificate in use: names and validity | `openssl x509 -in deploy/certs/tls.crt -noout -subject -issuer -dates` |
+| Certificate the browser receives | the first command below the table |
+| Ports listening on the host | `ss -ltnp '( sport = :80 or sport = :443 )'` |
+| The address Yaqiz expects (sign-in and links) | `grep -e '^YQ_SITE_URL=' -e '^YQ_ALLOWED_HOSTS=' .env` |
+| Can the server reach a connector or ticketing tool? | `curl -sv https://<tool-host>/ -o /dev/null` on the host |
+| Is the mail server's port open? | `timeout 5 bash -c '</dev/tcp/<smtp-host>/587' && echo open` on the host (587, 465 or 25, as in `YQ_EMAIL_PORT`) |
+| Does Yaqiz's mail reach the server? | `docker compose exec api python manage.py system_status --test-email you@company.com` (shows the mail server's answer) |
+| Destinations Yaqiz blocks or allows on purpose | **Settings → System Settings → Outbound connections** (internal destinations a superuser allowed); `grep '^YQ_OUTBOUND' .env` (`YQ_OUTBOUND_ALLOW`, `YQ_OUTBOUND_BLOCK_PRIVATE`) |
+| Report files the Shared folder connector sees | `docker compose exec api ls -la /app/imports/` (on the host: `ls -la imports/`; the files must be readable by group 1001) |
+| May Yaqiz connect to an address, and if not, why? | `docker compose exec -T api python manage.py shell -c "from apps.core import outbound; print(outbound.explain('https://<tool-host>/'))"` (checks only: nothing is sent) |
+
+```bash
+openssl s_client -connect <host>:443 -servername <host> </dev/null 2>/dev/null | openssl x509 -noout -subject -dates
+```
+
+A certificate from an internal CA for a connector's server goes in `deploy/ca/` as a `.crt` file, then
+`docker compose restart api worker beat` (the containers read `deploy/ca/` when they start; `docker compose up -d` alone
+does not restart them).
+
+---
+
+## 8. Backups on the host
+
+| Task | Command |
+|---|---|
+| Next and last run of the nightly backup | `systemctl list-timers 'yaqiz-backup*'` |
+| Log of the nightly backups | `journalctl -u yaqiz-backup.service --since "7 days ago"` |
+| Backups on disk | `ls -lh backups/` (or the folder in `YQ_BACKUP_DIR`) |
+| Check the settings / the newest backup | `./deploy/backup.sh --check` / `./deploy/backup.sh --verify` |
+| Time zone of the schedule | `timedatectl` (`sudo timedatectl set-timezone Asia/Dubai`, then `sudo systemctl restart yaqiz-backup.timer`) |
+
+Without systemd the schedule is in `/etc/cron.d/yaqiz-backup`.
+
+---
+
+## 9. Configuration (`.env`)
+
+| Task | Command |
+|---|---|
+| Show the settings without secrets | `grep -v -e PASSWORD -e SECRET -e KEY -e TOKEN .env` |
+| One setting | `grep '^YQ_SITE_URL=' .env` |
+| Apply a changed setting | edit `.env`, then `docker compose up -d` (recreates the services whose settings changed) |
+
+`.env` holds the secret key, the database password and the data keys: never send it; the support bundle contains the
+safe settings. The settings are described in the installation guide (`docs/on-prem-installation.md` in the package),
+section 9.
+
+---
+
+## 10. Common problems
+
+| Symptom | Commands |
+|---|---|
+| The site does not open | `docker compose ps`; `docker compose logs --since 30m web api`; section 7 |
+| "Bad Request (400)" when opening by IP or another name | add the name to `YQ_ALLOWED_HOSTS` in `.env`, then `docker compose up -d` |
+| Sign-in loops or CSRF errors | `YQ_SITE_URL` must be exactly the address users type (scheme, host, port) |
+| "Too many failed sign-in attempts" | `docker compose exec api python manage.py unlock_account <username>` |
+| Lost authenticator app | `docker compose exec api python manage.py reset_mfa <username>` |
+| A script or pipeline gets 401 "Invalid token." or "Token expired." | the token was replaced, revoked or has expired (tokens are shown once and cannot be displayed again): create a new one under Profile › API token or on the service user's page, or `docker compose exec api python manage.py drf_create_token -r <username>`, and store it in the CI system |
+| Imports stay "queued" | section 6; `docker compose restart worker` |
+| Scheduled syncs or feeds do not run | `docker compose ps beat`; `docker compose logs --since 2h beat` |
+| Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@company.com` |
+| Disk full | `df -h`; `docker system df`; `du -sh backups/`; lower the retention: `./deploy/schedule-backups.sh --keep 7` |
+| "Read-only: no valid license" | `./deploy/license.sh`; install the renewal with `./deploy/license.sh customer.lic` |
+| After any fix | `./deploy/status.sh` |
+
+More symptoms, with the checks and fixes step by step, are in [5. Troubleshooting](05-troubleshooting.md). When the
+cause is not clear, send `./deploy/support-bundle.sh`'s file to the vendor.
+
+---
+
+## 11. Exit status
+
+| Command | 0 | 1 | Other |
+|---|---|---|---|
+| `backup.sh` | backup written (and copied) | failed, nothing written | 3: written, off-site copy failed |
+| `system_status --strict` | no errors | a check reports an error | 2: the test email was refused (`--test-email`) |
+| `install.sh`, `upgrade.sh`, `restore.sh` | done | stopped; the message says why. Options, settings and the backup to restore are checked before anything changes. A failure after an upgrade switched over leaves the new version in place (go back as in the installation guide, Upgrades, or restore the backup taken before it); a failed restore leaves the safety backup in `<backup folder>/pre-restore-<time>`. Then `./deploy/status.sh` and `docker compose logs` | |

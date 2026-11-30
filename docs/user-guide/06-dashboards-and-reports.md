@@ -63,7 +63,8 @@ To build your own dashboard:
    optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For **Top records**, choose
    **Rank by** and **Order**. For a **Count tile**, set a **Unit label** and **Color**.
 5. In **Filters (JSON, same keys as the list pages)**, narrow the data, for example
-   `{"is_open": "true", "severity": "Critical,High"}`.
+   `{"is_open": "true", "severity": "Critical,High"}`. Every key, with more than 60 ready-made queries for widgets and
+   report blocks, is in the support guide: [Filter queries](../support/02-filter-queries.md).
 6. Click **Save widget**. Drag widgets by their title and resize them from the corner, then click **Save**.
 
 The widget menu (⋮) offers **Refresh** and **Download CSV**, and in edit mode **Configure** and **Remove**. Click a
