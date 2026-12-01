@@ -1,0 +1,104 @@
+# End of life dashboard
+
+[Documentation](../README.md) › [Metrics & Reports](README.md)
+
+*(new in 1.1.13)* The starter dashboard **End of life (EOS/EOL)** shows the servers whose operating system is past, or
+close to, its end of support, and the findings about end-of-life software. This page explains each of its widgets and
+what it counts, how to copy and adapt it, and how to build the same view with your own widgets. How Yaqiz decides
+that a server is end of life is explained in
+[Operating system and end of life](../assets/05-operating-system-and-end-of-life.md); dashboards in general in
+[Dashboards](03-dashboards.md).
+
+## Open it
+
+Open **Overview › Dashboards** and choose **End of life (EOS/EOL) (template)** in the drop-down list of the title.
+The dashboard appears for everyone after the upgrade to 1.1.13; dashboards that existed before are not changed. It
+stays empty until assets have an operating system: import a scan of your servers or set their operating system with
+**Bulk edit…**.
+
+![End of life (EOS/EOL) dashboard: four count tiles, two bar charts, two tables](../images/dashboard-end-of-life.png)
+
+In the example, five servers are end of life but only four end-of-life findings are open: the finding of
+srv02.example.com is risk accepted until the server is replaced, so it counts in the fourth tile instead.
+
+## The widgets
+
+"Servers" here means every asset with an operating system, whatever its asset type.
+
+| Widget | Type and data model | Filters (JSON) |
+|---|---|---|
+| **End-of-life servers** | Count tile, assets | `{"end_of_life": "true"}` |
+| **Open findings on end-of-life software** | Count tile, findings | `{"is_open": "true", "end_of_life": "true"}` |
+| **Reaching end of support in 180 days** | Count tile, assets | `{"end_of_support_next_days": 180}` |
+| **Risk-accepted end-of-life findings** | Count tile, findings | `{"end_of_life": "true", "risk_accepted": "true"}` |
+| **End-of-life servers by operating system** | Horizontal bar, assets | `{"end_of_life": "true"}` |
+| **End-of-life servers by organization** | Horizontal bar, assets | `{"end_of_life": "true"}` |
+| **End-of-life servers (longest unsupported first)** | Top records, assets | `{"end_of_life": "true"}` |
+| **Servers reaching end of support in the next 180 days** | Top records, assets | `{"end_of_support_next_days": 180}` |
+
+* **End-of-life servers** counts the assets that are end of life today.
+* **Open findings on end-of-life software** counts every open finding flagged **End of life (EOS/EOL)**, on any asset:
+  the "Unsupported operating system" finding of each end-of-life server, and scanner findings about end-of-life
+  software, also applications. When a scanner reports the same end-of-life operating system, the generated finding is
+  its duplicate, so each server counts once. Findings on end-of-life servers that are not about end of life, such as
+  a missing patch, are not counted ([Insights](02-insights.md#end-of-life-findings-and-end-of-life-servers)).
+* **Reaching end of support in 180 days** counts assets that are not end of life yet: their date is still to come.
+  These are the assets with an amber badge in the asset list.
+* **Risk-accepted end-of-life findings** counts the end-of-life findings whose risk is accepted, for example for
+  servers covered by paid extended security updates.
+* **By operating system** has one bar per operating system as it is written on the asset, up to 15 bars.
+  "Microsoft Windows Server 2008 R2 Standard Service Pack 1" and "Windows Server 2008 R2 Enterprise" are two bars.
+* The two tables rank by end-of-support date, oldest first (**Rank by** `end_of_support_date`, **Order** **Lowest
+  first**). Each row shows the asset, its organization, its operating system, its grade and the date, in red when the
+  date has passed.
+
+Click a count tile to open the assets or findings it counted, a bar to open the assets of that operating system or
+organization, and a table row to open the asset.
+
+## Copy and adapt it
+
+Starter dashboards are shared, so adapt a copy:
+
+1. Open the dashboard and click **Customize a copy**. Yaqiz creates **End of life (EOS/EOL) (my copy)** and opens it
+   in edit mode. (Superusers see **Customize** instead, which changes the starter dashboard for everyone; use
+   **Duplicate** in the menu to get a copy.)
+2. On a widget, open the menu (⋮) and choose **Configure**. Change its **Title** or **Filters (JSON)**, and click
+   **Save widget**.
+3. Click **Save**.
+
+Examples:
+
+* **A longer horizon**: set the filters of both "reaching" widgets to `{"end_of_support_next_days": 365}` and change
+  their titles.
+* **One organization**: add the organization's id to every widget, for example `{"end_of_life": "true",
+  "organization": "4"}` for Internal IT. Asset and finding widgets both take `organization`.
+* **Tagged servers only**: add `"tags": "pci"` to the asset widgets.
+* **A new widget**: **Horizontal bar**, **Data model** `asset`, **Group by** **Business criticality**, filters
+  `{"end_of_life": "true"}`, to see how critical the end-of-life servers are.
+
+## Build the same view
+
+Any dashboard can hold the same widgets. Add them with **Add widget** ([Dashboards](03-dashboards.md)):
+
+| Widget | **Widget type** | **Data model** | Settings |
+|---|---|---|---|
+| End-of-life servers | **Count tile** | `asset` | **Unit label** `Assets`, **Color** `red` |
+| Open end-of-life findings | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `high` |
+| End-of-life servers by OS | **Horizontal bar** | `asset` | **Group by** **Operating system**, **Limit** 15 |
+| End-of-life servers by organization | **Horizontal bar** | `asset` | **Group by** **Organization**, **Limit** 15 |
+| End-of-life servers | **Top records** | `asset` | **Rank by** `end_of_support_date`, **Lowest first**, **Limit** 25 |
+| End-of-life servers or not | **Donut** | `asset` | **Group by** **End of life**, no filters |
+
+Use the filters of the table above. The asset list offers the same filters, so a count can be checked on
+**Inventory › Assets › All** with **Add filter** › **End of life (EOS/EOL)** or **End of support within N days**.
+
+For a document, use a report template with an **Assets table** whose **Columns** include **Operating system**, **End
+of life** and **End of support date**, and the asset filters `{"end_of_life": "true"}`
+([Reports and schedules](05-reports-and-schedules.md)).
+
+## Related
+
+* [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)
+* [End-of-support list](../administration/04-end-of-support-list.md)
+* [Dashboards](03-dashboards.md)
+* [Risk acceptances](../findings/04-risk-acceptances.md)

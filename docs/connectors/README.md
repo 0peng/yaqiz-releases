@@ -1,0 +1,23 @@
+# Connectors
+
+[Documentation](../README.md)
+
+Connectors link Yaqiz with the tools around it. Upstream connectors pull findings from scanners, cloud tools and the
+report files your pipelines write, on a schedule; downstream connectors open tickets for findings in Jira, ServiceDesk
+Plus and other trackers and keep them in step; notifications reach people in the alert bell, by email, in Slack and
+Teams, and other systems through webhooks. Written for Yaqiz 1.1.13; what is new in 1.1.13 is marked
+*(new in 1.1.13)*.
+
+| Page | What it covers |
+|---|---|
+| [Introduction to connectors](01-introduction.md) | Upstream and downstream, how a sync works, records, network |
+| [Scanner connectors](02-scanner-connectors.md) | **Connect › Upstream**: API connectors, report files, schedules |
+| [Issue trackers](03-issue-trackers.md) | **Connect › Downstream**: trackers, mappings, push modes, tickets |
+| [Notifications](04-notifications.md) | Slack, Teams, email, webhooks, notification settings, advisory alerts |
+
+## Related sections
+
+* [Supported Tools](../tools/README.md): every API connector with the settings it needs, and every report format.
+* [Import Data](../import/README.md): how imports and re-imports treat findings, which connectors use too.
+* [Automation & API](../automation/README.md): triage rules that open tickets and send messages.
+* [Administration](../administration/README.md): outbound connections, feature flags and permissions.

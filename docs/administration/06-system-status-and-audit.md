@@ -1,0 +1,93 @@
+# System status and audit log
+
+[Documentation](../README.md) › [Administration](README.md)
+
+Two pages tell administrators how the installation is doing and who did what. **System Status** checks that Yaqiz is
+configured and healthy; the **audit log** records every change and sign-in. This page explains both, how to send a test
+email, and the alerts and notifications that reach administrators. Fixes on the server are described in the
+[support guide](../support/README.md); routing notifications to Slack, Teams and email in
+[Notifications](../connectors/04-notifications.md).
+
+## System Status
+
+**Settings › System Status** answers one question: is this installation configured and healthy? Superusers and holders
+of **Edit system settings** can open it.
+
+Each check shows a green (**OK**), grey (**Information**), amber (**Warning**) or red (**Problem**) icon, a one-line
+summary and, for warnings and problems, **How to fix**. A line at the top counts the problems and warnings, and the
+checks follow in that order: problems, warnings, information, then those that are OK. Click **Check again** after a
+fix.
+
+| Check | What it tells you |
+|---|---|
+| **Background jobs** | The worker and scheduler run; without them imports, rules, emails and syncs stop |
+| **Database** | The database is reachable, its version and size |
+| **Disk space** | Free space on the data disk: amber below 15% or 10 GB, red below 5% or 2 GB |
+| **Backups** | The last backup, its encryption and location, and the copy to another server |
+| **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted and readable |
+| **Email** | A mail server is configured and the last rule email did not fail |
+| **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed |
+| **License** | Valid, in trial, expiring, in grace or expired |
+| **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded; amber after 3 days without an update |
+| **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; administrators without MFA |
+| **Site address and administrator email** | Links in emails work, and superusers have a real email address |
+| **Time zone and clock** | The server time zone and time |
+
+Backups are amber when none is recorded, after 36 hours without one or when the copy to another server failed, and red
+after 7 days. They are grey when they are kept only on the server's own disk, where one disk failure takes them with
+the data. On the server, `./deploy/status.sh` shows the same checks with the services and recent errors.
+
+![System Status with two warnings listed first](../user-guide/images/07-system-status.png)
+
+**Send a test email.** In the **Send a test email** card, enter a **Recipient** (your own address by default) and click
+**Send test email**. The card shows what the mail server answered: accepted, or the reason it refused. This is the
+same path as notifications and the email action of rules. The button is off while email is not configured; up to 10
+test emails can be sent per hour.
+
+## The admin banner
+
+When a check is amber or red, superusers and holders of **Edit system settings** see a colored bar on every other page:
+"This installation needs attention: …", red for problems and amber for warnings. Click **View system status**, or
+**Dismiss** to hide it for the session until the counts change.
+
+## Audit log
+
+**Settings › Audit Logs** (page **Audit log**) records who changed what, and when. Entries cannot be changed or
+deleted. Opening the page needs **View audit logs** (`config.audit`).
+
+1. Search with **Search object, actor…**, or filter by **Action** (**Create**, **Update**, **Delete**, **Login**,
+   **Logout**, **Action**), **Type** (the kind of object) and **Actor**.
+2. Read the columns: **When**, **Actor**, **Action**, **Object type**, **Object**, **Changes** and **IP address**.
+3. Click an entry to see each changed field with its value **Before** and **After**.
+
+Among others, the log records sign-ins and failed sign-ins, sign-in locks, resets of two-step verification, the
+creation, replacement and revocation of API tokens (with the token's first characters only), changes to roles, users
+and system settings, and the outbound connections a superuser allowed. For long-term retention or reporting, read it
+through the API ([API queries](../support/03-api-queries.md)).
+
+## Alerts and notifications for administrators
+
+Some events reach administrators without any setup:
+
+* **An account locked by password guessing.** When 50 failed sign-ins from several addresses lock an account, every
+  superuser gets an in-app alert with the command that lifts the lock
+  ([Sign-in](02-sign-in.md#sign-in-protection)).
+* **The license.** Superusers see a banner while the license is in trial, expiring or in its grace period
+  ([License](05-license.md)).
+* **The admin banner** of System Status, above.
+
+Others are notification events that you route under **Settings › Notifications › System** (needs **Manage system
+notifications**): for each event, tick the channels **Email**, **Slack**, **Teams** or **Webhooks**, then click
+**Save**. The **Channel status** line at the top shows which channels are enabled. Events useful to
+administrators include **Connector failure**, **Rule run failed**, **Scan imported with no findings** and **Report
+generated**. The channels themselves are set up in **Settings › System Settings**, section **Notifications**
+([System settings](07-system-settings.md)). Each person chooses their own alerts under **Settings › Notifications ›
+Personal**.
+
+## Related
+
+* [System settings](07-system-settings.md)
+* [License](05-license.md)
+* [Sign-in](02-sign-in.md)
+* [Support guide](../support/README.md): server commands and troubleshooting
+* [Notifications](../connectors/04-notifications.md)

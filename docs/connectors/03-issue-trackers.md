@@ -1,0 +1,135 @@
+# Issue trackers
+
+[Documentation](../README.md) › [Connectors](README.md)
+
+Issue trackers are the downstream connectors: Yaqiz opens a ticket for a finding in the tracker your engineers use and
+keeps the ticket in step with the finding. This page covers **Connect › Downstream**: the supported trackers, mappings
+from assets to projects, push modes, how tickets are closed and reopened, and ManageEngine ServiceDesk Plus in detail.
+For connectors in general, see [Introduction to connectors](01-introduction.md). To open tickets from a rule, see
+[Triage rules](../automation/01-triage-rules.md).
+
+## The Downstream page
+
+**Connect › Downstream** has three tabs: **Issue trackers** (the connections), **Mappings** (which assets go to which
+project) and **Tickets** (every ticket Yaqiz created). Everyone can view the page. Adding and changing trackers and
+mappings needs "Manage upstream and downstream connectors" (`config.connectors`). A tracker on your internal network
+must be allowed under **Settings › System Settings › Outbound connections**
+([System settings](../administration/07-system-settings.md)).
+
+## Supported trackers
+
+| Type | Sign-in | Project in a mapping |
+|---|---|---|
+| Jira | **Username**: the account email; secret: an API token | Project key, e.g. `SEC` |
+| GitHub Issues | Personal access token | `owner/repository` |
+| GitLab Issues | Access token | Project ID or `group/project` |
+| Azure DevOps Boards | Personal access token | Project name |
+| ManageEngine ServiceDesk Plus | Technician API key, or a Zoho client for the cloud | The group the requests go to |
+| ServiceNow, Linear | Secret, sent as a bearer token | Any value your receiver understands |
+| Generic webhook | Shared secret (optional), sent as a bearer token | Any routing key |
+
+**ServiceNow**, **Linear** and **Generic webhook** receive JSON events at the URL you enter: `ticket.create` (with the
+finding's ID, title, severity, asset, description and link, and the mapping's project), `ticket.close`,
+`ticket.reopen` and `ticket.comment`. Point the URL at a receiver that creates and updates the ticket. If the receiver
+answers `ticket.create` with JSON that has a `key` (and a `url`), Yaqiz stores them; otherwise the ticket is called
+`YQ-` and the finding's number.
+
+## Add a tracker
+
+1. On **Issue trackers**, click **Add tracker** and choose the **Type**.
+2. Enter a **Name** and the **URL**, for example `https://jira.example.com`.
+3. Enter the **Username** and the secret the form asks for. Secrets are write-only: they are never shown again.
+4. Optionally fill in **Options (JSON)** (see below), then click **Add tracker**.
+5. Click **Test connection** on the tracker's card. "Connection OK" means that Yaqiz reached the tracker and, for
+   Jira, GitHub, GitLab and ServiceDesk Plus, signed in with the credentials.
+
+| Type | Options (JSON) |
+|---|---|
+| Jira | `close_transition` (default "Done"), `reopen_transition` (default "To Do"), `priority_mapping` |
+| Azure DevOps Boards | `close_state` (default "Done"), `reopen_state` (default "New") |
+| ServiceDesk Plus | `close_state`, `reopen_state`, `closure_code`, `priority_mapping`, `data_centre` |
+
+Jira's `priority_mapping` names the Jira priority of each severity. Without it, Critical becomes Highest, High High,
+Medium Medium, Low Low and Info Lowest.
+
+## Map assets to a project
+
+1. On **Mappings**, click **Add mapping** and choose the **Issue tracker**.
+2. Under **Applies to**, choose **One asset** or **Every asset of an organization**, and pick it. An asset mapping
+   takes precedence over its organization's mapping.
+3. Enter the **Project**, the **Issue type** (default **Bug**), an optional **Component** and **Labels**, and the
+   **Minimum severity** (default **Low**). Lower severities are never pushed.
+4. Choose the **Push mode** and the options below, then click **Add mapping**.
+
+| Setting | What it does |
+|---|---|
+| **Push mode: Manual** | Tickets only when someone or something asks for one (see below). |
+| **Push mode: Automatic for new findings** | Also every new finding of an import or sync at or above the minimum. |
+| **Push mode: Automatic for all matching findings** | Also every open finding in scope, at most 200 per run. |
+| **Push finding notes as comments** | Public notes are added to the ticket; private notes are not. |
+| **Close tickets when findings are mitigated** | Closing a finding closes its ticket; reopening it reopens it. |
+| **One ticket per finding group** | The findings of a finding group share one ticket. |
+
+With **Automatic for all matching findings**, Yaqiz creates tickets when you save the mapping and then every 30
+minutes, highest priority first, until every open finding in scope has one.
+
+Tickets are also created, whatever the push mode, by:
+
+* **Push to issue tracker** in a finding's action menu, or the bulk action of the same name on the findings list;
+* the **Create a Ticket** node of a triage rule ([Triage rules](../automation/01-triage-rules.md));
+* an API import with `push_to_tracker=true`, for the new findings at or above the minimum severity.
+
+![Downstream integrations, Mappings tab with two Jira mappings: the organization Retail to the project SEC and the
+asset Web shop to the project SHOP](../user-guide/images/05-downstream-mappings.png)
+
+## What a ticket holds
+
+A ticket has the finding's title, severity, risk, priority, asset, vulnerability IDs, CWE, location, description,
+mitigation and a link back to Yaqiz. Jira and GitLab tickets get the label `yaqiz` besides the mapping's labels; GitHub
+issues get a `severity:` label such as `severity:high`. A ticket for a finding group lists the group's findings (up
+to 100), and its severity is the highest of the group. Automatic pushes skip duplicates and closed findings.
+
+## Closing and reopening tickets
+
+With **Close tickets when findings are mitigated**, a finding that is closed, marked false positive or marked out of
+scope closes its ticket, and a reopened finding reopens it. This follows every change: the finding page, bulk actions,
+rules and re-imports. A group ticket closes when every finding of the group is closed.
+
+Every 30 minutes Yaqiz reads the status of each ticket from its tracker and shows it under **Status**. This is for
+information only: a ticket closed in the tracker does not close the finding. Webhook-type trackers (ServiceNow,
+Linear, Generic webhook) cannot be asked and keep the status Yaqiz last set. When the tracker refuses a change, for
+example a Jira workflow without the transition named in `close_transition`, **Sync error** says why and the ticket
+stays as it was.
+
+The **Tickets** tab lists every ticket with its **Tracker**, **Finding**, **Status**, **Created**, **Last synced** and
+**Sync error**; filter it by tracker or by status. A finding's **Tickets** card shows its tickets too. Deleting a
+mapping keeps the existing ticket links; deleting a tracker removes its mappings and links but never the tickets in the
+tracker itself.
+
+## ManageEngine ServiceDesk Plus
+
+Yaqiz opens a ServiceDesk Plus request for each finding, on premises or in ServiceDesk Plus Cloud.
+
+* **URL**: the address of your server, for example `https://servicedesk.example.com:8080`, or of your cloud portal.
+* **On premises**: leave **Username** empty and enter a technician's API key (in ServiceDesk Plus: Admin ›
+  Technicians › Generate API key).
+* **Cloud**: use a Zoho self-client with the scope `SDPOnDemand.requests.ALL`. Enter its client ID in **Username** and,
+  in the key field, the client secret, a space, then the refresh token. Add your Zoho data centre to the options, for
+  example `{"data_centre": "eu"}` (us, eu, in, au, jp, ca, uk, sa or cn).
+* **Options**: `close_state` (default "Closed") and `closure_code` for a closed finding, `reopen_state` (default
+  "Open"), and `priority_mapping` with the priority of each of the five severities. Without it, Critical and High
+  become High, Medium stays Medium, Low and Info become Low.
+* **In a mapping**, **Project** is the ServiceDesk Plus group, **Issue type** the request type (the default "Bug" is
+  not sent), **Component** the category. Labels are not sent.
+
+A closed finding sets its request to the `close_state` status with a resolution and closure comments saying whether
+the finding was fixed, a false positive or out of scope. Public notes become notes for the technicians; the requester
+does not see them. **Test connection** answers "Signed in to ServiceDesk Plus and read the request list." when the
+credentials work.
+
+## Related
+
+* [Introduction to connectors](01-introduction.md)
+* [Triage rules](../automation/01-triage-rules.md)
+* [Finding statuses and triage](../findings/02-statuses.md)
+* [Troubleshooting tickets](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories)
