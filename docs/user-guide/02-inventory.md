@@ -65,9 +65,10 @@ assets, engagements, tests and findings.
 ## Assets
 
 **Inventory › Assets › All** lists your assets with organization, parent, criticality, grade (**A** to **F**, from
-open findings weighted by severity), finding counts, asset manager and last scan date. **Add filter** offers, among
-others, **Organization**, **Business criticality**, **Internet accessible**, **Not scanned in last N days** and
-**Missing priority data**. **CSV (page)** downloads the rows on the current page.
+open findings weighted by severity; **—** for an asset that has not been graded yet), finding counts, asset manager
+and last scan date. **Add filter** offers, among others, **Organization**, **Business criticality**, **Internet
+accessible**, **Not scanned in last N days** and **Missing priority data**. **CSV (page)** downloads the rows on the
+current page.
 
 To create an asset you need `asset.add` in its organization, through a role on that organization or a global role:
 
@@ -90,7 +91,8 @@ To create an asset you need `asset.add` in its organization, through a role on t
 The asset page has the tabs **Overview**, **Findings**, **Engagements**, **Tests**, **Locations**, **Components**,
 **Members** and **Risk Acceptances**. The **Overview** shows tiles (**Open**, **Past SLA**, **Known exploited**,
 **Mitigated**, **Engagements**, **Tests**; each tile opens the findings or items it counts, and **Mitigated** counts the
-findings closed as fixed, not false positives or out-of-scope findings), the grade under **Posture**, the **Priority
+findings closed as fixed, not false positives or out-of-scope findings), the grade under **Posture** (**Not graded**
+until the asset has been scanned), the **Priority
 drivers** (how each business field changes the priority of the asset's findings), **Child assets** and all **Details**.
 At the top, **Import scan** imports a report straight into this asset and **Edit** opens the form. The **…** menu offers
 **New engagement**, **New risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete asset**. Deleting an
