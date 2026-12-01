@@ -2,7 +2,7 @@
 
 Commands and queries for running, checking and troubleshooting a Yaqiz installation, for administrators and for the
 vendor's support engineers. Written for **Yaqiz 1.1.12**. Using Yaqiz day to day is described in the
-[user guide](../user-guide/README.md); installing and upgrading in the [main README](../../README.md) and in the
+[documentation](../README.md) and the [user guide](../user-guide/README.md); installing and upgrading in the [main README](../../README.md) and in the
 installation guide in the release package (`docs/on-prem-installation.md`).
 
 | Page | What it holds | Where you use it |
