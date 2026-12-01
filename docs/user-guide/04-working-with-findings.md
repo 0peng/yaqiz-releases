@@ -62,11 +62,12 @@ such links set, and that you can also add yourself:
 * **Tags on finding or asset** (group Details): findings that carry one of the tags themselves or whose asset carries
   it, as Insights counts them. **Tags (any)** looks at the finding's own tags only.
 * **Tool (of the test)** and **Tool category** (group Source): the tool of the test the finding was imported with, and
-  that tool's category (for example Infrastructure or SAST), as Insights, dashboards and Home count. **Found by tool
-  (any)** keeps the findings that a tool reported at any time, also when it was another tool's test.
-* **Needs attention (past-SLA Critical/High or KEV)** and **In progress (under review or ticketed)** (group Triage),
-  **Mitigated within SLA** (group SLA) and **Highly exploitable (EPSS ≥ 20% or KEV)** (group Exploitability): the
-  findings behind the Home and Insights tiles of the same names.
+  that tool's category (for example Infrastructure or SAST, chosen from a list), as Insights, dashboards and Home
+  count. **Found by tool (any)** keeps the findings that a tool reported at any time, also when it was another tool's
+  test.
+* **Needs attention (open: past-SLA Critical/High or KEV)** and **In progress (under review or ticketed)** (group
+  Triage), **Mitigated within SLA** (group SLA) and **Highly exploitable (EPSS ≥ 20% or KEV)** (group
+  Exploitability): the findings behind the Home and Insights tiles of the same names.
 * **Status at the location** (group Context): the findings whose status at a location is, for example, **Active** or
   **Mitigated**; together with **Location ID**, at that location only.
 * **Vulnerability ID (exact)**, **Component (exact)** and **Component version (exact)** (group Details): an exact match,

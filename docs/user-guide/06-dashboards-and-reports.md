@@ -39,7 +39,8 @@ severity counts.
 * **Flow**: **Processed** findings in the window, **Unique after dedupe**, **Ready to work** (open Urgent and Needs
   Action findings) and **Resolved**, with the median days to remediate. Below are **Top sources** (findings per tool)
   and **Open by risk**.
-* Tiles: **Needs attention** (past-SLA Critical and High findings, or known exploited ones), **Active findings** by
+* Tiles: **Needs attention** (open past-SLA Critical and High findings, or open known exploited ones), **Active
+  findings** by
   severity, **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk**, **Mitigated with controls**
   and **Weakest posture area**. The last tile names the part of the Posture Score whose improvement raises the score
   most.
@@ -60,11 +61,14 @@ To build your own dashboard:
 3. Enter a **Title** and choose the **Widget type**: **Count tile**, **Pie**, **Donut**, **Bar**, **Horizontal bar**,
    **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**.
 4. Choose the **Data model** (`finding`, `asset`, `engagement` or `test`). For charts, choose **Group by** and
-   optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For **Top records**, choose
-   **Rank by** and **Order**. For a **Count tile**, set a **Unit label** and **Color**.
+   optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For findings, **Category** groups
+   by vulnerability category (Windows OS, Web, Application, …) and **Tool category** by the category of the tool (SAST,
+   Infrastructure, …). For **Top records**, choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count
+   tile**, set a **Unit label** and **Color**.
 5. In **Filters (JSON, same keys as the list pages)**, narrow the data, for example
-   `{"is_open": "true", "severity": "Critical,High"}`. Every key, with more than 60 ready-made queries for widgets and
-   report blocks, is in the support guide: [Filter queries](../support/02-filter-queries.md).
+   `{"is_open": "true", "severity": "Critical,High"}`. A key the data model does not filter by is flagged as you type
+   and refused when you save ("Unknown filter: severty."). Every key, with more than 60 ready-made queries for widgets
+   and report blocks, is in the support guide: [Filter queries](../support/02-filter-queries.md).
 6. Click **Save widget**. Drag widgets by their title and resize them from the corner, then click **Save**.
 
 The widget menu (⋮) offers **Refresh** and **Download CSV**, and in edit mode **Configure** and **Remove**. Click a
@@ -171,7 +175,9 @@ asset.
 3. Optionally change the **Title**. It defaults to the template name.
 4. Choose the **Format**: **HTML (printable, use Print to PDF)**, **CSV**, **Excel (XLSX)** or **JSON**.
 5. Optionally enter **Runtime filters (JSON)**. They use the finding filter keys of the Findings page, for example
-   `{"organization": "2", "severity": "Critical,High"}`, and apply on top of each block's own filters. The category,
+   `{"organization": "2", "severity": "Critical,High"}`, and apply on top of each block's own filters: both hold, so
+   they narrow a block and never widen it. On an **Assets table**, only the organization, asset, asset name, asset
+   tags, business criticality and internet-accessible keys apply. The category,
    end-of-life and age filters work here too, for example `{"category": "windows_os", "end_of_life": "true"}` for
    Windows findings about end-of-life software.
 6. Click **Generate**. When the dialog says "Your report is ready", click **Open** (HTML) or **Download**.
@@ -192,7 +198,9 @@ templates until someone creates one; the **Executive vulnerability summary** in 
 1. Click **New template**. Enter a **Name**, a **Default format** and a **Description**.
 2. Under **Add block**, click the blocks you need: **Cover page**, **Heading**, **Text**, **Metrics**, **Findings
    table**, **Finding details**, **Assets table** and **Chart**. Each block has its own settings, such as columns,
-   maximum rows or filters. Reorder blocks with the arrows.
+   maximum rows or filters. Reorder blocks with the arrows. A **Findings table** shows up to 5,000 rows, **Finding
+   details** up to 1,000 findings and a **Chart** up to 1,000 bars; a filter key the block does not know is flagged and
+   refused when you save.
 3. Click **Preview** to render the report, optionally with runtime filters. Then click **Save**.
 
 HTML reports show every block. CSV, Excel and JSON reports contain the table blocks only. A template holds at most 100

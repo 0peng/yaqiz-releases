@@ -30,54 +30,57 @@
 
 ---
 
-## What's new in 1.1.11
+## What's new in 1.1.12
 
-Every number in Yaqiz now opens exactly the findings it counted, and a findings spreadsheet can send each row to its own
-asset by name, so a penetration test or audit report goes in with one upload. The full list is in the
-[1.1.11 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11).
+Filters do what they say. Every filter of dashboards, reports, the Findings page and the API now selects exactly what
+it names. A misspelled filter is refused instead of being silently ignored, and a "No" answer selects the opposite of
+"Yes" instead of everything. The full list is in the
+[1.1.12 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12).
 
-- **Every number opens what it counted**:
-  - **Insights**: a card, a chart element or a table cell opens the findings list with the page's filters
-    (organization, asset, owner, group, tool, tool category, tags, category, end of life, age, timeframe) and its own
-    condition. Before, with an organization chosen, **Total Open Findings** and **Critical & High Open Findings**
-    opened the open findings of every organization.
-  - **Insights → Remediation** shows **Mitigated**, the findings closed in the timeframe, next to **Mitigated Within
-    SLA**. With a **Tags** filter, the counts are right again.
-  - **Home**, **dashboards**, **SLA notifications**, and the asset, location, component, vulnerability, root-cause and
-    advisory pages open the findings they count. Their links match exact names and ids: CVE-2021-1234 no longer opens
-    CVE-2021-12345.
-  - The findings list shows a filter chip for every filter a link sets. New filters: **Tags on finding or asset**,
-    **Tool category**, **Needs attention**, **In progress**, **Highly exploitable**, **Mitigated within SLA**,
-    **Location status**, and exact component and vulnerability id matches.
+- **Filters**:
+  - **Yes/no filters set to "No"** (`false`) select the opposite of "Yes": findings that are not open, assets with
+    complete priority data, engagements that are not overdue. Before, they returned everything.
+  - **Needs attention** counts open findings only. **Outside of SLA** means open past the SLA date, or mitigated after
+    it; risk-accepted, false positive, out-of-scope and duplicate findings never count.
+  - **Tool category** matches any letter case and is chosen from a list; an unknown category is refused.
+  - **Import History** counts open exactly the findings they count, each one once.
+- **Dashboards and reports**:
+  - **Group by Category** groups findings by vulnerability category (Windows OS, Web, Application, …). The new **Tool
+    category** grouping groups by the category of the tool (SAST, Infrastructure, …).
+  - **A misspelled filter key is refused** when a widget, a report block or a schedule is saved ("Unknown filter:
+    severty."), and the editors flag it as you type.
+  - **Report filters chosen when generating** narrow every block and never widen it, and now reach the **Assets
+    table** too. Row and bar limits are checked when saving.
+  - **An asset that has never been scanned is "Not graded"** everywhere, no longer an A.
+  - The starter **Approaching SLA Violation** tile counts open findings due in the next 7 days and not overdue yet.
+- **Imports and the API**:
+  - Imports by name from pipelines match asset, organization and engagement names in any letter case ("web shop"
+    finds "Web Shop") instead of creating a second asset.
+  - Deleting an original finding makes its oldest duplicate the new original instead of leaving duplicates without
+    one.
+  - Attachment and report links download the file (they answered 404), and every error without a field answers
+    `{"detail": "..."}`.
+
+### New in 1.1.11
+
+Coming from 1.1.10 or earlier, you also get the changes of 1.1.11
+([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11)):
+
+- **Every number opens what it counted**: an Insights card, chart or table cell, Home, dashboards, SLA notifications
+  and the asset, location, component, vulnerability, root-cause and advisory pages open exactly the findings they
+  count, with the page's filters. The findings list shows a chip for every filter a link sets.
 - **One upload for a penetration test or audit report**: on **Connect → Import → Add Findings**, choose **Many
   assets** and **Generic Findings Import**. An **Asset** column in the spreadsheet (CSV, Excel or Word) sends each row
-  to the asset of exactly that name, in any letter case, whatever the name looks like ("Payments API", "HR System").
-  **Check matches** shows the result before anything is imported. The templates include the column, and a **Host**
-  column is now read even next to a **Url** column. See the
+  to the asset of that name, in any letter case. See the
   [user guide](docs/user-guide/03-bringing-in-findings.md#name-each-findings-asset-in-an-asset-column).
 
 <p align="center">
   <img src="docs/user-guide/images/03-many-assets-asset-column.png" alt="Preview of a Many assets import of a penetration test spreadsheet: 5 findings will go to 4 assets, all matched by Asset column, and the asset name Partner Portal listed under No matching asset" width="85%">
 </p>
 
-### New in 1.1.10
-
-Coming from 1.1.9 or earlier, you also get the changes of 1.1.10
-([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10)), a security release that fixes the
-findings of an independent penetration test and brings every tool Yaqiz imports into **Upstream**:
-
-- **Outbound connections reach internal addresses only when allowed**: internal servers need an entry under
-  **Settings → System Settings → Outbound connections** (superusers only); cloud metadata services and Yaqiz's own
-  containers are always refused.
-- **API tokens are shown once** and can expire; **Profile → API token** creates, replaces or revokes one. Existing
-  tokens keep working.
-- **Require two-step verification for administrators**, under **Settings → System Settings → Users**, and the same
-  rights everywhere for copying findings, triage rules and risk-acceptance approvals.
-- **143 report formats** and **54 connectors**: report files are collected automatically from a web server, a shared
-  folder, an S3-compatible bucket, GitLab CI, GitHub Actions, Azure DevOps or Jenkins, and the **tool catalog** on
-  **Connect → Upstream** shows how each tool reaches Yaqiz.
-
-This builds on **1.1.9** (one upload for many assets, matched by host; **No score yet** until the first scan; the CISO
+This builds on **1.1.10** (a security release: outbound connections reach internal addresses only when allowed, API
+tokens shown once and able to expire, two-step verification required for administrators, 143 report formats and 54
+connectors), **1.1.9** (one upload for many assets, matched by host; **No score yet** until the first scan; the CISO
 Assistant connector; commands for operating and troubleshooting), **1.1.8** (advisories, backups that are verified,
 encrypted and copied off the server, **Assign owner…**, finding categories and EOS/EOL, connectors for Qualys, Rapid7,
 Tenable Security Center, Burp Suite DAST, Acunetix, Invicti, ZAP, Nuclei, Microsoft Defender for Endpoint, CrowdStrike,
@@ -91,6 +94,18 @@ demo accounts in release packages).
 > [!IMPORTANT]
 > **Upgrading from an earlier version?**
 >
+> - **1.1.12** needs no configuration change. The upgrade makes three database changes by itself: it recomputes
+>   **Mitigated within SLA**, makes the oldest of each group of duplicates left without an original the new original
+>   (with a note on it), and updates the starter **Approaching SLA Violation** tile where it was not changed. Some
+>   numbers change because filters now do what they say:
+>   - Saved filters, dashboard widgets and scripts that use `is_open=false` or `outside_of_sla=true` select what they
+>     name, so their counts can change.
+>   - Dashboard charts grouped by **Category** show vulnerability categories. To keep tool categories, choose **Tool
+>     category**.
+>   - A widget, report block or schedule with a misspelled filter key shows "Unknown filter: …" instead of numbers
+>     until the key is corrected.
+>   - Scripts: errors without a field answer `{"detail": "..."}` instead of a list, and
+>     `POST /api/v2/users/{id}/api_token/` answers 201 instead of 200.
 > - **1.1.11** needs no configuration change and no database change. Three things count differently:
 >   - The findings filter **Tool** (`test_type`) now means the tool of the finding's test, as Insights, dashboards and
 >     Home count. **Found by** (`found_by`) still means any tool that reported the finding. Saved filters and
@@ -152,7 +167,8 @@ demo accounts in release packages).
 >   backups dump that server (see the 1.1.5 release notes).
 > - Upgrading from **1.1.3 or earlier**: a scan import larger than 8 MB returns a background job that finishes
 >   shortly after, rather than a synchronous response.
-> - **The full list** is in the [1.1.11](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11),
+> - **The full list** is in the [1.1.12](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12),
+>   [1.1.11](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11),
 >   [1.1.10](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10),
 >   [1.1.9](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9) and
 >   [1.1.8](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.8) release notes. Coming from an older version,
@@ -311,7 +327,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.11
+VERSION=1.1.12
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -419,7 +435,7 @@ installation folder** and upgrade. Your settings, certificates, data and backups
 backup first. Read the release notes on the release page first: they list the changes you may notice.
 
 ```bash
-VERSION=1.1.11
+VERSION=1.1.12
 ```
 
 ```bash
