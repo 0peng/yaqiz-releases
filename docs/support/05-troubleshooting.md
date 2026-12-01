@@ -3,7 +3,7 @@
 Symptoms that administrators and support meet most often, each with the check that finds the cause and the fix. The
 examples use the address `vm.example.com` and the IP address `10.0.0.10`: put in your own. Commands run on the server in
 the installation folder (`cd /opt/yaqiz`), with `sudo` when you are not `root`; they are explained in
-[1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.12**.
+[1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.13**.
 
 **Start here, whatever the problem:**
 
@@ -174,9 +174,30 @@ Yaqiz shows each person only the organizations and assets where they, or one of 
 | An Excel 97-2003 (`.xls`) or Word 97-2003 (`.doc`) file is refused | | Open it and save it as Excel Workbook (`.xlsx`) or Word Document (`.docx`) |
 | **Many assets**: hosts under **No matching asset** | The preview's **Matched by** column; **Download CSV** | Name each asset after its host name or IP address, or write the IP in its **Description**; for reports whose findings are not hosts (pentests, audits), add an **Asset** column; or choose **Create an asset for each one** |
 | **Many assets**: **More than one possible asset** | The **Possible assets** listed | Choose only one organization under **Only these organizations**, or rename one of the assets |
-| **Many assets**: a report larger than 8 MB "is too large to check" | | **Import without checking**: it imports in the background and a notification gives the result |
+| **Check matches** (**Many assets**) says "This report is larger than 8 MB, too large to check matches here." | The file's size; `sudo grep '^YQ_SYNC_IMPORT_MB=' .env` (no line: 8 MB) | **Import without checking**: it imports in the background and a notification gives the result. A spreadsheet that is large because of thousands of empty or formatted rows below the data: delete those rows, save, and check again. To check larger reports first, raise `YQ_SYNC_IMPORT_MB`, see below |
+| A **Generic Findings Import** upload is refused: "This looks like a Qualys export (it has a QID column). Choose the scan type Qualys Scan …" (or "a Tenable or Nessus export (it has a Plugin ID column)") | The file's columns | Since 1.1.13 a scanner's own export is not read as generic findings, which would lose its hosts and severity levels. Choose the scan type **Qualys Scan** or **Tenable Scan** and upload it again. For a findings spreadsheet of your own that only keeps the scanner's id, rename the column (for example `Qualys QID`) |
+| **Many assets**: the rows of a Generic Findings Import spreadsheet are listed as "(no host in the report)" | The spreadsheet's column names | Give the rows a `Host` column, or (1.1.13) an `IP`, `IP Address`, `DNS`, `DNS Name`, `Hostname`, `FQDN` or `NetBIOS` column; or an **Asset** column that names each row's asset |
 | Findings landed on the wrong asset | The test's asset; the preview's **Matched by** | On the test's page, **Delete test** (its findings and import history go with it), then import again with **Many assets**, or into the right asset |
 | A re-import created duplicates instead of updating | The test's **Matching policy** card | Re-import into the same test (**Reimport**) and keep the scan type; for spreadsheets, give each finding a stable **UniqueIdFromTool** |
+
+**Check larger reports first.** `YQ_SYNC_IMPORT_MB` (in MB, default 8) is the size up to which **Check matches** and a
+direct import work while the browser waits; larger reports are imported in the background. To raise it, remove any
+earlier line, add the new one, and recreate the services:
+
+```bash
+sudo sed -i '/^YQ_SYNC_IMPORT_MB=/d' .env
+```
+
+```bash
+echo 'YQ_SYNC_IMPORT_MB=16' | sudo tee -a .env
+```
+
+```bash
+sudo docker compose up -d
+```
+
+Each such check keeps a web worker busy for longer: raise the value in small steps. See
+[1. Server commands](01-server-commands.md), section 9.
 
 ---
 
@@ -189,11 +210,59 @@ Yaqiz shows each person only the organizations and assets where they, or one of 
 | The organization page shows **Open findings 0** | The findings' status (**All** list) | Findings closed as fixed, false positive or accepted risk are not open. Spreadsheet rows marked **Mitigated** come in closed |
 | Home shows **No score yet** | | Nothing you can see has been scanned yet: import a scan |
 | Assignee is empty although the asset has an **Asset manager** | | The asset manager is not copied into findings. Assign in bulk (**Bulk actions › Assign…**), or with a Triage Engine rule (**When a Scan Has Landed** › **Assign**) |
-| A dashboard widget or a report block shows "Unknown filter: …" instead of numbers; a scheduled report fails with it | The widget's or block's **Filters (JSON)**, the schedule's **Runtime filters (JSON)** | Saved before 1.1.12 with a misspelt key, or a key of another data model; earlier versions ignored it and counted too much. Correct or remove the key ([2. Filter queries](02-filter-queries.md), section 8) |
+| A dashboard widget or a report block shows "Unknown filter: …" instead of numbers; a scheduled report fails with it | The widget's or block's **Filters (JSON)**, the schedule's **Runtime filters (JSON)** | Saved before 1.1.12 with a misspelt key, or a key of another data model; earlier versions did not check it and counted too much. Correct or remove the key ([2. Filter queries](02-filter-queries.md), section 8) |
 | Counts changed after the upgrade to 1.1.12 | The filters of the widget, block or saved address | `"is_open": "false"` and other "No" answers now select the opposite of "Yes"; **Needs attention** counts open findings only; **Outside of SLA** leaves out accepted, false positive and out-of-scope findings; runtime report filters narrow every block. See [2. Filter queries](02-filter-queries.md), section 8 |
 | A chart grouped by **Category** shows Windows OS, Web, … instead of SAST, Container, … | The widget's **Group by** | Since 1.1.12 **Category** is the vulnerability category. For the category of the tool, choose **Tool category** |
 | An asset shows **Not graded** (—) | Its **Last scanned** | Nothing has been scanned on it yet: import a scan. Versions before 1.1.12 showed such an asset as A |
 | A finding that was a duplicate is open again, with the note "The original finding #… was deleted" | The finding's notes and history | Its original was deleted, alone or with its test, engagement or asset: the oldest duplicate became the original. Close it, or mark it as a duplicate of another finding, if it should not be open |
+| Open finding counts rose after the upgrade to 1.1.13 | A chart grouped by tool; `/findings?is_open=true&test_type=Yaqiz%20end-of-life%20check` | Each end-of-life server gets one "Unsupported operating system" finding (tool **Yaqiz end-of-life check**), unless a scanner already reports the same end-of-life operating system. Expected: fix or accept them |
+| A server is not flagged end of life (no **End of life** badge, no "Unsupported operating system" finding) | The asset's **Classification** card: **Operating system** and its **End of life (EOS/EOL)** line | See [A server is not flagged end of life](#a-server-is-not-flagged-end-of-life) below |
+| An end-of-life finding did not close after the server was upgraded, or it is open again after someone closed it | The asset's **Operating system** and **End of life** line; the finding's status, notes and history | See [An end-of-life finding did not close](#an-end-of-life-finding-did-not-close) below |
+
+### A server is not flagged end of life
+
+Read the **End of life (EOS/EOL)** line under the asset's **Operating system** (**Edit** › **Classification**), then:
+
+* **Unknown (no operating system)**: the asset has none. Right after the upgrade to 1.1.13 no asset has one. Import a
+  scan that reports it (Nessus and Tenable, Qualys, Rapid7 InsightVM, OpenVAS / Greenbone, Microsoft Defender for
+  Endpoint, CrowdStrike Spotlight, or their connectors), or set it by hand: **Inventory › Assets › All**, tick the
+  servers, **Bulk edit…** › **Operating system** › **Set to…**.
+* **The scan gave no version.** A scan that names only the family (`Windows`, `Linux`) sets nothing, and an import into
+  one asset whose hosts report different operating systems sets nothing either. A name without a version, such as
+  `Microsoft Windows Server`, is stored but matches no entry. Set the full name by hand, for example
+  `Windows Server 2012 R2 Standard`: scans then leave it alone.
+* **Not matched: no end-of-support entry matches.** Test the text with **Check an operating system** on **Settings ›
+  Risk & Matching › End of Support (EOS/EOL)**, or on the server:
+  `sudo docker compose exec api python manage.py recompute_end_of_life --check "<operating system>"`. A supported system
+  (Windows Server 2019) matches nothing on purpose. For firmware, appliances or a spelling the built-in patterns miss,
+  an administrator adds an entry of their own (**New entry**).
+* **The matching entry is disabled**: it shows a **Disabled** badge on the list and matches nothing. Enable it
+  (**Enable** in its **⋯** menu) if it should count.
+* **Supported until …**: the entry matches, but its date is still to come. The server is flagged on that day, for
+  example Windows Server 2016 on 12 January 2027; meanwhile the asset list shows an amber **End of support in …** badge
+  when the date is less than 180 days away. To flag it earlier, an administrator changes the entry's date.
+
+After a fix, the state is worked out at once. If the badge still looks wrong, run
+`sudo docker compose exec api python manage.py recompute_end_of_life --asset <id>` (the id is in the asset's address)
+and check that the daily run happens ([4. Database queries](04-database-queries.md), section 2.8).
+
+### An end-of-life finding did not close
+
+The "Unsupported operating system" finding closes by itself, with a note, when the asset's operating system no longer
+matches its entry: upgraded, cleared, or the entry disabled, deleted or given a later date. When it stays open:
+
+* **The operating system still names the old version.** A scan that ran before the upgrade, or a value set by hand,
+  keeps it: a scan never overwrites a value set by hand (the hint reads **Set by hand**). Correct the operating system
+  on the asset, or clear it so that the next scan fills it in, or import a new scan of the server.
+* **The finding is risk accepted** (or a false positive, or out of scope): Yaqiz never changes such a finding, so it
+  neither closes nor reopens. End the risk acceptance, or close the finding by hand, when the cover ends or the server
+  is upgraded.
+* **It came back after someone closed it.** While the server is end of life, the next recomputation reopens the
+  finding (its SLA date is kept). For a server you keep on purpose, for example with paid extended security updates,
+  accept the risk with an expiration date instead.
+* **The open finding is the scanner's.** When a scanner reports the same end-of-life operating system, its finding
+  counts and the generated one is its duplicate. The scanner's finding closes when a re-import of that scanner no
+  longer reports it.
 
 ---
 
@@ -214,6 +283,7 @@ Yaqiz shows each person only the organizations and assets where they, or one of 
 
 | Symptom | Check | Fix |
 |---|---|---|
+| A script gets 400 `{"severty": ["Unknown filter. Use the filter keys of findings."]}` (or "… of assets.", "… of engagements.", "… of tests.") after the upgrade to 1.1.13; the Findings page shows the same for a bookmarked address | The parameter the answer names | Since 1.1.13 the lists refuse a parameter they do not know, instead of answering an unfiltered list. Correct its spelling or letter case (`severty`, `Severity`), use Yaqiz's key for parameters of other products (`vulnerability_id` for `cve`, `tags` for `tag`), and remove cache-busting parameters (`_=…`) and the page-only keys `tab`, `view` and `bc`. The accepted keys: [2. Filter queries](02-filter-queries.md#when-a-key-or-a-value-is-wrong) |
 | 401 "Invalid token." | | The token was replaced or revoked: tokens are shown once and cannot be displayed again. Create a new one under **Profile › API token** (or on the service user's page) and store it in the script's secret store |
 | 401 "Token expired." | | Create a new token, with a longer expiry if needed |
 | 403 | The token's user: **Profile › Your permissions** | The user lacks the permission or the role on that organization or asset |
@@ -235,6 +305,7 @@ The API calls themselves are in [3. API queries](03-api-queries.md).
 | The downloaded package is tiny, `tar` fails, or `sha256sum -c` does not print `OK` | `ls -l yaqiz-*-onprem.tar.gz*` (the package is about 355 MB) | The file name or version was empty or wrong (for example an unset `$VERSION`), and the download saved an error page. Delete the files and download again with the version written out |
 | The upgrade stops | Its last lines; `sudo ./deploy/status.sh` | The message says why. Nothing changed before the switch-over; after it, the backup the upgrade took is in `backups/` |
 | Pages look old or broken after an upgrade | | Reload the browser tabs that were open during the upgrade |
+| After the upgrade to 1.1.13 no server is end of life, and the starter dashboard **End of life (EOS/EOL)** is empty | **Inventory › Assets › All**, **Columns** › **Operating system** | No asset has an operating system right after the upgrade. Import a scan of your servers, or set their operating system with **Bulk edit…** |
 | Not enough disk for the upgrade | `df -h /var/lib/docker` | Free space, then run the upgrade again; afterwards, delete the previous `yaqiz-<old version>-images.tar.gz` |
 
 ---

@@ -1,17 +1,17 @@
 # Yaqiz support guide
 
 Commands and queries for running, checking and troubleshooting a Yaqiz installation, for administrators and for the
-vendor's support engineers. Written for **Yaqiz 1.1.12**. Using Yaqiz day to day is described in the
-[documentation](../README.md) and the [user guide](../user-guide/README.md); installing and upgrading in the [main README](../../README.md) and in the
-installation guide in the release package (`docs/on-prem-installation.md`).
+vendor's support engineers. Written for **Yaqiz 1.1.13**. Using Yaqiz day to day is described in the
+[documentation](../README.md) and the [user guide](../user-guide/README.md); installing and upgrading in the
+[main README](../../README.md) and in the installation guide in the release package (`docs/on-prem-installation.md`).
 
 | Page | What it holds | Where you use it |
 |---|---|---|
-| [1. Server commands](01-server-commands.md) | Every deployment script, management command and `docker compose` command: status, logs, restarts, backups and restores, license, accounts, the queue, TLS, configuration | A shell on the Yaqiz server |
-| [2. Filter queries](02-filter-queries.md) | Every key of the **Filters (JSON)** boxes, with a cookbook of ready-to-paste queries: dashboard widgets, report blocks (Metrics, Chart, Findings table, Assets table), report schedules, the Findings page and the API | Dashboards, reports and the Findings page |
-| [3. API queries](03-api-queries.md) | A ready-to-run API call for every function: organizations and assets, imports (also **Many assets**), findings, bulk changes and exports, risk acceptances, advisories, Insights, dashboards and reports, rules, connectors, users and roles, administration | Any computer that reaches Yaqiz, with an API token |
-| [4. Database queries](04-database-queries.md) | Read-only SQL for support checks: what is in the database, assets never scanned, open findings per organization and tool, imports, who has which role, failed rules and syncs, expiring risk acceptances, the audit log | A shell on the Yaqiz server (or on the external database server) |
-| [5. Troubleshooting](05-troubleshooting.md) | Symptom, check and fix: the site and signing in, certificates, people who see nothing, imports, numbers that look wrong, connectors and email, scripts, upgrades | Start here when something is wrong |
+| [1. Server commands](01-server-commands.md) | Every deployment script, management command and `docker compose` command: status, logs, restarts, backups and restores, license, accounts, the queue, TLS, configuration, end of life | A shell on the Yaqiz server |
+| [2. Filter queries](02-filter-queries.md) | Every key of the **Filters (JSON)** boxes, with a cookbook of ready-to-paste queries: dashboard widgets, report blocks (Metrics, Chart, Findings table, Assets table), report schedules, the Findings page, the asset list (end-of-life servers) and the API | Dashboards, reports and the Findings page |
+| [3. API queries](03-api-queries.md) | A ready-to-run API call for every function: organizations and assets (also operating systems and the end-of-support list), imports (also **Many assets**), findings, bulk changes and exports, risk acceptances, advisories, Insights, dashboards and reports, rules, connectors, users and roles, administration | Any computer that reaches Yaqiz, with an API token |
+| [4. Database queries](04-database-queries.md) | Read-only SQL for support checks: what is in the database, assets never scanned, end-of-life servers, open findings per organization and tool, imports, who has which role, failed rules and syncs, expiring risk acceptances, the audit log | A shell on the Yaqiz server (or on the external database server) |
+| [5. Troubleshooting](05-troubleshooting.md) | Symptom, check and fix: the site and signing in, certificates, people who see nothing, imports, numbers that look wrong (also end of life), connectors and email, scripts, upgrades | Start here when something is wrong |
 
 ## Before you start
 

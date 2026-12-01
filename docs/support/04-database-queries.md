@@ -1,10 +1,12 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 1.1.12 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 1.1.13 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
-They use only SQL that PostgreSQL 14 to 19 support.
+1.1.13 adds the end-of-support list and the operating system of assets (sections 1.4, 2.8 to 2.11 and 3.10): those
+queries were written from the 1.1.13 migrations and models, and use the same SQL. They use only SQL that PostgreSQL 14
+to 19 support.
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -132,6 +134,9 @@ Purpose: how much data each function holds, counted exactly.
 ```sql
 SELECT 'organizations' AS what, count(*) AS row_count FROM inventory_organization
 UNION ALL SELECT 'assets', count(*) FROM inventory_asset
+UNION ALL SELECT 'assets with an operating system', count(*) FROM inventory_asset WHERE operating_system <> ''
+UNION ALL SELECT 'end-of-life assets', count(*) FROM inventory_asset WHERE end_of_life
+UNION ALL SELECT 'end-of-support entries', count(*) FROM inventory_endofsupportentry
 UNION ALL SELECT 'engagements', count(*) FROM inventory_engagement
 UNION ALL SELECT 'tests', count(*) FROM inventory_test
 UNION ALL SELECT 'imports and reimports', count(*) FROM inventory_testimport
@@ -170,18 +175,25 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.12 the Yaqiz parts show these latest migrations:
+On 1.1.13 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
 | `advisories` | `0002_seed_sources` |
 | `automation` | `0003_encrypt_rule_and_receiver_secrets` |
-| `core` | `0012_enforce_mfa_admins` |
+| `core` | `0013_end_of_life_checked_on` |
 | `findings` | `0006_promote_duplicates_of_deleted_originals` |
 | `ingest` | `0003_disable_removed_connectors` |
 | `insights` | `0002_approaching_sla_starter_tile` |
 | `integrations` | `0005_alter_notificationrule_event` |
-| `inventory` | `0004_value_ranges_and_unique_memberships` |
+| `inventory` | `0006_seed_end_of_support` |
+
+1.1.13 added three: `inventory 0005_operating_system_end_of_support` (the table `inventory_endofsupportentry`, and on
+`inventory_asset` the columns `operating_system`, `operating_system_source`, `operating_system_scan_type`,
+`operating_system_updated`, `end_of_life`, `end_of_support_date` and `end_of_support_entry_id`), `inventory
+0006_seed_end_of_support` (the 28 built-in entries) and `core 0013_end_of_life_checked_on` (the column
+`end_of_life_checked_on` of `core_operationsstate`: the day of the last daily end-of-life check). On 1.1.12 the latest
+were `core 0012_enforce_mfa_admins` and `inventory 0004_value_ranges_and_unique_memberships`, the others as above.
 
 The other rows (`admin`, `auth`, `authtoken`, `contenttypes`, `sessions`) belong to the framework. A lower number than
 in the table means that the `api` service has not finished migrating: check `docker compose logs api` and `docker
@@ -401,6 +413,144 @@ Each row is an address and the assets whose description holds it. An address wri
 (`assets` above 1) matches none of them: the hosts with that address are reported as ambiguous and their findings are
 not imported. Keep each address on one asset only. A name or host location of the asset is stronger evidence than the
 description.
+
+### 2.8 End-of-support entries and the daily check
+
+Purpose: *(new in 1.1.13)* the end-of-support list (**Settings › Risk & Matching › End of Support (EOS/EOL)**), with
+the assets each entry matches.
+
+```sql
+SELECT e.id,
+       e.name,
+       e.end_of_support,
+       e.severity,
+       e.enabled,
+       e.builtin,
+       CASE WHEN e.builtin AND e.end_of_support <> e.builtin_end_of_support
+            THEN e.builtin_end_of_support END AS shipped_date,
+       count(a.id) AS assets,
+       count(a.id) FILTER (WHERE a.end_of_life) AS end_of_life_assets,
+       left(e.pattern, 80) AS pattern
+FROM inventory_endofsupportentry e
+LEFT JOIN inventory_asset a ON a.end_of_support_entry_id = e.id
+GROUP BY e.id
+ORDER BY e.builtin, e.name;
+```
+
+The table `inventory_endofsupportentry` holds one row per entry: `name`, `pattern` (a regular expression, searched in
+the operating system in any letter case), `end_of_support`, the finding `severity`, `enabled`, `builtin`, and for
+built-in entries `builtin_key` and `builtin_end_of_support` (the date as shipped; `shipped_date` shows it when someone
+changed the date). Fresh after the upgrade there are 28 built-in rows and no asset is matched. Unlike the page, the
+counts here cover every asset, not only those you may view.
+
+The asset stores the result of the matching (migration `inventory 0005`): `operating_system` (empty: none),
+`operating_system_source` (`scan`, `manual` or empty), `operating_system_scan_type`, `operating_system_updated`,
+`end_of_support_entry_id` (the matched entry, also when its date is still to come), `end_of_support_date` and
+`end_of_life`. Yaqiz works them out when the operating system or the list changes, after every import into the asset,
+and once a day. The day of the last daily run:
+
+```sql
+SELECT end_of_life_checked_on FROM core_operationsstate;
+```
+
+An empty value, or a day before yesterday, means the daily job has not run: check the `beat` and `worker` services
+([1. Server commands](01-server-commands.md), section 6), or run `manage.py recompute_end_of_life` (section 3 there).
+
+### 2.9 End-of-life servers per organization and operating system
+
+Purpose: *(new in 1.1.13)* the servers that are end of life today, per organization and operating system version (the
+starter dashboard **End of life (EOS/EOL)**), with the ways their operating system is written.
+
+```sql
+SELECT o.name AS organization,
+       e.name AS operating_system_version,
+       e.end_of_support,
+       count(*) AS end_of_life_servers,
+       string_agg(DISTINCT a.operating_system, '; ') AS written_as
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN inventory_endofsupportentry e ON e.id = a.end_of_support_entry_id
+WHERE a.end_of_life
+GROUP BY o.name, e.name, e.end_of_support
+ORDER BY o.name, e.end_of_support, e.name;
+```
+
+The servers one by one, longest unsupported first, with those whose end of support comes in the next 180 days (the
+amber badge of the asset list):
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       a.operating_system,
+       e.name AS end_of_support_entry,
+       a.end_of_support_date,
+       CASE WHEN a.end_of_life THEN current_date - a.end_of_support_date END AS days_unsupported,
+       a.end_of_life,
+       a.operating_system_source AS set_by
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN inventory_endofsupportentry e ON e.id = a.end_of_support_entry_id
+WHERE a.end_of_life
+   OR (a.end_of_support_date > current_date AND a.end_of_support_date <= current_date + 180)
+ORDER BY a.end_of_support_date, o.name, a.name;
+```
+
+The numbers must match `/assets?end_of_life=true` and `/assets?end_of_support_next_days=180` for a user who sees
+everything. `end_of_life` is stored: an asset that matched an entry whose date passed today becomes end of life at the
+next recomputation (at the latest the next daily run).
+
+### 2.10 Servers whose operating system matches no entry
+
+Purpose: *(new in 1.1.13)* assets with an operating system that no enabled entry of the end-of-support list matches
+("Not matched" on the asset page). Most are supported systems, such as Windows Server 2019; the others need an entry
+of their own (network firmware, appliances) or a more precise operating system.
+
+```sql
+SELECT a.operating_system,
+       count(*) AS assets,
+       string_agg(o.name || ' / ' || a.name, '; ' ORDER BY o.name, a.name) AS where_written
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE a.operating_system <> ''
+  AND a.end_of_support_entry_id IS NULL
+GROUP BY a.operating_system
+ORDER BY assets DESC, a.operating_system;
+```
+
+To test what a text would match, use **Check an operating system** on the page, or
+`docker compose exec api python manage.py recompute_end_of_life --check "<text>"`. Do not test patterns with SQL
+(`~*`): Yaqiz matches them with Python's regular expressions, which differ from PostgreSQL's.
+
+### 2.11 Servers without an operating system
+
+Purpose: *(new in 1.1.13)* assets whose operating system is empty, so their end-of-life state is unknown ("Unknown (no
+operating system)").
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       a.asset_type,
+       a.last_scanned
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE a.operating_system = ''
+ORDER BY o.name, a.name;
+```
+
+Applications, services and components have no operating system and belong in this list too: read `asset_type` and the
+names. For a server, import a scan that reports its operating system (Nessus and Tenable, Qualys, Rapid7 InsightVM,
+OpenVAS / Greenbone, Microsoft Defender for Endpoint, CrowdStrike Spotlight), or set it with **Inventory › Assets ›
+Bulk edit…**. A scan that names only the family (`Windows`, `Linux`) sets nothing. Count per organization:
+
+```sql
+SELECT o.name AS organization,
+       count(*) FILTER (WHERE a.operating_system = '') AS without_operating_system,
+       count(*) FILTER (WHERE a.operating_system <> '') AS with_operating_system
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+GROUP BY o.name
+ORDER BY o.name;
+```
 
 ---
 
@@ -712,6 +862,68 @@ The categories are `windows_os`, `unix_os`, `application`, `web`, `database`, `n
 **Network / hardware**, **TLS & configuration**, **Other**). Yaqiz works the category out from the title, component,
 description and tool on every save, unless it was set by hand (`category_set_by_hand`); `end_of_life` is always worked
 out from the title.
+
+### 3.10 Open findings on end-of-life servers
+
+Purpose: *(new in 1.1.13)* every open finding on the servers that are end of life, per server: what the server still
+exposes besides its unsupported operating system.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       a.operating_system,
+       a.end_of_support_date,
+       count(*) FILTER (WHERE f.severity = 'Critical') AS critical,
+       count(*) FILTER (WHERE f.severity = 'High') AS high,
+       count(*) AS open_findings,
+       count(*) FILTER (WHERE f.end_of_life) AS about_end_of_life
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+JOIN findings_finding f ON f.asset_id = a.id
+WHERE a.end_of_life
+  AND f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+GROUP BY a.id, o.name
+ORDER BY open_findings DESC, o.name, a.name;
+```
+
+`about_end_of_life` counts the findings flagged **End of life (EOS/EOL)** (`f.end_of_life`): the "Unsupported operating
+system" finding and scanner findings about end-of-life software. The findings filter `end_of_life` keeps only those;
+the findings list has no key for the end-of-life state of the asset (see [2. Filter queries](02-filter-queries.md),
+section 7.14, for tagging the servers instead).
+
+The "Unsupported operating system" finding of each server and its state. Yaqiz creates it under the tool
+`Yaqiz end-of-life check`, in an engagement of that name, with `unique_id_from_tool` `eos:<entry>`:
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       a.end_of_life AS asset_end_of_life,
+       f.id AS finding,
+       left(f.title, 80) AS title,
+       f.severity,
+       CASE WHEN f.duplicate THEN 'duplicate of #' || f.duplicate_finding_id
+            WHEN f.risk_accepted THEN 'risk accepted'
+            WHEN f.false_p THEN 'false positive'
+            WHEN f.out_of_scope THEN 'out of scope'
+            WHEN f.is_mitigated THEN 'closed'
+            WHEN f.active THEN 'open'
+            ELSE 'inactive' END AS state
+FROM findings_finding f
+JOIN inventory_test t ON t.id = f.test_id
+JOIN inventory_testtype tt ON tt.id = t.test_type_id
+JOIN inventory_asset a ON a.id = f.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE tt.name = 'Yaqiz end-of-life check'
+ORDER BY o.name, a.name, f.id;
+```
+
+An end-of-life server normally has one `open` row, or a `duplicate of #…` row when a scanner reports the same
+end-of-life operating system (the scanner's finding then counts), or `risk accepted` (for example for paid extended
+security updates). A `closed` row for the entry the server still matches is reopened by the next recomputation (a
+server upgraded to another end-of-life version gets a new row instead). An `open` row on a server that is no longer end
+of life is closed by it: if that does not happen, see
+[5. Troubleshooting](05-troubleshooting.md#numbers-that-look-wrong).
 
 ---
 
@@ -1450,7 +1662,8 @@ connector sync or a triage rule (rules act with their owner's permissions, but t
 An empty `actor` belongs to an entry about a sign-in that did not succeed, such as a sign-in lock.
 `_context` among the fields names the change plan that made the change. To see the values of one entry, select
 `changes` for its `id`: secret values are recorded only as a short fingerprint. Add
-`AND l.model_name = 'asset'` (or `finding`, `user`, `systemsettings` ...) to follow one type of object.
+`AND l.model_name = 'asset'` (or `finding`, `user`, `systemsettings`, `endofsupportentry` for the end-of-support list
+...) to follow one type of object.
 
 ### 11.2 Failed sign-ins in the last 24 hours
 
@@ -1514,3 +1727,4 @@ service) and run out on their own. Lift every lock at once with
 | Who is signed in? | Sessions are not meant to be read; use the audit log's `login` and `logout` entries (11.1 with `l.action IN ('login', 'logout')`) |
 | License, backups, disk, TLS | `./deploy/status.sh`, `./deploy/license.sh`, **Settings › System Status** |
 | Report files, attachments, uploaded reports | The `media` volume (`/app/media` in the `api` and `worker` containers); the database holds only their names |
+| Which end-of-support entry would an operating system text match? | **Check an operating system** on **Settings › Risk & Matching › End of Support (EOS/EOL)**, or `manage.py recompute_end_of_life --check "<text>"`: the patterns are Python regular expressions, not PostgreSQL ones |
