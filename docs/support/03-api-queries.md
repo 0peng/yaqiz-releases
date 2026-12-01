@@ -1,8 +1,9 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.11, for administrators who script against Yaqiz and for the
+The REST API calls behind every function of Yaqiz 1.1.12, for administrators who script against Yaqiz and for the
 vendor's support engineers. Each call shows what it is for, the method and path, the permission it needs, its main
-parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11 server.
+parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11 server, and
+the calls that 1.1.12 changed were run again against 1.1.12.
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -196,12 +197,16 @@ regulations, custom fields and dedupe pools. A few computed lists are not paged 
 
 | Status | Meaning | Answer (examples) |
 |---|---|---|
-| 400 | A value is missing or not acceptable | `{"severity": ["Unknown value 'Severe'. Use one of: Critical, High, Medium, Low, Info."]}` or `{"detail": "…"}` |
+| 400 | A value is missing or not acceptable | `{"severity": ["Unknown value 'Severe'. Use one of: Critical, High, Medium, Low, Info."]}` (a field) or `{"detail": "…"}` (no field) |
 | 401 | No token, or the token is not valid | `Authentication credentials were not provided.`, `Invalid token.` (wrong, replaced or revoked), `Token expired.`, `User inactive or deleted.` |
 | 403 | Signed in, but not allowed | `{"detail": "You do not have permission to perform this action."}` or a message naming the permission; see below |
 | 404 | Not found, **or** you may not see it | `{"detail": "Not found, or you do not have access to it."}` |
 | 405 | The path does not take this method | `{"detail": "Method \"DELETE\" not allowed."}` |
 | 429 | Too many requests or failed sign-ins | `{"detail": "Request was throttled. Expected available in 42 seconds."}` |
+
+A refusal that names no field answers `{"detail": "…"}`, like every other error. In 1.1.11 and earlier some answered a
+bare list (`["…"]`): status changes, deleting yourself, bulk edit and merge, and deleting a tool, environment, SLA
+configuration or role that is in use.
 
 Objects of other organizations answer 404 exactly like objects that do not exist, so a 404 for an id that exists
 usually means the account lacks the view permission on its asset (check section 2). Three 403 answers carry a `code`:
@@ -248,7 +253,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/auth/me/"
   "feature_flags": {"connectors": true, "risk_acceptances_v2": false, "rules_engine": true},
   "any_permissions": {"finding.edit": true, "finding.triage": true, "import.scan": true, "member.manage": true},
   "license": null,
-  "version": "1.1.11"
+  "version": "1.1.12"
 }
 ```
 
@@ -1114,7 +1119,7 @@ date. The same options as **Connect › Import › Add Findings**, whose **Autom
 |---|---|
 | `file`, `scan_type` | required: the report and its scan type, exactly as `GET /scan-types/` names it |
 | `engagement` | the engagement id to import into, **or** the names below |
-| `organization_name`, `asset_name`, `engagement_name` | the destination by name |
+| `organization_name`, `asset_name`, `engagement_name` | the destination by name, in any letter case: the exact name first, else the only one of that name (`web shop` is the asset **Web shop**) |
 | `auto_create_context` | `true`: create the organization, asset and engagement when missing (needs `asset.add` / `engagement.add`) |
 | `test_title` | the test's title (default: the scan type) |
 | `scan_date` | `YYYY-MM-DD`: the date of new findings (default: each finding's date in the report, else today) |
@@ -1165,6 +1170,16 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
 Answers: 201 imported; 202 queued in the background (see "Background imports" below); 400 a field problem, such as an
 unknown `scan_type` or a report the parser cannot read (`{"file": ["…"], "detail": "Could not parse the report: …"}`);
 403 not allowed; 404 the engagement, asset or organization does not exist or you may not see it.
+
+Names match in any letter case, so `asset_name=web SHOP` imports into **Web shop** instead of creating a second asset. A
+new organization, asset or engagement is created only when no name matches. Two refusals name the problem:
+
+* several names that differ only in letter case, and none matches exactly: `{"asset_name": ["Several assets are named
+  'web shop' in different letter cases: 'Web shop' (Retail), 'WEB SHOP' (Payments Platform). Use the exact name."],
+  "detail": "…"}`;
+* the asset belongs to another organization than `organization_name`: `{"organization_name": ["Asset 'Web shop'
+  belongs to organization 'Retail', not 'Data Platform'. Use that organization or another asset name."], "detail":
+  "…"}`.
 
 ### Reimport a report (**changes data**)
 
@@ -1380,9 +1395,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/test-imports/?tes
 ```
 
 `closed_all_open: true` flags a reimport that closed every open finding of the test: usually an empty or wrong report.
-`GET /test-imports/{id}/` returns one import. The findings an import touched: `GET /findings/?import_id=232`. In
-1.1.11, adding `import_action` (`created`, `closed`, `reactivated`, `untouched`) does not tie the action to that import
-and can list a finding several times: compare with the counts of the import itself.
+`GET /test-imports/{id}/` returns one import. The findings an import touched: `GET /findings/?import_id=232`. Add
+`import_action` (`created`, `closed`, `reactivated`, `untouched`) for what that import did to them:
+`GET /findings/?import_id=232&import_action=closed` lists each finding once, as many as the import's `closed_count`.
 
 ---
 
@@ -1398,12 +1413,12 @@ names in dashboards, report templates and saved views, is in [2. Filter queries]
 
 | Parameter | Meaning |
 |---|---|
-| `is_open` | `true`: open findings (active, not a duplicate, false positive, out of scope, risk accepted or mitigated) |
+| `is_open` | `true`: open findings (active, not a duplicate, false positive, out of scope, risk accepted or mitigated); `false`: all the others |
 | `severity`, `risk` | `Critical`, `High`, `Medium`, `Low`, `Info` / `urgent`, `needs_action`, `medium`, `low` |
 | `organization`, `asset` | ids; `include_child_assets=true` adds the child assets of `asset` |
 | `assignee` | user ids, `me` or `none` (unassigned) |
 | `owned_by`, `owned_by_group` | user ids or `me` / group ids: findings assigned to them or on assets they are members of (the **Owner** filter) |
-| `outside_of_sla`, `needs_attention` | `true`: past the SLA due date / past-SLA Critical or High, or known exploited |
+| `outside_of_sla`, `needs_attention` | `true`: open and past the SLA due date, or mitigated after it / open, and past-SLA Critical or High, or known exploited |
 | `known_exploited`, `highly_exploitable` | `true`: in CISA KEV / EPSS 20 % or more, or in KEV |
 | `test_type`, `found_by` | tool ids or names: the tool of the finding's test / any tool that reported it (also tools matched by deduplication) |
 | `vulnerability_id`, `vulnerability_id_exact` | CVE or other id contains / is exactly (comma-separated) |
@@ -1606,7 +1621,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 A refused change answers 400 with the reason, for example
-`["Duplicates cannot be reopened; reset the duplicate status first."]`.
+`{"detail": "Duplicates cannot be reopened; reset the duplicate status first."}`.
 
 ### Notes
 
@@ -1668,7 +1683,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/findings/
 ```
 
 ```json
-{"id": 1, "title": "Proxy log excerpt", "file": "https://yaqiz.example.com/media/uploads/2026/11/evidence.txt",
+{"id": 1, "title": "Proxy log excerpt", "file": "https://yaqiz.example.com/api/v2/files/1/download/",
  "finding": 305, "uploaded_by": 1, "uploaded_by_name": "alice", "created": "2026-11-30T10:16:51.338404Z"}
 ```
 
@@ -1677,10 +1692,12 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/305/file
 ```
 
 ```json
-[{"id": 1, "title": "Proxy log excerpt", "finding": 305, "uploaded_by_name": "alice", "created": "2026-11-30T10:16:51.338404Z"}]
+[{"id": 1, "title": "Proxy log excerpt", "file": "https://yaqiz.example.com/api/v2/files/1/download/", "finding": 305,
+  "uploaded_by_name": "alice", "created": "2026-11-30T10:16:51.338404Z"}]
 ```
 
-Download a file with its id, always as an attachment (the `file` URL in the answers above is not served: use this):
+Download a file with its id, always as an attachment: the `file` link of the answers above. (In 1.1.11 and earlier,
+`file` was a `/media/…` address that answers 404.)
 
 `GET /files/{id}/download/` · `finding.view`
 
@@ -1724,7 +1741,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
  "sla_expiration_date": "2026-12-30", "reporter": 1}
 ```
 
-`DELETE /findings/{id}/` (`finding.delete`) deletes a finding; prefer closing it, which keeps its history.
+`DELETE /findings/{id}/` (`finding.delete`) deletes a finding; prefer closing it, which keeps its history. When the
+finding is the original of duplicates, the oldest duplicate becomes the original, opens unless it is closed itself, and
+gets the note "The original finding #673 was deleted: this finding is now the original." The same happens when a test,
+engagement or asset is deleted, so no duplicate is left without an original.
 
 ```bash
 curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/findings/673/" -o /dev/null -w "%{http_code}\n"
@@ -2381,8 +2401,8 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ### Widget data
 
 What a dashboard widget shows, for any query: a count, a ranked table, a chart, the Command Center figures or the
-posture score. The query is the widget's `query` object; its `filters` are the findings filters of section 6 (see
-[2. Filter queries](02-filter-queries.md)).
+posture score. The query is the widget's `query` object; its `filters` are the filter keys of its `model` (see
+[2. Filter queries](02-filter-queries.md)). Another key is refused: `{"filters": ["Unknown filter: severty."]}`.
 
 `POST /widget-data/{kind}/` · any signed-in user. `kind` is `count` (one number), `top_records` (a ranked table),
 `command_center`, `posture`, or `aggregate` for the chart widget types (bar, line, pie, …), which takes `group_by`
@@ -2393,8 +2413,8 @@ posture score. The query is the widget's `query` object; its `filters` are the f
 | `model` | `finding` (default), `asset`, `engagement`, `test`, `risk_acceptance` |
 | `filters` | an object of filters |
 | `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score` |
-| `limit`, `sort` | the number of rows (at most 100) and `desc` (default) or `asc` |
-| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type`, … (the catalog lists them) |
+| `limit`, `sort` | `top_records`: the number of rows (1 to 100, default 10) and `desc` (default) or `asc`; rows without a value come last. Charts: the number of groups (0 to 1,000; 0 or empty: all) |
+| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type`, `category` (vulnerability category), `test_type_category` (tool category), … (the catalog lists them) |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/count/" -d '{"model": "finding", "filters": {"is_open": "true", "severity": "Critical", "organization": 2}}'
@@ -2421,7 +2441,11 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/widget-data/catal
 
 ```json
 {"models": ["finding", "asset", "engagement", "test", "risk_acceptance"],
- "group_fields": {"finding": ["severity", "risk", "organization", "asset", "test_type"]},
+ "group_fields": {"finding": ["severity", "risk", "asset", "organization", "engagement", "test_type", "category",
+                              "test_type_category"]},
+ "group_labels": {"finding": {"category": "Category", "test_type_category": "Tool category"}},
+ "filter_keys": {"engagement": ["active", "asset", "created_past_days", "engagement_type", "lead", "name", "organization",
+                                "overdue", "product", "status", "tags"]},
  "metrics": {"finding": ["cvssv3_score", "epss_score", "priority", "risk_score"]},
  "widget_types": [{"type": "stat", "label": "Count tile", "endpoint": "count"},
                   {"type": "table", "label": "Top records table", "endpoint": "top_records"}],
@@ -2465,7 +2489,7 @@ Makes a report file from a template (or the quick report without one), for the f
 |---|---|
 | `template` | template id; left out: the quick report |
 | `file_format` | `html`, `csv`, `xlsx` or `json` |
-| `filters` | findings filters (section 6), for example `{"organization": 2}` |
+| `filters` | findings filters (section 6), for example `{"organization": 2}`; they narrow every block. An unknown key is refused: `{"filters": ["Unknown filter: severty."]}` |
 | `title` | default: the template's name |
 
 ```bash
@@ -2474,7 +2498,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ```json
 {"id": 1, "template": 1, "template_name": "Executive vulnerability summary", "title": "Retail: monthly summary",
- "file_format": "html", "filters": {"organization": 2}, "status": "done", "error": "", "requested_by": 1,
+ "file_format": "html", "filters": {"organization": 2}, "status": "done",
+ "file": "https://yaqiz.example.com/api/v2/reports/1/download/", "error": "", "requested_by": 1,
  "requested_by_name": "alice", "created": "2026-11-30T10:51:11.442500Z", "finished": "2026-11-30T10:51:11.495013Z"}
 ```
 
@@ -2483,8 +2508,7 @@ reports for superusers); `DELETE /reports/{id}/` deletes one.
 
 ### Download a report
 
-`GET /reports/{id}/download/` · the person who requested it, or a superuser (use this, not the `file` URL of the
-answer above)
+`GET /reports/{id}/download/` · the person who requested it, or a superuser: the `file` link of the answer above
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/reports/1/download/" -o retail-monthly.html
@@ -2902,7 +2926,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/findings/
 {"key": "SHOP-412", "url": "https://jira.example.com/browse/SHOP-412"}
 ```
 
-A refusal is a 400 with the reason, for example `["Push failed: Connection timed out (jira.example.com)"]`.
+A refusal is a 400 with the reason, for example `{"detail": "Push failed: Connection timed out (jira.example.com)"}`.
 
 ### Notification webhooks
 
@@ -3137,6 +3161,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
  "expires_at": "2027-11-30T11:20:07.391941Z", "expired": false, "token": "5d2e8f1a0000000000000000000000example001",
  "detail": "New API token for ci-retail. Copy it now: it is not shown again."}
 ```
+
+The answer is 201 Created (200 in 1.1.11 and earlier). The older route `POST /users/{id}/service_token/` still answers
+200.
 
 `GET /users/{id}/api_token/` shows what is known about any account's token (never the token); `DELETE
 /users/{id}/api_token/` revokes the token of a person or a service user, for example when someone leaves or a token

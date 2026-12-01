@@ -1,10 +1,10 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 1.1.11 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 1.1.12 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
-the 1.1.11 migrations (PostgreSQL 16) and filled with example data; they use only SQL that PostgreSQL 14 to 19
-support.
+the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
+They use only SQL that PostgreSQL 14 to 19 support.
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -170,16 +170,16 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.11 the Yaqiz parts show these latest migrations:
+On 1.1.12 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
 | `advisories` | `0002_seed_sources` |
 | `automation` | `0003_encrypt_rule_and_receiver_secrets` |
 | `core` | `0012_enforce_mfa_admins` |
-| `findings` | `0004_category_end_of_life` |
+| `findings` | `0006_promote_duplicates_of_deleted_originals` |
 | `ingest` | `0003_disable_removed_connectors` |
-| `insights` | `0001_initial` |
+| `insights` | `0002_approaching_sla_starter_tile` |
 | `integrations` | `0005_alter_notificationrule_event` |
 | `inventory` | `0004_value_ranges_and_unique_memberships` |
 
@@ -465,7 +465,8 @@ ORDER BY o.name, a.name;
 
 These numbers must match **Inventory › Findings › Open** filtered by organization or asset, for a user who sees
 everything (a superuser). A user who sees fewer assets sees smaller numbers. An asset with `0` open findings is listed
-too. `grade` (**A** to **F**) is recalculated after imports and by the hourly job.
+too. `grade` (**A** to **F**) is recalculated after imports and by the hourly job; it is empty for an asset that has
+never been scanned, which Yaqiz shows as "Not graded" (—).
 
 ### 3.2 Findings per tool
 
@@ -632,9 +633,11 @@ SELECT count(*) FILTER (WHERE duplicate) AS duplicates,
 FROM findings_finding;
 ```
 
-Duplicates are never open. When an original is deleted, its duplicates keep the flag but lose the pointer
-(`duplicates_without_original`); they stay closed until someone resets their duplicate status. The last column should
-be `0`. With **Delete excess duplicates** on (**Settings › System Settings**, **Deduplication**), the hourly job
+Duplicates are never open. When an original is deleted (alone, or with its test, engagement or asset), the oldest of
+its duplicates becomes the original, with the note "The original finding #… was deleted: this finding is now the
+original", and the others become its duplicates. The last two columns should be `0`. The upgrade to 1.1.12 repaired
+the duplicates that earlier versions left without an original; each new original got a note "… (repaired by the upgrade
+to 1.1.12)". With **Delete excess duplicates** on (**Settings › System Settings**, **Deduplication**), the hourly job
 deletes the duplicates of an original beyond **Maximum duplicates**.
 
 ### 3.7 Mitigated in the last 30 days
@@ -658,8 +661,10 @@ ORDER BY mitigated DESC, o.name, a.name;
 ```
 
 False positives and out-of-scope findings are left out, as on the **Mitigated** list and in Insights. Findings closed
-by a reimport ("closed" in the import history) and by hand are both counted; `mitigated_within_sla` is empty for
-findings without an SLA date.
+by a reimport ("closed" in the import history) and by hand are both counted. `mitigated_within_sla` is `true` when the
+finding was mitigated on or before its SLA date; it is empty for findings without an SLA date and for false positives
+and out-of-scope findings. Yaqiz recomputes it when the SLA date changes; the upgrade to 1.1.12 recomputed it for
+existing findings.
 
 ### 3.8 Open findings without an assignee
 

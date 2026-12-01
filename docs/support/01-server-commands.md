@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 1.1.11**.
+one topic). Written for **Yaqiz 1.1.12**.
 
 **First, go to the installation folder.** Every command below assumes it:
 

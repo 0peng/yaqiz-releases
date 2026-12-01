@@ -3,7 +3,7 @@
 Symptoms that administrators and support meet most often, each with the check that finds the cause and the fix. The
 examples use the address `vm.example.com` and the IP address `10.0.0.10`: put in your own. Commands run on the server in
 the installation folder (`cd /opt/yaqiz`), with `sudo` when you are not `root`; they are explained in
-[1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.11**.
+[1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.12**.
 
 **Start here, whatever the problem:**
 
@@ -189,6 +189,11 @@ Yaqiz shows each person only the organizations and assets where they, or one of 
 | The organization page shows **Open findings 0** | The findings' status (**All** list) | Findings closed as fixed, false positive or accepted risk are not open. Spreadsheet rows marked **Mitigated** come in closed |
 | Home shows **No score yet** | | Nothing you can see has been scanned yet: import a scan |
 | Assignee is empty although the asset has an **Asset manager** | | The asset manager is not copied into findings. Assign in bulk (**Bulk actions › Assign…**), or with a Triage Engine rule (**When a Scan Has Landed** › **Assign**) |
+| A dashboard widget or a report block shows "Unknown filter: …" instead of numbers; a scheduled report fails with it | The widget's or block's **Filters (JSON)**, the schedule's **Runtime filters (JSON)** | Saved before 1.1.12 with a misspelt key, or a key of another data model; earlier versions ignored it and counted too much. Correct or remove the key ([2. Filter queries](02-filter-queries.md), section 8) |
+| Counts changed after the upgrade to 1.1.12 | The filters of the widget, block or saved address | `"is_open": "false"` and other "No" answers now select the opposite of "Yes"; **Needs attention** counts open findings only; **Outside of SLA** leaves out accepted, false positive and out-of-scope findings; runtime report filters narrow every block. See [2. Filter queries](02-filter-queries.md), section 8 |
+| A chart grouped by **Category** shows Windows OS, Web, … instead of SAST, Container, … | The widget's **Group by** | Since 1.1.12 **Category** is the vulnerability category. For the category of the tool, choose **Tool category** |
+| An asset shows **Not graded** (—) | Its **Last scanned** | Nothing has been scanned on it yet: import a scan. Versions before 1.1.12 showed such an asset as A |
+| A finding that was a duplicate is open again, with the note "The original finding #… was deleted" | The finding's notes and history | Its original was deleted, alone or with its test, engagement or asset: the oldest duplicate became the original. Close it, or mark it as a duplicate of another finding, if it should not be open |
 
 ---
 
@@ -213,6 +218,11 @@ Yaqiz shows each person only the organizations and assets where they, or one of 
 | 401 "Token expired." | | Create a new token, with a longer expiry if needed |
 | 403 | The token's user: **Profile › Your permissions** | The user lacks the permission or the role on that organization or asset |
 | Changes are refused with "No license is installed …" or read-only mode | `sudo ./deploy/license.sh` | Install the license: `sudo ./deploy/license.sh customer.lic` |
+| A script that reads error lists (`["…"]`) breaks after the upgrade to 1.1.12 | The answer body | A refusal without a field now answers `{"detail": "…"}`: read `detail`. Field errors (`{"severity": ["…"]}`) are unchanged |
+| A script that expects 200 from `POST /users/{id}/api_token/` reports a failure | The status code | Since 1.1.12 the call answers 201 Created; accept both |
+| The `file` link of an attachment or a report answers 404 | The version | Before 1.1.12 the link pointed to `/media/…`, which is not served: download with `/files/{id}/download/` or `/reports/{id}/download/`, or upgrade |
+| An import by name created a second asset, organization or engagement that differs only in letter case (`web shop` next to `Web shop`) | The asset list | Since 1.1.12 names match in any letter case. Import the extra asset's reports again into the right asset, then delete the extra one |
+| An import by name answers 400 "Several assets are named '…' in different letter cases" | The names listed | Send the exact name, or rename one of the assets so that the names differ by more than letter case |
 
 The API calls themselves are in [3. API queries](03-api-queries.md).
 
