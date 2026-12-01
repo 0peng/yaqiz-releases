@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><strong>⬇ Download the latest release</strong></a> ·
-  <a href="#whats-new-in-1112"><strong>What's new</strong></a> ·
+  <a href="#whats-new-in-1113"><strong>What's new</strong></a> ·
   <a href="#what-yaqiz-does"><strong>What it does</strong></a> ·
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#install-step-by-step"><strong>Install</strong></a> ·
@@ -31,55 +31,52 @@
 
 ---
 
-## What's new in 1.1.12
+## What's new in 1.1.13
 
-Filters do what they say. A "No" answer selects the opposite of "Yes" instead of everything, and dashboards, reports
-and schedules refuse a misspelled filter key instead of silently ignoring it. The Findings page and the list API still
-ignore an unknown key; refusing it there is planned for the next release. The full list is in the
-[1.1.12 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12).
+End-of-life servers are recognised by their operating system. A server running Windows Server 2008 or 2012, CentOS 7
+or another release out of vendor support is flagged and gets an end-of-life finding, with or without a scanner check
+for it, and a new starter dashboard shows them all. The list pages and the API now refuse a misspelled filter
+instead of answering an unfiltered list. The full list is in the
+[1.1.13 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.13). See also the new
+[documentation](docs/README.md), organised by topic.
 
-- **Filters**:
-  - **Yes/no filters set to "No"** (`false`) select the opposite of "Yes": findings that are not open, assets with
-    complete priority data, engagements that are not overdue. Before, they returned everything.
-  - **Needs attention** counts open findings only. **Outside of SLA** means open past the SLA date, or mitigated after
-    it; risk-accepted, false positive, out-of-scope and duplicate findings never count.
-  - **Tool category** matches any letter case and is chosen from a list; an unknown category is refused.
-  - **Import History** counts open exactly the findings they count, each one once.
-- **Dashboards and reports**:
-  - **Group by Category** groups findings by vulnerability category (Windows OS, Web, Application, …). The new **Tool
-    category** grouping groups by the category of the tool (SAST, Infrastructure, …).
-  - **A misspelled filter key is refused** when a widget, a report block or a schedule is saved ("Unknown filter:
-    severty."), and the editors flag it as you type.
-  - **Report filters chosen when generating** narrow every block and never widen it, and now reach the **Assets
-    table** too. Row and bar limits are checked when saving.
-  - **An asset that has never been scanned is "Not graded"** everywhere, no longer an A.
-  - The starter **Approaching SLA Violation** tile counts open findings due in the next 7 days and not overdue yet.
-- **Imports and the API**:
-  - Imports by name from pipelines match asset, organization and engagement names in any letter case ("web shop"
-    finds "Web Shop") instead of creating a second asset.
-  - Deleting an original finding makes its oldest duplicate the new original instead of leaving duplicates without
-    one.
-  - Attachment and report links download the file (they answered 404), and every error without a field answers
-    `{"detail": "..."}`.
-
-### New in 1.1.11
-
-Coming from 1.1.10 or earlier, you also get the changes of 1.1.11
-([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11)):
-
-- **Every number opens what it counted**: an Insights card, chart or table cell, Home, dashboards, SLA notifications
-  and the asset, location, component, vulnerability, root-cause and advisory pages open exactly the findings they
-  count, with the page's filters. The findings list shows a chip for every filter a link sets.
-- **One upload for a penetration test or audit report**: on **Connect → Import → Add Findings**, choose **Many
-  assets** and **Generic Findings Import**. An **Asset** column in the spreadsheet (CSV, Excel or Word) sends each row
-  to the asset of that name, in any letter case. See the
-  [user guide](docs/user-guide/03-bringing-in-findings.md#name-each-findings-asset-in-an-asset-column).
+- **End of life (EOS/EOL) by operating system**:
+  - Every asset has an **Operating system**, in the **Classification** card, next to the end-of-life state it gives.
+    It is filled in by scans (Nessus and Tenable, Qualys, Rapid7, OpenVAS, Defender, CrowdStrike) or set by hand, for
+    many servers at once with **Bulk edit…**. A scan never overwrites a value set by hand.
+  - **Settings → Risk & Matching → End of Support (EOS/EOL)** lists 28 built-in operating systems with their vendor
+    dates (Windows Server 2003 to 2012 R2 and 2016, Windows XP to 10, CentOS, Red Hat, Ubuntu, Debian, SUSE);
+    administrators add their own, for example network firmware.
+  - Each end-of-life server gets one finding, "Unsupported operating system: … (end of support …)", that closes by
+    itself when the server is upgraded, keeps its risk acceptance (for example for paid extended security updates)
+    and is not counted twice when a scanner reports the same.
+  - **Inventory → Assets** has an **End of life** column and filters, and the new starter dashboard **End of life
+    (EOS/EOL)** shows the servers by operating system version and organization, with their end-of-support dates.
+    Reports can show the operating system and end-of-support date of each asset. See
+    [Operating system and end of life](docs/assets/05-operating-system-and-end-of-life.md).
+- **The list pages and the API refuse a misspelled filter** (`?severty=Critical` answers 400 naming the key) instead
+  of answering an unfiltered list.
+- **Imports**: Generic Findings Import reads `IP`, `DNS`, `Hostname`, `FQDN` and `NetBIOS` columns as the host, and
+  refuses a Qualys or Tenable export with the scan type to choose.
+- **Dashboards and Insights**: **Top records** widgets have a **Color** and **Large numbers**, and Insights' **Age**
+  filter has **Custom dates…** with a calendar.
 
 <p align="center">
-  <img src="docs/user-guide/images/03-many-assets-asset-column.png" alt="Preview of a Many assets import of a penetration test spreadsheet: 5 findings will go to 4 assets, all matched by Asset column, and the asset name Partner Portal listed under No matching asset" width="85%">
+  <img src="docs/images/dashboard-end-of-life.png" alt="The End of life (EOS/EOL) starter dashboard: end-of-life servers, open findings on end-of-life software, servers by operating system version and by organization, and the servers with their end-of-support dates" width="85%">
 </p>
 
-This builds on **1.1.10** (a security release: outbound connections reach internal addresses only when allowed, API
+### New in 1.1.12
+
+Coming from 1.1.11 or earlier, you also get the changes of 1.1.12
+([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12)): filters do what they say. A "No"
+answer selects the opposite of "Yes"; **Needs attention** and **Outside of SLA** count what they name; **Group by
+Category** groups by vulnerability category (with a new **Tool category** grouping); dashboards, reports and schedules
+refuse a misspelled filter key; report filters chosen when generating only narrow; an asset never scanned is **Not
+graded**; imports by name match any letter case; deleting an original finding promotes its oldest duplicate; and file
+links download the file.
+
+This builds on **1.1.11** (every number opens exactly the findings it counted; one upload for a penetration test with
+an Asset column), **1.1.10** (a security release: outbound connections reach internal addresses only when allowed, API
 tokens shown once and able to expire, two-step verification required for administrators, 143 report formats and 54
 connectors), **1.1.9** (one upload for many assets, matched by host; **No score yet** until the first scan; the CISO
 Assistant connector; commands for operating and troubleshooting), **1.1.8** (advisories, backups that are verified,
@@ -95,6 +92,15 @@ demo accounts in release packages).
 > [!IMPORTANT]
 > **Upgrading from an earlier version?**
 >
+> - **1.1.13** needs no configuration change. The upgrade adds the operating-system and end-of-life fields to assets
+>   and fills the end-of-support list with its 28 built-in entries. After the upgrade no asset has an operating system
+>   yet, so nothing is flagged: import a scan of your servers, or set the operating system of the servers you know with
+>   **Inventory → Assets → Bulk edit…**. Then:
+>   - open finding counts rise by one per end-of-life server (unless a scanner already reports it), under the tool
+>     "Yaqiz end-of-life check";
+>   - scripts that send a query parameter a list does not know get a 400 naming it instead of an unfiltered list:
+>     correct or remove the parameter;
+>   - Generic Findings Import refuses Qualys and Tenable exports: choose their own scan type.
 > - **1.1.12** needs no configuration change. The upgrade makes three database changes by itself: it recomputes
 >   **Mitigated within SLA**, makes the oldest of each group of duplicates left without an original the new original
 >   (with a note on it), and updates the starter **Approaching SLA Violation** tile where it was not changed. Some
@@ -168,7 +174,8 @@ demo accounts in release packages).
 >   backups dump that server (see the 1.1.5 release notes).
 > - Upgrading from **1.1.3 or earlier**: a scan import larger than 8 MB returns a background job that finishes
 >   shortly after, rather than a synchronous response.
-> - **The full list** is in the [1.1.12](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12),
+> - **The full list** is in the [1.1.13](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.13),
+>   [1.1.12](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12),
 >   [1.1.11](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11),
 >   [1.1.10](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10),
 >   [1.1.9](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9) and
@@ -328,7 +335,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.12
+VERSION=1.1.13
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -436,7 +443,7 @@ installation folder** and upgrade. Your settings, certificates, data and backups
 backup first. Read the release notes on the release page first: they list the changes you may notice.
 
 ```bash
-VERSION=1.1.12
+VERSION=1.1.13
 ```
 
 ```bash
@@ -450,7 +457,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see the upgrade notes under
-[What's new](#whats-new-in-1112)).
+[What's new](#whats-new-in-1113)).
 
 **A renewed license or more users and assets.** Your vendor sends you a new license file. Install it under
 **Settings → License**, or on the server — it takes effect immediately, without a restart:
