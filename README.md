@@ -32,9 +32,9 @@
 
 ## What's new in 1.1.12
 
-Filters do what they say. Every filter of dashboards, reports, the Findings page and the API now selects exactly what
-it names. A misspelled filter is refused instead of being silently ignored, and a "No" answer selects the opposite of
-"Yes" instead of everything. The full list is in the
+Filters do what they say. A "No" answer selects the opposite of "Yes" instead of everything, and dashboards, reports
+and schedules refuse a misspelled filter key instead of silently ignoring it. The Findings page and the list API still
+ignore an unknown key; refusing it there is planned for the next release. The full list is in the
 [1.1.12 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12).
 
 - **Filters**:
