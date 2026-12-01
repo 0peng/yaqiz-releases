@@ -19,10 +19,11 @@
 
 <p align="center">
   <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><strong>⬇ Download the latest release</strong></a> ·
-  <a href="#whats-new-in-1111"><strong>What's new</strong></a> ·
+  <a href="#whats-new-in-1112"><strong>What's new</strong></a> ·
   <a href="#what-yaqiz-does"><strong>What it does</strong></a> ·
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#install-step-by-step"><strong>Install</strong></a> ·
+  <a href="docs/README.md"><strong>Documentation</strong></a> ·
   <a href="docs/user-guide/README.md"><strong>User guide</strong></a> ·
   <a href="docs/support/README.md"><strong>Support guide</strong></a> ·
   <a href="#upgrades-renewals-and-support"><strong>Upgrade</strong></a>
