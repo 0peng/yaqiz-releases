@@ -46,14 +46,16 @@ srv02.example.com is risk accepted until the server is replaced, so it counts in
   These are the assets with an amber badge in the asset list.
 * **Risk-accepted end-of-life findings** counts the end-of-life findings whose risk is accepted, for example for
   servers covered by paid extended security updates.
-* **By operating system** has one bar per operating system as it is written on the asset, up to 15 bars.
-  "Microsoft Windows Server 2008 R2 Standard Service Pack 1" and "Windows Server 2008 R2 Enterprise" are two bars.
+* **End-of-life servers by operating system** groups by **Operating system version**: one bar per end-of-support
+  entry, up to 15 bars. "Windows Server 2012 R2 Standard" and "Windows Server 2012 R2 Datacenter" are one bar,
+  **Windows Server 2012 R2**. A bar opens the servers of that entry (`end_of_support_entry` in the address). For one
+  bar per spelling, group by **Operating system** instead: it uses the exact text written on each asset.
 * The two tables rank by end-of-support date, oldest first (**Rank by** `end_of_support_date`, **Order** **Lowest
   first**). Each row shows the asset, its organization, its operating system, its grade and the date, in red when the
   date has passed.
 
-Click a count tile to open the assets or findings it counted, a bar to open the assets of that operating system or
-organization, and a table row to open the asset.
+Click a count tile to open the assets or findings it counted, a bar to open the assets of that operating system
+version or organization, and a table row to open the asset.
 
 ## Copy and adapt it
 
@@ -84,7 +86,7 @@ Any dashboard can hold the same widgets. Add them with **Add widget** ([Dashboar
 |---|---|---|---|
 | End-of-life servers | **Count tile** | `asset` | **Unit label** `Assets`, **Color** `red` |
 | Open end-of-life findings | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `high` |
-| End-of-life servers by OS | **Horizontal bar** | `asset` | **Group by** **Operating system**, **Limit** 15 |
+| End-of-life servers by OS | **Horizontal bar** | `asset` | **Group by** **Operating system version**, **Limit** 15 |
 | End-of-life servers by organization | **Horizontal bar** | `asset` | **Group by** **Organization**, **Limit** 15 |
 | End-of-life servers | **Top records** | `asset` | **Rank by** `end_of_support_date`, **Lowest first**, **Limit** 25 |
 | End-of-life servers or not | **Donut** | `asset` | **Group by** **End of life**, no filters |

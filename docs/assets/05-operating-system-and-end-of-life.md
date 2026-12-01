@@ -143,9 +143,11 @@ end-of-life findings. The **Details** card repeats both, with the source and dat
 
 Elsewhere:
 
-* The **Assets** column of the end-of-support list opens the assets that match an entry.
+* The **Assets** column of the end-of-support list counts and opens the assets you may view that match an entry.
 * The starter dashboard **End of life (EOS/EOL)** counts and lists them
-  ([End of life dashboard](../reports/04-end-of-life-dashboard.md)).
+  ([End of life dashboard](../reports/04-end-of-life-dashboard.md)). Dashboard and report charts group assets by
+  **Operating system version** (the matched entry, so all spellings of one version together) or by the exact
+  **Operating system** text ([Dashboards](../reports/03-dashboards.md)).
 * The report **Assets table** has the columns **Operating system**, **End of life** and **End of support date**
   ([Reports and schedules](../reports/05-reports-and-schedules.md)).
 * Triage rules can scope assets by **End of life (EOS/EOL)** and **Operating system contains**

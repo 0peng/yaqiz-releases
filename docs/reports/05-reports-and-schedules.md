@@ -86,8 +86,10 @@ servers, `{"end_of_life": "true"}`. A finding key is refused.
 
 *(new in 1.1.13)* **Chart of** chooses **Findings** or **Assets**. Findings are grouped with **Group findings by**
 (**Severity**, **Risk**, **Category**, **Tool**, **Asset**, **Organization**, and more), assets with **Group assets
-by** (**Organization**, **Business criticality**, **Grade**, **Operating system**, **End of life**, and more). Date
-groupings add a **Time bucket**. A chart of assets takes **Asset filters (JSON)**.
+by** (**Organization**, **Business criticality**, **Grade**, **Operating system version**, **Operating system**,
+**End of life**, and more). **Operating system version** groups by the matched end-of-support entry, so different
+spellings of one version make one bar; **Operating system** uses the exact text. Date groupings add a **Time
+bucket**. A chart of assets takes **Asset filters (JSON)**.
 
 ### Example: a report of end-of-life servers
 

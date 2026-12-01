@@ -71,8 +71,12 @@ The **Data model** decides what a widget counts and which filter keys it takes: 
   discovered**, **Created** and **Mitigated**.
 * **Category** groups findings by vulnerability category (Windows OS, Web, Application, …); **Tool category** groups
   them by the category of the tool (SAST, Infrastructure, …). Both since 1.1.12.
-* Assets also group by **Asset type** and **Created** and, *(new in 1.1.13)*, by **Operating system** (one group per
-  operating system, as written on the asset) and **End of life** ("End of life" and "Not end of life").
+* Assets also group by **Asset type** and **Created** and, *(new in 1.1.13)*, by:
+  * **Operating system version**: the end-of-support entry the asset matches, such as "Windows Server 2012 R2". The
+    spellings "Windows Server 2012 R2 Standard" and "Windows Server 2012 R2 Datacenter" make one group. Assets that
+    match no entry, or have no operating system, form the group "None".
+  * **Operating system**: the exact text written on the asset, so each spelling is its own group.
+  * **End of life**: "End of life" and "Not end of life".
 * **Split series by** splits each group by a second field, for example **Organization** split by **Severity** in a
   **Stacked bar**.
 * **Time bucket (for date groupings)**: **Default (day)**, **Day**, **Week** or **Month**. Date groupings are shown in
@@ -126,7 +130,8 @@ instead of a value, so these two options matter for asset and engagement ranking
 * A **count tile** of findings, assets or engagements opens the list with the widget's own filters.
 * A bar, point or slice of a **finding** chart opens the findings of that group, with the widget's filters.
 * *(new in 1.1.13)* A bar or slice of an **asset** chart opens the matching assets when grouped by **Organization**,
-  **End of life**, **Operating system**, **Business criticality** or **Grade**. Other asset groupings do not link.
+  **End of life**, **Operating system version**, **Operating system**, **Business criticality** or **Grade**. Other
+  asset groupings do not link.
 * A row of **Top records** opens the asset, finding or engagement.
 
 The widget menu (⋮) offers **Refresh**, and **Download CSV** for charts.
