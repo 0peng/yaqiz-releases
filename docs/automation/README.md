@@ -1,0 +1,29 @@
+# Automation & API
+
+[Documentation](../README.md)
+
+Yaqiz can do the routine part of vulnerability management for you. Triage rules assign owners, set priorities, open
+tickets and send messages when findings arrive or change. CI/CD pipelines import their scan results on every build. And
+everything you do in the web interface can also be scripted through the REST API with an API token. The pages of this
+section are for analysts, team leads, DevOps engineers and administrators on Yaqiz 1.1.13; what is new in this release
+is marked *(new in 1.1.13)*.
+
+| Page | What it covers |
+|---|---|
+| [Triage rules](01-triage-rules.md) | The Triage Engine: triggers, conditions, actions, dry runs, runs and deliveries |
+| [CI/CD pipelines](02-ci-cd.md) | Imports from pipelines, the import API, the **Automate from CI/CD** card |
+| [API tokens](03-api-tokens.md) | Personal and service-user tokens, expiry, rotation and revocation |
+| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys |
+
+New to automation? Start with a rule in dry-run mode ([Triage rules](01-triage-rules.md)): it records what it would do
+and changes nothing.
+
+## Related sections
+
+* What an import does: [Introduction to importing](../import/01-introduction.md)
+* Tickets in Jira and other trackers: [Issue trackers](../connectors/03-issue-trackers.md)
+* Slack, Teams, email and webhooks: [Notifications](../connectors/04-notifications.md)
+* The findings that rules act on: [Triage Findings](../findings/README.md)
+* Service users and roles: [Users, groups and roles](../administration/01-users-groups-roles.md)
+* Every API call with an example: [API queries](../support/03-api-queries.md)
+* Every filter key: [Filter queries](../support/02-filter-queries.md)

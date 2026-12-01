@@ -1,0 +1,131 @@
+# Filters and saved views
+
+[Documentation](../README.md) › [Triage Findings](README.md)
+
+Filters narrow a findings list to the findings you need: the open criticals of one organization, the findings past
+their SLA, the end-of-life software a team owns. This page explains the filter bar of the findings lists, the filter
+groups, what yes/no filters do, how to filter by age, end of life, category and owner, and how the page address keeps
+a view so you can bookmark and share it. Every filter key, with ready-made queries for dashboards, reports and scripts,
+is listed in [Filter queries](../support/02-filter-queries.md). For the lists themselves, see
+[Introduction to Findings](01-introduction.md).
+
+## The filter bar
+
+1. **Severity buttons.** Above the table, one button per severity shows how many findings of that severity match the
+   other filters. Click one or more to show only those severities; click again to clear.
+2. **Keyword search.** Finds text in the title, the component, the file path and the vulnerability IDs; a number also
+   finds the finding with that id.
+3. **Add filter.** Opens the filter groups. Pick a filter, enter or choose its value and click **Apply**.
+4. **Chips.** Each active filter shows as a chip such as **Outside of SLA: true**. Click a chip to change its value,
+   click its **×** to remove it, or click **Clear filters** to remove them all.
+5. **Columns** shows or hides columns, **Export** downloads every matching finding (**Export as CSV**, **Export as
+   XLSX** or **Export as JSON**, up to 50,000), and a click on a column heading sorts by it.
+
+The same filter bar, with fewer filters, is on the [Vulnerability Explorer](07-vulnerability-explorer.md) and on the
+findings tables of asset, engagement and test pages.
+
+## The filter groups
+
+* **Triage**: **Severity**, **Risk**, **Status**, **Open (actionable)**, **Active**, **Verified**, **Mitigated
+  (closed)**, **False positive**, **Out of scope**, **Risk accepted**, **Under review**, **In progress (under review or
+  ticketed)**, **Needs attention (open: past-SLA Critical/High or KEV)**, **Category**, **End of life (EOS/EOL)** and
+  **Duplicate**.
+* **SLA**: **Outside of SLA**, **SLA days remaining ≤**, **Has an SLA date**, **Mitigated within SLA**, **SLA date on
+  or after**, **SLA date on or before**.
+* **Dates**: **Discovered in last N days**, **Created in last N days**, **Mitigated in last N days**, **Discovered
+  after**, **Discovered before**, **Created on or after**, **Created on or before**, **Mitigated on or after**,
+  **Mitigated on or before**, **Status changed in last N days**, **Age at least (days)**, **Age at most (days)**.
+* **Details**: **Title contains**, **Vulnerability ID**, **Vulnerability ID (exact)**, **CWE**, **Component**,
+  **Component (exact)**, **Component version contains**, **Component version (exact)**, **Has a component**, **Has a
+  component version**, **File path contains**, **Location contains**, **Tags (any)**, **Tags on finding or asset**,
+  **Without tags**.
+* **Source**: **Tool (of the test)**, **Found by tool (any)**, **Tool category**, **Asset name contains**,
+  **Organization contains**, **Service**.
+* **Exploitability**: **EPSS score ≥ (0-1)**, **EPSS percentile ≥ (0-1)**, **Known exploited (KEV)**, **Highly
+  exploitable (EPSS ≥ 20% or KEV)**, **Used in ransomware**, **Priority ≥**, **Priority <**, **Reachability**, **Fix
+  available**.
+* **Asset context**: **Asset internet accessible**, **Asset criticality**.
+* **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has ticket**.
+* **Context**: **Organization ID**, **Asset ID**, **Engagement ID**, **Test ID**, **Location ID**, **Status at the
+  location**, **Environment ID**, **Finding group ID**, **Owner team ID**, **Owned by user ID (or me)**, **Owned by
+  group ID**, **Import ID** and **Import action**.
+
+The **Vulnerability ID (exact)** and **Component (exact)** filters match the whole value, so CVE-2021-1234 does not also
+find CVE-2021-12345. **Tool category** is chosen from a list and matches in any letter case.
+
+## Yes/no filters
+
+A yes/no filter, such as **Open (actionable)**, **Known exploited (KEV)** or **Duplicate**, offers **Yes** and **No**.
+Its chip shows `true` or `false`.
+
+* **Yes** keeps the findings that have the property.
+* **No** keeps every other finding: the exact opposite. **Open (actionable)** set to **No** lists the findings that are
+  not open (closed, risk accepted, duplicates and inactive findings); **Outside of SLA** set to **No** lists everything
+  that is not outside its SLA.
+
+Since Yaqiz 1.1.12, **No** always selects the opposite of **Yes**. In 1.1.11 and earlier, some yes/no filters ignored
+**No** and showed every finding, so a bookmark or a script that used `is_open=false` shows different numbers now.
+
+## Age and dates
+
+* **Age at least (days)** and **Age at most (days)** count the days from the discovery date to today. Together they
+  give a range: `31` and `60` list the findings discovered one to two months ago. Combine them with **Open
+  (actionable)** to see how long open findings have been waiting.
+* **Discovered in last N days** and its siblings take a number; the buttons **7d**, **30d**, **90d**, **180d** and
+  **365d** fill it in.
+* The date filters take a day from a calendar. **Discovered after** and **Discovered before** include the day itself,
+  like all `after` and `before` filters.
+
+## End of life and category
+
+* **End of life (EOS/EOL)** set to **Yes** lists the findings about software past its end of life or end of support,
+  recognized by their title (for example "EOL/Obsolete Operating System" or "Unsupported Version Detection").
+  *(New in 1.1.13:)* it also lists the "Unsupported operating system" findings that Yaqiz creates for servers whose
+  operating system is past its end of support, see
+  [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md).
+* **Category** keeps one or more categories: **Windows OS**, **Unix / Linux OS**, **Application**, **Web (servers, CMS,
+  web apps)**, **Database**, **Network / hardware**, **TLS & configuration**, **Other**. The **Category** column shows
+  an **EOL** mark on end-of-life findings.
+
+For example, **End of life (EOS/EOL)** = **Yes** with **Category** = **Windows OS** and **Open (actionable)** = **Yes**
+lists the open end-of-life findings of your Windows servers.
+
+## Owners and people
+
+* **Assignee (id or 'me')**: `me` for your own findings, a user id, or `none` for unassigned findings.
+* **Reviewer (id or 'me')**: the findings whose review was requested from that person.
+* **Owned by user ID (or me)** and **Owned by group ID**: the findings a person or a group owns. They own a finding when
+  it is assigned to them or when they are members of its asset (on the asset or on its organization); a person also
+  owns what their groups own. A number on an Insights page filtered by owner opens the list with this filter set.
+* **Owner team ID**: the findings whose **Owner team** is that group, for example as set by a rule.
+
+User ids are the numbers in the address of a user's page (**Settings › Users**); group ids those of
+**Settings › Groups**. See [Owners and members](../assets/04-owners-and-members.md).
+
+## Saved views: the page address
+
+There is no separate list of saved views: the page address keeps the view. Filters, the keyword search, the sort order
+and the page are all in it, for example:
+
+`https://vm.example.com/findings?is_open=true&severity=Critical,High&outside_of_sla=true`
+
+* **Bookmark** the page to keep a view, or **send the link** to a colleague. They see only the findings their own
+  permissions allow.
+* The sidebar entries **Open**, **Mitigated** and **Risk Accepted** are such links (`is_open=true`,
+  `status_any=Mitigated`, `status_any=Risk Accepted`). A number on Home, Insights or a dashboard opens a link with the
+  filters of what it counted, each shown as a chip.
+* **Columns** are not in the address: your choice is remembered in your browser.
+
+**Unknown filters are refused** *(new in 1.1.13)*. When the address holds a filter key that the findings list does not
+know, for example the misspelling `severty`, the list shows the message
+"severty: Unknown filter. Use the filter keys of findings." instead of findings. In 1.1.12 and earlier such a key was
+ignored and the list only looked filtered. Correct the key or remove it from the address, then update the bookmark.
+The same check applies to the API: see [API overview](../automation/04-api.md).
+
+## Related
+
+* [Filter queries](../support/02-filter-queries.md): every key, with ready-made queries
+* [Introduction to Findings](01-introduction.md)
+* [Insights](../reports/02-insights.md)
+* [Dashboards](../reports/03-dashboards.md)
+* [Triage rules](../automation/01-triage-rules.md): rule scopes use the same filters

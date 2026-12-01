@@ -1,0 +1,122 @@
+# Finding statuses and triage
+
+[Documentation](../README.md) › [Triage Findings](README.md)
+
+Triage means deciding what each finding needs: a fix, a second opinion, or a decision that it is not a real or not a
+relevant risk. This page explains each status a finding can have, how to set it on one finding or on many at once, and
+how findings are reopened. To accept a risk formally, with an owner and an expiry date, see
+[Risk acceptances](04-risk-acceptances.md). For the **Duplicate** status, see
+[Duplicates and deduplication](03-duplicates.md). To list findings by status, see
+[Filters and saved views](06-filters-and-views.md).
+
+## The statuses
+
+A finding shows one status at a time. **Verified** is not a status but a badge next to it: someone confirmed that the
+finding is real.
+
+| Status | What it means | How it is set |
+|---|---|---|
+| **Active** | Open: someone needs to act on it | A new finding from an import; **Reopen** |
+| **Under Review** | Open, waiting for a reviewer's opinion | **⋯ › Request review** |
+| **Mitigated** | Fixed and closed | **Close**; a re-import that no longer lists it |
+| **False Positive** | Not a real issue; closed | **⋯ › False positive** |
+| **Out Of Scope** | Real, but not yours to fix; closed | **⋯ › Out of scope** |
+| **Risk Accepted** | Known risk, deliberately not fixed for now | **⋯ › Accept risk (simple)**, a risk acceptance |
+| **Duplicate** | The same issue as another finding (the original) | Deduplication; **⋯ › Mark as duplicate of…** |
+| **Inactive** | Not active, without a closing decision | **Bulk actions › Change status… › Inactive**, a rule |
+
+**Open (actionable)** findings are the active ones that are not mitigated, false positive, out of scope, risk accepted
+or a duplicate. Findings under review are open too. Open findings are what **Inventory › Findings › Open**, My Work,
+the SLA clock and most counts on Home and Insights are about. **Closed** means Mitigated, False Positive or Out Of
+Scope.
+
+## Who may change a status
+
+Status changes need the permission "Change finding status". The Writer, Maintainer and Owner roles have it on the
+organizations and assets where they are granted. Editing a finding's fields needs "edit" on findings. Buttons and menu
+entries you may not use are not shown.
+
+## Change the status of one finding
+
+1. Open the finding.
+2. Click **Close**, or open the **⋯** (More actions) menu and choose the action.
+3. Where a dialog opens, type a **Note** that explains the decision and click **Confirm**. A note is required for
+   **Close**, **False positive** and **Out of scope**; it is kept in the finding's **Notes**.
+
+| Action | Where | Result |
+|---|---|---|
+| **Close** | Header, open findings | **Mitigated** |
+| **Reopen** | Header, closed findings | **Active** (see [Reopening](#reopening)) |
+| **Mark verified** / **Mark unverified** | ⋯ menu | Adds or removes the **Verified** badge |
+| **False positive** | ⋯ menu | **False Positive**; the **Verified** badge is removed |
+| **Out of scope** | ⋯ menu | **Out Of Scope** |
+| **Accept risk (simple)** / **Unaccept risk** | ⋯ menu | **Risk Accepted** without a record or expiry, or back |
+| **Add to risk acceptance…** | ⋯ menu | Opens a new formal risk acceptance for this finding |
+| **Mark as duplicate of…** | ⋯ menu | **Duplicate** of the **Original finding ID** you enter |
+
+Duplicates and false positives cannot be verified. Closing a finding, or marking it false positive, takes it out of
+any risk acceptance. Closing it, or marking it false positive or out of scope, also marks its active locations
+accordingly and, when the issue tracker mapping says so, closes its ticket
+([Issue trackers](../connectors/03-issue-trackers.md)). Accepting the risk of a finding removes its assignee.
+
+The ⋯ menu also offers **Request review** (or **Clear review**), **Push to issue tracker**, **Copy finding** and
+**Delete**. Prefer closing to deleting: a closed finding keeps its history.
+
+## Request a review
+
+To get a second opinion before you decide:
+
+1. Choose **⋯ › Request review**.
+2. Pick the **Reviewers** (at most 100; they must be able to see the finding) and write a **Note**.
+3. Click **Request review**. The finding becomes **Under Review**, loses its **Verified** badge, and the reviewers get
+   an alert. They find it on **My Work** under **Reviews**.
+
+The reviewer then chooses **⋯ › Clear review**, picks the **Resulting status** (**Keep active**, **Verified**, **False
+positive**, **Out of scope** or **Mitigated**), adds a **Note** and clicks **Clear review**.
+
+## Bulk actions
+
+1. In any findings list, tick the findings. The box in the header row selects the whole page. One bulk action handles
+   at most 5,000 findings.
+2. Click **Bulk actions** and choose **Change status…**.
+3. Choose the **Status**: **Mitigated (close)**, **False positive**, **Out of scope**, **Verified**, **Unverified**,
+   **Active (reopen)**, **Inactive** or **Under defect review**. Add a **Note**; it is recorded on each finding when
+   closing.
+4. Click **Apply**.
+
+If some findings could not be changed, a dialog "N findings were skipped" lists them with the reason, for example that
+you may not make this change on that finding's asset. The other findings were changed.
+
+The same menu offers **Edit severity / plan…** (severity, category, planned remediation date and version), **Tags…**,
+**Assign…**, **Request review…**, **Accept risk (simple)**, **Unaccept risk**, **Push to issue tracker** and
+**Delete…**. **Under defect review** marks findings for a defect review without changing the status they show.
+
+## Reopening
+
+**Reopen** in the header of a closed finding makes it **Active** again: the mitigated date is cleared and a false
+positive or out-of-scope decision is undone.
+
+* **Risk-accepted findings.** Yaqiz asks you to confirm, because reopening takes the finding out of its risk
+  acceptance.
+* **Duplicates** cannot be reopened. Use **Reset duplicate status** first
+  ([Duplicates and deduplication](03-duplicates.md)).
+* **The SLA clock.** When the asset's SLA configuration has **Restart on reactivation**, the clock starts again on the
+  day the finding is reopened. Otherwise the original due date stays, so a reopened finding can be overdue at once.
+* **Re-imports.** A re-import reopens a Mitigated finding that the new report lists again (**Reactivated**), unless
+  the import used **Do not reactivate**. It never changes false positives, out-of-scope, risk-accepted or duplicate
+  findings, so your decisions survive. See [Re-import](../import/05-reimport.md).
+* **End-of-life findings** *(new in 1.1.13)*. The "Unsupported operating system" finding of a server closes by itself
+  when the server's operating system is upgraded or cleared, with a note that starts "Closed by the Yaqiz end-of-life
+  check", and opens again if the server becomes end of life again. A risk-accepted, false positive or out-of-scope
+  end-of-life finding is never changed.
+
+Every change is listed under **History › Status changes**, with who made it and its source: `manual`, `import`,
+`reimport`, `bulk`, `rule`, `risk_acceptance` or, for the end-of-life finding, `end_of_life`.
+
+## Related
+
+* [Introduction to Findings](01-introduction.md)
+* [Risk acceptances](04-risk-acceptances.md)
+* [Duplicates and deduplication](03-duplicates.md)
+* [Triage rules](../automation/01-triage-rules.md): change statuses automatically with **Set Status**
+* [SLAs and prioritization](../administration/03-slas-and-prioritization.md)
