@@ -5,7 +5,8 @@
 **Overview › Dashboards** shows dashboards built from widgets: count tiles, charts, ranked tables and text. Yaqiz
 ships three starter dashboards, and you can build your own. This page explains how to choose and copy a dashboard,
 how to add and configure widgets, the data models and groupings, the **Filters (JSON)** box, the **Top records**
-widget with **Color** and **Large numbers** *(new in 1.1.13)*, and what a click on a widget opens. The starter
+widget with **Color** and **Large numbers** *(new in 1.1.13)*, the **Age range** grouping *(new in 1.1.14)*, and what
+a click on a widget opens. The starter
 dashboard for end-of-life servers has its own page: [End of life dashboard](04-end-of-life-dashboard.md).
 
 ![The Default Dashboard with count tiles and charts](../user-guide/images/06-dashboard.png)
@@ -19,7 +20,7 @@ Starter dashboards are marked **(template)**:
 |---|---|
 | **Default Dashboard** | Headline counts, findings by severity, risk, tool and month, best and worst graded assets |
 | **Risk & Exploitability** | Urgent and Needs Action findings, known exploited, EPSS, top CWEs, categories |
-| **End of life (EOS/EOL)** | End-of-life servers and their findings *(new in 1.1.13)* |
+| **End of life (EOS/EOL)** | End-of-life servers and their findings *(new in 1.1.13; every finding on them, new in 1.1.14)* |
 
 Everyone sees the starter dashboards. Only superusers can change them: they see **Customize**, everyone else sees
 **Customize a copy**, which creates "*name* (my copy)" and opens it in edit mode. A missing starter dashboard is
@@ -71,6 +72,10 @@ The **Data model** decides what a widget counts and which filter keys it takes: 
   discovered**, **Created** and **Mitigated**.
 * **Category** groups findings by vulnerability category (Windows OS, Web, Application, …); **Tool category** groups
   them by the category of the tool (SAST, Infrastructure, …). Both since 1.1.12.
+* **Age range** *(new in 1.1.14)* groups findings by the age ranges of the aging methodology, in range order (by
+  default 0–30 days to Over 365 days). It covers the findings the filters select, so add `{"is_open": "true"}` for the
+  open backlog. As **Split series by** it stacks another grouping by age range
+  ([Vulnerability aging](07-vulnerability-aging.md#dashboards-and-reports-age-range)).
 * Assets also group by **Asset type** and **Created** and, *(new in 1.1.13)*, by:
   * **Operating system version**: the end-of-support entry the asset matches, such as "Windows Server 2012 R2". The
     spellings "Windows Server 2012 R2 Standard" and "Windows Server 2012 R2 Datacenter" make one group. Assets that
@@ -99,7 +104,10 @@ alternatives:
   number (since 1.1.12).
 * A wrong value of a known key, such as `"severity": "Critcal"`, is saved, and the widget shows the error in red.
 * Asset widgets take asset keys such as `{"end_of_life": "true"}` or `{"operating_system": "windows"}` *(new in
-  1.1.13)*.
+  1.1.13)*, and `{"on_end_of_life_server": "true"}` for the end-of-life servers with their applications *(new in
+  1.1.14)*.
+* *(new in 1.1.14)* Finding widgets take `{"asset_end_of_life": "true"}` for every finding on end-of-life servers and
+  their applications, and `{"aged": "true"}` for the findings past the aging threshold of their severity.
 
 Every key, with more than 60 ready-made queries, is in [Filter queries](../support/02-filter-queries.md).
 
@@ -128,7 +136,8 @@ instead of a value, so these two options matter for asset and engagement ranking
 ## What a click opens
 
 * A **count tile** of findings, assets or engagements opens the list with the widget's own filters.
-* A bar, point or slice of a **finding** chart opens the findings of that group, with the widget's filters.
+* A bar, point or slice of a **finding** chart opens the findings of that group, with the widget's filters. A bar of
+  an **Age range** chart opens the findings of that range *(new in 1.1.14)*.
 * *(new in 1.1.13)* A bar or slice of an **asset** chart opens the matching assets when grouped by **Organization**,
   **End of life**, **Operating system version**, **Operating system**, **Business criticality** or **Grade**. Other
   asset groupings do not link.

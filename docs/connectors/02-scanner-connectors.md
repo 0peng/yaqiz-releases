@@ -87,6 +87,18 @@ Tips:
    asset; the findings it already imported stay where they are.
 3. Click **Sync** at the top to import every mapped record now, or **Sync** in a record's row for that record only.
 
+**Automatic mapping of hosts** *(new in 1.1.14)*. When the connector maps new records automatically and a record is one
+host (Qualys VMDR, CrowdStrike, Microsoft Defender for Endpoint and other host-based connectors), Yaqiz first looks for
+an asset of the record's name in the connector's default organization, as before. When there is none, it matches the
+record by the IP addresses the tool states for the host (not its external or NAT addresses), then by its host name, as
+**Many assets** matches hosts: an address of the asset inventory or of earlier imports, an asset named after the
+address, or an address in an asset's description, over the assets in any organization that the person who runs the
+discovery may import into (in a scheduled run, the connector's creator)
+([How hosts are matched](../import/02-one-or-many-assets.md#how-hosts-are-matched)). Only one asset found this way
+counts; otherwise the record is mapped by name, or to a new asset, as before. Give your servers their addresses with a
+change plan first, and new host records land on them
+([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
+
 Filter the records with **All**, **New**, **Mapped**, **Ignored** and **Missing**, or type in **Filter records**. The
 **Findings** column shows how many findings the last report of the record had; **open** next to it opens the record's
 open findings in Yaqiz.
@@ -120,6 +132,14 @@ Scheduled syncs pause while Yaqiz is read-only for lack of a valid license ([Lic
   and Security Center, Qualys VMDR, Rapid7 InsightVM, Greenbone / OpenVAS, Microsoft Defender for Endpoint and
   CrowdStrike Falcon Spotlight, and report files of those formats
   ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)).
+* **Applications on a server** *(new in 1.1.14)*: when a record is mapped to a server that has applications, each
+  finding goes on to the application whose port, host name or URL path it was found on, into the engagement
+  "Connector - *name*" on that application, with a test named like the server's. Findings without a service (missing
+  patches, the operating system, installed software) stay on the server. An application that got findings from an
+  earlier sync and none this time is re-imported empty, which closes them. When two applications cannot be told apart,
+  the findings stay on the server and the operations log says so ("Payroll API and Timesheets share the port 8443 and
+  cannot be told apart: …"), with the connector in **Warning**
+  ([Applications on a server](../import/02-one-or-many-assets.md#applications-on-a-server)).
 * Each sync appears in the test's import history as a re-import by "system"
   ([Import History](../import/06-import-history.md)).
 

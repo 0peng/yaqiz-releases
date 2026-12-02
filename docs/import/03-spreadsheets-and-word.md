@@ -65,6 +65,12 @@ The hosts of a row decide where it goes with **Many assets**. Yaqiz reads them f
   first and the names of the same host follow, so a row with `192.0.2.10` and `srv01.example.com` is one host. A cell
   may hold several values separated by commas or semicolons. Asset inventories and scanner spreadsheets usually have
   such columns, so their rows now reach the right asset without editing the file.
+* **Port** and **Protocol** *(new in 1.1.14)*: a **Port** column (1 to 65535) adds the row's service to its first host,
+  for example `https://10.10.5.20:8443` for **IP** `10.10.5.20`, **Port** `8443` and **Protocol** `https`. **Protocol**
+  takes `tcp`, `udp`, `http` or `https` and is `tcp` when empty. Nothing is added when the row's URL already names that
+  host and port. With **Many assets**, the row then goes to the application on that port of the server
+  ([Applications on a server](02-one-or-many-assets.md#applications-on-a-server)); without a port, a row stays on the
+  server.
 
 A report about systems that are not hosts (an application, a directory service, a group of accounts) can name each
 finding's asset in an **Asset** column instead:

@@ -30,7 +30,7 @@ report-file connector with the card's format already chosen. Only the Generic JS
 * Secrets are stored encrypted and never shown again. Cloud tools need the Yaqiz server to reach their API over HTTPS;
   servers on your network must be allowed under **Settings › System Settings › Outbound connections**.
 
-This list is generated from the connector registry of Yaqiz 1.1.13.
+This list is generated from the connector registry of Yaqiz 1.1.13, unchanged in 1.1.14.
 
 | Group | API connectors |
 |---|---|

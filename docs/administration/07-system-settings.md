@@ -36,6 +36,14 @@ notifications**.
   secrets: only their start is shown, and you replace them to change them. Email needs a mail server set up on the
   server; the section says so when it is missing.
 * **Announcement** is shown at the top of every page; tick **Users can dismiss it** to let people hide it.
+* **Block self-approval** (section **Risk acceptance**) keeps the requester of a risk acceptance from approving it.
+  Since 1.1.14 it applies to superusers too ([Risk acceptances](../findings/04-risk-acceptances.md)).
+* **Background imports from the UI** (section **Imports**) makes **Run in background** start switched on for imports
+  started on **Add Findings**; it can still be switched off for one import. It takes effect since 1.1.14; before, the
+  setting was saved but not used. **Background imports from the API** runs in the background the API calls to
+  `/import-scan/`, `/reimport-scan/` and `/import-scan/split/` that do not send `background_import`. Reports larger
+  than the **Background threshold** run in the background either way
+  ([One asset or many assets](../import/02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
 
 ![System Settings, Notifications section](../user-guide/images/07-system-settings.png)
 
@@ -130,7 +138,9 @@ and **Note Types**. The others need **Edit system settings**.
 7. **Settings › Risk & Matching**: choose the default **Service Level Agreements** configuration and **Prioritization
    Engine**, and check that **Finding Enrichment** loads EPSS and KEV data.
 8. **Settings › Risk & Matching › End of Support (EOS/EOL)** *(new in 1.1.13)*: check the built-in entries and add your
-   firmware and appliances ([End-of-support list](04-end-of-support-list.md)).
+   firmware and appliances ([End-of-support list](04-end-of-support-list.md)). **Vulnerability Aging** *(new in
+   1.1.14)*: choose where a finding's age starts and set the **Aged after** days of your policy
+   ([Vulnerability aging methodology](08-vulnerability-aging.md)).
 9. **Settings › Risk & Matching › Advisory Feeds**: turn on the vendor feeds you use, fill in the watchlist, and check
    **Last poll**.
 10. **Settings › Notifications › System**: choose which events go to which channel. **Settings › Feature Flags**:

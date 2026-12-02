@@ -66,6 +66,9 @@ The body of an error is JSON in one of two shapes:
 * **Field errors**: `{"field": ["…"]}`, one entry per field, for example
   `{"severity": ["Unknown value 'Severe'. Use one of: Critical, High, Medium, Low, Info."]}`.
 
+Some refusals also carry a machine-readable `code`, for example `{"detail": "…", "code": "license_read_only"}`, for
+scripts to test. Since 1.1.14 the web interface no longer shows it in its error messages.
+
 A script should print the body of every 4xx answer: it says what to correct.
 
 ## Unknown filter keys are refused

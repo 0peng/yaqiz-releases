@@ -6,7 +6,10 @@ Yaqiz reads the reports of 143 tools and formats, from network and web scanners 
 container scanners, penetration tests and bug bounty programs. It pulls findings from 47 tool APIs, and it collects
 the report files of every supported tool from web servers, shared folders, S3 buckets and CI systems. The pages of
 this section list them all, with the file types and the settings each one needs. They are generated from the parser
-and connector registries of Yaqiz 1.1.13.
+and connector registries of Yaqiz 1.1.13; 1.1.14 adds no format and no connector, so the lists hold for 1.1.14 too.
+*(New in 1.1.14:)* Generic Findings Import spreadsheets take a **Port** column, and host-based connectors route the
+findings of a server to the applications on it
+([Applications on a server](../import/02-one-or-many-assets.md#applications-on-a-server)).
 
 | Page | What it covers |
 |---|---|

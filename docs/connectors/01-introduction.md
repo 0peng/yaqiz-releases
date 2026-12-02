@@ -29,8 +29,12 @@ works in three steps:
    repositories, and lists each one as a *record*.
 2. **Map**: you map each record to a Yaqiz asset, create an asset for it, or ignore it. With automatic mapping, new
    records are mapped to the asset of the same name in the connector's default organization, or to a new asset there.
+   A record of one host that has no asset of its name there is first matched by its IP address and host name, as
+   **Many assets** does *(new in 1.1.14)*
+   ([Discover, map and sync](02-scanner-connectors.md#discover-map-and-sync)).
 3. **Sync**: the connector fetches the findings of every mapped record and re-imports them into the engagement
-   "Connector - *name*" of the record's asset, one test per record.
+   "Connector - *name*" of the record's asset, one test per record. The findings of a server with applications go on
+   to the application they were found on *(new in 1.1.14)*.
 
 The first sync of a record creates its test and closes nothing. Every later sync closes the findings that the tool no
 longer reports and reopens those that came back, as a re-import does

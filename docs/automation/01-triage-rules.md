@@ -55,7 +55,11 @@ such as `{{finding.title}}`.
 
 The **Scope** of a trigger says which findings the rule considers. It uses the filters of the findings list
 ([Filters and saved views](../findings/06-filters-and-views.md)): click **Add filter**, or switch to **Raw JSON**. In a
-scope, enter a user id where the list accepts `me`: `me` matches nobody in a rule.
+scope, enter a user id where the list accepts `me`: `me` matches nobody in a rule. *(new in 1.1.14)* Scopes take the
+filters **On end-of-life server (EOS/EOL)** (`asset_end_of_life`: every finding on an end-of-life server or an
+application on it) and **Aged (past the aging threshold)** (`aged`), and the finding field `finding.age` of conditions
+counts days as the aging methodology does
+([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)).
 
 The **Asset scope** says which assets the rule considers: on **On Asset Event**, and on **On a Schedule** and **Manual
 Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Grade**, **Business criticality**,
@@ -74,8 +78,8 @@ This rule gives every new end-of-life finding on a Windows server to the Windows
 1. Open **Act › Triage Engine › Rules** and click **New rule**. The editor opens with an **On Finding Event** trigger.
    A new rule starts in **Dry run** mode.
 2. Enter a **Name**, for example `End-of-life Windows findings to the server team`.
-3. Select the trigger. Set **Event** to **Created**. Under **Scope**, add **End of life (EOS/EOL)** = **Yes** and
-   **Category** = **Windows OS**.
+3. Select the trigger. Set **Event** to **Created**. Under **Scope**, add **End-of-life software (EOS/EOL)** = **Yes**
+   (called **End of life (EOS/EOL)** before 1.1.14) and **Category** = **Windows OS**.
 4. With the trigger selected, click **Set Owner Team** in the **Nodes** palette and choose the **Group**. The new node
    is connected below the trigger. The findings' **Owner team** is set to that group.
 5. Click **Assign** and choose the **User**, for example the team lead. The user must be able to see the findings.

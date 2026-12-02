@@ -5,8 +5,8 @@
 Yaqiz can do the routine part of vulnerability management for you. Triage rules assign owners, set priorities, open
 tickets and send messages when findings arrive or change. CI/CD pipelines import their scan results on every build. And
 everything you do in the web interface can also be scripted through the REST API with an API token. The pages of this
-section are for analysts, team leads, DevOps engineers and administrators on Yaqiz 1.1.13; what is new in this release
-is marked *(new in 1.1.13)*.
+section are for analysts, team leads, DevOps engineers and administrators on Yaqiz 1.1.14; what is new in this release
+is marked *(new in 1.1.14)*.
 
 | Page | What it covers |
 |---|---|
@@ -14,6 +14,10 @@ is marked *(new in 1.1.13)*.
 | [CI/CD pipelines](02-ci-cd.md) | Imports from pipelines, the import API, the **Automate from CI/CD** card |
 | [API tokens](03-api-tokens.md) | Personal and service-user tokens, expiry, rotation and revocation |
 | [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys |
+
+New in 1.1.14: a **Many assets** check of a large report answers 202 with an address to poll, rule scopes take the
+filters **On end-of-life server (EOS/EOL)** and **Aged (past the aging threshold)**, and a finding's age follows the
+aging methodology.
 
 New to automation? Start with a rule in dry-run mode ([Triage rules](01-triage-rules.md)): it records what it would do
 and changes nothing.

@@ -4,16 +4,18 @@
 
 Every finding in Yaqiz belongs to an asset, and every asset to an organization. How you model them decides who sees
 which findings, how each finding is prioritized and how the numbers add up on dashboards and reports. This section
-explains organizations and assets, the asset hierarchy and bulk changes, engagements and tests, owners and members,
-business context, and the operating system of a server with its end-of-life state *(new in 1.1.13)*.
+explains organizations and assets, the asset hierarchy and bulk changes, the IP addresses, host names, owners and
+applications of a server that an asset upload brings *(new in 1.1.14)*, engagements and tests, owners and members,
+business context, and the operating system of a server with its end-of-life state *(new in 1.1.13)*. Written for Yaqiz
+1.1.14; what is new in this release is marked *(new in 1.1.14)*.
 
 | Page | What it covers |
 |---|---|
-| [Organizations and assets](01-introduction.md) | The data model, lists, the asset page and form, bulk edit, CSV |
-| [Hierarchy and change plans](02-hierarchy-and-change-plans.md) | Parent and child assets, changes from a spreadsheet |
+| [Organizations and assets](01-introduction.md) | The data model, lists, the asset page (addresses and applications *(new in 1.1.14)*), the form, bulk edit, CSV |
+| [Hierarchy and change plans](02-hierarchy-and-change-plans.md) | Parent and child assets, changes from a spreadsheet, [addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications) *(new in 1.1.14)* |
 | [Engagements and tests](03-engagements-and-tests.md) | Engagements for a pentest or a pipeline, and their tests |
 | [Owners and members](04-owners-and-members.md) | Who sees what, roles, **Assign owner…**, asset manager and assignee |
-| [Operating system and end of life](05-operating-system-and-end-of-life.md) | EOS/EOL servers *(new in 1.1.13)* |
+| [Operating system and end of life](05-operating-system-and-end-of-life.md) | EOS/EOL servers *(new in 1.1.13)*, all the findings on them *(new in 1.1.14)* |
 | [Business context](06-business-context.md) | Criticality, exposure, **Needs Attention**, priority drivers, grades |
 
 ## Related sections

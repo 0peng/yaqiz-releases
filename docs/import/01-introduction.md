@@ -34,8 +34,11 @@ updates an existing one. A test holds the findings of one tool's report and keep
   what is missing, then a new test. A new engagement has the type CI/CD and the status In Progress.
 * **From Import scan on an asset page**: the asset's engagement "CI/CD Pipeline", unless you type another name.
 * **With Many assets**: on each matched asset, the engagement you name (created where it is missing) and a new test.
+  A finding found on an application of a server, told apart by its port, host name or URL path, goes to that
+  application *(new in 1.1.14)* ([Applications on a server](02-one-or-many-assets.md#applications-on-a-server)).
 * **With Reimport**: no new test. The findings of the chosen test are updated.
-* **From a connector**: the engagement "Connector - *name*" on each mapped asset, and one test per record.
+* **From a connector**: the engagement "Connector - *name*" on each mapped asset, and one test per record. A server's
+  findings go on to its applications the same way *(new in 1.1.14)*.
 
 A test is called after its scan type unless you enter a **Test title**. Names of organizations, assets and engagements
 match in any letter case: "web shop" finds the asset "Web Shop".
@@ -86,7 +89,8 @@ matching "add" permission. A refused import says what is missing
 * The largest report the server accepts is set by the administrator with `YQ_MAX_UPLOAD_MB` (200 MB by default). The
   same limit applies to the files that connectors download.
 * Reports larger than 8 MB are always imported in the background, so that one large import cannot hold up the web
-  server. The administrator can change this limit with `YQ_SYNC_IMPORT_MB`
+  server, and **Many assets** checks their matches in the background *(new in 1.1.14)*. The administrator can change
+  this limit with `YQ_SYNC_IMPORT_MB`
   ([Run in background and the 8 MB limit](02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
 
 ## Related

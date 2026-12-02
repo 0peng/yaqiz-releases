@@ -4,7 +4,8 @@
 
 A report turns a template into a file: printable HTML, CSV, Excel or JSON. You generate it on demand, or a schedule
 generates it at a fixed interval and emails it. This page explains how to generate a report, how templates are built
-from blocks (with the new asset columns, asset charts and the **Asset OS** column of 1.1.13), how runtime filters
+from blocks (with the asset columns, asset charts and the **Asset OS** column of 1.1.13, and the **Age range**
+grouping and the findings on end-of-life servers of 1.1.14), how runtime filters
 narrow a report, how schedules work, and the other ways to export data. The keys of every filter box are listed in
 [Filter queries](../support/02-filter-queries.md#6-report-blocks).
 
@@ -59,11 +60,12 @@ template also deletes its schedules; reports already generated are kept.
 
 ### Findings table columns
 
-**Columns** shows every column as a chip; selected chips carry their position. With none selected, the table uses
-the default set: **ID**, **Severity**, **Risk**, **Title**, **Asset**, **Status**, **Age (days)**, **SLA date** and
-**Vulnerability IDs**. **Reset to default** clears the choice. The other columns are **Priority**, **Organization**,
-**Discovered**, **CWE**, **EPSS**, **KEV**, **Component**, **Location**, **Tool**, **Assignee** and **Asset OS** *(new
-in 1.1.13)*, the operating system of the finding's asset.
+**Columns** shows every column as a chip; selected chips carry their position. With none selected, the table uses the
+default set: **ID**, **Severity**, **Risk**, **Title**, **Asset**, **Status**, **Age (days)**, **SLA date** and
+**Vulnerability IDs**. **Age (days)** follows the aging methodology *(new in 1.1.14)*
+([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). **Reset to default** clears the
+choice. The other columns are **Priority**, **Organization**, **Discovered**, **CWE**, **EPSS**, **KEV**, **Component**,
+**Location**, **Tool**, **Assignee** and **Asset OS** *(new in 1.1.13)*, the operating system of the finding's asset.
 
 ### Assets table columns
 
@@ -89,7 +91,9 @@ servers, `{"end_of_life": "true"}`. A finding key is refused.
 by** (**Organization**, **Business criticality**, **Grade**, **Operating system version**, **Operating system**,
 **End of life**, and more). **Operating system version** groups by the matched end-of-support entry, so different
 spellings of one version make one bar; **Operating system** uses the exact text. Date groupings add a **Time
-bucket**. A chart of assets takes **Asset filters (JSON)**.
+bucket**. A chart of assets takes **Asset filters (JSON)**. *(new in 1.1.14)* **Group findings by** **Age range** gives
+one bar per age range of the aging methodology, in range order; use it with `{"is_open": "true"}` for the open
+backlog ([Vulnerability aging](07-vulnerability-aging.md#dashboards-and-reports-age-range)).
 
 ### Example: a report of end-of-life servers
 
@@ -100,6 +104,9 @@ bucket**. A chart of assets takes **Asset filters (JSON)**.
    **Open**; filters `{"end_of_life": "true"}`.
 4. Add a **Findings table** with the filters `{"is_open": "true", "end_of_life": "true"}` and the columns **Severity**,
    **Title**, **Asset**, **Asset OS** and **SLA date**.
+5. *(new in 1.1.14)* For every open finding on those servers and their applications, not only the end-of-life ones, add
+   a **Chart** grouped by **Asset** with the filters `{"is_open": "true", "asset_end_of_life": "true"}`, and a
+   **Findings table** with the same filters.
 
 ## Runtime filters
 
@@ -110,7 +117,9 @@ They apply on top of each block's own filters, so both hold: they narrow a block
 * The same key narrows too: block `{"severity": "Critical"}` with runtime `{"severity": "High"}` shows nothing.
 * **Metrics** counts open findings only, whatever the runtime filters say.
 * The **Assets table** and a **Chart** of assets take only the runtime keys with an asset equivalent: `organization`,
-  `asset`, `asset_name`, `asset_tags`, `business_criticality` and `internet_accessible`.
+  `asset`, `asset_name`, `asset_tags`, `business_criticality`, `internet_accessible` and, *(new in 1.1.14)*,
+  `asset_end_of_life`, which keeps the end-of-life servers and the applications on them. A report generated with the
+  runtime filters `{"asset_end_of_life": "true"}` thus covers the end-of-life servers in every block.
 
 ## Schedules
 

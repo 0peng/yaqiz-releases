@@ -5,9 +5,9 @@
 *(new in 1.1.13)* A server whose operating system is out of vendor support gets no more security fixes. Yaqiz records
 the **Operating system** of every asset, compares it with the end-of-support list, flags the servers that are end of
 life (EOS/EOL) and gives each of them one finding, whether or not a scanner reports it. This page explains the field,
-where its value comes from, how the end-of-life state and the finding are worked out, and where to find end-of-life
-servers. Administrators keep the list of operating systems and dates
-([End-of-support list](../administration/04-end-of-support-list.md)); the
+where its value comes from, how the end-of-life state and the finding are worked out, where to find end-of-life servers,
+and how to see every finding on them and on the applications they run *(new in 1.1.14)*. Administrators keep the list of
+operating systems and dates ([End-of-support list](../administration/04-end-of-support-list.md)); the
 [End of life dashboard](../reports/04-end-of-life-dashboard.md) shows them all.
 
 ## The Operating system field
@@ -127,6 +127,7 @@ Click the heading to sort by end-of-support date. **Columns** › **Operating sy
 | Filter | Key | Keeps |
 |---|---|---|
 | **End of life (EOS/EOL)** | `end_of_life` | **Yes**: end-of-life assets. **No**: all others |
+| **On an end-of-life server (the server or its applications)** *(new in 1.1.14)* | `on_end_of_life_server` | **Yes**: end-of-life servers and the assets whose parent is one, such as the applications running on them. **No**: all others |
 | **Operating system** | `operating_system` | Assets whose operating system contains the text |
 | **End of support within N days** | `end_of_support_next_days` | End of support still to come, within N days |
 | **Operating system (exactly)** | `operating_system_exact` | Exactly this operating system, in any letter case |
@@ -136,8 +137,10 @@ The keys work in the page address (`/assets?end_of_life=true`), in asset widgets
 filters (JSON)** of reports. Two more keys have no chip: `end_of_support_after` and `end_of_support_before` keep the
 assets whose end-of-support date is on or after, or on or before, a date (`YYYY-MM-DD`).
 
-The asset page shows the operating system and the badge in its header; click the red badge to open the asset's
-end-of-life findings. The **Details** card repeats both, with the source and date of the operating system.
+The asset page shows the operating system and the badge in its header; click the red badge to open all the open
+findings of the asset: on an end-of-life server every finding is exposed, not only the end-of-life one *(new in
+1.1.14; it opened the end-of-life findings only before)*. The **Details** card repeats both, with the source and date
+of the operating system.
 
 ![Header of srv01.example.com: the operating system and a red End of life badge](../images/asset-page-end-of-life.png)
 
@@ -152,6 +155,36 @@ Elsewhere:
   ([Reports and schedules](../reports/05-reports-and-schedules.md)).
 * Triage rules can scope assets by **End of life (EOS/EOL)** and **Operating system contains**
   ([Triage rules](../automation/01-triage-rules.md)).
+
+## Findings on end-of-life servers
+
+*(new in 1.1.14)* A server past its end of support gets no more security fixes, so every vulnerability on it stays
+open for good: the missing patches, but also its Java runtime, its browser, its database, and the applications that
+run on it. Yaqiz counts all of them as findings **on an end-of-life server**:
+
+* the findings of every asset that is end of life, whatever they are about;
+* the findings of every asset whose parent is end of life: the applications running on the server
+  ([Addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
+
+This is different from the findings *about* end-of-life software (the findings filter **End-of-life software
+(EOS/EOL)**, `end_of_life`): those are the "Unsupported operating system" finding and the scanner findings that say a
+product is out of support, on any asset.
+
+| Where | How |
+|---|---|
+| **Insights** | **EOS / EOL** › **On end-of-life servers**: every number, chart and table of the page ([Insights](../reports/02-insights.md#end-of-life-findings-and-end-of-life-servers)) |
+| Findings page, Vulnerability Explorer | **Add filter** › **On end-of-life server (EOS/EOL)** = **Yes**, or `/findings?is_open=true&asset_end_of_life=true` |
+| Asset list | **On an end-of-life server (the server or its applications)**: the servers and their applications |
+| Dashboards | The tile **Open findings on end-of-life servers** and the chart **Open findings per end-of-life server** of the [End of life dashboard](../reports/04-end-of-life-dashboard.md), or any finding widget with `{"is_open": "true", "asset_end_of_life": "true"}` |
+| Reports | The same filter in a block, or the runtime filter `{"asset_end_of_life": "true"}`, which also narrows an **Assets table** to the end-of-life servers and their applications |
+| An asset page | The red **End of life** badge opens all the open findings of the server; an application shows **Server end of life** and, in its **Application** card, a red note |
+
+![The Application card of Payroll API: runs on srv01.example.com, a red note that the server is end of life (Windows
+Server 2012 R2 Standard) so the findings of this application count as findings on an end-of-life server, and the
+identifier port 8443](../images/asset-page-application.png)
+
+In 1.1.13 the only way to count these findings was to tag the end-of-life servers and filter by the tag; the filter
+follows upgrades by itself, so such tags are no longer needed.
 
 ## When the state is worked out
 
@@ -188,5 +221,6 @@ After the upgrade no asset has an operating system yet, so nothing is flagged. T
 * [End-of-support list](../administration/04-end-of-support-list.md)
 * [End of life dashboard](../reports/04-end-of-life-dashboard.md)
 * [Insights](../reports/02-insights.md#end-of-life-findings-and-end-of-life-servers): EOS / EOL filter
+* [Filter queries](../support/02-filter-queries.md#714-end-of-life-servers): ready-made queries for end-of-life servers
 * [Risk acceptances](../findings/04-risk-acceptances.md)
 * [Organizations and assets](01-introduction.md)

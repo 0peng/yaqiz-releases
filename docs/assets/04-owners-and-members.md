@@ -71,6 +71,11 @@ A team that looks after a platform needs a role on the platform's asset and on t
 * At most 1,000 assets at once, child assets included.
 * The button appears when you may manage members on at least one asset, through a global role or a membership.
 
+*(new in 1.1.14)* From a spreadsheet, the `owner` (user names or e-mail addresses) and `owner_group` (group names)
+columns of a change plan give the same **Owner** role, asset by asset, with a review before anything changes and an undo
+afterwards ([Addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
+**Download current state** lists each asset's owners in these two columns.
+
 ## Owner and group: whose work is it
 
 The **Owner** and **Group** filters of the Insights pages, and the **Owned by user ID (or me)** and **Owned by group

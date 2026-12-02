@@ -2,11 +2,12 @@
 
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
-**Overview › Insights** has five pages that answer standard questions about your vulnerability program: how the
-posture is overall, where risk concentrates, how productive the program is, whether remediation keeps up, and what
-each tool contributes. This page explains the pages, the filter bar they share, with **Age › Custom dates…** *(new
-in 1.1.13)*, what the **EOS / EOL** filter counts, and how every number opens the findings behind it. For your own
-choice of charts, use [Dashboards](03-dashboards.md).
+**Overview › Insights** has six pages that answer standard questions about your vulnerability program: how the
+posture is overall, where risk concentrates, how productive the program is, whether remediation keeps up, how old the
+backlog is *(new in 1.1.14)*, and what each tool contributes. This page explains the pages, the filter bar they share,
+with the **Age** calendar *(new in 1.1.14)*, what the **EOS / EOL** filter counts, also **On end-of-life servers**
+*(new in 1.1.14)*, and how every number opens the findings behind it. For your own choice of charts, use
+[Dashboards](03-dashboards.md).
 
 ## The pages
 
@@ -16,6 +17,7 @@ choice of charts, use [Dashboards](03-dashboards.md).
 | **Priority** | Where does risk concentrate? | Risk bands, priority, top assets, components and hosts |
 | **Program** | Is the program productive? | Findings fixed, noise removed, tests performed, assets tested |
 | **Remediation** | Are we keeping up? | Open backlog, **Velocity**, MTTR, risk accepted, past SLA |
+| **Aging** *(new in 1.1.14)* | How old is the backlog? | Open findings by severity and age range, average and median age, aged findings, the oldest findings |
 | **Tool** | What does each tool contribute? | Severity, false positives and EPSS by tool, monthly counts |
 
 * **Executive** also has the tables **Organizations** and **Assets** with open findings per severity, Urgent and Needs
@@ -23,6 +25,7 @@ choice of charts, use [Dashboards](03-dashboards.md).
 * **Remediation** has the cards **Total Open Findings**, **Critical & High Open Findings**, **Mitigated** (closed in
   the timeframe), **Mitigated Within SLA**, **Highly Exploitable Findings** (EPSS 20% or more, or known exploited) and
   **Open Past SLA**.
+* **Aging** is described in [Vulnerability aging](07-vulnerability-aging.md#insights--aging).
 
 ![Executive Insights with the filter bar and the summary strip](../user-guide/images/06-insights-executive.png)
 
@@ -37,34 +40,38 @@ place when you switch between the pages, and a banner below the bar repeats them
 | **Organization**, **Asset** | Findings of these |
 | **Owner**, **Group** | The work of a person or a team ([Owners and members](../assets/04-owners-and-members.md)) |
 | **Category** | What the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Database**, … |
-| **EOS / EOL** | **Only end of life** or **Without end of life** findings (see below) |
-| **Age** | Days since found, or **Custom dates…** ([below](#age-and-custom-dates)) |
+| **EOS / EOL** | **All findings**, **On end-of-life servers** *(new in 1.1.14)*, **End-of-life software** or **Without end-of-life software** ([below](#end-of-life-findings-and-end-of-life-servers)) |
+| **Age** | A quick range of ages, or the days the findings were found, on a calendar ([below](#age)) |
 | **Tool**, **Tool category** | Findings of these tools, or tool categories such as SAST or Infrastructure |
 | **Tags** | Findings with these tags on the finding or on its asset |
 
 **Tests performed** and **Assets tested** follow the **Organization**, **Asset**, **Owner**, **Group**, **Tool** and
-**Tool category** filters only.
+**Tool category** filters only, and **EOS / EOL › On end-of-life servers** *(new in 1.1.14)*.
 
-## Age and Custom dates
+## Age
 
-**Age** keeps findings by the days since they were found: **0–30 days**, **31–60 days**, **61–90 days**, **91–180
-days**, **181–365 days**, **Over 365 days**, **Older than 30 days** or **Older than 90 days**.
+*(new in 1.1.14)* **Age** opens a calendar. On the left are quick ranges: the age ranges of your aging methodology (by
+default **0–30 days**, **31–60 days**, **61–90 days**, **91–180 days**, **181–365 days** and **Over 365 days**), then
+**Older than 30 days**, **Older than 90 days** and **Any age**. On the right, two months to pick the days the findings
+were found, for example those of one quarter:
 
-*(new in 1.1.13)* **Custom dates…** keeps the findings found between two dates, for example those of one quarter:
+1. Click **Age**. Click a quick range, or pick the first and then the last day on the calendar; one day and **Apply**
+   keeps the findings found on that day. Days after today cannot be picked.
+2. The line at the bottom repeats the choice, for example **2 Nov 2026 – 20 Nov 2026**.
+3. Click **Apply**: the page updates at once. **Clear** goes back to **Any age**; Escape closes the calendar unchanged.
 
-1. In **Age**, choose **Custom dates…**. The fields **Found from** and **Found to** appear.
-2. Pick the dates on the calendar. **Found to** cannot be later than today, nor earlier than **Found from**. Fill in
-   one of them only for an open range.
-3. Click **Apply**. The banner shows, for example, **Found: Jun 01, 2026 – Sep 30, 2026**.
+![The Age filter open: quick ranges on the left, the calendars of November and December 2026 with 2 to 20 November
+picked, and the buttons Clear and Apply](../images/insights-age-calendar.png)
 
-![Insights with Age set to Custom dates, found from 1 June to 30 September](../images/insights-custom-dates.png)
-
-* Both days are included. The dates are the date each finding was found, not the date it was imported again.
-* Every number, chart and link of the page uses them. A link opens the findings list with `date_after` and
-  `date_before`, shown as chips.
-* **Timeframe** still applies: it sets the period of the charts over time and of what was closed. The found dates
-  decide which findings are counted.
-* **Custom dates…** replaces the age ranges: choosing an age range clears the dates, and the other way round.
+* A quick range keeps findings by their age, as **Settings › Risk & Matching › Vulnerability Aging** counts it
+  ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). When your administrator changes
+  the age ranges, the quick ranges follow.
+* Picked days are the dates the findings were found, both days included. A link then opens the findings list with
+  `date_after` and `date_before`, shown as chips. **Timeframe** still sets the period of the charts over time and of
+  what was closed; the found dates decide which findings are counted.
+* A quick range clears picked days, and picked days clear a quick range.
+* In 1.1.13 **Age** was a list with **Custom dates…**, which showed the fields **Found from** and **Found to**; an
+  address bookmarked then opens the same filter now.
 
 ## Every number opens what it counted
 
@@ -79,33 +86,41 @@ as PDF there.
 
 ## End-of-life findings and end-of-life servers
 
-The **EOS / EOL** filter is about findings, not servers:
+**EOS / EOL** offers four choices:
 
-* **Only end of life** keeps the findings flagged **End of life (EOS/EOL)**: findings about software past its end of
-  life, such as a scanner's "Unsupported Version Detection", and the "Unsupported operating system" finding that Yaqiz
-  adds for each end-of-life server *(new in 1.1.13)*
-  ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)).
-* It does not keep every finding on an end-of-life server. A missing patch on a Windows Server 2008 R2 host is not an
-  end-of-life finding, so **Only end of life** leaves it out.
+| Choice | Keeps | Findings key |
+|---|---|---|
+| **All findings** | Every finding | — |
+| **On end-of-life servers** *(new in 1.1.14)* | Every finding on a server whose operating system is past its end of support, and on the applications running on it, whatever the finding is about | `asset_end_of_life=true` |
+| **End-of-life software** | The findings about software past its end of life or end of support, on any asset | `end_of_life=true` |
+| **Without end-of-life software** | Every other finding | `end_of_life=false` |
 
-To count every finding on your end-of-life servers, tag the servers and filter by the tag:
-
-1. On **Inventory › Assets › All**, choose **Add filter** › **End of life (EOS/EOL)** › **Yes**.
-2. Tick all the assets, click **Bulk edit…**, enter a tag such as `end-of-life` under **Add tags**, and click
-   **Apply**.
-3. On Insights, enter `end-of-life` in **Tags** and click **Apply**. The Tags filter matches tags on the finding or
-   on its asset.
-
-The tag does not follow upgrades: remove it from a server that was upgraded. To see the servers themselves, open the
-[End of life dashboard](04-end-of-life-dashboard.md).
+* **On end-of-life servers** answers "what stays exposed on the servers that no longer get security fixes?": a missing
+  patch, an outdated Java runtime or a web application flaw on a Windows Server 2012 R2 host all count, and so do the
+  findings of the applications whose server it is
+  ([Findings on end-of-life servers](../assets/05-operating-system-and-end-of-life.md#findings-on-end-of-life-servers)).
+  Every number, chart and table of the page covers them, and the **Organizations** and **Assets** tables, **Tests
+  performed** and **Assets tested** cover the end-of-life servers and their applications. The banner says **EOS /
+  EOL: on end-of-life servers**.
+* **End-of-life software** (called **Only end of life** in 1.1.13) keeps the findings flagged **End of life
+  (EOS/EOL)**: findings about software past its end of life, such as a scanner's "Unsupported Version Detection", and
+  the "Unsupported operating system" finding that Yaqiz adds for each end-of-life server
+  ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)). A missing patch on an
+  end-of-life server is not such a finding.
+* Addresses saved with `end_of_life` keep working. In 1.1.13, counting every finding on end-of-life servers needed a tag
+  on the servers; the tag is no longer needed. To see the servers themselves, open the
+  [End of life dashboard](04-end-of-life-dashboard.md).
 
 The **Executive** page also charts **Open findings by category**, with the end-of-life findings stacked on top of each
-category, and **Open findings by age**, by severity.
+category, and **Open findings by age**: one bar per age range of the aging methodology, stacked by severity *(the
+ranges follow the methodology since 1.1.14)*. A bar opens the findings of its range
+([Vulnerability aging](07-vulnerability-aging.md#open-findings-by-age-and-average-age)).
 
 ![Executive charts: open findings by category and by age](../user-guide/images/06-insights-categories.png)
 
 ## Related
 
+* [Vulnerability aging](07-vulnerability-aging.md)
 * [Dashboards](03-dashboards.md) and [Reports and schedules](05-reports-and-schedules.md)
 * [Filters and saved views](../findings/06-filters-and-views.md)
 * [Filter queries](../support/02-filter-queries.md#3-insights-filters-and-their-findings-keys): the Insights

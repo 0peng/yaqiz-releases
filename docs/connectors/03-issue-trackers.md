@@ -32,7 +32,10 @@ must be allowed under **Settings › System Settings › Outbound connections**
 finding's ID, title, severity, asset, description and link, and the mapping's project), `ticket.close`,
 `ticket.reopen` and `ticket.comment`. Point the URL at a receiver that creates and updates the ticket. If the receiver
 answers `ticket.create` with JSON that has a `key` (and a `url`), Yaqiz stores them; otherwise the ticket is called
-`YQ-` and the finding's number.
+`YQ-` and the finding's number. The secret, when you enter one, is sent as `Authorization: Bearer`. Yaqiz does not read
+the ticket's status back from these trackers. For ServiceNow, a Scripted REST API (or a small service) receives the
+events and creates the incident; Yaqiz does not call ServiceNow's Table API. For Linear, a small service creates the
+issue; Yaqiz does not call Linear's API. *(Since 1.1.14 the form says so, and these types take no options.)*
 
 ## Add a tracker
 
@@ -46,8 +49,14 @@ answers `ticket.create` with JSON that has a `key` (and a `url`), Yaqiz stores t
 | Type | Options (JSON) |
 |---|---|
 | Jira | `close_transition` (default "Done"), `reopen_transition` (default "To Do"), `priority_mapping` |
+| GitHub Issues | `close_state_reason`: `completed` (the default) or `not_planned`, the reason GitHub shows on the issues Yaqiz closes *(new in 1.1.14)* |
 | Azure DevOps Boards | `close_state` (default "Done"), `reopen_state` (default "New") |
 | ServiceDesk Plus | `close_state`, `reopen_state`, `closure_code`, `priority_mapping`, `data_centre` |
+
+GitLab Issues, ServiceNow, Linear and Generic webhook take no options. An option name that Yaqiz does not know is
+refused when the tracker is saved ("Unknown options: …"). *(Since 1.1.14:)* that includes the ServiceNow option `table`,
+which was never used; a tracker saved earlier with it keeps working. For GitHub, GitLab and Azure DevOps the form shows
+**Username** as **Not used**.
 
 Jira's `priority_mapping` names the Jira priority of each severity. Without it, Critical becomes Highest, High High,
 Medium Medium, Low Low and Info Lowest.

@@ -5,8 +5,12 @@
 Connectors link Yaqiz with the tools around it. Upstream connectors pull findings from scanners, cloud tools and the
 report files your pipelines write, on a schedule; downstream connectors open tickets for findings in Jira, ServiceDesk
 Plus and other trackers and keep them in step; notifications reach people in the alert bell, by email, in Slack and
-Teams, and other systems through webhooks. Written for Yaqiz 1.1.13; what is new in 1.1.13 is marked
-*(new in 1.1.13)*.
+Teams, and other systems through webhooks. Written for Yaqiz 1.1.14; what is new in 1.1.14 is marked
+*(new in 1.1.14)*.
+
+New in 1.1.14: host records of connectors such as Qualys VMDR, CrowdStrike or Defender for Endpoint are mapped to the
+server with their IP address, and a sync sends each finding of a server on to the application it was found on; issue
+tracker forms say what each tracker uses, and GitHub issues that Yaqiz closes get a close reason.
 
 | Page | What it covers |
 |---|---|
