@@ -14,6 +14,11 @@
 </p>
 
 <p align="center">
+  <a href="docs/media/yaqiz-story.mp4"><img src="docs/images/yaqiz-story-poster.jpg" alt="Watch the Yaqiz story: one minute on the problem Yaqiz solves and how" width="420"></a><br/>
+  <sub>▶ <a href="docs/media/yaqiz-story.mp4"><strong>Watch the Yaqiz story</strong></a> · one minute, with sound</sub>
+</p>
+
+<p align="center">
   <img src="docs/images/command-center.png" alt="Yaqiz Command Center in light and dark mode: posture score, finding flow, top sources and open findings by risk" width="100%">
 </p>
 
