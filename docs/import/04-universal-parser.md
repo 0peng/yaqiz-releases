@@ -54,8 +54,10 @@ Where Yaqiz finds the findings, and how you name a field, depends on the file ty
   each finding a stable ID, map **Unique ID from tool** and ask an administrator to match on it under
   **Settings › Risk & Matching › Matching Configuration**.
 * **Automatic** severity recognises common words (critical, high, moderate, warning, minor, informational …) and
-  scores from 0 to 10 (9 and above is Critical, 7 High, 4 Medium, above 0 Low). A word it does not know becomes Info,
-  so map such values yourself.
+  reads numbers as scores from 0 to 10, such as CVSS: 9 and above is Critical, 7 and above High, 4 and above Medium,
+  above 0 Low and 0 Info. A value it does not know becomes Info, so map such values yourself. A 1–5 scale is read as
+  such scores too, so its 5 becomes Medium: map the values of such a scale under **Severity values**. Since 1.1.14 the
+  help under **Severity values** says so (it spoke of "1-5" before).
 
 ## Manage parsers
 

@@ -4,7 +4,8 @@
 
 Filters narrow a findings list to the findings you need: the open criticals of one organization, the findings past
 their SLA, the end-of-life software a team owns. This page explains the filter bar of the findings lists, the filter
-groups, what yes/no filters do, how to filter by age, end of life, category and owner, and how the page address keeps
+groups, what yes/no filters do, how to filter by age and aged findings, by end-of-life software and end-of-life
+servers, by category and owner, and how the page address keeps
 a view so you can bookmark and share it. Every filter key, with ready-made queries for dashboards, reports and scripts,
 is listed in [Filter queries](../support/02-filter-queries.md). For the lists themselves, see
 [Introduction to Findings](01-introduction.md).
@@ -28,13 +29,15 @@ findings tables of asset, engagement and test pages.
 
 * **Triage**: **Severity**, **Risk**, **Status**, **Open (actionable)**, **Active**, **Verified**, **Mitigated
   (closed)**, **False positive**, **Out of scope**, **Risk accepted**, **Under review**, **In progress (under review or
-  ticketed)**, **Needs attention (open: past-SLA Critical/High or KEV)**, **Category**, **End of life (EOS/EOL)** and
-  **Duplicate**.
+  ticketed)**, **Needs attention (open: past-SLA Critical/High or KEV)**, **Category**, **End-of-life software
+  (EOS/EOL)** (called **End of life (EOS/EOL)** before 1.1.14), **On end-of-life server (EOS/EOL)** *(new in 1.1.14)*
+  and **Duplicate**.
 * **SLA**: **Outside of SLA**, **SLA days remaining ≤**, **Has an SLA date**, **Mitigated within SLA**, **SLA date on
   or after**, **SLA date on or before**.
 * **Dates**: **Discovered in last N days**, **Created in last N days**, **Mitigated in last N days**, **Discovered
   after**, **Discovered before**, **Created on or after**, **Created on or before**, **Mitigated on or after**,
-  **Mitigated on or before**, **Status changed in last N days**, **Age at least (days)**, **Age at most (days)**.
+  **Mitigated on or before**, **Status changed in last N days**, **Age at least (days)**, **Age at most (days)**,
+  **Aged (past the aging threshold)** *(new in 1.1.14)*.
 * **Details**: **Title contains**, **Vulnerability ID**, **Vulnerability ID (exact)**, **CWE**, **Component**,
   **Component (exact)**, **Component version contains**, **Component version (exact)**, **Has a component**, **Has a
   component version**, **File path contains**, **Location contains**, **Tags (any)**, **Tags on finding or asset**,
@@ -68,9 +71,18 @@ Since Yaqiz 1.1.12, **No** always selects the opposite of **Yes**. In 1.1.11 and
 
 ## Age and dates
 
-* **Age at least (days)** and **Age at most (days)** count the days from the discovery date to today. Together they
-  give a range: `31` and `60` list the findings discovered one to two months ago. Combine them with **Open
-  (actionable)** to see how long open findings have been waiting.
+* **Age at least (days)** and **Age at most (days)** keep findings by their **Age**, as the aging methodology counts
+  it *(new in 1.1.14)* ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). With the
+  default settings, the age runs from the discovery date to today for an open finding, and to its closing date for a
+  closed one. Together they give a range: `31` and `60` list the findings aged one to two months. Combine them with
+  **Open (actionable)** to see how long open findings have been waiting. In 1.1.13 and earlier these filters counted
+  every finding until today; the **Age** column already stopped at the closing date, and now the filters do too.
+* **Aged (past the aging threshold)** *(new in 1.1.14)* set to **Yes** keeps the open findings older than the **Aged
+  after (days)** of their severity: by default Critical after 30 days, High after 60, Medium after 90 and Low after
+  180; Info findings never count as aged. When the methodology includes risk-accepted findings, aged risk-accepted
+  findings count too. **No** keeps every other finding, closed ones included.
+* The **Age** column shows the same age, and a click on its heading sorts the list by it *(new in 1.1.14; it sorted by
+  discovery date before)*.
 * **Discovered in last N days** and its siblings take a number; the buttons **7d**, **30d**, **90d**, **180d** and
   **365d** fill it in.
 * The date filters take a day from a calendar. **Discovered after** and **Discovered before** include the day itself,
@@ -78,8 +90,12 @@ Since Yaqiz 1.1.12, **No** always selects the opposite of **Yes**. In 1.1.11 and
 
 ## End of life and category
 
-* **End of life (EOS/EOL)** set to **Yes** lists the findings about software past its end of life or end of support,
-  recognized by their title (for example "EOL/Obsolete Operating System" or "Unsupported Version Detection").
+*(Renamed in 1.1.14:)* the filter that 1.1.13 called **End of life (EOS/EOL)** is now **End-of-life software
+(EOS/EOL)**; its key `end_of_life` and what it keeps are unchanged.
+
+* **End-of-life software (EOS/EOL)** (`end_of_life`) set to **Yes** lists the findings about software past its end of
+  life or end of support, recognized by their title (for example "EOL/Obsolete Operating System" or "Unsupported
+  Version Detection").
   *(New in 1.1.13:)* it also lists the "Unsupported operating system" findings that Yaqiz creates for servers whose
   operating system is past its end of support, see
   [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md).
@@ -87,8 +103,17 @@ Since Yaqiz 1.1.12, **No** always selects the opposite of **Yes**. In 1.1.11 and
   web apps)**, **Database**, **Network / hardware**, **TLS & configuration**, **Other**. The **Category** column shows
   an **EOL** mark on end-of-life findings.
 
-For example, **End of life (EOS/EOL)** = **Yes** with **Category** = **Windows OS** and **Open (actionable)** = **Yes**
-lists the open end-of-life findings of your Windows servers.
+For example, **End-of-life software (EOS/EOL)** = **Yes** with **Category** = **Windows OS** and **Open (actionable)**
+= **Yes** lists the open end-of-life findings of your Windows servers.
+
+* **On end-of-life server (EOS/EOL)** *(new in 1.1.14)* set to **Yes** keeps every finding of a server whose operating
+  system is past its end of support, whatever the finding is about, and every finding of the applications running on
+  such a server (assets whose parent is the server). A missing patch, an outdated Java runtime or a web application
+  flaw on a Windows Server 2012 R2 host all count. **No** keeps every other finding. See
+  [Findings on end-of-life servers](../assets/05-operating-system-and-end-of-life.md#findings-on-end-of-life-servers).
+
+The two filters answer different questions: **End-of-life software** is "which findings say that a product is out of
+support?", **On end-of-life server** is "what stays exposed on the servers that no longer get fixes?".
 
 ## Owners and people
 

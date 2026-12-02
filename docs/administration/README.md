@@ -3,11 +3,11 @@
 [Documentation](../README.md)
 
 These pages are for the people who run a Yaqiz installation: who may sign in and what they may do, how deadlines and
-priorities are computed, which operating systems count as end of life, the license, the health of the installation
-and the system-wide settings. Most pages are under **Settings** in the sidebar, which appears only for superusers and
-for users who hold at least one configuration permission. Server tasks such as TLS, the mail server, backups and
-upgrades are done on the server: see the [support guide](../support/README.md) for the server commands. Written for
-Yaqiz 1.1.13; what is new in this release is marked *(new in 1.1.13)*.
+priorities are computed, which operating systems count as end of life, how the age of a vulnerability is counted, the
+license, the health of the installation and the system-wide settings. Most pages are under **Settings** in the sidebar,
+which appears only for superusers and for users who hold at least one configuration permission. Server tasks such as
+TLS, the mail server, backups and upgrades are done on the server: see the [support guide](../support/README.md) for the
+server commands. Written for Yaqiz 1.1.14; what is new in this release is marked *(new in 1.1.14)*.
 
 | Page | What it covers |
 |---|---|
@@ -18,6 +18,7 @@ Yaqiz 1.1.13; what is new in this release is marked *(new in 1.1.13)*.
 | [License](05-license.md) | Installing and renewing the license, usage, read-only mode |
 | [System status and audit log](06-system-status-and-audit.md) | Health checks, test email, audit log, admin alerts |
 | [System settings](07-system-settings.md) | Settings, feature flags, connections, feeds, webhooks, your first week |
+| [Vulnerability aging methodology](08-vulnerability-aging.md) | *(New in 1.1.14)* Where age starts, risk-accepted findings, age ranges, aged after |
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
 
@@ -26,5 +27,6 @@ Setting up a new installation? Start with [Your first week](07-system-settings.m
 * Server commands, filter keys, API and database queries: [Support guide](../support/README.md)
 * Organizations, assets and memberships: [Owners and members](../assets/04-owners-and-members.md)
 * Operating systems of assets: [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)
+* Where ages are shown: [Vulnerability aging](../reports/07-vulnerability-aging.md)
 * Tokens and service users for scripts: [API tokens](../automation/03-api-tokens.md)
 * Slack, Teams, email and issue trackers: [Notifications](../connectors/04-notifications.md)

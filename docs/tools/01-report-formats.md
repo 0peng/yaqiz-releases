@@ -23,8 +23,8 @@ reads and the other names it is accepted under. To import a report, see
 * The picker's search box finds a format by its name, another name, its category, a word of its description or a file
   extension, and shows how many scan types exist.
 
-This list is generated from the parser registry of Yaqiz 1.1.13. The same 143 formats are the tools of the
-**Tool catalog** on **Connect › Upstream**, which groups them a little differently (see
+This list is generated from the parser registry of Yaqiz 1.1.13, unchanged in 1.1.14. The same 143 formats are the
+tools of the **Tool catalog** on **Connect › Upstream**, which groups them a little differently (see
 [Catalog groups](#catalog-groups)).
 
 ## Categories
@@ -194,6 +194,9 @@ Formats that any tool or person can write. 1 formats.
 
 * **Generic Findings Import** (`.csv`, `.xlsx`, `.docx`, `.json`). Findings from a spreadsheet, a Word report or JSON:
   CSV, Excel (.xlsx) or Word (.docx) with Title and Severity columns (download a template), or the generic JSON format.
+  Host columns (IP, DNS, host name, FQDN, NetBIOS) and, *(new in 1.1.14)*, a **Port** column send each row to its
+  server or to the application on that port with **Many assets**
+  ([Excel, Word and CSV findings](../import/03-spreadsheets-and-word.md#hosts-and-the-asset-column)).
 
 ## Pentest
 

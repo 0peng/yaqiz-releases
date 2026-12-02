@@ -83,14 +83,16 @@ auto_create_context is not enabled."
 | Status | Meaning |
 |---|---|
 | **201** | Imported: the answer holds the `test` id and the `statistics` (created, closed, duplicates, …) |
-| **202** | Queued as a background import; an alert tells the user when it is done |
+| **202** | Queued as a background import; an alert tells the user when it is done. For a **Many assets** check (`dry_run=true`) of a large report: queued as a background check, with a `check_url` to poll *(new in 1.1.14)* |
 | **400** | A field is missing or wrong; the answer names the field |
 | **403** | The token's user may not import there, or may not create what is missing |
 | **404** | The engagement or test was not found, or the user may not see it |
 
 A report larger than 8 MB always runs in the background, and so do all API imports when **Background imports from the
 API** is on in the system settings and the call does not send `background_import=false`. Permissions and the destination
-are checked before the import is queued, so a refusal still comes back at once.
+are checked before the import is queued, so a refusal still comes back at once. Calls made with an API token follow
+**Background imports from the API**; imports started in the browser follow **Background imports from the UI**
+*(which takes effect since 1.1.14)*.
 
 *(New in 1.1.13.)* A Qualys export (with a `QID` column) or a Tenable or Nessus export (with a `Plugin ID` column) sent
 as `Generic Findings Import` is refused with the scan type to use instead: **Qualys Scan** or **Tenable Scan**. See
@@ -101,7 +103,12 @@ as `Generic Findings Import` is refused with the scan type to use instead: **Qua
 * One service user per pipeline, or per team, makes the audit log and the import history readable.
 * Send `commit_hash`, `branch_tag` or `build_id`: the test page and the import history show them.
 * A dry check of a **Many assets** split is `dry_run=true`: it reports which asset each host would go to and imports
-  nothing ([One upload or many assets](../import/02-one-or-many-assets.md)).
+  nothing ([One upload or many assets](../import/02-one-or-many-assets.md)). *(new in 1.1.14)* For a report larger
+  than the synchronous limit (`YQ_SYNC_IMPORT_MB`, 8 MB), or with `background_import=true`, the check runs in the
+  background: the answer is **202** with `check_id` and `check_url`. Ask `GET` on `check_url` until its `status` is
+  `done` (or `failed`): its `result` is the same preview as a direct check. `DELETE` on it cancels the check. In 1.1.13
+  such a check answered 400 `too_large_to_check`. See
+  [API queries](../support/03-api-queries.md#5-imports).
 * Rules with the trigger **When a Scan Has Landed** can act on every pipeline import, for example to open tickets for
   new critical findings ([Triage rules](01-triage-rules.md)).
 

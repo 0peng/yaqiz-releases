@@ -3,7 +3,8 @@
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
 *(new in 1.1.13)* The starter dashboard **End of life (EOS/EOL)** shows the servers whose operating system is past, or
-close to, its end of support, and the findings about end-of-life software. This page explains each of its widgets and
+close to, its end of support, every open finding on them and on the applications they run *(new in 1.1.14)*, and the
+findings about end-of-life software. This page explains each of its widgets and
 what it counts, how to copy and adapt it, and how to build the same view with your own widgets. How Yaqiz decides
 that a server is end of life is explained in
 [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md); dashboards in general in
@@ -16,10 +17,20 @@ The dashboard appears for everyone after the upgrade to 1.1.13; dashboards that 
 stays empty until assets have an operating system: import a scan of your servers or set their operating system with
 **Bulk edit…**.
 
-![End of life (EOS/EOL) dashboard: four count tiles, two bar charts, two tables](../images/dashboard-end-of-life.png)
+*(new in 1.1.14)* The upgrade to 1.1.14 adds the tile **Open findings on end-of-life servers** and the chart **Open
+findings per end-of-life server**, renames the tile **Open findings on end-of-life software** to **Open findings about
+end-of-life software**, and lays the dashboard out anew. It does so only where the starter dashboard is exactly as
+1.1.13 created it. A starter a superuser changed (a widget renamed, moved, resized, added or removed) and your copies
+are left as they are: add the two widgets yourself ([below](#build-the-same-view)).
 
-In the example, five servers are end of life but only four end-of-life findings are open: the finding of
-srv02.example.com is risk accepted until the server is replaced, so it counts in the fourth tile instead.
+![End of life (EOS/EOL) dashboard: the tiles End-of-life servers 3, Open findings on end-of-life servers 19,
+Reaching end of support in 180 days 1, Open findings about end-of-life software 4 and Risk-accepted end-of-life
+findings 0; the chart Open findings per end-of-life server by severity, with the servers srv01, srv05 and srv02 and
+the applications HR Portal, Payroll API and Intranet; the servers by operating system version and by organization; and
+the two tables of servers with their end-of-support dates](../images/dashboard-end-of-life.png)
+
+In the example, three servers are end of life and 19 findings are open on them and on the applications of
+srv01.example.com, while only 4 of those are about end-of-life software.
 
 ## The widgets
 
@@ -28,24 +39,35 @@ srv02.example.com is risk accepted until the server is replaced, so it counts in
 | Widget | Type and data model | Filters (JSON) |
 |---|---|---|
 | **End-of-life servers** | Count tile, assets | `{"end_of_life": "true"}` |
-| **Open findings on end-of-life software** | Count tile, findings | `{"is_open": "true", "end_of_life": "true"}` |
+| **Open findings on end-of-life servers** *(new in 1.1.14)* | Count tile, findings | `{"is_open": "true", "asset_end_of_life": "true"}` |
 | **Reaching end of support in 180 days** | Count tile, assets | `{"end_of_support_next_days": 180}` |
+| **Open findings about end-of-life software** | Count tile, findings | `{"is_open": "true", "end_of_life": "true"}` |
 | **Risk-accepted end-of-life findings** | Count tile, findings | `{"end_of_life": "true", "risk_accepted": "true"}` |
+| **Open findings per end-of-life server** *(new in 1.1.14)* | Stacked bar, findings, **Group by** **Asset**, **Split series by** **Severity**, **Limit** 25 | `{"is_open": "true", "asset_end_of_life": "true"}` |
 | **End-of-life servers by operating system** | Horizontal bar, assets | `{"end_of_life": "true"}` |
 | **End-of-life servers by organization** | Horizontal bar, assets | `{"end_of_life": "true"}` |
 | **End-of-life servers (longest unsupported first)** | Top records, assets | `{"end_of_life": "true"}` |
 | **Servers reaching end of support in the next 180 days** | Top records, assets | `{"end_of_support_next_days": 180}` |
 
 * **End-of-life servers** counts the assets that are end of life today.
-* **Open findings on end-of-life software** counts every open finding flagged **End of life (EOS/EOL)**, on any asset:
+* **Open findings on end-of-life servers** *(new in 1.1.14)* counts every open finding of the end-of-life servers,
+  whatever it is about (missing patches, Java, browsers, databases …), and of the applications running on them
+  ([Findings on end-of-life servers](../assets/05-operating-system-and-end-of-life.md#findings-on-end-of-life-servers)).
+  It opens `/findings?is_open=true&asset_end_of_life=true`.
+* **Open findings about end-of-life software** (called **Open findings on end-of-life software** in 1.1.13) counts
+  every open finding flagged **End of life (EOS/EOL)**, on any asset:
   the "Unsupported operating system" finding of each end-of-life server, and scanner findings about end-of-life
   software, also applications. When a scanner reports the same end-of-life operating system, the generated finding is
   its duplicate, so each server counts once. Findings on end-of-life servers that are not about end of life, such as
-  a missing patch, are not counted ([Insights](02-insights.md#end-of-life-findings-and-end-of-life-servers)).
+  a missing patch, are not counted here but in **Open findings on end-of-life servers**
+  ([Insights](02-insights.md#end-of-life-findings-and-end-of-life-servers)).
 * **Reaching end of support in 180 days** counts assets that are not end of life yet: their date is still to come.
   These are the assets with an amber badge in the asset list.
 * **Risk-accepted end-of-life findings** counts the end-of-life findings whose risk is accepted, for example for
   servers covered by paid extended security updates.
+* **Open findings per end-of-life server** *(new in 1.1.14)* shows, for up to 25 end-of-life servers and
+  applications on them, their open findings stacked by severity, the server with the most first. A bar opens that
+  asset's findings.
 * **End-of-life servers by operating system** groups by **Operating system version**: one bar per end-of-support
   entry, up to 15 bars. "Windows Server 2012 R2 Standard" and "Windows Server 2012 R2 Datacenter" are one bar,
   **Windows Server 2012 R2**. A bar opens the servers of that entry (`end_of_support_entry` in the address). For one
@@ -75,6 +97,8 @@ Examples:
 * **One organization**: add the organization's id to every widget, for example `{"end_of_life": "true",
   "organization": "4"}` for Internal IT. Asset and finding widgets both take `organization`.
 * **Tagged servers only**: add `"tags": "pci"` to the asset widgets.
+* **How old the exposure is**: a **Stacked bar** of findings, **Group by** **Age range**, **Split series by**
+  **Severity**, filters `{"is_open": "true", "asset_end_of_life": "true"}` *(new in 1.1.14)*.
 * **A new widget**: **Horizontal bar**, **Data model** `asset`, **Group by** **Business criticality**, filters
   `{"end_of_life": "true"}`, to see how critical the end-of-life servers are.
 
@@ -85,7 +109,9 @@ Any dashboard can hold the same widgets. Add them with **Add widget** ([Dashboar
 | Widget | **Widget type** | **Data model** | Settings |
 |---|---|---|---|
 | End-of-life servers | **Count tile** | `asset` | **Unit label** `Assets`, **Color** `red` |
+| Open findings on end-of-life servers | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `critical`, filters `{"is_open": "true", "asset_end_of_life": "true"}` |
 | Open end-of-life findings | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `high` |
+| Open findings per end-of-life server | **Stacked bar** | `finding` | **Group by** **Asset**, **Split series by** **Severity**, **Limit** 25, filters `{"is_open": "true", "asset_end_of_life": "true"}` |
 | End-of-life servers by OS | **Horizontal bar** | `asset` | **Group by** **Operating system version**, **Limit** 15 |
 | End-of-life servers by organization | **Horizontal bar** | `asset` | **Group by** **Organization**, **Limit** 15 |
 | End-of-life servers | **Top records** | `asset` | **Rank by** `end_of_support_date`, **Lowest first**, **Limit** 25 |

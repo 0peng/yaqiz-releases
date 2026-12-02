@@ -70,7 +70,13 @@ Before the first enrichment run it says "No enrichment data yet".
 
 **Category and end of life.** **Category** says what the finding is about (marked **set by hand** when someone chose
 it). **End of life (EOS/EOL)** reads "Yes: end-of-life / end-of-support software" for findings about software past its
-vendor support.
+vendor support. A finding on an end-of-life server that is about something else is not marked; the filter **On
+end-of-life server (EOS/EOL)** finds those *(new in 1.1.14)*
+([Filters and saved views](06-filters-and-views.md#end-of-life-and-category)).
+
+**Age.** The **Age** of a finding, in days, is counted as your administrator set it under **Settings › Risk & Matching
+› Vulnerability Aging** *(new in 1.1.14)*: by default from the discovered date to today, or to its closing date for a
+closed finding ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)).
 
 **Notes.** Type a note and click **Add note**. Mention a colleague with @username to alert them; tick **Private: only
 you (the author) can see it** to keep a note to yourself. Notes typed when closing a finding appear here too.
@@ -99,10 +105,11 @@ Cards on the right show the **Risk acceptance** and the issue tracker **Tickets*
 | **Overview › My Work** | Your assigned findings, reviews and risk acceptances waiting for you |
 | An asset, engagement or test page | The findings of that object, with the same filters |
 
-Lists are sorted by priority, highest first. Above the table, one button per severity shows its count and filters the
-list. **Keyword search**, **Add filter**, **Columns** and **Export** (CSV, XLSX or JSON, up to 50,000 findings) work as
-described in [Filters and saved views](06-filters-and-views.md). **My Work** also offers shortcuts such as **My open
-findings** and **Unassigned urgent findings**.
+Lists are sorted by priority, highest first; a click on the **Age** heading sorts by age, as the aging methodology
+counts it *(new in 1.1.14)*. Above the table, one button per severity shows its count and filters the list. **Keyword
+search**, **Add filter**, **Columns** and **Export** (CSV, XLSX or JSON, up to 50,000 findings) work as described in
+[Filters and saved views](06-filters-and-views.md). **My Work** also offers shortcuts such as **My open findings** and
+**Unassigned urgent findings**.
 
 ![Open findings list with severity buttons, filter chips and selected rows](../user-guide/images/04-findings-list.png)
 

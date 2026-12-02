@@ -65,8 +65,9 @@ Your choice is kept in this browser. Click a heading to sort.
 * **Posture**: **Grade**, **Scanned in last N days**, **Not scanned in last N days**, **Has open findings**.
 * **Business context**: **Business criticality**, **Internet accessible**, **External audience**, **Missing priority
   data**.
-* **Operating system** *(new in 1.1.13)*: **End of life (EOS/EOL)**, **Operating system**, **End of support within N
-  days**, **Operating system (exactly)**, **End-of-support entry**
+* **Operating system** *(new in 1.1.13)*: **End of life (EOS/EOL)**, **On an end-of-life server (the server or its
+  applications)** *(new in 1.1.14)*, **Operating system**, **End of support within N days**, **Operating system
+  (exactly)**, **End-of-support entry**
   ([Operating system and end of life](05-operating-system-and-end-of-life.md#find-end-of-life-servers)).
 
 The same keys work in the page address and in dashboard filters; see
@@ -77,7 +78,9 @@ The same keys work in the page address and in dashboard filters; see
 ![Asset page of Web shop on the Overview tab](../user-guide/images/02-asset-detail.png)
 
 The header shows the grade, the business criticality, the asset type, the operating system and its end-of-life badge
-*(new in 1.1.13)*, the exposure marks and the tags. **Import scan** imports a report straight into this asset, and
+*(new in 1.1.13)*, the exposure marks and the tags. The red **End of life** badge opens all the open findings of the
+asset *(new in 1.1.14)*; an application whose server is end of life shows a **Server end of life** badge that opens the
+server. **Import scan** imports a report straight into this asset, and
 **Edit** opens the form. The **…** menu offers **New engagement**, **New risk acceptance**, **Add child asset**,
 **Copy asset ID** and **Delete asset**.
 
@@ -90,7 +93,22 @@ The tabs are **Overview**, **Findings**, **Engagements**, **Tests**, **Locations
 * **Posture**: the grade and its score out of 100, or **Not graded** until the asset has been scanned;
 * **Priority drivers**: how each business field changes the priority of the asset's findings
   ([Business context](06-business-context.md#priority-drivers));
+* **Addresses and host names** *(new in 1.1.14)*: the asset's IP addresses and host names, and the URLs the asset
+  inventory declared. Those from a change plan, or from its description at the upgrade to 1.1.14, are marked
+  **Inventory**; those from scans have no mark. **All locations** opens the **Locations** tab, which marks them the same
+  way;
+* **Applications on this server** *(new in 1.1.14)*: the server's applications with the port, host name or URL that
+  tells each one apart, and their open findings (with how many are Critical or High);
+* on an application, the card **Application** instead *(new in 1.1.14)*: **Runs on** the server, a red note when the
+  server is end of life, and **Told apart on its server by** its port, host name or URL;
 * **Child assets**, **Description** and **Details**, among them **Operating system** and **End of life (EOS/EOL)**.
+
+![The cards Addresses and host names, with 10.10.5.20 and srv01.example.com marked Inventory, and Applications on this
+server, with HR Portal (hr.example.com), Intranet (https://10.10.5.20/intranet) and Payroll API (port
+8443)](../images/asset-page-addresses-applications.png)
+
+How addresses and applications are set, and what they do for imports, is in
+[Addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications).
 
 Deleting an asset deletes its engagements, tests and findings. Its child assets are kept and become top-level.
 
@@ -149,7 +167,8 @@ and **Delete…** opens a change plan that lists what would be deleted before an
 `parent`, `business_criticality`, `grade`, `open_findings`, `critical_findings`, `high_findings`, `last_scanned`,
 `tags`, `operating_system`, `end_of_life` and `end_of_support_date`. To export every asset you may export, use
 **Download current state** on **Inventory › Assets › Change Plans**
-([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)).
+([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)). Since 1.1.14 that file also holds each
+asset's owners, inventory addresses and host names, and the identifiers of each application.
 
 ## Related
 

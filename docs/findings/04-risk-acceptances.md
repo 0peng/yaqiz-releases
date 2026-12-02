@@ -68,7 +68,9 @@ findings are not accepted until it is approved.
 
 Approving needs the permission "Approve or reject risk acceptances" (the Maintainer and Owner roles have it). With
 **Block self-approval** on (the default, under **Settings › System Settings**, section **Risk acceptance**), the
-requester cannot approve their own request, unless they are a superuser. If the request changes after the approver
+requester cannot approve their own request. Since 1.1.14 this applies to superusers too: another approver approves
+their requests, and a triage rule cannot widen an approved acceptance that the rule's owner requested. If the request
+changes after the approver
 opened it, **Approve** is refused until they review it again. While approvals are on, an approver is also needed to
 extend an approved risk acceptance, to reinstate an expired one, or to keep findings accepted or restart their SLA on
 expiry.
