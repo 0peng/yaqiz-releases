@@ -2,8 +2,9 @@
 
 Every key that the **Filters (JSON)** boxes understand, what it does and which values it takes, with a cookbook of
 ready-to-paste queries. The same keys filter the Findings page (in its address), dashboard widgets, report blocks,
-report previews and schedules, and the API. Written for **Yaqiz 1.1.13**. Every key and every example on this page was
-run against 1.1.12; the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code.
+report previews and schedules, and the API. Written for **Yaqiz 1.1.14**. Every key and every example on this page was
+run against 1.1.12; the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code,
+and those new in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation with fictional data.
 
 The examples use the fictional sample organizations **Payments Platform** (id 1), **Retail** (id 2), **Data Platform**
 (id 3) and **Internal IT** (id 4), the host `vm.example.com`, and the people alice (user id 2) and bob (user id 3). Your
@@ -119,7 +120,8 @@ the runtime filters on top, so both hold. A block never shows more than it would
 * **Chart** (of findings), **Findings table** and **Finding details** take every runtime filter.
 * **Assets table** and a **Chart** of assets take the runtime keys that have an asset equivalent: `organization` (or
   `prod_type`), `asset` (or `product`, with `include_child_assets`), `asset_name`, `asset_tags` (the asset's own tags),
-  `business_criticality` and `internet_accessible`. The other runtime keys do not apply to them.
+  `business_criticality`, `internet_accessible` and *(new in 1.1.14)* `asset_end_of_life` (the end-of-life servers and
+  their applications, as the asset key `on_end_of_life_server`). The other runtime keys do not apply to them.
 
 Who the report is for: **Preview** shows what you may view. A generated or scheduled report covers only the assets on
 which its requester (for a schedule: its owner) holds the **Generate reports** permission.
@@ -170,9 +172,9 @@ Since 1.1.13 the `GET` lists answer 400 to a parameter that is neither one of th
 
 ## 2. Finding filter keys
 
-The backend accepts 119 finding keys. The tables follow the groups of the **Add filter** menu of the Findings page; the
-label is what the chip shows. Keys marked *(no chip)* work in the address, the JSON boxes and the API, but the **Add
-filter** menu does not offer them and no chip shows them.
+The backend accepts 121 finding keys (*1.1.14 adds `aged` and `asset_end_of_life`*). The tables follow the groups of the
+**Add filter** menu of the Findings page; the label is what the chip shows. Keys marked *(no chip)* work in the address,
+the JSON boxes and the API, but the **Add filter** menu does not offer them and no chip shows them.
 
 ### Triage
 
@@ -195,7 +197,8 @@ filter** menu does not offer them and no chip shows them.
 | `in_progress` | **In progress (under review or ticketed)** | `true`: under review, or linked to a ticket; `false`: neither | `{"is_open": "true", "in_progress": "true"}` |
 | `needs_attention` | **Needs attention (open: past-SLA Critical/High or KEV)** | `true`: open, and Critical or High with an SLA date in the past, or known exploited | `{"needs_attention": "true"}` |
 | `category` | **Category** | `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config`, `other` (the keys, not the labels) | `{"category": "windows_os,unix_os"}` |
-| `end_of_life` | **End of life (EOS/EOL)** | `true` / `false` | `{"end_of_life": "true"}` |
+| `end_of_life` | **End-of-life software (EOS/EOL)** (**End of life (EOS/EOL)** in 1.1.13) | `true` / `false`: the finding is about software past its end of life or end of support | `{"end_of_life": "true"}` |
+| `asset_end_of_life` | **On end-of-life server (EOS/EOL)** *(new in 1.1.14)* | `true`: the finding's asset is an end-of-life server, or its parent is (an application on an end-of-life server), whatever the finding is about. `false`: every other finding | `{"is_open": "true", "asset_end_of_life": "true"}` |
 | `duplicate` | **Duplicate** | `true` / `false` | `{"duplicate": "false"}` |
 | `static_finding` | *(no chip)* | `true` / `false`: reported by static analysis | `{"static_finding": "true"}` |
 | `dynamic_finding` | *(no chip)* | `true` / `false`: reported by dynamic testing | `{"dynamic_finding": "true"}` |
@@ -248,8 +251,9 @@ status change.
 | `mitigated_before` | **Mitigated on or before** | `YYYY-MM-DD` | `{"mitigated_before": "2026-11-30"}` |
 | `last_status_update_after` | *(no chip)* | `YYYY-MM-DD` | `{"last_status_update_after": "2026-11-01"}` |
 | `last_status_update_before` | *(no chip)* | `YYYY-MM-DD` | `{"last_status_update_before": "2026-11-30"}` |
-| `age_gte` | **Age at least (days)** | Days since discovery, at least N | `{"age_gte": "91"}` |
-| `age_lte` | **Age at most (days)** | Days since discovery, at most N | `{"age_gte": "31", "age_lte": "60"}` |
+| `age_gte` | **Age at least (days)** | Age in days, at least N, as the aging methodology counts it (by default from the discovery date to today, or to the closing date of a closed finding) | `{"age_gte": "91"}` |
+| `age_lte` | **Age at most (days)** | Age in days, at most N, the same way | `{"age_gte": "31", "age_lte": "60"}` |
+| `aged` | **Aged (past the aging threshold)** *(new in 1.1.14)* | `true`: open findings (and risk-accepted ones when the methodology includes them) older than the **Aged after** days of their severity (by default Critical 30, High 60, Medium 90, Low 180, Info never). `false`: every other finding | `{"aged": "true", "severity": "Critical"}` |
 
 ### Details
 
@@ -356,7 +360,7 @@ A value outside the scale (`"epss_score_gte": "20"`) is refused with "Must be at
 
 | Key | Values |
 |---|---|
-| `o` (or `ordering`) | `priority`, `severity`, `date`, `created`, `mitigated`, `title`, `risk_score`, `epss_score`, `cvssv3_score`, `sla_expiration_date`, `asset__name`, `component_name`, `category`, `id`, each with `-` in front for descending; several separated by commas. An unknown sort name is skipped (the key `o` itself is always accepted). The lists sort by `-priority` (highest first) by default. |
+| `o` (or `ordering`) | `priority`, `severity`, `date`, `created`, `mitigated`, `title`, `risk_score`, `epss_score`, `cvssv3_score`, `sla_expiration_date`, `asset__name`, `component_name`, `category`, `age` *(new in 1.1.14: by the aging methodology)*, `id`, each with `-` in front for descending; several separated by commas. An unknown sort name is skipped (the key `o` itself is always accepted). The lists sort by `-priority` (highest first) by default. |
 | `limit`, `offset` | Rows per page (25 by default, at most 1,000) and the first row. |
 
 These keys do not filter: widgets, report blocks and bulk changes accept them and do not use them. Report tables always
@@ -408,8 +412,19 @@ both as a filter key and as the chart setting **Group by** **Category**. The cat
 is the filter key `test_type_category` and **Group by** **Tool category**. In 1.1.11 and earlier, **Group by**
 `category` grouped by the tool category. See [Group by values](#group-by-values).
 
-**Discovered, created and age.** `date_*` and `age_*` use the discovery date reported by the scan; `created_*` uses the
-day Yaqiz stored the finding. "Age" counts days since discovery: `age_gte` 91 is "Older than 90 days" on Insights.
+**Discovered, created and age.** `date_*` use the discovery date reported by the scan; `created_*` the day Yaqiz stored
+the finding. `age_*` and `aged` use the age of the aging methodology (**Settings › Risk & Matching › Vulnerability
+Aging**, *new in 1.1.14*): with the defaults, the days from the discovery date to today, or to the closing date of a
+closed finding; with another **Age starts at**, from the first import, the publication date or the SLA start date.
+`age_gte` 91 is "Older than 90 days" on Insights. In 1.1.13 the age filters counted a closed finding until today, as an
+open one; its **Age** column already stopped at the closing date.
+
+**End-of-life software or end-of-life server.** `end_of_life` keeps the findings *about* end-of-life software (the
+"Unsupported operating system" finding, a scanner's "Unsupported Version Detection"), on any asset. `asset_end_of_life`
+*(new in 1.1.14)* keeps every finding *on* an end-of-life server or on an application whose server is end of life,
+whatever it is about: a missing patch on a Windows Server 2012 R2 host counts there, not in `end_of_life`. In the 1.1.14
+test installation, `{"is_open": "true", "asset_end_of_life": "true"}` gives 19 findings on three end-of-life servers
+and their applications, `{"is_open": "true", "end_of_life": "true"}` gives 4.
 
 ---
 
@@ -426,9 +441,9 @@ number on the page opens the Findings page with the matching finding keys:
 | **Owner** | `owned_by` | `owned_by` | User ids or `me` |
 | **Group** | `owned_by_group` | `owned_by_group` | Group ids |
 | **Category** | `category` | `category` | `windows_os`, `unix_os`, … |
-| **EOS / EOL** | `end_of_life` | `end_of_life` | `true` (**Only end of life**), `false` (**Without end of life**) |
-| **Age** | `age_gte`, `age_lte` | `age_gte`, `age_lte` | **0–30 days** = 0 and 30, **31–60 days** = 31 and 60, …, **Over 365 days** = 366 and nothing, **Older than 90 days** = 91 and nothing |
-| **Age** › **Custom dates…** (**Found from**, **Found to**) *(new in 1.1.13)* | `date_after`, `date_before` | `date_after`, `date_before` | `YYYY-MM-DD`, picked on a calendar; both days included; one of them alone gives an open range. They replace the age ranges, and the other way round |
+| **EOS / EOL** | `asset_end_of_life` or `end_of_life` | the same | **On end-of-life servers** = `asset_end_of_life=true` *(new in 1.1.14)*; **End-of-life software** = `end_of_life=true`; **Without end-of-life software** = `end_of_life=false` (1.1.13: **Only end of life**, **Without end of life**). A choice sets one key and clears the other |
+| **Age**, quick ranges | `age_gte`, `age_lte` | `age_gte`, `age_lte` | The age ranges of the aging methodology: by default **0–30 days** = 0 and 30, **31–60 days** = 31 and 60, …, **Over 365 days** = 366 and nothing; then **Older than 30 days** = 31 and nothing, **Older than 90 days** = 91 and nothing |
+| **Age**, days picked on the calendar *(new in 1.1.14; 1.1.13: **Custom dates…**)* | `date_after`, `date_before` | `date_after`, `date_before` | `YYYY-MM-DD`, both days included; one day alone with **Apply** keeps that day. They replace a quick range, and the other way round |
 | **Tool** | `test_type` | `test_type` | Tool names |
 | **Tool category** | `test_type_category` | `test_type_category` | Tool categories |
 | **Tags** | `tags` | **`any_tags`** (not `tags`) | Tag names, on the finding or its asset |
@@ -476,15 +491,18 @@ The rules of [the JSON](#rules-for-the-json) are the same.
 | `end_of_support_after` | *(no chip)* | `YYYY-MM-DD`: end-of-support date on or after the day | `{"end_of_support_after": "2027-01-01"}` |
 | `end_of_support_before` | *(no chip)* | `YYYY-MM-DD`: end-of-support date on or before the day, past dates included | `{"end_of_support_before": "2027-06-30"}` |
 | `end_of_support_next_days` | **End of support within N days** | Days, 0 or more: end of support still to come, within N days from today. Assets already end of life are not included | `{"end_of_support_next_days": "180"}` |
+| `on_end_of_life_server` | **On an end-of-life server (the server or its applications)** *(new in 1.1.14)* | `true`: end-of-life servers and the assets whose parent is one. `false`: all others | `{"on_end_of_life_server": "true"}` |
 
-*(new in 1.1.13)* The last seven keys come from the asset's **Operating system** and the end-of-support list
-(**Settings › Risk & Matching › End of Support (EOS/EOL)**). They work in the asset list (**Add filter** ›
-**Operating system**, and the address: `/assets?end_of_life=true`), in widgets whose **Data model** is `asset`, in the
-**Asset filters (JSON)** of an **Assets table** block and in a report **Chart** of assets. They are not finding keys: a
-finding widget refuses them. On findings, `end_of_life` is the finding's own flag (about end-of-life software), not the
-state of its asset. An asset without an operating system has no end-of-support date and matches none of the date keys.
-The id of an entry is in the address of the asset list that the **Assets** count of the end-of-support list opens
-(`/assets?end_of_support_entry=4`), or in `GET /api/v2/end-of-support/`.
+*(new in 1.1.13)* The seven keys from `end_of_life` to `end_of_support_next_days` come from the asset's **Operating
+system** and the end-of-support list (**Settings › Risk & Matching › End of Support (EOS/EOL)**). They work in the asset
+list (**Add filter** › **Operating system**, and the address: `/assets?end_of_life=true`), in widgets whose **Data
+model** is `asset`, in the **Asset filters (JSON)** of an **Assets table** block and in a report **Chart** of assets.
+They are not finding keys: a finding widget refuses them. On findings, `end_of_life` is the finding's own flag (about
+end-of-life software), not the state of its asset; the finding key for the state of its asset is `asset_end_of_life`
+*(new in 1.1.14)*, and the asset key `on_end_of_life_server` is its asset equivalent (a runtime filter
+`asset_end_of_life` narrows an **Assets table** with it). An asset without an operating system has no end-of-support
+date and matches none of the date keys. The id of an entry is in the address of the asset list that the **Assets** count
+of the end-of-support list opens (`/assets?end_of_support_entry=4`), or in `GET /api/v2/end-of-support/`.
 
 The Assets list sorts with `o`: `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`,
 `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, `id` (with `-` for descending).
@@ -578,6 +596,7 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | finding | `business_criticality` | The asset's criticality | `business_criticality=…` |
 | finding | `date`, `created`, `mitigated` | Discovery date, creation time, mitigation time; use a **Time bucket** | `date_after`/`date_before` (or `created_…`, `mitigated_…`) of the bucket |
 | finding | `exploit_maturity` | Exploit maturity | — |
+| finding | `age_bucket` (**Age range**) *(new in 1.1.14)* | The age ranges of the aging methodology, in range order (by default 0-30 days to Over 365 days); "Starts in the future" for findings whose age would start after today | `age_gte` and `age_lte` of the range, within the widget's own age filters |
 | asset | `organization`, `business_criticality`, `grade` (assets without a grade: "Not graded") | As named | The asset list: `/assets?organization=<ids>`, `business_criticality=…`, `grade=…` (since 1.1.13) |
 | asset | `platform`, `lifecycle`, `origin`, `asset_type`, `created` | As named | — |
 | asset | `operating_system` (**Operating system**) *(new in 1.1.13)* | The exact operating system text of each asset, so every spelling is its own group; "None" for assets without one | `/assets?operating_system_exact=…`; "None" has no link |
@@ -586,9 +605,9 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | engagement | `status`, `engagement_type`, `asset`, `organization`, `created`, `target_start` | As named | — |
 | test | `test_type`, `category` (**Tool category**), `asset`, `environment`, `created` | As named | — |
 
-"None" collects the findings (or assets) without a value. Groups are sorted by value, largest first, except severity and
-risk (fixed order) and date groups (oldest first). A click on an asset chart keeps the widget's filters, for example
-`/assets?end_of_life=true&organization=2`; it opens a link only without **Split series by**.
+"None" collects the findings (or assets) without a value. Groups are sorted by value, largest first, except severity,
+risk and age range (fixed order) and date groups (oldest first). A click on an asset chart keeps the widget's filters,
+for example `/assets?end_of_life=true&organization=2`; it opens a link only without **Split series by**.
 
 ### Split series by, Time bucket and Limit
 
@@ -686,10 +705,10 @@ has no header setting.
 A bar chart of findings or, *(new in 1.1.13)* with **Chart of** **Assets**, of assets. **Group findings by** offers:
 **Severity**, **Risk**, **Asset**, **Organization**, **Engagement**, **Tool**, **Category** (the vulnerability
 category), **Tool category**, **CWE**, **Component**, **Assignee**, **Reachability**, **Known exploited (KEV)**,
-**Status**, **Date discovered**, **Created**, **Mitigated**, **Environment**, **Tags**, **Business criticality** and
-**Exploit maturity**. They group as in [Group by values](#group-by-values). **Time bucket** (**Default**, **Day**,
-**Week**, **Month**) appears for the dates; the bars are in date order, one per day by default. **Maximum bars**: 1 to
-1,000, "empty = all groups". A chart block has no series split.
+**Status**, **Date discovered**, **Created**, **Mitigated**, **Environment**, **Tags**, **Business criticality**,
+**Exploit maturity** and **Age range** *(new in 1.1.14)*. They group as in [Group by values](#group-by-values). **Time
+bucket** (**Default**, **Day**, **Week**, **Month**) appears for the dates; the bars are in date order, one per day by
+default. **Maximum bars**: 1 to 1,000, "empty = all groups". A chart block has no series split.
 
 **Group assets by** offers the asset groupings of [Group by values](#group-by-values): **Organization**, **Business
 criticality**, **Grade**, **Operating system version** (`end_of_support_entry`), **Operating system**, **End of life**
@@ -714,7 +733,7 @@ sorted by priority, highest first.
 | `title` | Title | | 4th |
 | `asset` | Asset | Asset name | 5th |
 | `status` | Status | The status shown on the finding | 6th |
-| `age` | Age (days) | Days since discovery | 7th |
+| `age` | Age (days) | The age by the aging methodology (by default days since discovery, until the closing date for a closed finding) | 7th |
 | `sla` | SLA date | SLA due date | 8th |
 | `vulnerability_ids` | Vulnerability IDs | CVE and other ids | 9th |
 | `priority` | Priority | | — |
@@ -755,7 +774,8 @@ By default the columns **Asset**, **Organization**, **Grade**, **Critical**, **H
 
 It takes [asset keys](#41-asset-keys), for example `{"organization": "1", "grade": "F", "tags": "pci"}` or
 `{"end_of_life": "true"}`, and refuses finding keys. Runtime filters narrow it through their keys with an asset
-equivalent (`organization`, `asset`, `asset_name`, `asset_tags`, `business_criticality`, `internet_accessible`). In the
+equivalent (`organization`, `asset`, `asset_name`, `asset_tags`, `business_criticality`, `internet_accessible`, and
+*(new in 1.1.14)* `asset_end_of_life`, which keeps the end-of-life servers and their applications). In the
 API: `{"type": "assets_table", "header": "End-of-life servers", "filters": {"end_of_life": "true"}, "columns": ["name",
 "organization", "operating_system", "end_of_support_date", "open"]}`.
 
@@ -780,6 +800,8 @@ Every query below was run on the sample data: the widgets through the widget dat
 **Preview**, and the Findings addresses through the findings list. "Sample result" shows what the fictional sample data
 returned on 30 November 2026; your numbers differ. The queries of [7.14](#714-end-of-life-servers) are new in 1.1.13:
 they were checked against the 1.1.13 code and have no sample result, as the sample assets have no operating system.
+The queries new in 1.1.14 (in [7.14](#714-end-of-life-servers) and [7.15](#715-vulnerability-aging)) were run on a
+1.1.14 test installation with fictional servers on 2 December 2026; their "Test result" is from there.
 
 Where a query says **Count tile**, it works unchanged as a chart (add a **Group by**), as a **Findings table** or
 **Finding details** filter, as runtime filters, and in the Findings address shown with it. Replace the ids with yours.
@@ -904,7 +926,8 @@ Assets address: `/assets?internet_accessible=true&has_open_findings=true`. Sampl
 
 ### 7.4 Age, category and end of life
 
-**14. Open findings older than 90 days.** **Count tile**; as **Age** **Older than 90 days** on Insights.
+**14. Open findings older than 90 days.** **Count tile**; as **Age** **Older than 90 days** on Insights. Since 1.1.14
+the age follows the aging methodology; for the findings past the threshold of their severity, see query 72.
 
 ```json
 {"is_open": "true", "age_gte": "91"}
@@ -1294,8 +1317,8 @@ Sample result with `{"asset": "6", "include_child_assets": "true"}` (Web shop wi
 life (EOS/EOL)** shows them. An asset is end of life when its **Operating system** matches an enabled entry of
 **Settings › Risk & Matching › End of Support (EOS/EOL)** whose date has passed; it then gets one "Unsupported operating
 system" finding. Nothing is flagged until assets have an operating system, from a scan or set with **Bulk edit…**
-([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)). Queries 64, 65, 68 and 69 use
-[asset keys](#41-asset-keys) (**Data model** `asset`, or an **Assets table** block).
+([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)). Queries 64, 65, 68, 69 and 71
+use [asset keys](#41-asset-keys) (**Data model** `asset`, or an **Assets table** block).
 
 **64. End-of-life servers.** **Count tile**, **Data model** `asset`, color `red`, as the starter tile **End-of-life
 servers**; or an **Assets table** block with the columns Name, Organization, Operating system, End of support date and
@@ -1320,8 +1343,8 @@ Assets address: `/assets?end_of_support_next_days=180`: the servers with an ambe
 are already end of life are not counted. For "end of life now or within six months", use a date instead:
 `{"end_of_support_before": "2027-05-31"}`.
 
-**66. Open findings on end-of-life software.** **Count tile**, `finding`, color `high`, as the starter tile of the same
-name.
+**66. Open findings about end-of-life software.** **Count tile**, `finding`, color `high`, as the starter tile **Open
+findings about end-of-life software** (called **Open findings on end-of-life software** in 1.1.13).
 
 ```json
 {"is_open": "true", "end_of_life": "true"}
@@ -1334,24 +1357,20 @@ generated finding is a duplicate of the scanner's. Only the findings Yaqiz gener
 `"test_type": "Yaqiz end-of-life check"`. The risk-accepted ones, for example servers covered by paid extended security
 updates: `{"end_of_life": "true", "risk_accepted": "true"}`.
 
-**67. All open findings on servers tagged as end of life.** The finding key `end_of_life` keeps findings *about*
-end-of-life software, not every finding on an end-of-life server: a missing patch on a Windows Server 2008 R2 host is
-not an end-of-life finding. No finding key reads the end-of-life state of the asset, so tag the servers first:
-
-1. Open `/assets?end_of_life=true`, tick every asset, click **Bulk edit…**, enter `end-of-life` under **Add tags** and
-   click **Apply**.
-2. Filter the findings by the tag on their asset:
+**67. All open findings on end-of-life servers.** *(new in 1.1.14)* **Count tile**, **Data model** `finding`, color
+`critical`, as the starter tile **Open findings on end-of-life servers**. The finding key `asset_end_of_life` reads the
+end-of-life state of the finding's asset, and of its parent for an application on a server, so a missing patch, an
+outdated Java runtime or a web flaw of an application on a Windows Server 2012 R2 host all count.
 
 ```json
-{"is_open": "true", "asset_tags": "end-of-life"}
+{"is_open": "true", "asset_end_of_life": "true"}
 ```
 
-Findings address: `/findings?is_open=true&asset_tags=end-of-life`. As a **Horizontal bar** with **Group by** `asset`
-and **Limit** 10, it shows the end-of-life servers with the most open findings; with **Group by** `severity`, their open
-findings by severity. On Insights, enter the tag in **Tags**. The tag does not follow upgrades: remove it from a server
-that was upgraded, and tag new end-of-life servers. Without a tag, list the servers' ids
-(`GET /api/v2/assets/?end_of_life=true`) and use `{"is_open": "true", "asset": "21,22,23"}`, which does not follow
-changes either.
+Findings address: `/findings?is_open=true&asset_end_of_life=true`. Test result: 19 (against 4 for query 66). As a
+**Stacked bar** with **Group by** `asset`, **Split series by** `severity` and **Limit** 25, it is the starter chart
+**Open findings per end-of-life server**; with **Group by** `severity` alone, their open findings by severity. On
+Insights: **EOS / EOL** › **On end-of-life servers**. In 1.1.13, without this key, the servers had to be tagged first
+and filtered with `asset_tags`; such tags can be removed now.
 
 **68. End-of-life servers by operating system version.** **Horizontal bar**, **Data model** `asset`, **Group by**
 `end_of_support_entry` (**Operating system version**), **Limit** 15, as the starter widget **End-of-life servers by
@@ -1385,9 +1404,9 @@ stored:
 first, **Rank by** `end_of_support_date` and **Lowest first**, as the starter table **End-of-life servers (longest
 unsupported first)**.
 
-**70. A report of end-of-life servers.** A template with two charts of assets, two **Assets tables** and a **Findings
-table**, as the API's `blocks` list. With the runtime filters `{"organization": "4"}` every block covers Internal IT
-only.
+**70. A report of end-of-life servers.** A template with two charts of assets, two **Assets tables** and two
+**Findings tables**, as the API's `blocks` list. With the runtime filters `{"organization": "4"}` every block covers
+Internal IT only.
 
 ```json
 [
@@ -1396,8 +1415,81 @@ only.
   {"type": "chart", "header": "End-of-life servers by organization", "query": {"model": "asset", "group_by": "organization", "filters": {"end_of_life": "true"}}},
   {"type": "assets_table", "header": "End-of-life servers", "filters": {"end_of_life": "true"}, "columns": ["name", "organization", "operating_system", "end_of_support_date", "open"]},
   {"type": "assets_table", "header": "End of support in the next 180 days", "filters": {"end_of_support_next_days": "180"}, "columns": ["name", "organization", "operating_system", "end_of_support_date"]},
-  {"type": "findings_table", "header": "Open end-of-life findings", "filters": {"is_open": "true", "end_of_life": "true"}, "columns": ["severity", "title", "asset", "asset_os", "sla"], "limit": 500}
+  {"type": "findings_table", "header": "Open end-of-life findings", "filters": {"is_open": "true", "end_of_life": "true"}, "columns": ["severity", "title", "asset", "asset_os", "sla"], "limit": 500},
+  {"type": "findings_table", "header": "Every open finding on end-of-life servers", "filters": {"is_open": "true", "asset_end_of_life": "true"}, "columns": ["severity", "title", "asset", "age", "sla"], "limit": 500}
 ]
+```
+
+The last block *(new in 1.1.14)* lists every open finding of the end-of-life servers and their applications. Generated
+with the runtime filters `{"asset_end_of_life": "true"}`, the whole report covers the end-of-life servers: the finding
+blocks keep their findings, and the **Assets tables** and charts of assets keep the servers and their applications.
+
+**71. End-of-life servers and the applications on them.** *(new in 1.1.14)* **Assets table** or asset widget, with the
+asset key `on_end_of_life_server`:
+
+```json
+{"on_end_of_life_server": "true"}
+```
+
+Assets address: `/assets?on_end_of_life_server=true`. Test result: 6 assets (3 servers and the 3 applications of
+srv01.example.com). An application shows `parent_end_of_life: true` in the API.
+
+### 7.15 Vulnerability aging
+
+*(new in 1.1.14)* The age of a finding, the age ranges and the aging thresholds follow **Settings › Risk & Matching ›
+Vulnerability Aging** ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). With the
+defaults, age counts from the discovery date; the ranges are 0-30, 31-60, 61-90, 91-180, 181-365 and Over 365 days; a
+finding is aged after 30 days (Critical), 60 (High), 90 (Medium) or 180 (Low), and Info never.
+
+**72. Aged findings.** **Count tile**, color `red`, as the **Aged findings** tile of **Insights › Aging**.
+
+```json
+{"aged": "true"}
+```
+
+Findings address: `/findings?aged=true`. Test result: 90 (Critical 30, High 36, Medium 24). `aged` already keeps open
+findings only (and risk-accepted ones when the methodology includes them), so it needs no `is_open`. One tile per
+severity: add `"severity": "Critical"`.
+
+**73. Open findings by age range and severity.** **Stacked bar**, **Group by** `age_bucket` (**Age range**), **Split
+series by** `severity`:
+
+```json
+{"is_open": "true"}
+```
+
+The bars are the age ranges of the methodology, in order; a bar opens its findings, for example
+`/findings?is_open=true&age_gte=91&age_lte=180`. Without `"is_open": "true"`, closed findings count too, with their age
+at closing. Test result for Internal IT (`"organization": "4"` added): 0-30 days 9, 31-60 days 2, 61-90 days 3, 91-180
+days 21, 181-365 days 3. As a report **Chart** block: **Group findings by** **Age range**.
+
+**74. Aged Critical and High findings, oldest first.** A **Findings table** with the column **Age (days)**, or the
+Findings page sorted by age:
+
+```json
+{"aged": "true", "severity": "Critical,High"}
+```
+
+Findings address: `/findings?aged=true&severity=Critical,High&o=-age`. A report table is sorted by priority; the
+Findings page and the API sort by age with `o=-age`.
+
+**75. Aged findings on end-of-life servers.** **Count tile**: the backlog that has waited too long on servers that no
+longer get fixes.
+
+```json
+{"aged": "true", "asset_end_of_life": "true"}
+```
+
+Findings address: `/findings?aged=true&asset_end_of_life=true`. On Insights: **Insights › Aging** with **EOS / EOL** ›
+**On end-of-life servers**.
+
+**76. Open findings aged 31 to 60 days, as an Insights quick range.** The same as query 15; with other age ranges set
+by your administrator, use their bounds. A widget grouped by `age_bucket` with its own `age_gte` or `age_lte` keeps the
+ranges within them: `{"is_open": "true", "age_gte": "91"}` with **Group by** `age_bucket` shows the ranges from 91
+days on.
+
+```json
+{"is_open": "true", "age_gte": "31", "age_lte": "60"}
 ```
 
 ---
@@ -1472,6 +1564,18 @@ operating system is known: the "Unsupported operating system" finding, tool **Ya
 `{"is_open": "true", "test_type": "Yaqiz end-of-life check"}`, or see them as their own bar in a chart with **Group
 by** `test_type`. Right after the upgrade no asset has an operating system, so nothing is flagged until a scan reports
 one or someone sets it (**Bulk edit…**).
+
+**Numbers changed after upgrading to 1.1.14.** With the default aging settings, `age_gte` and `age_lte` count a
+closed finding's age until its closing date, as its **Age** column always showed; 1.1.13 counted it until today.
+Filters with `"is_open": "true"` give the same results as before; filters that also keep closed findings (for
+example `{"age_gte": "91"}` alone) can count fewer findings. When your administrator changes **Settings › Risk &
+Matching › Vulnerability Aging**, every age filter, `aged`, the `age_bucket` groups and the Insights ages follow at
+once. The starter tile **Open findings on end-of-life software** is called **Open findings about end-of-life software**
+where the upgrade updated the starter dashboard; its filters are unchanged.
+
+**A chart grouped by Age range shows "Starts in the future".** Some findings have a start date after today: a discovered
+date in the future (a wrong scan date), or, with **Age starts at** set to another date, that date. Correct the
+finding's date, or leave them: they are in no age range.
 
 **Row limits.**
 

@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 1.1.13**.
+one topic). Written for **Yaqiz 1.1.14**.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -209,6 +209,22 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
 
+**1.1.14** adds no management command. Its database changes (application identifiers and inventory addresses on assets,
+the IP addresses of asset descriptions, the aging methodology, background match checks, the new widgets of the starter
+end-of-life dashboard) are migrations that the `api` service applies when it starts after the upgrade:
+`docker compose exec api python manage.py showmigrations inventory findings ingest insights` lists them
+(`inventory` 0007 and 0008, `findings` 0007, `ingest` 0004, `insights` 0003). The migration that turns IP addresses of
+asset descriptions into IP addresses of their asset prints what it did in the log of the `api` service:
+
+```bash
+docker compose logs api | grep "IP addresses in asset descriptions"
+```
+
+It answers, for example, `IP addresses in asset descriptions: 42 became IP locations of 40 assets; 3 left to description
+matching (in the descriptions of several assets); 1 skipped (already an IP location of another asset); 0 already IP
+locations of their asset.` No line means that no description held an IP address. The vulnerability aging settings are
+changed in the web interface (**Settings › Risk & Matching › Vulnerability Aging**) or the API, not on the server.
+
 **End of life (1.1.13).** `recompute_end_of_life` answers with what it did, for example
 `8 assets checked; 5 end-of-life; 5 findings created.`; a second run changes nothing more. It also restores missing
 built-in entries of the end-of-support list. `--check` answers `Windows Server 2012 R2: end of support 2023-10-10
@@ -287,6 +303,14 @@ A growing `llen celery` with a live worker means the worker is busy (large impor
 `inspect ping`, restart it: `docker compose restart worker`. Background imports and connector syncs are listed in the
 application too: Import › Import History and Connect › Upstream.
 
+*(1.1.14)* The worker also runs **Check matches** of **Many assets** reports larger than `YQ_SYNC_IMPORT_MB`: while it
+is busy, the page shows **Checking matches…** and, after a minute in the queue, points to **Settings › System Status**.
+A failed check is logged as `Background check of matches <id> failed`:
+
+```bash
+docker compose logs --since 1h worker | grep -i "check of matches"
+```
+
 ---
 
 ## 7. Web address, TLS and connectivity
@@ -336,13 +360,13 @@ Without systemd the schedule is in `/etc/cron.d/yaqiz-backup`.
 | Show the settings without secrets | `grep -v -e PASSWORD -e SECRET -e KEY -e TOKEN .env` |
 | One setting | `grep '^YQ_SITE_URL=' .env` |
 | Apply a changed setting | edit `.env`, then `docker compose up -d` (recreates the services whose settings changed) |
-| Size up to which **Check matches** and direct imports work (default 8 MB) | `YQ_SYNC_IMPORT_MB`, see below |
+| Size up to which **Check matches** and direct imports work while the browser waits (default 8 MB) | `YQ_SYNC_IMPORT_MB`, see below |
 
-**`YQ_SYNC_IMPORT_MB`** is the size of a report, in MB, up to which **Check matches** (**Many assets**) can check it
-first and an upload or API import can run while the browser or the script waits (default `8`). A larger report is
-imported in the background, and **Check matches** says it "is too large to check matches here". `.env` does not
-contain the setting until you add it. To raise it to 16 MB, remove any earlier line, add the new one, and recreate the
-services:
+**`YQ_SYNC_IMPORT_MB`** is the size of a report, in MB, up to which **Check matches** (**Many assets**) checks it and an
+upload or API import runs while the browser or the script waits (default `8`). A larger report is imported in the
+background, and since 1.1.14 **Check matches** checks it in the background too (1.1.13 said it "is too large to check
+matches here"). `.env` does not contain the setting until you add it. To raise it to 16 MB, remove any earlier line, add
+the new one, and recreate the services:
 
 ```bash
 sed -i '/^YQ_SYNC_IMPORT_MB=/d' .env
@@ -377,7 +401,8 @@ section 9.
 | Lost authenticator app | `docker compose exec api python manage.py reset_mfa <username>` |
 | A script or pipeline gets 401 "Invalid token." or "Token expired." | the token was replaced, revoked or has expired (tokens are shown once and cannot be displayed again): create a new one under Profile › API token or on the service user's page, or `docker compose exec api python manage.py drf_create_token -r <username>`, and store it in the CI system |
 | Imports stay "queued" | section 6; `docker compose restart worker` |
-| **Check matches** says the report "is too large to check matches here" | **Import without checking**, or raise `YQ_SYNC_IMPORT_MB` (section 9) |
+| **Check matches** stays on **Checking matches…** (1.1.14: reports over `YQ_SYNC_IMPORT_MB` are checked by the worker) | section 6: `docker compose exec worker celery -A yaqiz inspect ping`, `docker compose restart worker`; or raise `YQ_SYNC_IMPORT_MB` (section 9) to check larger reports while the browser waits |
+| **Check matches** says the report "is too large to check matches here" (1.1.13 and earlier) | **Import without checking**, or raise `YQ_SYNC_IMPORT_MB` (section 9); 1.1.14 checks such reports in the background |
 | A server's end-of-life badge looks wrong | `docker compose exec api python manage.py recompute_end_of_life --check "<operating system>"`, then `recompute_end_of_life --asset <id>` (section 3) |
 | Scheduled syncs or feeds do not run | `docker compose ps beat`; `docker compose logs --since 2h beat` |
 | Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@company.com` |
