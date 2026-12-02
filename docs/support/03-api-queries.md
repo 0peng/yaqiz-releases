@@ -635,13 +635,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/15/summary
 ```json
 {
   "grade": "F", "open": 5, "children": [{"id": 17, "name": "HR Portal"}, {"id": 18, "name": "Intranet"}, {"id": 16, "name": "Payroll API"}],
-  "addresses": [{"id": 386, "type": "host", "value": "10.10.5.20", "source": ""},
+  "addresses": [{"id": 386, "type": "host", "value": "192.0.2.20", "source": ""},
                 {"id": 374, "type": "host", "value": "srv01.example.com", "source": "inventory"},
-                {"id": 373, "type": "ip", "value": "10.10.5.20", "source": "inventory"}],
+                {"id": 373, "type": "ip", "value": "192.0.2.20", "source": "inventory"}],
   "identifiers": [], "server": null,
   "applications": [
     {"id": 17, "name": "HR Portal", "identifiers": [{"kind": "host", "value": "hr.example.com"}], "open_findings": 2, "critical_high": 0},
-    {"id": 18, "name": "Intranet", "identifiers": [{"kind": "url", "value": "https://10.10.5.20/intranet"}], "open_findings": 1, "critical_high": 0},
+    {"id": 18, "name": "Intranet", "identifiers": [{"kind": "url", "value": "https://192.0.2.20/intranet"}], "open_findings": 1, "critical_high": 0},
     {"id": 16, "name": "Payroll API", "identifiers": [{"kind": "port", "value": "8443"}], "open_findings": 2, "critical_high": 0}
   ]
 }
@@ -1015,7 +1015,7 @@ spreadsheet, the `value` and the `other_assets`; the plan can still be applied. 
 lists what was really written, which undo removes again.
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/hierarchy/plans/" -d '{"name": "Addresses of srv03", "ops": [{"op": "set_fields", "asset": 20, "fields": {"ip_addresses": ["10.10.6.22"], "hostnames": "srv03-mgmt.example.com", "owner": ["alice"]}}, {"op": "create_asset", "name": "Wiki", "organization": "Internal IT", "parent": 20, "fields": {"asset_type": "application", "urls": ["https://srv03.example.com/wiki"]}}]}'
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/hierarchy/plans/" -d '{"name": "Addresses of srv03", "ops": [{"op": "set_fields", "asset": 20, "fields": {"ip_addresses": ["198.51.100.22"], "hostnames": "srv03-mgmt.example.com", "owner": ["alice"]}}, {"op": "create_asset", "name": "Wiki", "organization": "Internal IT", "parent": 20, "fields": {"asset_type": "application", "urls": ["https://srv03.example.com/wiki"]}}]}'
 ```
 
 ```json
@@ -1025,7 +1025,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
   "diff": {
     "changes": [
       {"op": 0, "asset_id": 20, "asset_name": "srv03.example.com", "field": "ip_addresses", "list": true, "target": "location",
-       "from_label": "10.10.5.22", "to_label": "10.10.5.22, 10.10.6.22"},
+       "from_label": "192.0.2.22", "to_label": "192.0.2.22, 198.51.100.22"},
       {"op": 0, "asset_id": 20, "asset_name": "srv03.example.com", "field": "owner", "list": true, "target": "owner",
        "from_label": "—", "to_label": "alice"},
       {"op": 1, "asset_id": "new:Wiki", "asset_name": "Wiki", "field": "urls", "list": true, "target": "identifier",
@@ -1039,9 +1039,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 A warning as it appears in `diff.warnings`:
 
 ```json
-{"op": 2, "row": 3, "code": "shared_host", "field": "ip_addresses", "asset_name": "srv04.example.com", "value": "10.10.5.21",
+{"op": 2, "row": 3, "code": "shared_host", "field": "ip_addresses", "asset_name": "srv04.example.com", "value": "192.0.2.21",
  "other_assets": ["srv02.example.com"],
- "message": "10.10.5.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 10.10.5.21 belongs to and leave it out. Keep it on one asset only."}
+ "message": "192.0.2.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only."}
 ```
 
 To remove a value: `{"op": "set_fields", "asset": 15, "fields": {"hostnames_remove": "srv01"}}`. The spreadsheet
@@ -1127,7 +1127,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/locations/?asset=
 
 ```json
 {"count": 2, "next": null, "previous": null, "results": [
-  {"id": 141, "location_type": "ip", "value": "10.10.177.182", "tags": [], "first_seen": "2026-09-02T08:00:00Z",
+  {"id": 141, "location_type": "ip", "value": "203.0.113.182", "tags": [], "first_seen": "2026-09-02T08:00:00Z",
    "last_seen": "2026-11-22T13:10:09.000000Z", "active_findings": 9, "total_findings": 12, "asset_count": 1}
 ]}
 ```
@@ -1520,10 +1520,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
              "refused_findings": 0, "new_assets": 0, "created": 0, "closed": 0, "duplicates": 0, "imported_assets": 0},
   "assets": [
     {"asset_id": 14, "asset": "Build Infrastructure", "organization": "Internal IT", "findings": 2,
-     "severities": {"critical": 1, "high": 0, "medium": 1, "low": 0, "info": 0}, "hosts": ["10.1.203.202"],
+     "severities": {"critical": 1, "high": 0, "medium": 1, "low": 0, "info": 0}, "hosts": ["192.0.2.202"],
      "matched_by": "Existing location", "engagement_exists": false, "new_asset": false}
   ],
-  "unmatched": [{"host": "10.99.4.17", "findings": 1, "new_asset": null},
+  "unmatched": [{"host": "203.0.113.17", "findings": 1, "new_asset": null},
                 {"host": "storefront.retail.example", "findings": 1, "new_asset": null}],
   "ambiguous": [],
   "refused": []
@@ -1537,7 +1537,7 @@ also `IP address (asset inventory)`, `Host name (asset inventory)`, `Short host 
 fit several assets (`candidates`) and are not imported; `refused` assets are ones you may not import into.
 
 *(new in 1.1.14)* An application's row has `server` (the server its findings were matched to) and a `matched_by` such
-as `Application port 8443`, `Application host name hr.example.com` or `Application URL https://10.10.5.20/intranet`.
+as `Application port 8443`, `Application host name hr.example.com` or `Application URL https://192.0.2.20/intranet`.
 `warnings` lists what keeps findings from their asset: `shared_host` (an address or host name of several assets: its
 findings are left out) and `same_identifier` (applications of one server with the same identifier: those findings stay
 on the server), each with a `message` and the number of `findings`:
@@ -1545,9 +1545,9 @@ on the server), each with a `message` and the number of `findings`:
 ```json
 {
   "assets": [
-    {"asset_id": 16, "asset": "Payroll API", "organization": "Internal IT", "findings": 1, "hosts": ["10.10.5.20", "srv01.example.com"],
+    {"asset_id": 16, "asset": "Payroll API", "organization": "Internal IT", "findings": 1, "hosts": ["192.0.2.20", "srv01.example.com"],
      "matched_by": "Application port 8443", "server": "srv01.example.com", "engagement_exists": false, "new_asset": false},
-    {"asset_id": 15, "asset": "srv01.example.com", "organization": "Internal IT", "findings": 1, "hosts": ["10.10.5.20", "srv01.example.com"],
+    {"asset_id": 15, "asset": "srv01.example.com", "organization": "Internal IT", "findings": 1, "hosts": ["192.0.2.20", "srv01.example.com"],
      "matched_by": "IP address (asset inventory)", "server": null, "engagement_exists": false, "new_asset": false}
   ],
   "warnings": [
@@ -1588,7 +1588,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/import-scan/split
  "error": "",
  "result": {"dry_run": true, "totals": {"findings": 7, "assets": 6, "matched_findings": 6, "unmatched_findings": 1},
             "assets": [{"asset": "HR Portal", "matched_by": "Application host name hr.example.com", "server": "srv01.example.com"}],
-            "unmatched": [{"host": "10.10.5.30 (srv09.example.com)", "findings": 1}], "ambiguous": [], "refused": [], "warnings": []}}
+            "unmatched": [{"host": "192.0.2.30 (srv09.example.com)", "findings": 1}], "ambiguous": [], "refused": [], "warnings": []}}
 ```
 
 `DELETE /import-scan/split/checks/{id}/` cancels and removes a check (204; a queued check is then not run); the web
@@ -1616,7 +1616,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
      "matched_by": "Existing location", "test_id": 52,
      "statistics": {"created": {"total": 2}, "closed": {"total": 0}}, "error": null}
   ],
-  "unmatched": [{"host": "10.99.4.17", "findings": 1, "new_asset": null}]
+  "unmatched": [{"host": "203.0.113.17", "findings": 1, "new_asset": null}]
 }
 ```
 
@@ -1702,8 +1702,8 @@ there, the columns above are not read. A `Url` of the same row is kept after the
 
 ```text
 Title,Severity,IP,DNS,Description
-Weak TLS cipher suites,High,10.0.0.5,srv01.example.com,The server accepts 3DES …
-SMBv1 enabled,Critical,10.0.0.6,,SMB version 1 is enabled …
+Weak TLS cipher suites,High,192.0.2.20,srv01.example.com,The server accepts 3DES …
+SMBv1 enabled,Critical,192.0.2.22,,SMB version 1 is enabled …
 ```
 
 An export of a tool that has its own scan type is refused, because read as generic findings it would lose its hosts

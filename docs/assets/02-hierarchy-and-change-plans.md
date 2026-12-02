@@ -99,11 +99,11 @@ Yaqiz, so that the first scan finds each server by its IP address and each findi
 | `ip_addresses` | IP addresses | Its IP addresses | An address of its own (not its server's) |
 | `hostnames` | DNS, FQDN or NetBIOS names | Its host names | A virtual host, optionally with a port: `hr.example.com`, `hr.example.com:8443` |
 | `ports` | Port numbers, 1 to 65535 | Refused: a port identifies an application | Its ports on the server: `8443` |
-| `urls` | `http` or `https` URLs | Its URLs | A URL or the start of one: `https://10.10.5.20/intranet` |
+| `urls` | `http` or `https` URLs | Its URLs | A URL or the start of one: `https://192.0.2.20/intranet` |
 | `owner` | User names or e-mail addresses of active users | The **Owner** role on the asset | The same |
 | `owner_group` | Group names | The **Owner** role on the asset, for the group | The same |
 
-* **Several values per cell**, separated by commas, semicolons or line breaks: `10.10.5.20; 10.10.6.20`. A cell holds
+* **Several values per cell**, separated by commas, semicolons or line breaks: `192.0.2.20; 198.51.100.20`. A cell holds
   at most 100 values, and at most 20 owners. Host names are stored in lower case. A group name that contains a comma
   is read as one name when a group of that whole name exists.
 * **Values are added, never replaced.** What the asset already has stays, whether a scan, a person or an earlier plan
@@ -132,10 +132,10 @@ This file records a server with its addresses and owners, and three applications
 
 ```csv
 asset_name,organization,parent_name,asset_type,operating_system,owner,owner_group,ip_addresses,hostnames,ports,urls
-srv01.example.com,Internal IT,,server,Windows Server 2012 R2 Standard,bob,Platform Engineering,10.10.5.20,"srv01.example.com; SRV01",,
+srv01.example.com,Internal IT,,server,Windows Server 2012 R2 Standard,bob,Platform Engineering,192.0.2.20,"srv01.example.com; SRV01",,
 Payroll API,Internal IT,srv01.example.com,application,,alice,,,,8443,
 HR Portal,Internal IT,srv01.example.com,application,,,,,hr.example.com,,
-Intranet,Internal IT,srv01.example.com,application,,,,,,,https://10.10.5.20/intranet
+Intranet,Internal IT,srv01.example.com,application,,,,,,,https://192.0.2.20/intranet
 ```
 
 **The review** lists one change per asset and column, with what the asset has before and after the plan, so values
@@ -144,7 +144,7 @@ can still run; fix the file if you can:
 
 | Warning | Means | Fix |
 |---|---|---|
-| "10.10.5.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 10.10.5.21 belongs to and leave it out. Keep it on one asset only." | Two assets would have the same address or host name (as an address, a name, or the host name of an application) | Keep the address on one asset only |
+| "192.0.2.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only." | Two assets would have the same address or host name (as an address, a name, or the host name of an application) | Keep the address on one asset only |
 | "Payroll API and Timesheets on 'srv01.example.com' are both identified by port 8443: findings there cannot be told apart and stay on the server. Give each application its own port, host name or URL path." | Two applications of one server have the same identifier | Give each its own port, host name or URL path |
 | "… is an address or name of the server '…': the application is found through its server, so it is not kept for the application. Identify the application by ports, host names or URLs." | An application was given its server's own address or name | Use a port, a virtual host or a URL path instead |
 
@@ -152,7 +152,7 @@ Several applications on one IP address with their own ports, host names or paths
 server host name with a port (`srv01.example.com:8443` on a server row), a port on a row that is not an application,
 and a value that is not an address, name, port or URL are errors that point at the row.
 
-![Warnings of a change plan under review: 10.10.5.21 is also an IP address of srv02.example.com, and Payroll API and
+![Warnings of a change plan under review: 192.0.2.21 is also an IP address of srv02.example.com, and Payroll API and
 Timesheets on srv01.example.com are both identified by port 8443](../images/change-plan-warnings.png)
 
 **Undo** removes exactly the addresses, identifiers and owners the plan added, and nothing that was there before.
@@ -161,7 +161,7 @@ host names from the asset inventory, and each application's identifiers, so the 
 such an upload is an empty plan. Addresses that only scans reported are not in the file.
 
 **After upgrading to 1.1.14.** Asset inventories imported earlier often kept a server's address in its
-**Description** ("IP address: 10.10.5.20"). The upgrade made every IPv4 address in a description an address of that
+**Description** ("IP address: 192.0.2.20"). The upgrade made every IPv4 address in a description an address of that
 asset, marked **Inventory**, so imports match the server by it at once. Left as they were, and still matched through
 the description: an address written in the descriptions of several assets, an address that is already an IP address
 of another asset, and addresses that are no host's (loopback, multicast, reserved such as `255.255.255.0`).

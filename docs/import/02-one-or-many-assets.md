@@ -115,20 +115,20 @@ server, as below.
 ### Applications on a server
 
 *(new in 1.1.14)* One server often runs several applications, each with its own owners: a payroll API on port 8443, an
-HR portal on the virtual host `hr.example.com`, an intranet under `https://10.10.5.20/intranet`. In Yaqiz, each is an
+HR portal on the virtual host `hr.example.com`, an intranet under `https://192.0.2.20/intranet`. In Yaqiz, each is an
 asset of type `application` whose parent is the server, told apart by a port, a host name or a URL path (its
 identifiers, set with a change plan:
 [Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
 Once a host is matched to a server, each of its findings goes on to the application it was found on:
 
 1. **Only findings on a service move.** A finding with a URL location names a service: network scanners (Nessus and
-   Tenable, Qualys, Rapid7, OpenVAS) write `https://10.10.5.20:8443` for a finding on a port, web scanners the page's
+   Tenable, Qualys, Rapid7, OpenVAS) write `https://192.0.2.20:8443` for a finding on a port, web scanners the page's
    URL, and a spreadsheet its **Url** or **Port** column. A finding without one stays on the server: missing patches,
    the operating system and installed software belong to the server.
 2. **An identifier fits** when its port is the finding's port (80 for `http`, 443 for `https` when the URL has none),
    its host name is the finding's host, and its URL path is the start of the finding's path, at a `/`, in any letter
    case. A URL identifier written on one of the server's own addresses or names fits all of them: an application at
-   `https://10.10.5.20/intranet` also gets a finding on `https://srv01.example.com/intranet/docs`.
+   `https://192.0.2.20/intranet` also gets a finding on `https://srv01.example.com/intranet/docs`.
 3. **The most specific fit wins**: the longest URL path, then a host name over none, then a port over none. A finding
    that no identifier fits stays on the server.
 4. **A tie stays on the server.** When two applications fit a finding equally well, for example both have port 8443,
@@ -145,11 +145,11 @@ The **Matched by** column of the preview says where each finding goes, and **on*
 |---|---|
 | **Application port 8443** on srv01.example.com | whose port is 8443 |
 | **Application host name hr.example.com** on srv01.example.com | whose host name is `hr.example.com` |
-| **Application URL https://10.10.5.20/intranet** on srv01.example.com | whose URL path starts the finding's URL |
+| **Application URL https://192.0.2.20/intranet** on srv01.example.com | whose URL path starts the finding's URL |
 
 ![Preview of a Many assets import into the engagement Quarterly infrastructure scan: 6 findings will go to 6 assets,
 three of them applications of srv01.example.com matched by Application host name hr.example.com, Application URL
-https://10.10.5.20/intranet and Application port 8443, three servers matched by IP address (asset inventory), and one
+https://192.0.2.20/intranet and Application port 8443, three servers matched by IP address (asset inventory), and one
 host under No matching asset](../images/import-many-assets-applications.png)
 
 Connector syncs route the findings of a server to its applications the same way
@@ -168,7 +168,7 @@ The table lists each asset with its **Organization**, **Hosts**, **Findings** (w
   organizations can make the match unique.
 * **Not allowed**: assets you may not import into, with the **Reason**.
 * **Warnings** *(new in 1.1.14)*: what keeps findings from their asset, each with its fix:
-  * "10.10.5.21 belongs to 2 assets (srv02.example.com, srv04.example.com): its 3 findings cannot be routed and are
+  * "192.0.2.21 belongs to 2 assets (srv02.example.com, srv04.example.com): its 3 findings cannot be routed and are
     left out. Keep the address or host name on one asset only."
   * "Payroll API and Timesheets on srv01.example.com share the port 8443 and cannot be told apart: 2 findings stay on
     the server. Give each application its own port, host name or URL path."
