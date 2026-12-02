@@ -5,17 +5,22 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an import works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how a re-import keeps a test up to
-date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.14; what is new in
-1.1.14 is marked *(new in 1.1.14)*.
+date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.15; what is new in
+1.1.15 is marked *(new in 1.1.15)*.
 
 | Page | What it covers |
 |---|---|
 | [Introduction to importing](01-introduction.md) | Ways findings get in, where they land, what happens to them |
-| [One asset or many assets](02-one-or-many-assets.md) | One asset, **Many assets**, applications on a server, checks, background imports |
+| [One asset or many assets](02-one-or-many-assets.md) | One asset, **Many assets**, new hosts as servers or endpoints *(new in 1.1.15)*, applications on a server, checks, background imports |
 | [Excel, Word and CSV findings](03-spreadsheets-and-word.md) | Templates, columns, host, Port and Asset columns |
 | [Universal Parser](04-universal-parser.md) | Teach Yaqiz a CSV, JSON or XML format without code |
 | [Re-imports and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
 | [Import History](06-import-history.md) | The list of tests, the import timeline, what each count opens |
+
+New in 1.1.15: **Many assets** creates the hosts that match no asset as **Servers** or **Endpoints**; every import
+sets the asset's **Last seen**, and brings the software check's findings of the asset up to date. The software
+inventory has its own uploads, under **Inventory › Software › Uploads**
+([Software inventory and CVE matching](../assets/07-software-inventory.md#upload-a-software-list)).
 
 New in 1.1.14: **Many assets** imports and connector syncs send each finding to the application on a server whose
 port, host name or URL path it was found on, and match servers by the IP addresses and host names of your asset

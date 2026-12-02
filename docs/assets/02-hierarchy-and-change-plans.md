@@ -40,16 +40,18 @@ its own asset. The list shows the plans you created or applied (superusers and g
 ### Prepare the file
 
 1. Click **Download current state** for one row per asset you may export (needs `asset.export`), or **Empty
-   template** to start from scratch. The template has three example rows: a service, a server with its addresses, and
-   an application on that server *(new in 1.1.14)*.
+   template** to start from scratch. The template has four example rows: a service, a server with its addresses, an
+   application on that server *(new in 1.1.14)*, and an endpoint, laptop-042.example.com, with its user, department,
+   device and last seen *(new in 1.1.15)*.
 2. Edit the file in Excel and keep only the rows you change. Each row needs `asset_id` or `asset_name`; the other
    columns are optional.
 
 The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_name`, `asset_type`,
 `business_criticality`, `user_records`, `revenue`, `external_audience`, `internet_accessible`,
-`prioritization_engine`, `sla_configuration`, `lifecycle`, `operating_system` *(new in 1.1.13)*, `technical_contact`,
-`team_manager`, `asset_manager`, `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports`, `urls` *(new in
-1.1.14, see [below](#addresses-owners-and-applications))*, `tags_add`, `tags_remove` and `delete`.
+`prioritization_engine`, `sla_configuration`, `lifecycle`, `operating_system` *(new in 1.1.13)*, `assigned_user`,
+`department`, `device_model`, `serial_number`, `last_seen` *(new in 1.1.15)*, `technical_contact`, `team_manager`,
+`asset_manager`, `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports`, `urls` *(new in 1.1.14, see
+[below](#addresses-owners-and-applications))*, `tags_add`, `tags_remove` and `delete`.
 
 * An empty cell changes nothing; `null` clears a value. `null` in `parent_id` or `parent_name` makes the asset
   top-level.
@@ -60,17 +62,26 @@ The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_n
 * `operating_system` sets the operating system by hand, so scans no longer change it; `null` clears it and lets scans
   fill it in again. The end-of-life state is worked out when the plan runs
   ([Operating system and end of life](05-operating-system-and-end-of-life.md)).
+* `asset_type` *(new in 1.1.15)* takes `server`, `endpoint`, `application`, `network_device`, `cloud_resource`,
+  `container`, `repository` or a custom type. Common words are stored as the standard type: `Workstation` becomes
+  `endpoint`, `host` becomes `server` ([Endpoints](08-endpoints.md#asset-types)).
+* The endpoint columns *(new in 1.1.15)*: `assigned_user` (a name or an e-mail address), `department`, `device_model`,
+  `serial_number`, and `last_seen` as a date (`2026-11-30`) or a date and time (`2026-11-30T08:15:00Z`; without a time
+  zone, the server's), not in the future. Scans, imports and connectors move **Last seen** forward afterwards
+  ([Endpoints](08-endpoints.md#last-seen)).
 * `yes` in `delete` deletes the asset with its engagements, tests and findings; its other cells are ignored and its
   child assets become top-level. Deleting needs the Owner role on the asset.
 
-This file moves the existing asset 42 under **Web shop**, creates **Mobile app** in **Retail**, and records the
-operating system of a server:
+This file moves the existing asset 42 under **Web shop**, creates **Mobile app** in **Retail**, records the
+operating system of a server, and creates in **Retail** an endpoint used in the Finance department *(new in
+1.1.15)*:
 
 ```csv
-asset_id,asset_name,organization,parent_name,business_criticality,internet_accessible,operating_system,tags_add
-42,,,Web shop,,,,
-,Mobile app,Retail,,high,true,,"pci,tier1"
-,srv02.example.com,,,,,Windows Server 2012 R2 Standard,
+asset_id,asset_name,organization,parent_name,asset_type,business_criticality,internet_accessible,operating_system,assigned_user,department,tags_add
+42,,,Web shop,,,,,,,
+,Mobile app,Retail,,,high,true,,,,"pci,tier1"
+,srv02.example.com,,,,,,Windows Server 2012 R2 Standard,,,
+,laptop-042.example.com,Retail,,endpoint,medium,,Windows 11 Enterprise,alex.morgan@example.com,Finance,
 ```
 
 ### Import, review and run
