@@ -13,9 +13,7 @@
   <img alt="Sign-in" src="https://img.shields.io/badge/sign--in-MFA%20%7C%20LDAP%20%7C%20SSO-16a34a?style=for-the-badge">
 </p>
 
-<p align="center"><strong>▶ The Yaqiz story</strong> · one minute, with sound · <a href="docs/media/yaqiz-story.mp4">download</a></p>
-
-https://github.com/user-attachments/assets/d73f5755-85b7-4f7d-af06-ffd7ee951c75
+https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
 
 <p align="center">
   <img src="docs/images/command-center.png" alt="Yaqiz Command Center in light and dark mode: posture score, finding flow, top sources and open findings by risk" width="100%">
