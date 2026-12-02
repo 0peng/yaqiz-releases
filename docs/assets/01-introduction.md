@@ -103,8 +103,8 @@ The tabs are **Overview**, **Findings**, **Engagements**, **Tests**, **Locations
   server is end of life, and **Told apart on its server by** its port, host name or URL;
 * **Child assets**, **Description** and **Details**, among them **Operating system** and **End of life (EOS/EOL)**.
 
-![The cards Addresses and host names, with 10.10.5.20 and srv01.example.com marked Inventory, and Applications on this
-server, with HR Portal (hr.example.com), Intranet (https://10.10.5.20/intranet) and Payroll API (port
+![The cards Addresses and host names, with 192.0.2.20 and srv01.example.com marked Inventory, and Applications on this
+server, with HR Portal (hr.example.com), Intranet (https://192.0.2.20/intranet) and Payroll API (port
 8443)](../images/asset-page-addresses-applications.png)
 
 How addresses and applications are set, and what they do for imports, is in

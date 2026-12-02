@@ -272,7 +272,7 @@ status change.
 | `has_component` | **Has a component** | `true` / `false` | `{"has_component": "true"}` |
 | `has_component_version` | **Has a component version** | `true` / `false` | `{"has_component_version": "false"}` |
 | `file_path` | **File path contains** | Text | `{"file_path": "pom.xml"}` |
-| `location_value` | **Location contains** | Part of a location (host, URL, file, IP) | `{"location_value": "10.0.188"}` |
+| `location_value` | **Location contains** | Part of a location (host, URL, file, IP) | `{"location_value": "198.51.100"}` |
 | `unique_id_from_tool` | *(no chip)* | Part of the tool's unique id | `{"unique_id_from_tool": "a1b2"}` |
 | `vuln_id_from_tool` | *(no chip)* | Part of the tool's vulnerability id | `{"vuln_id_from_tool": "SNYK-"}` |
 | `tags` | **Tags (any)** | Tag names on the **finding**, exact; a list keeps any | `{"tags": "pci,pentest"}` |
