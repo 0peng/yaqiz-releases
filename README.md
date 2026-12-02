@@ -47,7 +47,7 @@ age of a vulnerability is counted the way your administrator sets it. The full l
     it. Values are added, never replacing what the asset has, and undoing the plan removes them.
   - **Applications on a server**: a row with `asset_type` `application` and the server as parent is an application on
     that server, told apart by a port (`8443`), a host name (`hr.example.com`) or a URL path
-    (`https://10.10.5.20/intranet`). **Many assets** imports and connector syncs send each finding to the application
+    (`https://10.10.xx.xx/xxxx`). **Many assets** imports and connector syncs send each finding to the application
     whose port, host name or path it was found on; missing patches, the operating system and installed software stay on
     the server. The upload review and the import preview warn when an address belongs to two assets or when two
     applications of one server cannot be told apart.
