@@ -166,9 +166,9 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 | **General** | **Team name**, **Read-only mode** (superusers only: blocks changes by everyone else) |
 | **Deduplication** | **Deduplicate findings**, **Delete excess duplicates**, **Maximum duplicates**, **False positive history** |
 | **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading**, grade thresholds A to D |
-| **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** |
+| **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** (superusers included since 1.1.14) |
 | **Engagements** | **Auto-close engagements** and its **Grace period** |
-| **Imports** | Background imports from the UI and the API, **Background threshold** |
+| **Imports** | Background imports from the UI (since 1.1.14 it switches **Run in background** on for imports on **Add Findings**) and the API, **Background threshold** |
 | **Notifications** | **Email** and **Recipients for system emails**, **Slack** and its URL, **Microsoft Teams** and its URL, **Webhooks** and **Webhook timeout** |
 | **Enrichment** | **EPSS scores**, **CISA KEV catalog** and their feed URLs |
 | **Banners** | **Announcement** with style, **Login banner**, **Report disclaimer** |
@@ -287,6 +287,10 @@ These pages are under **Settings › Risk & Matching**.
   to 2. **Risk bands** set the score thresholds (0 to 100) between Low, Medium, Needs Action and Urgent. **Actively
   exploited floor**, **Reachable floor** and **Unreachable ceiling** bound the band. Use **Try it** to score a
   hypothetical finding, **Save**, then **Recalculate** to rescore the findings of the engine's assets.
+* **Vulnerability Aging** (`config.settings`, new in 1.1.14): how the age of a finding is counted: **Age starts at**
+  (**Discovered date** by default), **Include risk-accepted findings in aging**, the **Age ranges** and **Aged after
+  (days)** per severity. Every age, age filter and age chart follows it; see
+  [Vulnerability aging methodology](../administration/08-vulnerability-aging.md).
 * **Matching Configuration** (`config.settings`): per tool, how findings count as the same: **Same tool**, **Cross
   tool** and **Reimport**. Set the **Algorithm** and the **Hash code fields**; **Rehash existing findings** applies new
   fields to old findings. **Changed from defaults only** shows your customizations; **Reset to default** undoes one.

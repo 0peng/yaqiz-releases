@@ -169,8 +169,10 @@ the permission to add assets in that organization. The new assets have only a na
 
 * One upload imports into at most 2,000 assets. For a larger report, choose only some organizations, or split the
   report.
-* A report larger than 8 MB is too large to check first. Yaqiz says so and offers **Import without checking**, which
-  imports it in the background.
+* A report larger than 8 MB is checked in the background (since 1.1.14): the card **Checking matches…** shows the
+  wait, and the preview appears when it is ready. Leaving the page cancels the check. In 1.1.13 and earlier Yaqiz said
+  the report was too large to check and offered **Import without checking**
+  ([Checking a large report](../import/02-one-or-many-assets.md#checking-a-large-report)).
 * These imports run in the background: reports larger than 8 MB, imports into more than 300 assets, and imports with
   **Run in background** turned on. The page then shows **Import queued**, and a notification ("Import finished: … on N
   assets") gives the new and closed findings and the number of findings that were not imported.

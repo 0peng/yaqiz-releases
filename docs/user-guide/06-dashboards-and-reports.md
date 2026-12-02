@@ -81,7 +81,8 @@ most 100 widgets.
 
 ## Insights
 
-**Overview › Insights** has five pages that answer standard questions about your program. All pages share a filter
+**Overview › Insights** has six pages that answer standard questions about your program (the sixth, **Aging**, is new
+in 1.1.14). All pages share a filter
 bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 days by default), **Organization**,
 **Asset**, **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**, **Tool**, **Tool category** and **Tags**. Click
 **Apply** to use the filters and **Clear** to reset them. The filters stay in place when you switch between the pages.
@@ -96,9 +97,14 @@ bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 da
   out for every finding from its title, its component, the scanner's own category, the host's operating system and the
   kind of tool; where it is wrong, change it on the finding
   ([chapter 4](04-working-with-findings.md#categories-and-end-of-life-software)).
-* **EOS / EOL** shows **Only end of life** findings (software past its end of life or end of support) or the findings
-  **Without end of life**.
-* **Age** counts the days since a finding was found: **0–30 days**, **31–60 days**, **61–90 days**, **91–180 days**,
+* **EOS / EOL** shows **On end-of-life servers** (every finding on a server whose operating system is past its end
+  of support, and on the applications running on it; new in 1.1.14), **End-of-life software** (the findings about
+  software past its end of life or end of support) or the findings **Without end-of-life software**. In 1.1.13 and
+  earlier the last two were called **Only end of life** and **Without end of life**.
+* **Age** *(a calendar since 1.1.14)* offers quick ranges on the left and two months on the right: pick a quick range,
+  or the first and last day the findings were found, then click **Apply**. The quick ranges follow the age ranges of
+  **Settings › Risk & Matching › Vulnerability Aging** ([Vulnerability aging](../reports/07-vulnerability-aging.md)); by
+  default they count the days since a finding was found: **0–30 days**, **31–60 days**, **61–90 days**, **91–180 days**,
   **181–365 days**, **Over 365 days**, **Older than 30 days** or **Older than 90 days**.
 
 **Tests performed** and **Assets tested** follow the **Organization**, **Asset**, **Owner**, **Group**, **Tool** and
@@ -130,6 +136,9 @@ findings list shows each filter as a chip ([chapter 4](04-working-with-findings.
   then the open backlog over time and the part of it past SLA, **Velocity** (opened versus closed per period), mean
   time to remediate, risk accepted over time, past-SLA findings by organization and asset, and average age by
   severity.
+* **Aging** *(new in 1.1.14)*: *How old is the backlog?* The open findings by severity and age range (each cell
+  opens its findings), the average and median age, the aged findings and their share per severity, and the 10 oldest
+  open findings, as of today ([Vulnerability aging](../reports/07-vulnerability-aging.md)).
 * **Tool**: *What does each security tool contribute?* Severity by tool, false positives by tool, EPSS by tool, a
   **Tools** table, and **Severity by tool, monthly** with severity and risk counts per tool and month.
 
@@ -142,7 +151,7 @@ Two charts of the **Executive** page show where the open findings are and how ol
 * **Open findings by category**: one bar per category that has open findings, with the end-of-life findings
   (**Open, end of life (EOS/EOL)**) stacked on top, so you see who has to fix what.
 * **Open findings by age**: the open findings by days since they were found, from **0-30 days** to **Over 365 days**,
-  stacked by severity: the aging of the backlog.
+  stacked by severity: the aging of the backlog. Since 1.1.14 the ranges and ages follow the aging methodology.
 
 Click a bar to open those findings.
 
