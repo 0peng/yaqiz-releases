@@ -1,0 +1,161 @@
+# Triage rules
+
+[Documentation](../README.md) › [Automation & API](README.md)
+
+The Triage Engine runs rules that react to new findings, finished imports, asset changes, schedules and inbound
+webhooks. A rule can change findings and assets, open tickets and send messages for you. This page explains how a rule
+is built, its triggers, scopes, conditions and actions, how to test it with a dry run, and how to check its runs and
+deliveries. For the statuses a rule can set, see [Finding statuses and triage](../findings/02-statuses.md). For the
+issue trackers behind **Create a Ticket**, see [Issue trackers](../connectors/03-issue-trackers.md).
+
+## Before you start
+
+**Act › Triage Engine** (**Rules**, **Runs**, **Deliveries**, **Webhook Receivers**) appears in the menu only when:
+
+* the **Triage Engine** feature flag is on under **Settings › Feature Flags** (it is by default, marked Beta), and
+* you hold the configuration permission **Manage triage rules** (`config.rules`). Only a superuser can grant it,
+  through a global role ([Users, groups and roles](../administration/01-users-groups-roles.md)).
+
+A rule acts with the permissions of its **owner**, the user who created it: it changes only findings and assets that
+the owner may edit. Other rule administrators can open your rules, but only you or a superuser can change, run or
+delete them.
+
+## How a rule works
+
+A rule is a small flow chart. Items, findings or assets, enter at the **trigger** and travel along the connections.
+**Logic** nodes route them, action nodes change them and **Egress** nodes send messages. A rule has exactly one trigger,
+the connections may not form a loop, and a change made by a rule does not start the same rule again.
+
+| Trigger | Starts when |
+|---|---|
+| **On Finding Event** | Findings are created, updated, closed or reopened (**Event**) |
+| **When a Scan Has Landed** | An import or re-import finishes (**Scan types**, **Emit**) |
+| **On Asset Event** | Assets are created or updated |
+| **On a Schedule** | Every N minutes, from 15 to 525,600; due rules are picked up every 15 minutes |
+| **Manual Run** | Someone clicks **Run now** |
+| **On an Inbound Webhook** | A [webhook receiver](#webhook-receivers) gets a payload |
+
+The other nodes, by palette group:
+
+* **Logic**: **If / Filter** sends items that match its **Conditions** to `true` and the others to `false`
+  (**Match**: **All conditions** or **Any condition**). **Limit** passes at most N items, highest priority first.
+* **Findings**: Set Severity, Set a Field, Set Status, Add Tags, Remove Tags, Add a Note, **Assign**, **Set Owner
+  Team**, Request Review, Accept Risk, Set Mitigation Policy, Change Priority, Set Risk, Set Planned Remediation Date.
+* **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Prioritization
+  Engine.
+* **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,
+  Raise an In-App Alert.
+
+A condition compares a field, such as `finding.severity`, `finding.known_exploited`, `finding.epss_score` or
+`asset.internet_accessible`, with a value, using operators such as **equals**, **is one of**, **is at least** or **is
+more than N days ago**. Texts accept tokens such as `{{count}}` and `{{rule.name}}`, and per-item texts finding fields
+such as `{{finding.title}}`.
+
+## Scope and asset scope
+
+The **Scope** of a trigger says which findings the rule considers. It uses the filters of the findings list
+([Filters and saved views](../findings/06-filters-and-views.md)): click **Add filter**, or switch to **Raw JSON**. In a
+scope, enter a user id where the list accepts `me`: `me` matches nobody in a rule. *(new in 1.1.14)* Scopes take the
+filters **On end-of-life server (EOS/EOL)** (`asset_end_of_life`: every finding on an end-of-life server or an
+application on it) and **Aged (past the aging threshold)** (`aged`), and the finding field `finding.age` of conditions
+counts days as the aging methodology does
+([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)).
+
+The **Asset scope** says which assets the rule considers: on **On Asset Event**, and on **On a Schedule** and **Manual
+Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Grade**, **Business criticality**,
+**Internet accessible**, **Not scanned in last N days**, **Has open findings** and **Tags (any)**, and, in the group
+**Operating system** *(new in 1.1.13)*:
+
+* **End of life (EOS/EOL)**: **Yes** for servers whose operating system is past its end of support, **No** for others;
+* **Operating system contains**: a text such as `Windows Server` or `CentOS`.
+
+See [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md).
+
+## Example: send new end-of-life findings to the server team
+
+This rule gives every new end-of-life finding on a Windows server to the Windows server team and opens a ticket.
+
+1. Open **Act › Triage Engine › Rules** and click **New rule**. The editor opens with an **On Finding Event** trigger.
+   A new rule starts in **Dry run** mode.
+2. Enter a **Name**, for example `End-of-life Windows findings to the server team`.
+3. Select the trigger. Set **Event** to **Created**. Under **Scope**, add **End-of-life software (EOS/EOL)** = **Yes**
+   (called **End of life (EOS/EOL)** before 1.1.14) and **Category** = **Windows OS**.
+4. With the trigger selected, click **Set Owner Team** in the **Nodes** palette and choose the **Group**. The new node
+   is connected below the trigger. The findings' **Owner team** is set to that group.
+5. Click **Assign** and choose the **User**, for example the team lead. The user must be able to see the findings.
+6. Click **Create a Ticket** and keep **Skip findings that already have a ticket** on.
+7. Click an empty part of the canvas: the **Rule overview** panel should show no warnings. Click **Save** (or press
+   Ctrl+S).
+
+The "Unsupported operating system" findings that Yaqiz creates for end-of-life servers *(new in 1.1.13)* start
+**On Finding Event** like imported findings, so this rule picks them up too.
+
+To work on the servers themselves, use **On a Schedule** with **Entity** set to **Assets**, an **Asset scope** of
+**End of life (EOS/EOL)** = **Yes**, and an asset action such as **Add Asset Tags**. **On Asset Event** starts when
+assets are created or edited, not when the daily end-of-life check finds a server past its end of support.
+
+![Rule editor showing a rule from the trigger to a Teams message](../user-guide/images/05-rule-editor.png)
+
+## Test with a dry run, then go live
+
+A dry run evaluates the rule and records what *would* change. It saves nothing and sends nothing.
+
+1. In the editor, click **Dry run**. Unsaved changes are saved first.
+2. The **Dry run result** panel shows **Considered**, **Would change**, **Unchanged** and the recorded changes. Badges
+   on the nodes show how many items went in and out of each node.
+3. When the results look right, set **Mode** to **Live**, keep the rule **Enabled** and click **Save**.
+
+**Dry run** and **Run now** do not wait for the trigger event: they take every finding or asset in the trigger's scope.
+Add a scope, for example open findings only, before you run a ticketing or email rule by hand. **Run now** asks you to
+confirm with **Run live**.
+
+**Versions.** Every save that changes the graph creates a version; **Versions** in the editor shows who saved each one,
+and **Restore** brings an old graph back as a new version. **From template** in the rules list offers ready-made rules,
+which start disabled and in dry-run mode. **Export JSON** downloads a rule (webhook URLs and secrets masked), and
+**Import** reads one back, disabled.
+
+## Runs
+
+**Act › Triage Engine › Runs** lists every execution with its trigger, **Status**, mode, duration and the counts
+**Considered**, **Changed** and **Unchanged**. Click a run for its **Flow** (items in and out per node), its
+**Changes** (each linked to its finding or asset), **Node statistics** and the **Deliveries** it produced.
+
+| Status | Meaning |
+|---|---|
+| **Success** | The run finished; a box lists skipped steps, if any |
+| **Error** | The run stopped; the owner gets a **Rule run failed** notification |
+| **Skipped** | The rule has no active owner; a superuser takes it over by opening and saving it |
+| **Running** | Still in progress |
+
+If a rule changed nothing: check that it is enabled and **Live**; if **Considered** is zero, the scope matched nothing
+the owner may see; otherwise look in **Node statistics** for the node whose **Out** drops to zero.
+
+![Run details with the flow, the changes and the deliveries](../user-guide/images/05-run-details.png)
+
+## Deliveries
+
+**Act › Triage Engine › Deliveries** lists every message your rules produced, by channel (Slack, Microsoft Teams,
+Email, Webhook, In-app alert, Ticket), with the status **Sent**, **Failed** or **Dry run**. Click a row to see its
+**Payload** and **Response body**. Common reasons for **Failed** are an email server that is not configured, a wrong
+webhook URL (the response shows the HTTP status), and a finding whose asset has no issue tracker mapping.
+
+## Webhook receivers
+
+A webhook receiver gives another system, such as a SIEM, an endpoint that starts one of your rules.
+
+1. Build a rule with the trigger **On an Inbound Webhook**: set **Find findings by** (**Finding id**, **Unique ID from
+   tool** or **Vulnerability id**) and **Value path in payload**, for example `finding_id`.
+2. Open **Act › Triage Engine › Webhook Receivers**, click **New receiver**, enter a **Name**, choose the **Rule** and,
+   optionally, a **Shared secret** that callers send in the `X-Yaqiz-Secret` header.
+3. Click **Create receiver** and copy the **Endpoint URL** at once: it holds a token and is not shown in full again.
+
+The caller posts JSON to the URL, for example `{"items": [{"finding_id": 123}]}`. **Generate new URL** in the row menu
+replaces a leaked URL; the old one stops working at once.
+
+## Related
+
+* [Finding statuses and triage](../findings/02-statuses.md)
+* [Issue trackers](../connectors/03-issue-trackers.md)
+* [Notifications](../connectors/04-notifications.md)
+* [End-of-support list](../administration/04-end-of-support-list.md)
+* [API queries](../support/03-api-queries.md): list, run and inspect rules from a script

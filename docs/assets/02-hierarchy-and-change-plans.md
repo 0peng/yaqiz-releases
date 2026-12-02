@@ -1,0 +1,191 @@
+# Hierarchy and change plans
+
+[Documentation](../README.md) › [Model Your Assets](README.md)
+
+Assets can have child assets: the servers of a platform, the services of an application. This page shows how to set
+a parent, how to read the hierarchy tree, and how change plans create, move, change and delete many assets at once
+from a CSV or Excel file, with a review before anything is written. A plan also records the IP addresses, host names
+and owners of each server and the applications running on it *(new in 1.1.14)*, so that imports find them. Single
+assets are added and edited as described in [Organizations and assets](01-introduction.md).
+
+## Parent and child assets
+
+An asset can have a **parent asset** in the same organization, for example **Checkout API** under **Web shop**, or
+the servers srv01.example.com and srv02.example.com under **HR System**.
+
+* A parent and its child always belong to the same organization. Moving a parent to another organization moves its
+  children along.
+* Set the parent in the asset form (**Parent asset**, which needs `asset.edit` on the parent), with **Add child
+  asset** in the **…** menu of the parent, or with a change plan.
+* A role on an asset does not reach its child assets; a role on the organization reaches all of them
+  ([Owners and members](04-owners-and-members.md)). **Assign owner…** can include the child assets.
+* Deleting a parent keeps its children; they become top-level.
+
+## The hierarchy tree
+
+**Inventory › Assets › Hierarchy** shows each organization, its top-level assets and their child assets, with
+**Grade**, **Open** and **Critical** per row. An organization row adds up all of its assets, and a parent row shows
+how many open findings its children have, for example **2 children · +32 open below**. Type in **Find an asset** to
+filter the tree, and use **Expand all** and **Collapse all**.
+
+![Hierarchy tree: Retail with Web shop and its child assets](../user-guide/images/02-asset-hierarchy.png)
+
+## Change plans
+
+**Inventory › Assets › Change Plans** changes many assets from one spreadsheet. Nothing is written when you upload:
+Yaqiz first shows every effect for review, and an applied plan can be undone. You can create plans if you may edit,
+configure or add assets somewhere, or create organizations; each row is still checked against your permissions on
+its own asset. The list shows the plans you created or applied (superusers and global Owners see all).
+
+### Prepare the file
+
+1. Click **Download current state** for one row per asset you may export (needs `asset.export`), or **Empty
+   template** to start from scratch. The template has three example rows: a service, a server with its addresses, and
+   an application on that server *(new in 1.1.14)*.
+2. Edit the file in Excel and keep only the rows you change. Each row needs `asset_id` or `asset_name`; the other
+   columns are optional.
+
+The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_name`, `asset_type`,
+`business_criticality`, `user_records`, `revenue`, `external_audience`, `internet_accessible`,
+`prioritization_engine`, `sla_configuration`, `lifecycle`, `operating_system` *(new in 1.1.13)*, `technical_contact`,
+`team_manager`, `asset_manager`, `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports`, `urls` *(new in
+1.1.14, see [below](#addresses-owners-and-applications))*, `tags_add`, `tags_remove` and `delete`.
+
+* An empty cell changes nothing; `null` clears a value. `null` in `parent_id` or `parent_name` makes the asset
+  top-level.
+* Contacts are usernames, engines and SLA configurations are names, tags are comma-separated, and yes/no columns take
+  `true` or `false`.
+* Changing `organization` moves the asset and its children. A row without `asset_id` whose `asset_name` does not exist
+  yet, with an `organization`, becomes a new asset.
+* `operating_system` sets the operating system by hand, so scans no longer change it; `null` clears it and lets scans
+  fill it in again. The end-of-life state is worked out when the plan runs
+  ([Operating system and end of life](05-operating-system-and-end-of-life.md)).
+* `yes` in `delete` deletes the asset with its engagements, tests and findings; its other cells are ignored and its
+  child assets become top-level. Deleting needs the Owner role on the asset.
+
+This file moves the existing asset 42 under **Web shop**, creates **Mobile app** in **Retail**, and records the
+operating system of a server:
+
+```csv
+asset_id,asset_name,organization,parent_name,business_criticality,internet_accessible,operating_system,tags_add
+42,,,Web shop,,,,
+,Mobile app,Retail,,high,true,,"pci,tier1"
+,srv02.example.com,,,,,Windows Server 2012 R2 Standard,
+```
+
+### Import, review and run
+
+1. Click **Import CSV / Excel** and choose the **File**: CSV or `.xlsx` (first sheet), up to 10 MB and 10,000 rows.
+   Optionally enter a **Plan name**.
+2. Leave **Create assets that don't exist yet** on. Switch on **Create organizations that don't exist yet** only if
+   unknown organization names should become new organizations. Click **Create plan for review**.
+3. Review the plan. The tiles count **Operations**, **With changes**, **Assets created**, **Assets moved**, **Parents
+   changed**, **Fields changed**, **Organizations created**, **Assets deleted** and **Errors**; the cards list each
+   change. Watch **Parent links removed** (a parent and its child must stay in one organization) and
+   **Recalculation** (findings that will be rescored). **Export as CSV** downloads the review.
+4. If there are **Errors**, fix the file and import it again: a plan with errors cannot run.
+5. Click **Run plan** and confirm (**Run plan and delete** when the plan deletes assets). The status changes to
+   **Applying**, then **Applied**.
+
+![Draft change plan under review, with summary tiles and change cards](../user-guide/images/02-change-plan-review.png)
+
+### Addresses, owners and applications
+
+*(new in 1.1.14)* A CMDB or asset inventory knows where each server is and who owns it. Six columns bring that into
+Yaqiz, so that the first scan finds each server by its IP address and each finding reaches the right owner:
+
+| Column | Takes | On a server (or any other asset) | On an application |
+|---|---|---|---|
+| `ip_addresses` | IP addresses | Its IP addresses | An address of its own (not its server's) |
+| `hostnames` | DNS, FQDN or NetBIOS names | Its host names | A virtual host, optionally with a port: `hr.example.com`, `hr.example.com:8443` |
+| `ports` | Port numbers, 1 to 65535 | Refused: a port identifies an application | Its ports on the server: `8443` |
+| `urls` | `http` or `https` URLs | Its URLs | A URL or the start of one: `https://10.10.5.20/intranet` |
+| `owner` | User names or e-mail addresses of active users | The **Owner** role on the asset | The same |
+| `owner_group` | Group names | The **Owner** role on the asset, for the group | The same |
+
+* **Several values per cell**, separated by commas, semicolons or line breaks: `10.10.5.20; 10.10.6.20`. A cell holds
+  at most 100 values, and at most 20 owners. Host names are stored in lower case. A group name that contains a comma
+  is read as one name when a group of that whole name exists.
+* **Values are added, never replaced.** What the asset already has stays, whether a scan, a person or an earlier plan
+  added it. An empty cell changes nothing. To remove a value, undo the plan that added it, or use the API (fields
+  ending in `_remove`, see [API queries](../support/03-api-queries.md)).
+* **Addresses are stored when the plan runs.** They become the asset's locations, marked **Inventory** on the asset
+  page and its **Locations** tab, and **Many assets** imports and connector syncs match the server by them: "IP
+  address (asset inventory)" ([How hosts are matched](../import/02-one-or-many-assets.md#how-hosts-are-matched)).
+* **Owners** become members of the asset with the built-in **Owner** role, exactly as **Assign owner…** gives it: they
+  appear in the **Owner** and **Group** filters of the findings list and Insights
+  ([Owners and members](04-owners-and-members.md)). Owners the asset already has, with any role, stay. Giving the
+  Owner role needs the permission to manage the asset's members and owners. An unknown user or group is an error that
+  names the row: "User 'jdoe' was not found (give the user name or e-mail address of an active user)."
+* Other names are accepted for the columns: `ip_address` and `ips` for `ip_addresses`; `hostname`, `host_names` and
+  `dns_names` for `hostnames`; `port`, `url`, `owners` and `owner_groups`.
+
+**Applications on a server.** A row whose `asset_type` is `application` and that has a parent (`parent_name` or
+`parent_id`, or a parent the asset already has) is an application on that server. Its `ports`, `hostnames`,
+`ip_addresses` and `urls` are not addresses of its own but the identifiers that tell it apart on the server:
+**Many assets** imports and connector syncs send each finding of the server to the application whose port, host name
+or URL path it was found on, and keep the other findings on the server
+([Applications on a server](../import/02-one-or-many-assets.md#applications-on-a-server)). The server's own addresses
+go on the server's row. An application needs no address: it is found through its server.
+
+This file records a server with its addresses and owners, and three applications on it, each told apart differently:
+
+```csv
+asset_name,organization,parent_name,asset_type,operating_system,owner,owner_group,ip_addresses,hostnames,ports,urls
+srv01.example.com,Internal IT,,server,Windows Server 2012 R2 Standard,bob,Platform Engineering,10.10.5.20,"srv01.example.com; SRV01",,
+Payroll API,Internal IT,srv01.example.com,application,,alice,,,,8443,
+HR Portal,Internal IT,srv01.example.com,application,,,,,hr.example.com,,
+Intranet,Internal IT,srv01.example.com,application,,,,,,,https://10.10.5.20/intranet
+```
+
+**The review** lists one change per asset and column, with what the asset has before and after the plan, so values
+already there stay visible. Values that would keep findings from their asset are listed under **Warnings**. The plan
+can still run; fix the file if you can:
+
+| Warning | Means | Fix |
+|---|---|---|
+| "10.10.5.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 10.10.5.21 belongs to and leave it out. Keep it on one asset only." | Two assets would have the same address or host name (as an address, a name, or the host name of an application) | Keep the address on one asset only |
+| "Payroll API and Timesheets on 'srv01.example.com' are both identified by port 8443: findings there cannot be told apart and stay on the server. Give each application its own port, host name or URL path." | Two applications of one server have the same identifier | Give each its own port, host name or URL path |
+| "… is an address or name of the server '…': the application is found through its server, so it is not kept for the application. Identify the application by ports, host names or URLs." | An application was given its server's own address or name | Use a port, a virtual host or a URL path instead |
+
+Several applications on one IP address with their own ports, host names or paths are expected and get no warning. A
+server host name with a port (`srv01.example.com:8443` on a server row), a port on a row that is not an application,
+and a value that is not an address, name, port or URL are errors that point at the row.
+
+![Warnings of a change plan under review: 10.10.5.21 is also an IP address of srv02.example.com, and Payroll API and
+Timesheets on srv01.example.com are both identified by port 8443](../images/change-plan-warnings.png)
+
+**Undo** removes exactly the addresses, identifiers and owners the plan added, and nothing that was there before.
+**Download current state** writes each asset's owners (members with the Owner role on the asset), the addresses and
+host names from the asset inventory, and each application's identifiers, so the file can be uploaded again unchanged:
+such an upload is an empty plan. Addresses that only scans reported are not in the file.
+
+**After upgrading to 1.1.14.** Asset inventories imported earlier often kept a server's address in its
+**Description** ("IP address: 10.10.5.20"). The upgrade made every IPv4 address in a description an address of that
+asset, marked **Inventory**, so imports match the server by it at once. Left as they were, and still matched through
+the description: an address written in the descriptions of several assets, an address that is already an IP address
+of another asset, and addresses that are no host's (loopback, multicast, reserved such as `255.255.255.0`).
+
+### Undo, stale and failed plans
+
+* **Undo** on an applied plan creates a draft that reverses every change and deletes the assets the plan created,
+  with everything recorded under them since. Addresses, identifiers and owners that the plan added are removed
+  *(new in 1.1.14)*. Review it and run it. Organizations the plan created are kept, and
+  assets deleted in the meantime are left out. Deleted assets cannot be restored, not even by Undo.
+* **Stale** means the hierarchy changed after your review, for example findings were imported into an asset the plan
+  deletes, so the plan did not run. Click **Re-run dry run** to review the current state in a new plan.
+* **Discard** abandons a draft; **Review again** rebuilds a **Failed** plan.
+
+## Delete assets
+
+* One asset: on the asset page, **…** › **Delete asset**, and confirm.
+* Several assets: tick them on **Inventory › Assets › All** and click **Delete…**. A change plan opens and shows, for
+  each asset, how many engagements, tests and findings go with it and which child assets become top-level. Run it to
+  delete.
+
+## Related
+
+* [Organizations and assets](01-introduction.md)
+* [Owners and members](04-owners-and-members.md): give a team a role on a platform and its servers.
+* [Operating system and end of life](05-operating-system-and-end-of-life.md)
+* [Filter queries](../support/02-filter-queries.md): the asset keys, also `has_parent` and `parent`.

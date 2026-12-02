@@ -1,0 +1,155 @@
+# System settings
+
+[Documentation](../README.md) › [Administration](README.md)
+
+The behavior of the whole installation is set in a few places: **Settings › System Settings**, the **Feature Flags**,
+the feeds that bring in exploit data and advisories, and the channels that notifications use. This page explains each
+of them, the outbound connections Yaqiz may make to your internal network, and what to set up in the first week of a new
+installation. Sign-in options are covered in [Sign-in](02-sign-in.md), deadlines and priorities in
+[SLAs and prioritization](03-slas-and-prioritization.md). Server settings in `.env`, TLS, email and backups are done on
+the server: see the [support guide](../support/README.md).
+
+## System Settings
+
+**Settings › System Settings** holds instance-wide behavior in sections; on a wide screen, **Filter sections** on the
+left finds one. Change values, then click **Save settings**, or **Discard**. Every section needs **Edit system
+settings** (`config.settings`); the **Notifications** section can also be changed with **Manage system
+notifications**.
+
+| Section | Main settings |
+|---|---|
+| **General** | **Team name**, **Landing page**, **Calendar**, **Finding groups**, **Read-only mode** |
+| **Deduplication** | **Deduplicate findings**, **Delete excess duplicates**, **Maximum duplicates**, history |
+| **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading**, grade thresholds A to D |
+| **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** |
+| **Engagements** | **Auto-close engagements** and its **Grace period** |
+| **Imports** | **Background imports from the UI**, **Background imports from the API**, **Background threshold** |
+| **Notifications** | **Email**, **Slack**, **Microsoft Teams** and **Webhooks**, with their addresses and URLs |
+| **Enrichment** | **EPSS scores** and **CISA KEV catalog**, with their feed URLs |
+| **Outbound connections** | **Allowed internal destinations** |
+| **Banners** | **Announcement** and its style, **Login banner**, **Report disclaimer** |
+| **Users** | Default group, passwords, sign-out after inactivity, two-step verification, password sign-in |
+
+* **Read-only mode** (superusers only) blocks changes by everyone else, for example during maintenance. Signing in,
+  viewing, exporting and revoking API tokens keep working, and a red banner explains the situation.
+* In **Notifications**, **Recipients for system emails** takes up to 50 addresses. The Slack and Teams URLs are stored
+  secrets: only their start is shown, and you replace them to change them. Email needs a mail server set up on the
+  server; the section says so when it is missing.
+* **Announcement** is shown at the top of every page; tick **Users can dismiss it** to let people hide it.
+* **Block self-approval** (section **Risk acceptance**) keeps the requester of a risk acceptance from approving it.
+  Since 1.1.14 it applies to superusers too ([Risk acceptances](../findings/04-risk-acceptances.md)).
+* **Background imports from the UI** (section **Imports**) makes **Run in background** start switched on for imports
+  started on **Add Findings**; it can still be switched off for one import. It takes effect since 1.1.14; before, the
+  setting was saved but not used. **Background imports from the API** runs in the background the API calls to
+  `/import-scan/`, `/reimport-scan/` and `/import-scan/split/` that do not send `background_import`. Reports larger
+  than the **Background threshold** run in the background either way
+  ([One asset or many assets](../import/02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
+
+![System Settings, Notifications section](../user-guide/images/07-system-settings.png)
+
+## Feature Flags
+
+**Settings › Feature Flags** turns optional modules on or off for everyone at once. Only superusers can change them;
+others see "Only superusers can change feature flags."
+
+* **Locations**, **Upstream Connectors**, **Triage Engine** and **Root Cause Correlation** (all on by default) show or
+  hide **Inventory › Locations**, **Connect › Upstream**, **Act › Triage Engine** and **Act › Root Causes**.
+* **Risk Acceptance Approvals** (off by default, Beta) makes new risk acceptances wait for an approver
+  ([Risk acceptances](../findings/04-risk-acceptances.md)).
+
+The page also lists other modules, for example **Custom Fields**, **Dedupe Pools** and **AI Assistant**.
+
+## Outbound connections
+
+Yaqiz connects only to public addresses. Webhooks, Slack and Teams, issue trackers, upstream connectors, report-file
+connectors and advisory feeds reach a server on your internal network (such as 10.x.x.x, 172.16.x.x–172.31.x.x or
+192.168.x.x) only once a superuser allows it:
+
+1. In **System Settings**, section **Outbound connections**, enter one entry per line under **Allowed internal
+   destinations**: a host name (`jira.corp.example`), an IP address (`10.1.2.3`) or a network (`10.20.0.0/16`, no
+   broader than /8). Every port of a listed host is allowed.
+2. Click **Save settings**. The change is recorded in the audit log.
+
+Loopback, link-local and cloud metadata addresses, and Yaqiz's own services, are always refused. A refused destination
+says how to allow it. Entries in `.env` (`YQ_OUTBOUND_ALLOW`) are shown under **From the server configuration**.
+
+![The Outbound connections card](../user-guide/images/07-outbound-connections.png)
+
+## Finding enrichment
+
+**Settings › Risk & Matching › Finding Enrichment** shows **CVEs tracked**, **Known exploited (KEV)** and **Last
+enriched**. Under **Sources**, turn **EPSS lookup** and **CISA KEV lookup** on or off, and set an internal mirror in
+**EPSS feed URL** or **KEV feed URL** if the server has no internet access (an empty URL uses the public feed).
+Enrichment runs daily; superusers can click **Run enrichment now**. The data raises the priority of exploitable
+findings and can cap SLA due dates.
+
+## Advisory feeds and the watchlist
+
+**Settings › Risk & Matching › Advisory Feeds** decides where the [Advisories](../findings/08-advisories.md) page gets
+new CVEs, exploited vulnerabilities and vendor advisories. Changing it needs **Edit system settings**.
+
+* **Feeds.** **CISA KEV**, **NVD** and the **GitHub Advisory Database** are built in and on. Four vendor RSS feeds
+  start off: **CISA cybersecurity advisories**, **Microsoft Security Update Guide**, **Cisco PSIRT** and **Fortinet
+  PSIRT**; turn on those you use with the **Enabled** switch. **Add RSS feed** adds any other RSS or Atom feed.
+* **Polling.** Every enabled feed is polled every hour. **Last poll** shows the last success or error, and **Poll now**
+  polls a feed at once. Click a feed to set its **Feed URL**, an optional API key or token for higher rate limits, and
+  the **Minimum severity for watchlist alerts**.
+* **Watchlist.** List the products, vendors and keywords you run, for example `FortiOS` or `Windows Server 2016`, and
+  click **Add term**. **Suggestions from your assets** proposes terms from asset tags and common components.
+* **Network.** The server must reach the feeds over HTTPS (`www.cisa.gov`, `services.nvd.nist.gov`, `api.github.com`
+  and each RSS feed's host), or use internal mirrors.
+
+![Advisory feeds with the feeds, the watchlist and the Alerts card](../user-guide/images/07-advisory-feeds.png)
+
+## Notification channels and webhooks
+
+Notifications reach people in the bell, by email, in Slack or Teams, and as webhooks to your own systems.
+
+1. **Channels.** In **System Settings**, section **Notifications**, switch on **Email**, **Slack**, **Microsoft Teams**
+   or **Webhooks** and fill in their addresses or URLs.
+2. **Routing.** Under **Settings › Notifications › System**, tick which events go to which channel
+   ([System status and audit log](06-system-status-and-audit.md)).
+3. **Webhooks.** Under **Settings › Notifications › Webhooks**, click **New webhook** and enter a **Name**, the **URL**
+   and, optionally, an **Auth header name** and **Auth header value** (write-only). Events arrive as JSON POST requests
+   with an `X-Yaqiz-Event` header. Use **Send test event** in the row menu. After delivery errors a webhook is
+   deactivated for a while, and after repeated failures for good; fix the receiver and click **Activate**.
+
+The routing and the events are described in [Notifications](../connectors/04-notifications.md).
+
+## Data Model
+
+**Settings › Data Model** holds **Custom Fields** (typed fields on assets, findings or engagements), **Test Types**
+(needs **Manage test types**), **Environments** (needs **Manage environments**), **Asset Attributes**, **Regulations**
+and **Note Types**. The others need **Edit system settings**.
+
+## Your first week
+
+1. **Settings › System Status**: fix every red and amber check, then send a test email. Check that the nightly backup
+   ran and is not kept only on the server's own disk ([System status and audit log](06-system-status-and-audit.md)).
+2. **Settings › License**: install the license file from your vendor ([License](05-license.md)).
+3. **Settings › System Settings**: set the **Team name**; under **Notifications**, set up email and the Slack or Teams
+   URLs; under **Users**, choose the **Default group**, decide on two-step verification and **Sign out after
+   inactivity**; add a **Login banner** if your policy needs one. Click **Save settings**.
+4. **Settings › Roles** and **Settings › Groups**: create one group per team and decide its roles
+   ([Users, groups and roles](01-users-groups-roles.md)).
+5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in; create a
+   service user for each CI/CD pipeline ([API tokens](../automation/03-api-tokens.md)).
+6. Grant access where people work: on each organization or asset, open the **Members** tab and add users or groups.
+7. **Settings › Risk & Matching**: choose the default **Service Level Agreements** configuration and **Prioritization
+   Engine**, and check that **Finding Enrichment** loads EPSS and KEV data.
+8. **Settings › Risk & Matching › End of Support (EOS/EOL)** *(new in 1.1.13)*: check the built-in entries and add your
+   firmware and appliances ([End-of-support list](04-end-of-support-list.md)). **Vulnerability Aging** *(new in
+   1.1.14)*: choose where a finding's age starts and set the **Aged after** days of your policy
+   ([Vulnerability aging methodology](08-vulnerability-aging.md)).
+9. **Settings › Risk & Matching › Advisory Feeds**: turn on the vendor feeds you use, fill in the watchlist, and check
+   **Last poll**.
+10. **Settings › Notifications › System**: choose which events go to which channel. **Settings › Feature Flags**:
+    switch the optional modules on or off.
+
+## Related
+
+* [Sign-in](02-sign-in.md)
+* [System status and audit log](06-system-status-and-audit.md)
+* [Notifications](../connectors/04-notifications.md)
+* [Advisories](../findings/08-advisories.md)
+* [Support guide](../support/README.md)

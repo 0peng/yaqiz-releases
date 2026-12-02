@@ -19,10 +19,11 @@
 
 <p align="center">
   <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><strong>⬇ Download the latest release</strong></a> ·
-  <a href="#whats-new-in-1111"><strong>What's new</strong></a> ·
+  <a href="#whats-new-in-1114"><strong>What's new</strong></a> ·
   <a href="#what-yaqiz-does"><strong>What it does</strong></a> ·
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#install-step-by-step"><strong>Install</strong></a> ·
+  <a href="docs/README.md"><strong>Documentation</strong></a> ·
   <a href="docs/user-guide/README.md"><strong>User guide</strong></a> ·
   <a href="docs/support/README.md"><strong>Support guide</strong></a> ·
   <a href="#upgrades-renewals-and-support"><strong>Upgrade</strong></a>
@@ -30,70 +31,103 @@
 
 ---
 
-## What's new in 1.1.12
+## What's new in 1.1.14
 
-Filters do what they say. A "No" answer selects the opposite of "Yes" instead of everything, and dashboards, reports
-and schedules refuse a misspelled filter key instead of silently ignoring it. The Findings page and the list API still
-ignore an unknown key; refusing it there is planned for the next release. The full list is in the
-[1.1.12 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12).
+Your asset inventory now decides where findings land. An asset upload carries each server's IP addresses, host names,
+owners and applications, so the first scan matches every server by its IP address, and scans and connectors send each
+finding to the server or to the application on it. Insights counts every vulnerability on end-of-life servers, and the
+age of a vulnerability is counted the way your administrator sets it. The full list is in the
+[1.1.14 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.14).
 
-- **Filters**:
-  - **Yes/no filters set to "No"** (`false`) select the opposite of "Yes": findings that are not open, assets with
-    complete priority data, engagements that are not overdue. Before, they returned everything.
-  - **Needs attention** counts open findings only. **Outside of SLA** means open past the SLA date, or mitigated after
-    it; risk-accepted, false positive, out-of-scope and duplicate findings never count.
-  - **Tool category** matches any letter case and is chosen from a list; an unknown category is refused.
-  - **Import History** counts open exactly the findings they count, each one once.
-- **Dashboards and reports**:
-  - **Group by Category** groups findings by vulnerability category (Windows OS, Web, Application, …). The new **Tool
-    category** grouping groups by the category of the tool (SAST, Infrastructure, …).
-  - **A misspelled filter key is refused** when a widget, a report block or a schedule is saved ("Unknown filter:
-    severty."), and the editors flag it as you type.
-  - **Report filters chosen when generating** narrow every block and never widen it, and now reach the **Assets
-    table** too. Row and bar limits are checked when saving.
-  - **An asset that has never been scanned is "Not graded"** everywhere, no longer an A.
-  - The starter **Approaching SLA Violation** tile counts open findings due in the next 7 days and not overdue yet.
-- **Imports and the API**:
-  - Imports by name from pipelines match asset, organization and engagement names in any letter case ("web shop"
-    finds "Web Shop") instead of creating a second asset.
-  - Deleting an original finding makes its oldest duplicate the new original instead of leaving duplicates without
-    one.
-  - Attachment and report links download the file (they answered 404), and every error without a field answers
-    `{"detail": "..."}`.
-
-### New in 1.1.11
-
-Coming from 1.1.10 or earlier, you also get the changes of 1.1.11
-([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11)):
-
-- **Every number opens what it counted**: an Insights card, chart or table cell, Home, dashboards, SLA notifications
-  and the asset, location, component, vulnerability, root-cause and advisory pages open exactly the findings they
-  count, with the page's filters. The findings list shows a chip for every filter a link sets.
-- **One upload for a penetration test or audit report**: on **Connect → Import → Add Findings**, choose **Many
-  assets** and **Generic Findings Import**. An **Asset** column in the spreadsheet (CSV, Excel or Word) sends each row
-  to the asset of that name, in any letter case. See the
-  [user guide](docs/user-guide/03-bringing-in-findings.md#name-each-findings-asset-in-an-asset-column).
+- **Asset inventory and applications**:
+  - **Inventory → Assets → Change Plans** takes six new columns, with several values per cell: `ip_addresses`,
+    `hostnames` (DNS, FQDN or NetBIOS names), `owner`, `owner_group`, `ports` and `urls`. Addresses and host names are
+    stored on the asset as soon as the plan runs, so the first scan matches the server by IP address. `owner` (a user
+    name or e-mail address) and `owner_group` (a group) get the **Owner** role on the asset, as **Assign owner…** gives
+    it. Values are added, never replacing what the asset has, and undoing the plan removes them.
+  - **Applications on a server**: a row with `asset_type` `application` and the server as parent is an application on
+    that server, told apart by a port (`8443`), a host name (`hr.example.com`) or a URL path
+    (`https://10.10.5.20/intranet`). **Many assets** imports and connector syncs send each finding to the application
+    whose port, host name or path it was found on; missing patches, the operating system and installed software stay on
+    the server. The upload review and the import preview warn when an address belongs to two assets or when two
+    applications of one server cannot be told apart.
+  - Asset pages show a server's addresses and host names and its applications with their open findings. The upgrade
+    turns IP addresses written in asset descriptions, as CMDB exports write them, into IP addresses of the asset. See
+    [Addresses, owners and applications](docs/assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications).
+- **Findings on end-of-life servers**: **Insights → EOS / EOL → On end-of-life servers** covers every finding on servers
+  whose operating system is past its end of support, and on the applications running on them, not only the findings
+  about end-of-life software. The Findings page has the same filter, **On end-of-life server (EOS/EOL)**
+  (`asset_end_of_life`), for widgets and reports too, and the **End of life (EOS/EOL)** dashboard gets the tile **Open
+  findings on end-of-life servers** and the chart **Open findings per end-of-life server**.
+- **Vulnerability aging**: **Settings → Risk & Matching → Vulnerability Aging** sets the date a finding's age starts
+  from, whether risk-accepted findings count, the age ranges and the days after which a finding counts as aged, per
+  severity. The new **Insights → Aging** page, the **Age** column and filters of the Findings page, the new **Aged**
+  filter (`aged`), the **Age range** grouping of dashboards and report charts (`age_bucket`) and the **Age** calendar
+  of Insights all follow it. The defaults count as before. See
+  [Vulnerability aging](docs/reports/07-vulnerability-aging.md).
+- **Imports**: **Check matches** works for reports of any size (a large report is checked in the background and the
+  preview appears when it is ready), and **Background imports from the UI** now switches **Run in background** on for
+  imports started on **Add findings**.
 
 <p align="center">
-  <img src="docs/user-guide/images/03-many-assets-asset-column.png" alt="Preview of a Many assets import of a penetration test spreadsheet: 5 findings will go to 4 assets, all matched by Asset column, and the asset name Partner Portal listed under No matching asset" width="85%">
+  <img src="docs/images/import-many-assets-applications.png" alt="Preview of a Many assets import: the findings of srv01.example.com go to its applications HR Portal, Intranet and Payroll API, matched by Application host name, Application URL and Application port 8443, and the servers are matched by IP address (asset inventory)" width="85%">
 </p>
 
-This builds on **1.1.10** (a security release: outbound connections reach internal addresses only when allowed, API
-tokens shown once and able to expire, two-step verification required for administrators, 143 report formats and 54
-connectors), **1.1.9** (one upload for many assets, matched by host; **No score yet** until the first scan; the CISO
-Assistant connector; commands for operating and troubleshooting), **1.1.8** (advisories, backups that are verified,
-encrypted and copied off the server, **Assign owner…**, finding categories and EOS/EOL, connectors for Qualys, Rapid7,
-Tenable Security Center, Burp Suite DAST, Acunetix, Invicti, ZAP, Nuclei, Microsoft Defender for Endpoint, CrowdStrike,
-Checkmarx One, Fortify, Wiz, Harbor and GitLab, sign-out after inactivity, PostgreSQL 19 and Valkey 9.2), **1.1.7**
-(signing out clears the screen in every tab, change plans delete assets, Qualys CSV), **1.1.6** (51 more scanner
-formats, working connectors, issue-tracker mappings that do what they say), **1.1.5** (security fixes from an
-independent assessment, Settings → System Status, email, backups and external PostgreSQL set up by the installer,
-encrypted stored credentials, Excel and Word findings import) and **1.1.4** and **1.1.3** (hardening; no demo data or
-demo accounts in release packages).
+### New in 1.1.13
+
+Coming from 1.1.12 or earlier, you also get the changes of 1.1.13
+([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.13)): end-of-life servers are recognised
+by their operating system and get an "Unsupported operating system" finding, with a starter dashboard **End of life
+(EOS/EOL)**, an **End of life** column and filters on the asset list and operating-system columns in reports
+([Operating system and end of life](docs/assets/05-operating-system-and-end-of-life.md)); the list pages and the API
+refuse a misspelled filter; Generic Findings Import reads `IP`, `DNS`, `Hostname`, `FQDN` and `NetBIOS` columns as the
+host and refuses Qualys and Tenable exports; **Top records** widgets have a **Color** and **Large numbers**; and
+Insights' **Age** filter takes dates.
+
+This builds on **1.1.12** (filters do what they say: "No" selects the opposite of "Yes", **Needs attention** and
+**Outside of SLA** count what they name, **Group by Category** groups by vulnerability category, dashboards, reports
+and schedules refuse a misspelled filter key), **1.1.11** (every number opens exactly the findings it counted; one
+upload for a penetration test with an Asset column), **1.1.10** (a security release: outbound connections reach
+internal addresses only when allowed, API tokens shown once and able to expire, two-step verification required for
+administrators, 143 report formats and 54 connectors), **1.1.9** (one upload for many assets, matched by host; **No
+score yet** until the first scan; the CISO Assistant connector; commands for operating and troubleshooting), **1.1.8**
+(advisories, backups that are verified, encrypted and copied off the server, **Assign owner…**, finding categories and
+EOS/EOL, connectors for Qualys, Rapid7, Tenable Security Center, Burp Suite DAST, Acunetix, Invicti, ZAP, Nuclei,
+Microsoft Defender for Endpoint, CrowdStrike, Checkmarx One, Fortify, Wiz, Harbor and GitLab, sign-out after
+inactivity, PostgreSQL 19 and Valkey 9.2), **1.1.7** (signing out clears the screen in every tab, change plans delete
+assets, Qualys CSV), **1.1.6** (51 more scanner formats, working connectors, issue-tracker mappings that do what they
+say), **1.1.5** (security fixes from an independent assessment, Settings → System Status, email, backups and external
+PostgreSQL set up by the installer, encrypted stored credentials, Excel and Word findings import) and **1.1.4** and
+**1.1.3** (hardening; no demo data or demo accounts in release packages).
 
 > [!IMPORTANT]
 > **Upgrading from an earlier version?**
 >
+> - **1.1.14** needs no configuration change. The upgrade applies its database changes by itself: application
+>   identifiers and inventory addresses on assets, the IP addresses written in asset descriptions, the aging
+>   methodology with its defaults, background match checks, and the two new widgets of the starter **End of life
+>   (EOS/EOL)** dashboard where it was not changed. Then:
+>   - every IP address written in an asset's description becomes an IP address of that asset, so imports match the
+>     server by it at once; an address found in the descriptions of several assets, or already an address of another
+>     asset, is left as it was. The log of the api service says how many addresses it moved;
+>   - the age filters (`age_gte`, `age_lte`) count a closed finding's age until its closing date, as its **Age** column
+>     always showed; open findings give the same results as before. With the default aging settings, every other age,
+>     range and chart counts as in 1.1.13;
+>   - a superuser who requested a risk acceptance can no longer approve it while **Block self-approval** is on;
+>   - scripts that send `dry_run=true` to `/api/v2/import-scan/split/` with a report larger than the synchronous limit
+>     (`YQ_SYNC_IMPORT_MB`, 8 MB) get 202 with a check address to poll instead of 400 `too_large_to_check`;
+>   - with **Background imports from the UI** on (**Settings → System Settings → Imports**), imports started on **Add
+>     findings** start with **Run in background** switched on;
+>   - creating a ServiceNow tracker with the option `table` is refused (the option was never used).
+> - **1.1.13** needs no configuration change. The upgrade adds the operating-system and end-of-life fields to assets
+>   and fills the end-of-support list with its 28 built-in entries. After the upgrade no asset has an operating system
+>   yet, so nothing is flagged: import a scan of your servers, or set the operating system of the servers you know with
+>   **Inventory → Assets → Bulk edit…**. Then:
+>   - open finding counts rise by one per end-of-life server (unless a scanner already reports it), under the tool
+>     "Yaqiz end-of-life check";
+>   - scripts that send a query parameter a list does not know get a 400 naming it instead of an unfiltered list:
+>     correct or remove the parameter;
+>   - Generic Findings Import refuses Qualys and Tenable exports: choose their own scan type.
 > - **1.1.12** needs no configuration change. The upgrade makes three database changes by itself: it recomputes
 >   **Mitigated within SLA**, makes the oldest of each group of duplicates left without an original the new original
 >   (with a note on it), and updates the starter **Approaching SLA Violation** tile where it was not changed. Some
@@ -167,7 +201,9 @@ demo accounts in release packages).
 >   backups dump that server (see the 1.1.5 release notes).
 > - Upgrading from **1.1.3 or earlier**: a scan import larger than 8 MB returns a background job that finishes
 >   shortly after, rather than a synchronous response.
-> - **The full list** is in the [1.1.12](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12),
+> - **The full list** is in the [1.1.14](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.14),
+>   [1.1.13](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.13),
+>   [1.1.12](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12),
 >   [1.1.11](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11),
 >   [1.1.10](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10),
 >   [1.1.9](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9) and
@@ -201,8 +237,8 @@ data from Yaqiz. The server does not need internet access at all: one download c
 | 🚨 **Watch** | The **Advisories** page: new CVEs and zero-days from CISA KEV, NVD, the GitHub Advisory Database and RSS feeds, with the open findings and assets each one affects, a watchlist of your products and vendors, and alerts in the app, by e-mail, Slack, Teams or webhook |
 | ⏱ **Track** | SLAs by severity or risk, due dates, breach alerts, risk acceptances with expiry and approval, full history of every change; a category for every finding (Windows OS, Unix / Linux OS, application, web, database, network …) and a flag for end-of-life software (EOS/EOL) |
 | ⚙️ **Automate** | A visual rule engine: when a finding or import matches your conditions, change it, notify Slack / Teams / e-mail, or open a ticket in Jira, GitHub, GitLab, Azure DevOps or ManageEngine ServiceDesk Plus |
-| 📊 **Report** | Command Center with a posture score, drag-and-drop dashboards, executive and program insights filtered by owner, group, category, end of life and age, where every number opens exactly the findings it counted, a CVE explorer and scheduled reports (HTML, Excel, CSV, JSON) |
-| 🗂 **Organize** | Organizations and assets with owners, criticality and exposure; give a person or group a role on many assets at once; import and reorganize your asset inventory from Excel or CSV with review and undo |
+| 📊 **Report** | Command Center with a posture score, drag-and-drop dashboards, executive and program insights filtered by owner, group, category, end of life and age, vulnerability aging counted the way you set it, where every number opens exactly the findings it counted, a CVE explorer and scheduled reports (HTML, Excel, CSV, JSON) |
+| 🗂 **Organize** | Organizations and assets with owners, criticality and exposure; give a person or group a role on many assets at once; import and reorganize your asset inventory from Excel or CSV with review and undo, with the IP addresses, host names and owners of each server and the applications running on it |
 | 🔐 **Control access** | Roles per organization and asset for users and groups, two-step verification, LDAP / Active Directory and single sign-on (Entra ID, Okta, Keycloak, ADFS, Google), audit log |
 
 <p align="center">
@@ -327,7 +363,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.12
+VERSION=1.1.14
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -435,7 +471,7 @@ installation folder** and upgrade. Your settings, certificates, data and backups
 backup first. Read the release notes on the release page first: they list the changes you may notice.
 
 ```bash
-VERSION=1.1.12
+VERSION=1.1.14
 ```
 
 ```bash
@@ -449,7 +485,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see the upgrade notes under
-[What's new](#whats-new-in-1111)).
+[What's new](#whats-new-in-1114)).
 
 **A renewed license or more users and assets.** Your vendor sends you a new license file. Install it under
 **Settings → License**, or on the server — it takes effect immediately, without a restart:

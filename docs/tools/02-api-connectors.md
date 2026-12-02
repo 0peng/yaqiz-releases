@@ -1,0 +1,583 @@
+# API connectors
+
+[Documentation](../README.md) › [Supported Tools](README.md)
+
+Yaqiz has 47 API connectors that sign in to a tool and pull its findings on a schedule, and 7 report-file
+connectors that collect the files any supported tool writes. This page lists every one of them with what it pulls,
+what Yaqiz calls a record for it, and what it needs: the server address, the credentials and the options. To add one,
+see [Scanner connectors](../connectors/02-scanner-connectors.md). For the report files Yaqiz reads, see
+[Report formats](01-report-formats.md).
+
+## The tool catalog
+
+All connectors start from the **Tool catalog** on **Connect › Upstream**: 143 cards, one per report format,
+in groups such as **Vulnerability management** or **Cloud and containers**. 51 cards are marked
+**API**: they have an API connector, and some connectors serve several cards, such as GitHub Advanced Security for code
+scanning and Dependabot alerts. **Connect to the API** opens the connector's form; **Collect report files** opens a
+report-file connector with the card's format already chosen. Only the Generic JSON Feed has a card of its own.
+
+## How to read the entries
+
+* **Needs** are the fields you must fill in. Where the address field has a default that is an example address
+  (`example.com`, `example.local`), replace it with your server.
+* **Optional** are the fields you may leave empty, such as filters that limit what is discovered. **Verify TLS
+  certificate** is on unless you turn it off; for an internal CA, the server administrator installs the CA certificate
+  instead ([Certificates](../support/05-troubleshooting.md#certificates)).
+* **Imported as** is the scan type of the findings, the same as for a file upload of that format.
+* Every connector also has the common settings **Name**, **Sync schedule**, **Minimum severity**, **Default
+  organization** and automatic mapping
+  ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)).
+* Secrets are stored encrypted and never shown again. Cloud tools need the Yaqiz server to reach their API over HTTPS;
+  servers on your network must be allowed under **Settings › System Settings › Outbound connections**.
+
+This list is generated from the connector registry of Yaqiz 1.1.13, unchanged in 1.1.14.
+
+| Group | API connectors |
+|---|---|
+| [Vulnerability management](#vulnerability-management) | 7 |
+| [Endpoint security](#endpoint-security) | 3 |
+| [Web application scanning (DAST)](#web-application-scanning-dast) | 7 |
+| [Code and dependencies (SAST / SCA)](#code-and-dependencies-sast--sca) | 16 |
+| [Cloud and containers](#cloud-and-containers) | 11 |
+| [Mobile](#mobile) | 1 |
+| [Platforms and report feeds](#platforms-and-report-feeds) | 2 |
+| [Report files](#report-files) | 7 ways to collect files |
+
+## Vulnerability management
+
+### Greenbone / OpenVAS
+
+Results of the last finished report of every Greenbone (OpenVAS) scan task, read from gvmd over GMP (TLS). One record
+per scan task.
+
+* **Needs**: **gvmd address** (default `https://gvm.example.local:9390`), **Username**, **Password**.
+* **Optional**: **gvmd CA certificate (PEM)**, **Import results**, **Minimum quality of detection (%)**, **Apply
+  Greenbone overrides**, **Only tasks whose name contains**.
+* **Imported as**: OpenVAS Scan (catalog card **OpenVAS / Greenbone**).
+
+### ManageEngine Vulnerability Manager Plus
+
+Open vulnerabilities of managed computers from ManageEngine Vulnerability Manager Plus or Endpoint Central (build
+11.3.2430.01 or later).
+
+* **Needs**: **Server URL** (default `https://vmp.example.local:8383`).
+* **Sign-in**: an **API auth token**, or a technician user name and **Password** with the **Sign-in type**
+  (local or Active Directory account). **Records**: one per computer, or one for the whole server.
+* **Optional**: **API auth token**, **Or: technician username**, **Password**, **Sign-in type**, **AD domain (Active
+  Directory sign-in)**, **Records**, **Verify TLS certificate**.
+* **Imported as**: ManageEngine Vulnerability Manager Plus (catalog card **ManageEngine Vulnerability Manager Plus**).
+
+### Qualys SSL Labs
+
+TLS assessments of your public host names by Qualys SSL Labs (API v4): grade, protocols, cipher suites, TLS
+vulnerabilities and certificate issues. One record per host name.
+
+* **Needs**: **SSL Labs API URL** (default `https://api.ssllabs.com/api/v4`), **Registered email**, **Host names**.
+* **Optional**: **Use a cached assessment up to (hours)**.
+* **Imported as**: SSL Labs Scan (catalog card **Qualys SSL Labs**).
+
+### Qualys VMDR
+
+Open vulnerabilities of the hosts in Qualys VMDR / Vulnerability Management (Host List Detection API, with KnowledgeBase
+details), on Qualys Cloud Platform or a Private Cloud Platform. One record per host or one for the subscription.
+
+* **Needs**: **API server URL** (default `https://qualysapi.qualys.com`), **Username**, **Password**.
+* **Optional**: **Records**, **Only hosts in asset groups**, **Potential vulnerabilities**, **API version**, **Verify
+  TLS certificate**.
+* **Imported as**: Qualys Scan (catalog card **Qualys VMDR**).
+
+### Rapid7 InsightVM / Nexpose
+
+Open vulnerabilities of every site of a Rapid7 InsightVM or Nexpose Security Console (API v3), exported as an XML Export
+2.0 report. One record per site.
+
+* **Needs**: **Security Console URL** (default `https://insightvm.example.local:3780`), **Console username**,
+  **Password**.
+* **Optional**: **Only sites whose name contains**, **Verify TLS certificate**.
+* **Imported as**: Rapid7 InsightVM Scan (catalog card **Rapid7 InsightVM / Nexpose**).
+
+### Tenable Nessus
+
+Latest results of every Nessus scan: Nessus Professional / Manager on-prem or Tenable Vulnerability Management (cloud).
+One record per scan.
+
+* **Needs**: **Server URL** (default `https://nessus.example.local:8834`), **API access key**, **API secret key**.
+* **Optional**: **Only scans in folder**, **Only scans whose name contains**, **Verify TLS certificate**.
+* **Imported as**: Tenable Scan (catalog card **Tenable Nessus / Security Center**).
+
+### Tenable Security Center
+
+Latest completed result of every scan in Tenable Security Center (Tenable.sc, 5.13 or later), downloaded as a .nessus
+file. One record per scan.
+
+* **Needs**: **Server URL** (default `https://securitycenter.example.local`), **API access key**, **API secret key**.
+* **Optional**: **Only scans whose name contains**, **Scan results of the last (days)**, **Verify TLS certificate**.
+* **Imported as**: Tenable Scan (catalog card **Tenable Nessus / Security Center**).
+
+## Endpoint security
+
+### CrowdStrike Falcon Spotlight
+
+Open vulnerabilities of Falcon hosts from CrowdStrike Falcon Spotlight (Falcon Spotlight subscription). One record per
+host, or one for all hosts.
+
+* **Needs**: **Falcon cloud** (default `https://api.crowdstrike.com`), **API client ID**, **API client secret**.
+* **Optional**: **Member CID (Flight Control only)**, **Records**, **Only hosts matching (FQL)**.
+* **Imported as**: CrowdStrike Falcon Spotlight Scan (catalog card **CrowdStrike Falcon Spotlight**).
+
+### Microsoft Defender for Endpoint
+
+Open software vulnerabilities of devices from Microsoft Defender for Endpoint / Defender Vulnerability Management (Plan
+1, Plan 2 or the Defender Vulnerability Management add-on). One record per device, or one for the whole tenant.
+
+* **Needs**: **API endpoint** (default `https://api.security.microsoft.com`), **Directory (tenant) ID**, **Application
+  (client) ID**, **Client secret**.
+* **Optional**: **Records**, **Devices**, **Only devices in device group**.
+* **Imported as**: Microsoft Defender for Endpoint Scan (catalog card **Microsoft Defender for Endpoint**).
+
+### Wazuh
+
+Vulnerabilities detected by Wazuh on its agents: from the Wazuh indexer (Wazuh 4.8 and later) or the Wazuh server API
+(4.7 and earlier). One record per agent.
+
+* **Needs**: **Wazuh indexer or server API URL** (default `https://wazuh-indexer.example.local:9200`), **Username**,
+  **Password**.
+* **Optional**: **Read from**, **CA certificate (PEM)**.
+* **Imported as**: Wazuh (catalog card **Wazuh**).
+
+## Web application scanning (DAST)
+
+### Acunetix
+
+Open vulnerabilities of every Acunetix target, with their details: Acunetix Premium or Acunetix 360 on-premises (API v1)
+and Acunetix Online. One record per target.
+
+* **Needs**: **Server URL** (default `https://acunetix.example.local:3443`), **API key**.
+* **Optional**: **Only targets whose address or description contains**, **Verify TLS certificate**.
+* **Imported as**: Acunetix Scan (catalog card **Acunetix**).
+
+### Burp Suite DAST
+
+Issues of the latest completed scan of every site in Burp Suite DAST (formerly Burp Suite Enterprise Edition), through
+its GraphQL API. One record per site; false positives are left out.
+
+* **Needs**: **Server URL** (default `https://burp-dast.example.local:8443`), **API key**.
+* **Optional**: **Only sites in folder**, **Only sites whose name contains**, **Verify TLS certificate**.
+* **Imported as**: Burp Enterprise Scan (catalog card **Burp Suite**).
+
+### Invicti Enterprise
+
+Open issues of every website in Invicti Enterprise (formerly Netsparker Enterprise), on-demand or on-premises. One
+record per website; false positives, fixed, accepted-risk and ignored issues are left out.
+
+* **Needs**: **Server URL** (default `https://www.netsparkercloud.com`), **API user ID**, **API token**.
+* **Optional**: **Only websites in group**, **Only websites whose name or URL contains**, **Verify TLS certificate**.
+* **Imported as**: Invicti Scan (catalog card **Invicti (Netsparker)**).
+
+### Nuclei (ProjectDiscovery Cloud)
+
+Open Nuclei results of every scan in ProjectDiscovery Cloud Platform, including command-line runs uploaded with nuclei
+-dashboard. One record per scan. Self-hosted Nuclei runs: pull their -jsonl files with the "Report from URL" connector.
+
+* **Needs**: **API URL** (default `https://api.projectdiscovery.io`), **API key**.
+* **Optional**: **Team id**, **Only scans whose name contains**, **Verify TLS certificate**.
+* **Imported as**: Nuclei Scan (catalog card **Nuclei**).
+
+### Qualys Web Application Scanning
+
+Open vulnerabilities of the web applications in Qualys Web Application Scanning (WAS API 3.0), on Qualys Cloud Platform
+or a Private Cloud Platform. One record per web application.
+
+* **Needs**: **API server URL** (default `https://qualysapi.qualys.com`), **Username**, **Password**.
+* **Optional**: **Only web applications with tag**, **Only web applications whose name or URL contains**, **Sensitive
+  content findings**, **Threat, impact and solution text**, **API version**, **Verify TLS certificate**.
+* **Imported as**: Qualys Webapp Scan (catalog card **Qualys Web Application Scanning**).
+
+### StackHawk
+
+Findings of the latest HawkScan of every StackHawk application environment (StackHawk API). One record per application
+and environment; scans that are still running or failed close nothing.
+
+* **Needs**: **API URL** (default `https://api.stackhawk.com`), **API key**.
+* **Optional**: **Organization id**, **Only environments named**, **Only applications whose name contains**.
+* **Imported as**: StackHawk HawkScan (catalog card **StackHawk**).
+
+### ZAP
+
+Alerts of every site known to a running ZAP (Zed Attack Proxy, formerly OWASP ZAP), daemon or desktop, through the ZAP
+API, imported like a ZAP report. One record per site; false positives are left out.
+
+* **Needs**: **ZAP API URL** (default `http://zap.example.local:8080`), **API key**.
+* **Optional**: **Only sites whose URL contains**, **Verify TLS certificate**.
+* **Imported as**: ZAP Scan (catalog card **ZAP**).
+
+## Code and dependencies (SAST / SCA)
+
+### Black Duck SCA
+
+Open vulnerabilities of the bill of materials of every Black Duck project version (Black Duck SCA / Hub REST API). One
+record per project version.
+
+* **Needs**: **Server URL** (default `https://blackduck.example.com`), **Access token (user menu › Access Tokens, Read
+  scope)**.
+* **Optional**: **Project versions**, **Only projects whose name contains**, **Verify TLS certificate**.
+* **Imported as**: BlackDuck API (catalog card **Black Duck**).
+
+### Checkmarx One
+
+Open SAST, SCA and IaC (KICS) results of the latest completed scan of every Checkmarx One project, multi-tenant regions
+or single-tenant. One record per project.
+
+* **Needs**: **API base URL** (default `https://ast.checkmarx.net`), **Tenant name**, **API key (Identity and Access
+  Management › API Keys)**.
+* **Optional**: **IAM URL (single-tenant only)**, **Branch**, **Only projects whose name contains**, **Verify TLS
+  certificate**.
+* **Imported as**: Checkmarx One Scan (catalog card **Checkmarx One**).
+
+### Checkmarx SAST (CxSAST)
+
+Results of the latest finished full scan of every project of a Checkmarx SAST (CxSAST) server, from the scan's XML
+report. One record per project. For Checkmarx One, use the Checkmarx One connector.
+
+* **Needs**: **Server URL** (default `https://cxsast.example.com`), **User name**, **Password**.
+* **Optional**: **Only projects whose name contains**, **Verify TLS certificate**.
+* **Imported as**: Checkmarx Scan (catalog card **Checkmarx SAST (CxSAST)**).
+
+### Dependency-Track
+
+SCA findings from Dependency-Track projects.
+
+* **Needs**: **API server URL**, **API key**.
+* **Imported as**: Dependency Track Finding Packaging Format (FPF) Export (catalog card **Dependency-Track**).
+
+### Fortify Software Security Center
+
+Current audited results (the current-state FPR) of every application version in Fortify / OpenText SSC: open issues
+only, without suppressed and 'Not an Issue' ones. One record per application version.
+
+* **Needs**: **SSC URL** (default `https://ssc.example.local:8443/ssc`), **SSC token (CIToken)**.
+* **Optional**: **Only applications whose name contains**, **Inactive versions**, **Verify TLS certificate**.
+* **Imported as**: Fortify Scan (catalog card **Fortify Static Code Analyzer**).
+
+### GitHub Advanced Security
+
+Code scanning and Dependabot alerts for every repository of an organization.
+
+* **Needs**: **API URL** (default `https://api.github.com`), **Personal access token**, **Organization**.
+* **Imported as**: GitHub Code Scanning Alerts, GitHub Dependabot Alerts (catalog cards **GitHub code scanning**,
+  **GitHub Dependabot**).
+
+### GitLab vulnerabilities
+
+Detected and confirmed vulnerabilities from the GitLab Ultimate vulnerability report (SAST, dependency and container
+scanning, DAST, secret detection ...), GitLab.com or Self-Managed. One record per project.
+
+* **Needs**: **GitLab URL** (default `https://gitlab.com`), **Access token (read_api)**.
+* **Optional**: **Group path**, **Include subgroups**, **Or: project paths**, **Verify TLS certificate**.
+* **Imported as**: Generic Findings Import (catalog cards **GitLab API Fuzzing**, **GitLab Container Scanning**,
+  **GitLab Dependency Scanning**, **GitLab Dynamic Application Security Testing (DAST)**, **GitLab Secret Detection**,
+  **GitLab Static Application Security Testing (SAST)**).
+
+### HCL AppScan on Cloud / AppScan 360°
+
+Issues of every application in HCL AppScan on Cloud or AppScan 360° (static, dynamic and open-source issues). One record
+per application.
+
+* **Needs**: **AppScan URL** (default `https://cloud.appscan.com`), **API Key ID**, **API Key Secret**.
+* **Optional**: **Only applications whose name contains**, **Verify TLS certificate**.
+* **Imported as**: HCL AppScan Scan (catalog card **HCL AppScan**).
+
+### JFrog Xray
+
+Security violations of JFrog Xray watches (the repositories and builds each watch covers), through the Xray REST API.
+One record per watch.
+
+* **Needs**: **JFrog Platform URL** (default `https://jfrog.example.com`), **Access token (Administration › User
+  Management › Access Tokens)**.
+* **Optional**: **Watches**, **Verify TLS certificate**.
+* **Imported as**: JFrog Xray Unified Scan (catalog card **JFrog Xray**).
+
+### Kiuwan
+
+Security defects (vulnerabilities) of the last analysis of every Kiuwan application, Kiuwan cloud or on-premises
+(optionally every defect). One record per application.
+
+* **Needs**: **Kiuwan URL** (default `https://api.kiuwan.com`), **User name**, **Password**.
+* **Optional**: **Corporate domain ID (single sign-on accounts only)**, **Defects**, **Only applications whose name
+  contains**, **Verify TLS certificate**.
+* **Imported as**: Kiuwan Scan (catalog card **Kiuwan**).
+
+### Mend SCA
+
+Active security alerts (vulnerable open source libraries) of every Mend project or product, through the Mend API 2.0.
+One record per project, or one per product.
+
+* **Needs**: **Mend URL** (default `https://saas.mend.io`), **User email**, **User key (Profile › User Keys)**.
+* **Optional**: **Organization API key (optional; Settings › Integrate)**, **Records**, **Only products whose name
+  contains**, **Verify TLS certificate**.
+* **Imported as**: Mend Scan (catalog card **Mend (WhiteSource)**).
+
+### Semgrep
+
+SAST, supply-chain and secrets findings from Semgrep AppSec Platform.
+
+* **Needs**: **API URL** (default `https://semgrep.dev`), **API token**, **Deployment slug**.
+* **Imported as**: Semgrep JSON Report (catalog card **Semgrep**).
+
+### Snyk
+
+Open source, container and code issues from Snyk projects.
+
+* **Needs**: **API URL** (default `https://api.snyk.io`), **API token**, **Organization id**.
+* **Imported as**: Snyk Scan (catalog card **Snyk**).
+
+### SonarQube
+
+Open vulnerability issues from SonarQube / SonarCloud projects (security hotspots are not fetched).
+
+* **Needs**: **Server URL**, **User token**.
+* **Optional**: **Organization (SonarCloud only)**.
+* **Imported as**: SonarQube Scan (catalog card **SonarQube / SonarCloud**).
+
+### Sonatype Nexus IQ
+
+Security issues of the latest policy evaluation of every Sonatype Nexus IQ (Lifecycle) application, at the stage you
+choose. One record per application.
+
+* **Needs**: **IQ Server URL** (default `https://iq.example.com`), **User token code (or user name)**, **User token
+  passcode (or password)**.
+* **Optional**: **Evaluation stage**, **Only applications whose name contains**, **Verify TLS certificate**.
+* **Imported as**: Sonatype Application Scan (catalog card **Sonatype Nexus IQ**).
+
+### Veracode
+
+Static analysis (SAST) and software composition analysis (SCA) findings of the policy scan of every Veracode application
+profile, and optionally of its sandboxes (Veracode REST APIs). One record per application, plus one per sandbox.
+
+* **Needs**: **API URL** (default `https://api.veracode.com`), **API ID**, **API secret key**.
+* **Optional**: **Findings**, **Sandboxes**, **Only sandboxes whose name contains**, **Only applications whose name
+  contains**.
+* **Imported as**: Veracode Scan (catalog card **Veracode**).
+
+## Cloud and containers
+
+### Amazon Inspector
+
+Active Amazon Inspector findings: package vulnerabilities of EC2 instances, ECR images and Lambda functions, network
+reachability and code vulnerabilities, for every account the access key sees. One record per account and Region, or one
+per resource type.
+
+* **Needs**: **AWS partition**, **Regions**, **Access key ID**, **Secret access key**.
+* **Optional**: **Session token**, **Endpoints**, **Records**.
+* **Imported as**: AWS Inspector2 Scan (catalog card **Amazon Inspector**).
+
+### Anchore Enterprise
+
+Vulnerabilities of the newest analyzed image (or a chosen tag) of every image repository in Anchore Enterprise (API v2;
+Anchore Engine with API v1). One record per repository.
+
+* **Needs**: **API URL**, **User name**, **Password**.
+* **Optional**: **Account**, **Tag**, **Will-not-fix vulnerabilities**, **Verify TLS certificate**.
+* **Imported as**: Anchore Enterprise Scan (catalog card **Anchore Engine / Enterprise**).
+
+### Aqua Security
+
+Vulnerabilities of the images scanned by Aqua (Aqua Enterprise self-hosted, or Aqua SaaS). One record per image
+(registry, repository and tag), or one per repository for a chosen tag.
+
+* **Needs**: **Aqua URL**.
+* **Sign-in**: choose under **Sign in with**: a user name (the email on SaaS) and **Password**, or an API key
+  and secret (Aqua SaaS).
+* **Optional**: **Sign in with**, **User name or email**, **Password**, **API key (SaaS)**, **API key secret (SaaS)**,
+  **Role of the API token (SaaS)**, **Only registry**, **Tag**, **Verify TLS certificate**.
+* **Imported as**: Aqua Scan (catalog card **Aqua Security**).
+
+### AWS Security Hub
+
+Active findings of AWS Security Hub (Security Hub CSPM controls, Amazon Inspector, GuardDuty, Macie and every integrated
+product) for every account the access key sees. One record per account and Region, or one per product.
+
+* **Needs**: **AWS partition**, **Regions**, **Access key ID**, **Secret access key**.
+* **Optional**: **Session token**, **Endpoints**, **Records**, **Leave out products**.
+* **Imported as**: AWS Security Hub Scan (catalog card **AWS Security Hub**).
+
+### Google Cloud Security Command Center
+
+Active findings of every Security Command Center source (Security Health Analytics, Event Threat Detection,
+vulnerability findings ...) of Google Cloud organizations, folders or projects. One record per organization, folder or
+project.
+
+* **Needs**: **Service account key (JSON)**, **Records**.
+* **Optional**: **Organization, folder or project IDs**.
+* **Imported as**: Google Cloud Security Command Center Scan (catalog card **Google Cloud Security Command Center**).
+
+### Harbor
+
+Vulnerability reports of the container images in a Harbor registry (2.x): the newest artifact, or a chosen tag, of every
+repository. One record per repository.
+
+* **Needs**: **Harbor URL** (default `https://harbor.example.local`), **Robot account name**, **Robot account secret**.
+* **Optional**: **Only projects**, **Tag**, **Verify TLS certificate**.
+* **Imported as**: Harbor Vulnerability Scan (catalog card **Harbor**).
+
+### Microsoft Defender for Cloud
+
+Unhealthy security recommendations (assessments) of the resources of every Azure subscription, from Microsoft Defender
+for Cloud. One record per subscription.
+
+* **Needs**: **Cloud** (default `https://management.azure.com`), **Directory (tenant) ID**, **Application (client) ID**,
+  **Client secret**.
+* **Optional**: **Only these subscriptions**.
+* **Imported as**: Microsoft Defender for Cloud Scan (catalog card **Microsoft Defender for Cloud**).
+
+### Prisma Cloud Compute
+
+Vulnerabilities (and optionally compliance issues) of deployed images, registry images or hosts from Prisma Cloud
+Compute (formerly Twistlock), SaaS or self-hosted Console. One record per image repository, or per host.
+
+* **Needs**: **Console URL**, **User name or access key ID**, **Password or secret key**.
+* **Optional**: **Import**, **Tag (registry images)**, **Compliance issues**, **API version**, **Verify TLS
+  certificate**.
+* **Imported as**: Prisma Cloud Compute Scan (catalog card **Prisma Cloud Compute (Twistlock)**).
+
+### Sysdig Secure
+
+Vulnerability management results from Sysdig Secure: running workloads and hosts (runtime), registry images or pipeline
+scans. One record per workload or host, or per image repository.
+
+* **Needs**: **Sysdig Secure URL** (default `https://secure.sysdig.com`), **Sysdig Secure API token**.
+* **Optional**: **Import**, **Tag (registry and pipeline)**, **Verify TLS certificate**.
+* **Imported as**: Sysdig Vulnerability Report (catalog card **Sysdig Secure**).
+
+### Trivy Operator
+
+Vulnerability, configuration audit and exposed secret reports that the Trivy Operator keeps in a Kubernetes cluster,
+read from the Kubernetes API. One record per namespace.
+
+* **Needs**: **Kubernetes API server URL** (default `https://kubernetes.example.local:6443`), **Service account token**.
+* **Optional**: **Cluster CA certificate (PEM)**, **Import**, **Only these namespaces**.
+* **Imported as**: Trivy Operator Scan (catalog card **Trivy Operator**).
+
+### Wiz
+
+Open vulnerability findings (and optionally open issues) from Wiz, through the Wiz GraphQL API. One record per Wiz
+project, or one for the whole tenant.
+
+* **Needs**: **API endpoint URL** (default `https://api.us17.app.wiz.io/graphql`), **Authentication endpoint**,
+  **Service account client ID**, **Service account client secret**.
+* **Optional**: **Records**, **Import**, **Verify TLS certificate**.
+* **Imported as**: Wiz Scan, Wiz Issues Scan (catalog card **Wiz**).
+
+## Mobile
+
+### MobSF
+
+Static analysis findings of the latest scan of every Android and iOS app in Mobile Security Framework (MobSF REST API).
+One record per app (platform and package name or bundle id); zipped source code gets records of its own.
+
+* **Needs**: **MobSF URL** (default `https://mobsf.example.com`), **REST API key**.
+* **Optional**: **Only apps whose name or package contains**, **Verify TLS certificate**.
+* **Imported as**: MobSF Scan (catalog card **MobSF**).
+
+## Platforms and report feeds
+
+### CISO Assistant
+
+Pull the open findings (pentests, audits, red team and other findings assessments) and vulnerabilities of CISO
+Assistant, the open-source GRC platform. One record per CISO Assistant asset.
+
+* **Needs**: **Server URL** (default `https://ciso-assistant.example.com`), **Personal access token**.
+* **Optional**: **Only domain**, **Pull**, **Verify TLS certificate**.
+* **Imported as**: CISO Assistant (catalog card **CISO Assistant**).
+
+### Generic JSON Feed
+
+Any HTTP endpoint returning findings in the generic JSON format (one URL per record, '{record}' placeholder supported).
+
+* **Needs**: **Feed URL (use {record} for per-project feeds)**.
+* **Optional**: **Records (comma separated; empty = single feed)**, **Bearer token**.
+* **Imported as**: Generic Findings Import (a catalog card of its own in **Platforms and report feeds**).
+
+## Report files
+
+Report-file connectors collect the files that a scanner or a pipeline writes and import them with the parser of the
+chosen **Report format**: any of the formats in [Report formats](01-report-formats.md). Each line of the connector's
+list becomes a record, and each sync imports that record's newest file again. In the **Tool catalog** they are offered
+by **Collect report files** on every card, under the names below; files larger than the upload limit are not imported.
+
+### Web server (URL)
+
+Downloads report files from a web server, for example self-hosted Nuclei `-jsonl` output, Trivy JSON or OpenVAS
+exports that a script publishes. Its page calls it **Report from URL**. One record per URL.
+
+* **Needs**: **Web server URL**, **Report URLs** (paths on the server such as `/nuclei/latest.jsonl`, or full http(s)
+  addresses, separated by spaces or new lines), **Report format**.
+* **Optional**: **Authorization header name** and **Header value**, only when the server needs a sign-in, such as
+  `Authorization` with `Bearer <token>`; **Verify TLS certificate**. The header goes to the web server only.
+
+### Shared folder
+
+Imports the files that a scanner or a script writes into `imports/` in the installation folder of the Yaqiz server.
+One record per file pattern; each sync imports the newest matching file.
+
+* **Needs**: **File patterns**, one per line, relative to the folder, such as `trivy/*.json` or
+  `nightly/**/openvas-*.xml`; **Report format**.
+* The folder is read-only for Yaqiz, which never changes or deletes a file in it. A file changed in the last 10
+  seconds waits for the next sync.
+
+### S3 bucket
+
+Imports report files from an S3-compatible bucket: AWS S3, MinIO, Ceph or Wasabi. Its page calls it **S3-compatible
+bucket**. One record per key prefix; each sync imports the newest object under it.
+
+* **Needs**: **Endpoint URL** (AWS: `https://s3.<region>.amazonaws.com`), **Region**, **Bucket**, **Access key ID**
+  and **Secret access key** of a key that may only list and read the bucket, **Key prefixes** (one per line, such as
+  `trivy/`, or the exact key of an object), **Report format**.
+* **Optional**: **Session token** (temporary credentials), **Path-style addressing** (choose Yes for MinIO, Ceph and
+  most self-hosted storage), **Verify TLS certificate**.
+
+### GitLab CI artifacts
+
+Imports a file that a GitLab CI job keeps as an artifact, from the latest successful pipeline of a branch or tag. One
+record per project, branch, job and file.
+
+* **Needs**: **API URL** (`https://gitlab.com/api/v4` or your GitLab's `/api/v4`), **Access token (read_api)**,
+  **Artifacts** (one per line: `project | branch | job | file`, such as `shop/web | main | trivy | reports/trivy.json`),
+  **Report format**.
+* **Optional**: **Verify TLS certificate**. The file must be in the job's `artifacts:paths`.
+
+### GitHub Actions artifacts
+
+Imports a file from the newest GitHub Actions artifact of a name that has not expired. One record per repository,
+artifact and file.
+
+* **Needs**: **API URL** (`https://api.github.com`, or your GitHub Enterprise Server's `/api/v3`), **Access token**
+  (read access to Actions), **Artifacts** (one per line: `owner/repository | artifact | file | branch`; the file may be
+  left out when the artifact holds one file, the branch is optional), **Report format**.
+* **Optional**: **Verify TLS certificate**.
+
+### Azure Pipelines artifacts
+
+Imports a file from an artifact of the latest successful run of an Azure DevOps pipeline. Its page calls it **Azure
+DevOps pipeline artifacts**. One record per pipeline, artifact and file.
+
+* **Needs**: **Organization URL** (`https://dev.azure.com/<organization>`, or the collection URL of Azure DevOps
+  Server), **Personal access token** (Build, Read), **Artifacts** (one per line:
+  `project | pipeline ID | artifact | file | branch`; file and branch optional), **Report format**.
+* **Optional**: **Verify TLS certificate**. The pipeline ID is the `definitionId` in the pipeline's address.
+
+### Jenkins build artifacts
+
+Imports a file that a Jenkins job archives, from its last successful or unstable build. Its page calls it
+**Jenkins**. One record per job and artifact.
+
+* **Needs**: **Jenkins URL**, **User name** and its **API token** (a user that may read the jobs), **Artifacts** (one
+  per line: `job path | artifact path`, such as `team/api-service/main | reports/trivy.json`), **Report format**.
+* **Optional**: **Verify TLS certificate**.
+
+## Related
+
+* [Scanner connectors](../connectors/02-scanner-connectors.md)
+* [Introduction to connectors](../connectors/01-introduction.md)
+* [Report formats](01-report-formats.md)
+* [Troubleshooting connectors](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories)

@@ -1,0 +1,95 @@
+# API tokens
+
+[Documentation](../README.md) › [Automation & API](README.md)
+
+Scripts and CI/CD pipelines authenticate to the Yaqiz API with an API token instead of a password. This page explains
+personal tokens and the tokens of service users, how long they last, how to replace a token without downtime and what to
+do when one leaks. How to use a token in a call is shown in [API overview](04-api.md); setting up a pipeline in
+[CI/CD pipelines](02-ci-cd.md). Creating service users is covered in
+[Users, groups and roles](../administration/01-users-groups-roles.md).
+
+## What a token is
+
+* A token carries **all the permissions of its user**. Treat it like a password and keep it in a secret store.
+* It is sent in every request as `Authorization: Token <token>`.
+* It is **shown once**, when it is created. Yaqiz keeps only a fingerprint of it, so nobody, not even an administrator,
+  can display it again. If it is lost, replace it.
+* Each account has **at most one token**. Creating a new one replaces the old one, which stops working at once.
+* A token is not affected by **Sign out after inactivity** or by the maximum length of a web session.
+* A token cannot create a new token or change two-step verification for its own account: both need a sign-in in the
+  web interface. So an expiring token cannot renew itself.
+
+## Your personal token
+
+1. Click your initials in the top-right corner and choose **API token** (or open **Profile** and find the **API token**
+   card).
+2. Click **Create token** and choose when it **Expires**: **In 30 days**, **In 90 days**, **In 180 days**, **In 365
+   days** or **Never** (the default).
+3. Click **Create token**. The dialog **Your new API token** shows the token: click the copy button and store it now.
+   "Copy it now: it is not shown again."
+4. Click **Done**.
+
+The card then shows the token's first characters, when it was **Created**, **Last used** and when it **Expires**. An
+amber badge warns when it expires within 14 days; an expired token is marked **Expired** and refused. The card also
+shows an example `curl` command that imports a scan with the token.
+
+![The API token card with the token's first characters and its dates](../user-guide/images/01-api-token.png)
+
+## Tokens of service users
+
+A service user is an account for a pipeline or an integration. It cannot sign in to the web interface and does not need
+two-step verification. A user administrator creates it and its token:
+
+1. **Settings › Users › New user**: enter a **Username** such as `ci-payments`, tick **Service user** and click **Create
+   user**.
+2. Give it the **API_Importer** role on the organizations it imports into (the **Members** tab of the organization),
+   or another role if it needs more.
+3. Open the user and click **Create token** on its **API token** card. Choose the expiry and copy the token from the
+   dialog **New API token for ci-payments** into the CI system's secrets.
+
+On the page of a person (not a service user), administrators see the same card without **Create token**: people create
+their own token, and an administrator can only **Revoke** it, for example when someone leaves.
+
+## Replace a token without downtime
+
+A token that is replaced stops working at once, so plan the switch:
+
+1. Click **Replace token** on the card. Yaqiz warns: "The current token (…) stops working at once. Update every script
+   and pipeline that uses it." Choose the expiry and click **Replace token**.
+2. Copy the new token into every secret store that held the old one.
+3. Run each pipeline once, or check **Last used**, to confirm that the new token works.
+
+Set yourself a reminder before the expiry date; there is no automatic renewal. On the server, an administrator can also
+create or replace a token with `docker compose exec api python manage.py drf_create_token -r <username>`
+([Server commands](../support/01-server-commands.md)).
+
+## Revoke a token
+
+Click **Revoke** on the card and confirm **Revoke token**. The token stops working at once: scripts and pipelines that
+use it are refused with "Invalid token.". Do this when a token may have leaked; it works even while the license has
+expired or read-only mode is on. Deactivating a user also stops their token.
+
+Creating, replacing and revoking tokens is recorded in the audit log, with the token's first characters only.
+
+## Tokens from a script
+
+`POST /api/v2/api-token-auth/` with a user name and password returns a token. Every call creates a **new** token and
+the previous one stops working, so a pipeline must not call it on every run: create the token once and store it.
+Accounts with two-step verification also send the current code as `code`. Single sign-on accounts have no password and
+create their token in the web interface. See [API queries](../support/03-api-queries.md).
+
+## When a call is refused
+
+| Answer | What to do |
+|---|---|
+| 401 "Invalid token." | The token was replaced or revoked, or mistyped: create a new one |
+| 401 "Token expired." | Replace it, and choose a longer expiry if needed |
+| 401 "User inactive or deleted." | The account was deactivated: ask a user administrator |
+| 403 | The token works, but its user lacks the permission: check the user's roles |
+
+## Related
+
+* [API overview](04-api.md)
+* [CI/CD pipelines](02-ci-cd.md)
+* [Sign-in](../administration/02-sign-in.md)
+* [System status and audit log](../administration/06-system-status-and-audit.md)
