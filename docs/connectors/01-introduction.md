@@ -1,0 +1,100 @@
+# Introduction to connectors
+
+[Documentation](../README.md) › [Connectors](README.md)
+
+Connectors link Yaqiz with the tools around it. Upstream connectors bring findings in from scanners and other tools;
+downstream connectors send findings out to the issue trackers your teams work in; notifications tell people and
+systems what happened. This page explains the two directions, how an upstream connector syncs, what a record is, and
+what every connector needs from the network. To set one up, see [Scanner connectors](02-scanner-connectors.md),
+[Issue trackers](03-issue-trackers.md) or [Notifications](04-notifications.md).
+
+## Upstream and downstream
+
+| Direction | Menu | What it does |
+|---|---|---|
+| Upstream | **Connect › Upstream** | Pulls findings from tool APIs and report files, on a schedule or on demand. |
+| Downstream | **Connect › Downstream** | Opens tickets in Jira and other trackers and keeps them in step. |
+| Notifications | **Settings › Notifications** | Sends events to the alert bell, email, Slack, Teams and webhooks. |
+
+Upstream connectors use the same import as an upload, so a synced finding is deduplicated, prioritized and given an
+SLA like any other ([Introduction to importing](../import/01-introduction.md)). Downstream mappings and notifications
+work the same for findings from every source.
+
+## How an upstream connector syncs
+
+An upstream connector is one configured connection to one tool: its address, its credentials and a few options. It
+works in three steps:
+
+1. **Discover**: the connector asks the tool what it holds, for example its scans, sites, projects, hosts or image
+   repositories, and lists each one as a *record*.
+2. **Map**: you map each record to a Yaqiz asset, create an asset for it, or ignore it. With automatic mapping, new
+   records are mapped to the asset of the same name in the connector's default organization, or to a new asset there.
+   A record of one host that has no asset of its name there is first matched by its IP address and host name, as
+   **Many assets** does *(new in 1.1.14)*
+   ([Discover, map and sync](02-scanner-connectors.md#discover-map-and-sync)).
+3. **Sync**: the connector fetches the findings of every mapped record and re-imports them into the engagement
+   "Connector - *name*" of the record's asset, one test per record. The findings of a server with applications go on
+   to the application they were found on *(new in 1.1.14)*.
+
+The first sync of a record creates its test and closes nothing. Every later sync closes the findings that the tool no
+longer reports and reopens those that came back, as a re-import does
+([Re-imports and closing fixed findings](../import/05-reimport.md)).
+
+Connectors of two kinds pull findings:
+
+* **API connectors** sign in to a tool's API, for example Tenable Nessus, Qualys VMDR or Microsoft Defender for
+  Endpoint. Yaqiz has 47 of them ([API connectors](../tools/02-api-connectors.md)).
+* **Report-file connectors** collect the report files that a tool writes, from a web server, a shared folder on the
+  Yaqiz server, an S3 bucket or a CI system, and read them with the parser of any format Yaqiz imports
+  ([Collect report files](02-scanner-connectors.md#collect-report-files)).
+
+## Records
+
+A record is one thing the tool reports on: one scan, site, project, application, host, cloud account or image
+repository, depending on the tool. Some connectors let you choose between one record per host and one record for
+everything. Each record has a state:
+
+| State | Meaning |
+|---|---|
+| **New** | Discovered, not mapped yet. It is not synced. |
+| **Mapped** | Mapped to an asset. Every sync imports its findings. |
+| **Ignored** | You chose not to import it. |
+| **Missing upstream** | The tool no longer lists it. It is not synced, and its findings stay as they are. |
+
+Several records may be mapped to the same asset, for example the http and https addresses of one site. Each record has
+a test of its own, so their syncs never close each other's findings.
+
+## Downstream: tickets for findings
+
+On **Connect › Downstream** you add an issue tracker, map assets or whole organizations to one of its projects, and
+choose whether findings are pushed by hand or automatically. Yaqiz then creates one ticket per finding (or per finding
+group), closes it when the finding is closed and reopens it when the finding comes back. The tracker's status of each
+ticket is read back every 30 minutes and shown in Yaqiz ([Issue trackers](03-issue-trackers.md)).
+
+## Who can set them up
+
+* **Connect › Upstream** is shown when the **Upstream Connectors** module is on under **Settings › Feature Flags** (it
+  is by default) and you hold "Manage upstream and downstream connectors" (`config.connectors`).
+* **Connect › Downstream** is visible to everyone; adding trackers and mappings needs the same permission.
+* System notifications need "Manage system notifications" (`config.notifications`). Every user chooses their own
+  personal notifications.
+
+See [Users, groups and roles](../administration/01-users-groups-roles.md).
+
+## Network and credentials
+
+* Yaqiz connects only to public addresses unless a superuser allows an internal server under **Settings › System
+  Settings › Outbound connections**. That applies to self-hosted scanners, trackers, web servers, S3 storage and
+  webhooks on your network ([System settings](../administration/07-system-settings.md)).
+* Cloud tools need the Yaqiz server to reach their API over HTTPS.
+* Keep **Verify TLS certificate** on. For a server with a certificate from an internal CA, the server administrator
+  puts the CA certificate into `deploy/ca/` ([Certificates](../support/05-troubleshooting.md#certificates)).
+* Passwords, tokens and keys are stored encrypted and never shown again. When you edit a connector, leave a secret
+  field empty to keep the stored value.
+
+## Related
+
+* [Scanner connectors](02-scanner-connectors.md)
+* [Issue trackers](03-issue-trackers.md)
+* [Notifications](04-notifications.md)
+* [API connectors](../tools/02-api-connectors.md)

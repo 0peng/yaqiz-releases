@@ -1,0 +1,152 @@
+# Reports and schedules
+
+[Documentation](../README.md) › [Metrics & Reports](README.md)
+
+A report turns a template into a file: printable HTML, CSV, Excel or JSON. You generate it on demand, or a schedule
+generates it at a fixed interval and emails it. This page explains how to generate a report, how templates are built
+from blocks (with the asset columns, asset charts and the **Asset OS** column of 1.1.13, and the **Age range**
+grouping and the findings on end-of-life servers of 1.1.14), how runtime filters
+narrow a report, how schedules work, and the other ways to export data. The keys of every filter box are listed in
+[Filter queries](../support/02-filter-queries.md#6-report-blocks).
+
+**Overview › Reporting** has three pages: **Generated**, **Templates** and **Schedules**. A report shows only data that
+the person who generates it may view: the assets on which they hold the **Generate reports** permission.
+
+## Generate a report
+
+You need the **Generate reports** permission. The Writer, Maintainer and Owner roles include it.
+
+1. Open **Overview › Reporting › Generated** and click **Generate report**.
+2. Choose a **Template**, or keep **None — default quick report**: a cover, open-finding metrics, a risk chart and
+   the table of open findings.
+3. Optionally change the **Title**. It defaults to the template name.
+4. Choose the **Format**: **HTML (printable, use Print to PDF)**, **CSV**, **Excel (XLSX)** or **JSON**.
+5. Optionally enter **Runtime filters (JSON)**, for example `{"organization": "2", "severity": "Critical,High"}`
+   ([below](#runtime-filters)).
+6. Click **Generate**. When the dialog says "Your report is ready", click **Open** (HTML) or **Download**.
+
+The **Generated** list keeps the reports you requested, with their template, format, status and dates; use **Open**,
+**Download** or **Delete** in the row menu later. To get a PDF, open the HTML report and print it to PDF.
+
+![Generate report dialog](../user-guide/images/06-generate-report.png)
+
+## Templates
+
+**Overview › Reporting › Templates** lists the templates, which are shared with everyone. Anyone can **View** a
+template; with **Generate reports** you can click **Generate**. Creating and changing templates needs the **Manage
+finding and report templates** (`config.templates`) permission. A new installation has no templates.
+
+1. Click **New template**. Enter a **Name**, a **Default format** and a **Description**.
+2. Under **Add block**, click the blocks you need. Reorder them with the arrows, duplicate or remove them.
+3. Fill in the settings of each block (below).
+4. Click **Preview** to render the report in the browser, optionally with **Runtime filters (JSON, optional)**.
+5. Click **Save**.
+
+| Block | Settings |
+|---|---|
+| **Cover page** | **Title** (empty: the report title), **Subtitle** |
+| **Heading**, **Text** | **Text**; **Text (Markdown)** for paragraphs, `#` sub-headings, `-` lists and code fences |
+| **Metrics** | **Filters (JSON)**: tiles of open findings per severity, past SLA and known exploited |
+| **Findings table** | **Section header**, **Maximum rows** (1 to 5,000), **Columns**, **Filters (JSON)** |
+| **Finding details** | **Section header**, **Maximum findings** (1 to 1,000), **Include public notes**, filters |
+| **Assets table** | **Section header**, **Columns**, **Asset filters (JSON)** |
+| **Chart** | **Section header**, **Chart of**, a grouping, **Time bucket**, **Maximum bars** (1 to 1,000), filters |
+
+HTML reports show every block; CSV, Excel and JSON contain the table blocks only. A template holds at most 100 blocks.
+A filter key the block does not know is flagged and refused when you save ("Block 1: Unknown filter: …"). Deleting a
+template also deletes its schedules; reports already generated are kept.
+
+![Report template editor with blocks and the Add block panel](../user-guide/images/06-report-template.png)
+
+### Findings table columns
+
+**Columns** shows every column as a chip; selected chips carry their position. With none selected, the table uses the
+default set: **ID**, **Severity**, **Risk**, **Title**, **Asset**, **Status**, **Age (days)**, **SLA date** and
+**Vulnerability IDs**. **Age (days)** follows the aging methodology *(new in 1.1.14)*
+([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). **Reset to default** clears the
+choice. The other columns are **Priority**, **Organization**, **Discovered**, **CWE**, **EPSS**, **KEV**, **Component**,
+**Location**, **Tool**, **Assignee** and **Asset OS** *(new in 1.1.13)*, the operating system of the finding's asset.
+
+### Assets table columns
+
+*(new in 1.1.13)* The **Assets table** has a **Columns** choice too. The default set is **Name**, **Organization**,
+**Grade**, **Critical**, **High** and **Open** (open findings). You can add:
+
+| Column | Shows |
+|---|---|
+| **Operating system** | The asset's operating system |
+| **End of life** | `yes` or `no` |
+| **End of support date** | The date of the matching end-of-support entry, also when it is still to come |
+| **Type** | The asset type |
+| **Business criticality** | Very High to None |
+
+The table lists up to 1,000 assets, by name; an asset without a grade shows — (Not graded). It takes asset keys in
+**Asset filters (JSON)**, for example `{"organization": "1", "grade": "F", "tags": "pci"}` or, for end-of-life
+servers, `{"end_of_life": "true"}`. A finding key is refused.
+
+### Chart of findings or assets
+
+*(new in 1.1.13)* **Chart of** chooses **Findings** or **Assets**. Findings are grouped with **Group findings by**
+(**Severity**, **Risk**, **Category**, **Tool**, **Asset**, **Organization**, and more), assets with **Group assets
+by** (**Organization**, **Business criticality**, **Grade**, **Operating system version**, **Operating system**,
+**End of life**, and more). **Operating system version** groups by the matched end-of-support entry, so different
+spellings of one version make one bar; **Operating system** uses the exact text. Date groupings add a **Time
+bucket**. A chart of assets takes **Asset filters (JSON)**. *(new in 1.1.14)* **Group findings by** **Age range** gives
+one bar per age range of the aging methodology, in range order; use it with `{"is_open": "true"}` for the open
+backlog ([Vulnerability aging](07-vulnerability-aging.md#dashboards-and-reports-age-range)).
+
+### Example: a report of end-of-life servers
+
+1. Create a template **End-of-life servers** and add a **Cover page** and a **Metrics** block with the filters
+   `{"end_of_life": "true"}`.
+2. Add a **Chart**: **Chart of** **Assets**, **Group assets by** **Organization**, filters `{"end_of_life": "true"}`.
+3. Add an **Assets table**: **Columns** **Name**, **Organization**, **Operating system**, **End of support date**,
+   **Open**; filters `{"end_of_life": "true"}`.
+4. Add a **Findings table** with the filters `{"is_open": "true", "end_of_life": "true"}` and the columns **Severity**,
+   **Title**, **Asset**, **Asset OS** and **SLA date**.
+5. *(new in 1.1.14)* For every open finding on those servers and their applications, not only the end-of-life ones, add
+   a **Chart** grouped by **Asset** with the filters `{"is_open": "true", "asset_end_of_life": "true"}`, and a
+   **Findings table** with the same filters.
+
+## Runtime filters
+
+Runtime filters, given in **Preview**, **Generate report** or a schedule, use the finding keys of the Findings page.
+They apply on top of each block's own filters, so both hold: they narrow a block and never widen it.
+
+* Block `{"is_open": "true"}` plus runtime `{"organization": "2"}` shows Retail's open findings.
+* The same key narrows too: block `{"severity": "Critical"}` with runtime `{"severity": "High"}` shows nothing.
+* **Metrics** counts open findings only, whatever the runtime filters say.
+* The **Assets table** and a **Chart** of assets take only the runtime keys with an asset equivalent: `organization`,
+  `asset`, `asset_name`, `asset_tags`, `business_criticality`, `internet_accessible` and, *(new in 1.1.14)*,
+  `asset_end_of_life`, which keeps the end-of-life servers and the applications on them. A report generated with the
+  runtime filters `{"asset_end_of_life": "true"}` thus covers the end-of-life servers in every block.
+
+## Schedules
+
+**Overview › Reporting › Schedules** generates a template at a fixed interval and emails it.
+
+1. Click **New schedule** and choose the **Template**. **Name** is filled in for you.
+2. Set **Run every (hours)**, or choose **Hourly**, **Daily**, **Weekly**, **Every 2 weeks** or **Every 30 days**.
+3. Choose the **Format** and enter **Recipients**: up to 50 email addresses, separated by commas.
+4. Optionally enter **Runtime filters (JSON)**, then click **Create schedule**.
+
+Yaqiz checks for due schedules every 15 minutes. The report is generated as you: you need **Generate reports**, and
+the report shows what you may view (`me` in a filter means you). It is attached to the email and listed under
+**Generated**. Without a mail server, recipients receive nothing; **Settings › System Status** shows whether mail
+works. The **Enabled** switch pauses a schedule; **Next run** shows when it runs again.
+
+## Other ways to export
+
+| Where | How | What you get |
+|---|---|---|
+| Findings lists | **Export** › **Export as CSV** (or **XLSX**, **JSON**) | Up to 50,000 findings matching the filters |
+| **Inventory › Assets › All** | **CSV (page)** | The assets on the page, with operating system and end of life |
+| **Overview › Insights** | Chart menu › **Download CSV**; **CSV**; **Export as PDF** | A chart or a table; the page |
+| **Overview › Dashboards** | Widget menu › **Download CSV** | The data of one chart |
+
+## Related
+
+* [Dashboards](03-dashboards.md) and [Insights](02-insights.md)
+* [End of life dashboard](04-end-of-life-dashboard.md)
+* [Filter queries](../support/02-filter-queries.md): every key, with a cookbook of report blocks.
+* [Notifications](../connectors/04-notifications.md): the mail server that schedules use.

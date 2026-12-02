@@ -1,9 +1,12 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.12, for administrators who script against Yaqiz and for the
+The REST API calls behind every function of Yaqiz 1.1.14, for administrators who script against Yaqiz and for the
 vendor's support engineers. Each call shows what it is for, the method and path, the permission it needs, its main
 parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11 server, and
-the calls that 1.1.12 changed were run again against 1.1.12.
+the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked *(new in
+1.1.13)*) were checked against the 1.1.13 code; their example answers show the fields that code returns. The calls new
+or changed in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation filled with fictional
+data (the servers srv01.example.com to srv06.example.com and the applications on srv01).
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -165,7 +168,7 @@ store it where the old one was used, then check that the old one answers 401.
 * Text search uses `q` (`search` also works) and sorting uses `o` (`ordering` also works); a `-` in front sorts in
   descending order: `?q=payment&o=-created`.
 * Every value is checked: an unknown filter value, a malformed id or date is a 400 that names the parameter, never a
-  filter that is silently dropped.
+  filter that is silently dropped. Since 1.1.13 the lists also refuse a parameter they do not know (below).
 
 ### Paging
 
@@ -190,8 +193,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/?limit=2&o
 
 Short configuration lists answer a plain JSON list without paging: roles, environments, SLA configurations,
 prioritization engines, feature flags, dashboards, note types, notification rules, platforms, lifecycles, origins,
-regulations, custom fields and dedupe pools. A few computed lists are not paged either and are capped: components
-(2,000 rows), root causes (1,000), an asset's components (1,000), the findings export (50,000 findings).
+regulations, custom fields, dedupe pools and the end-of-support list. A few computed lists are not paged either and
+are capped: components (2,000 rows), root causes (1,000), an asset's components (1,000), the findings export (50,000
+findings).
 
 ### Errors
 
@@ -213,6 +217,39 @@ usually means the account lacks the view permission on its asset (check section 
 `license_read_only` (the license expired or is missing: Yaqiz is read-only, see **Settings › License**),
 `read_only_mode` (a superuser switched on read-only mode for maintenance in **Settings › System Settings**) and
 `license_limit` (the license allows no more assets or users).
+
+### Unknown query parameters
+
+*(new in 1.1.13)* A list answers 400 to a query parameter that is neither one of its filter keys nor a parameter it
+reads, and names it, instead of answering an unfiltered list:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?severty=Critical"
+```
+
+```json
+{"severty": ["Unknown filter. Use the filter keys of findings."]}
+```
+
+This covers the findings list, `/findings/counts/`, `/findings/export/`, `/vulnerability-explorer/` and
+`/components/` (the finding keys), and `/assets/`, `/engagements/` and `/tests/` ("Use the filter keys of assets.",
+"… of engagements.", "… of tests."). Besides the filter keys, every one of them accepts `limit`, `offset`, `o` (or
+`ordering`), `q` (or `search`), `format` (`json`, or `api` for the browsable API), and `page` and `page_size`, which
+are accepted and not used. The export also reads `format_type` (or `export_format`). The keys of each list are in
+[2. Filter queries](02-filter-queries.md). Other lists, such as `/locations/` or `/test-imports/`, do not refuse
+unknown parameters.
+
+Scripts that worked with 1.1.12 can now get this 400. Typical causes:
+
+* a misspelling or the wrong letter case: `severty=`, `Severity=`;
+* parameter names of other products: `cve` (use `vulnerability_id`), `tag` (use `tags`), `test__engagement__product`
+  (use `asset`), `prefetch`, `related_fields`;
+* cache-busting parameters, such as `_=1700000000`;
+* keys that only the web pages use in their addresses: `tab`, `view` and `bc`. The web interface strips them before it
+  calls the API; a script that copies a page address must leave them out.
+
+Correct or remove the parameter. Dashboards, reports, schedules and `POST /findings/bulk/` with `filters` have refused
+unknown keys since 1.1.12.
 
 ### Rate limits
 
@@ -253,7 +290,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/auth/me/"
   "feature_flags": {"connectors": true, "risk_acceptances_v2": false, "rules_engine": true},
   "any_permissions": {"finding.edit": true, "finding.triage": true, "import.scan": true, "member.manage": true},
   "license": null,
-  "version": "1.1.12"
+  "version": "1.1.13"
 }
 ```
 
@@ -465,7 +502,16 @@ The assets you can see (**Inventory › Assets › All**), with their open findi
 | `parent`, `has_parent` | child assets of these assets / assets with or without a parent |
 | `tags`, `grade` | asset tags / grades (`A` to `F`), comma-separated |
 | `sla_configuration`, `prioritization_engine` | ids |
-| `o` | `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`, `last_scanned`, `business_criticality` |
+| `end_of_life` | *(new in 1.1.13)* `true`: the operating system matches an enabled end-of-support entry whose date has passed; `false`: all other assets |
+| `operating_system` / `operating_system_exact` | *(new in 1.1.13)* text the operating system contains / the whole text, any case |
+| `end_of_support_entry` | *(new in 1.1.13)* ids of end-of-support entries (section 14): the assets matched to them |
+| `end_of_support_after`, `end_of_support_before` | *(new in 1.1.13)* end-of-support date on or after / on or before a day (`YYYY-MM-DD`) |
+| `end_of_support_next_days` | *(new in 1.1.13)* end of support still to come, within that many days (0 or more) |
+| `on_end_of_life_server` | *(new in 1.1.14)* `true`: the end-of-life servers and the assets whose parent is one (the applications on them); `false`: all other assets |
+| `o` | `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`, `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date` |
+
+Any other parameter answers 400 (`{"severity": ["Unknown filter. Use the filter keys of assets."]}`): see "Unknown
+query parameters" in section 1.
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/?organization=2&internet_accessible=true&o=-critical_findings"
@@ -481,9 +527,47 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/?organizat
      "business_criticality": "high", "user_records": 120000, "revenue": "4500000.00", "external_audience": true,
      "internet_accessible": true, "grade": "F", "grade_numeric": 19, "open_findings": 18, "critical_findings": 3,
      "high_findings": 8, "children_count": 2, "last_scanned": "2026-11-22T13:10:12.300000Z", "tags": ["pci"],
-     "missing_priority_fields": []}
+     "missing_priority_fields": [], "operating_system": "", "end_of_life": false, "end_of_support_date": null,
+     "end_of_life_state": "unknown"}
   ]
 }
+```
+
+*(new in 1.1.13)* The end-of-life servers, longest unsupported first:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/?end_of_life=true&o=end_of_support_date"
+```
+
+```json
+{
+  "count": 3,
+  "next": null,
+  "previous": null,
+  "results": [
+    {"id": 21, "name": "srv01.example.com", "organization": 4, "organization_name": "Internal IT",
+     "operating_system": "Microsoft Windows Server 2008 R2 Standard Service Pack 1", "operating_system_source": "scan",
+     "end_of_life": true, "end_of_support_date": "2020-01-14", "end_of_support_entry": 4,
+     "end_of_support_entry_name": "Windows Server 2008 R2", "end_of_life_state": "end_of_life", "open_findings": 12}
+  ]
+}
+```
+
+The servers whose end of support comes within 180 days (not yet end of life):
+`GET /assets/?end_of_support_next_days=180&o=end_of_support_date`.
+
+*(new in 1.1.14)* The end-of-life servers with the applications that run on them; an application carries
+`parent_end_of_life` (`true` when its parent is end of life, `null` without a parent):
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/?on_end_of_life_server=true&o=name"
+```
+
+```json
+{"count": 6, "next": null, "previous": null, "results": [
+  {"id": 17, "name": "HR Portal", "parent": 15, "asset_type": "application", "end_of_life": false, "parent_end_of_life": true},
+  {"id": 15, "name": "srv01.example.com", "parent": null, "asset_type": "server", "end_of_life": true, "parent_end_of_life": null}
+]}
 ```
 
 ### One asset
@@ -498,8 +582,22 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/6/"
 {"id": 6, "name": "Web shop", "organization": 2, "organization_name": "Retail", "asset_type": "service",
  "business_criticality": "high", "technical_contact": 3, "team_manager": 2, "asset_manager": 2,
  "sla_configuration": 1, "sla_configuration_name": "Default", "prioritization_engine": 1,
- "prioritization_engine_name": "Default", "regulations": [1, 3], "custom_fields": {}, "open_findings": 18}
+ "prioritization_engine_name": "Default", "regulations": [1, 3], "custom_fields": {}, "open_findings": 18,
+ "operating_system": "", "operating_system_source": "", "operating_system_scan_type": "", "operating_system_updated": null,
+ "end_of_life": false, "end_of_support_date": null, "end_of_support_entry": null, "end_of_support_entry_name": null,
+ "end_of_life_state": "unknown"}
 ```
+
+*(new in 1.1.13)* The operating-system fields of every asset:
+
+| Field | Meaning |
+|---|---|
+| `operating_system` | The operating system text (at most 255 characters): writable, see "Set an asset's operating system" below |
+| `operating_system_source` | Read-only: `scan` (set by an import), `manual` (set by hand, by a change plan or the API: scans leave it alone) or empty |
+| `operating_system_scan_type`, `operating_system_updated` | Read-only: the scan type that set it, and when it was last set |
+| `end_of_life` | Read-only: `true` when it matches an enabled end-of-support entry whose date has passed |
+| `end_of_support_date`, `end_of_support_entry`, `end_of_support_entry_name` | Read-only: the date, id and name of the matched entry, also when the date is still to come |
+| `end_of_life_state` | Read-only: `end_of_life`, `supported` (an entry matches, its date is ahead), `not_matched` (no entry matches) or `unknown` (no operating system) |
 
 ### The figures of an asset
 
@@ -524,6 +622,34 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/6/summary/
 }
 ```
 
+*(new in 1.1.14)* The answer also says where the asset is: `addresses` (its IP addresses and host names, and the URLs
+the asset inventory declared, at most 200; `source` is `inventory` for those of a change plan or of the description
+at the upgrade, empty for scans), and for an application its `identifiers` and its `server`; a server lists its
+`applications` with their identifiers and open findings (`open_findings` and `critical_high` are `null` where you may
+not view findings):
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/15/summary/"
+```
+
+```json
+{
+  "grade": "F", "open": 5, "children": [{"id": 17, "name": "HR Portal"}, {"id": 18, "name": "Intranet"}, {"id": 16, "name": "Payroll API"}],
+  "addresses": [{"id": 386, "type": "host", "value": "10.10.5.20", "source": ""},
+                {"id": 374, "type": "host", "value": "srv01.example.com", "source": "inventory"},
+                {"id": 373, "type": "ip", "value": "10.10.5.20", "source": "inventory"}],
+  "identifiers": [], "server": null,
+  "applications": [
+    {"id": 17, "name": "HR Portal", "identifiers": [{"kind": "host", "value": "hr.example.com"}], "open_findings": 2, "critical_high": 0},
+    {"id": 18, "name": "Intranet", "identifiers": [{"kind": "url", "value": "https://10.10.5.20/intranet"}], "open_findings": 1, "critical_high": 0},
+    {"id": 16, "name": "Payroll API", "identifiers": [{"kind": "port", "value": "8443"}], "open_findings": 2, "critical_high": 0}
+  ]
+}
+```
+
+On an application (`GET /assets/16/summary/`): `"identifiers": [{"kind": "port", "value": "8443"}]` and
+`"server": {"id": 15, "name": "srv01.example.com", "end_of_life": true, "operating_system": "Windows Server 2012 R2 Standard"}`.
+
 `GET /assets/{id}/priority_drivers/` shows how the asset's business context weighs in its findings' priority, and its
 SLA days.
 
@@ -544,6 +670,7 @@ configuration or engine other than the default also needs `asset.configure`
 | `platform`, `lifecycle`, `origin` | ids from `GET /platforms/`, `/lifecycles/`, `/origins/` |
 | `regulations` | ids from `GET /regulations/` |
 | `sla_configuration`, `prioritization_engine` | ids (default when left out) |
+| `operating_system` | *(new in 1.1.13)* the operating system, set by hand: scans do not change it |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/" -d '{"name": "Loyalty App", "organization": 2, "description": "Customer loyalty programme", "business_criticality": "high", "internet_accessible": true, "external_audience": true, "technical_contact": 3, "tags": ["pci"]}'
@@ -573,6 +700,42 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 {"id": 15, "name": "Loyalty App", "business_criticality": "high", "user_records": 250000, "revenue": "1200000.00",
  "team_manager": 2, "missing_priority_fields": []}
 ```
+
+### Set an asset's operating system (**changes data**)
+
+*(new in 1.1.13)* The **Operating system** of the asset form (**Classification** card). A value sent through the API
+counts as set by hand: scans no longer change it. Yaqiz works out the end-of-life state at once and creates, closes or
+reopens the asset's "Unsupported operating system" finding. An empty text clears the value, and the next scan that
+states an operating system fills it in again. Sending the value the asset already has changes nothing, so a scanned
+value stays a scanned value.
+
+`PATCH /assets/{id}/` with `operating_system` · `asset.edit` on the asset
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/22/" -d '{"operating_system": "CentOS Linux 7 (Core)"}'
+```
+
+```json
+{"id": 22, "name": "srv02.example.com", "operating_system": "CentOS Linux 7 (Core)", "operating_system_source": "manual",
+ "operating_system_scan_type": "", "operating_system_updated": "2026-12-01T09:02:17.410522Z", "end_of_life": true,
+ "end_of_support_date": "2024-06-30", "end_of_support_entry": 14, "end_of_support_entry_name": "CentOS 7",
+ "end_of_life_state": "end_of_life"}
+```
+
+To let scans take over again, clear it:
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/22/" -d '{"operating_system": ""}'
+```
+
+```json
+{"id": 22, "operating_system": "", "operating_system_source": "", "end_of_life": false, "end_of_support_date": null,
+ "end_of_life_state": "unknown"}
+```
+
+The end-of-life finding is then closed with a note ("Closed by the Yaqiz end-of-life check: the operating system of the
+asset was cleared."). A text with control characters is refused ("Must not contain control characters."). Which entry
+a text would match, without changing anything: `GET /end-of-support/match/?os=…` (section 14).
 
 ### Assets that need attention
 
@@ -607,7 +770,7 @@ engine changes)
 | Field | Meaning |
 |---|---|
 | `ids` | asset ids, at most 1,000 |
-| `changes` | any of `business_criticality`, `internet_accessible`, `external_audience`, `user_records`, `revenue`, `sla_configuration`, `prioritization_engine`, `organization`, `parent`, `lifecycle`, `platform`, `origin`, plus `tags_add` (a list) |
+| `changes` | any of `business_criticality`, `internet_accessible`, `external_audience`, `user_records`, `revenue`, `sla_configuration`, `prioritization_engine`, `organization`, `parent`, `lifecycle`, `platform`, `origin`, `operating_system` *(new in 1.1.13)*, plus `tags_add` (a list) |
 | `dry_run` | `true` to review first |
 
 ```bash
@@ -635,6 +798,28 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```json
 {"updated": 2}
 ```
+
+*(new in 1.1.13)* **Bulk edit…** › **Operating system** › **Set to…** does the same for many servers: the value counts
+as set by hand, and the end-of-life state and finding of each asset are worked out at once. `""` clears it on every
+asset (**Clear**).
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/bulk_update/" -d '{"ids": [21, 23, 24], "changes": {"operating_system": "Windows Server 2012 R2 Standard"}, "dry_run": true}'
+```
+
+```json
+{
+  "changes": [
+    {"op": 0, "asset_id": 21, "asset_name": "srv01.example.com", "field": "operating_system",
+     "from": "Microsoft Windows Server 2008 R2 Standard Service Pack 1", "to": "Windows Server 2012 R2 Standard"}
+  ],
+  "errors": [],
+  "warnings": [],
+  "summary": {"ops": 3, "errors": 0, "ops_with_changes": 3, "fields_changed": 3}
+}
+```
+
+Without `"dry_run": true` it answers `{"updated": 3}`.
 
 ### Members of an asset
 
@@ -735,9 +920,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/assets.
 ```
 
 ```text
-asset_id,asset_name,organization,parent_id,parent_name,asset_type,business_criticality,user_records,revenue,…,tags_add,tags_remove,delete
-8,Checkout API,Retail,6,Web shop,component,high,,,true,true,Default,Default,,,,,,,
+asset_id,asset_name,organization,parent_id,parent_name,asset_type,business_criticality,user_records,revenue,…,lifecycle,operating_system,technical_contact,…,delete
+8,Checkout API,Retail,6,Web shop,component,high,,,true,true,Default,Default,,,,,,,,
+21,srv01.example.com,Internal IT,,,server,high,,,false,false,Default,Default,,Microsoft Windows Server 2008 R2 Standard Service Pack 1,,,,,,
 ```
+
+*(new in 1.1.13)* The `operating_system` column follows `lifecycle`. A value in it is applied as set by hand, `null`
+clears it, and an empty cell leaves it unchanged.
 
 ### Change plans
 
@@ -769,7 +958,7 @@ organization); each operation is checked against your permissions
 |---|---|
 | `set_parent` | `{"op": "set_parent", "asset": 7, "parent": 5}` (`"parent": null` removes the parent) |
 | `set_organization` | `{"op": "set_organization", "asset": 12, "organization": {"match": {"name": "Retail"}}, "move_children": true}` |
-| `set_fields` | `{"op": "set_fields", "asset": 7, "fields": {"business_criticality": "high", "tags_add": ["pci"]}}` |
+| `set_fields` | `{"op": "set_fields", "asset": 7, "fields": {"business_criticality": "high", "tags_add": ["pci"]}}`; *(new in 1.1.13)* also `{"operating_system": "Ubuntu 18.04.6 LTS"}` (`null` clears it); *(new in 1.1.14)* also `ip_addresses`, `hostnames`, `ports`, `urls`, `owner`, `owner_group` and their `…_remove` forms (below) |
 | `create_asset` | `{"op": "create_asset", "name": "payments-api", "organization": "Payments Platform", "parent": null}` |
 | `create_organization` | `{"op": "create_organization", "name": "Payments", "org_type": "team"}` |
 | `delete_asset` | `{"op": "delete_asset", "asset": 41}` (with its engagements, tests and findings) |
@@ -806,6 +995,58 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/hierarchy
 ```json
 {"id": 3, "name": "Retail clean-up", "status": "draft", "source": "csv", "summary": {"ops": 0, "errors": 0}}
 ```
+
+#### Addresses, owners and applications in a plan (**changes data**: creates a draft only)
+
+*(new in 1.1.14)* `set_fields`, and the `fields` of `create_asset`, take the inventory values of a server and of the
+applications on it. Each takes a list or a text with values separated by commas, semicolons or line breaks:
+
+| Field | On a server or other asset | On an application (`asset_type` `application` with a parent) |
+|---|---|---|
+| `ip_addresses`, `hostnames`, `urls` | Its own addresses, host names and URLs (locations marked `inventory`) | Identifiers on its server; `hostnames` may carry a port (`hr.example.com:8443`) |
+| `ports` | Refused (`invalid`) | Its ports, 1 to 65535 |
+| `owner`, `owner_group` | User names, e-mail addresses or ids / group names or ids: the **Owner** role on the asset | The same |
+| `<field>_remove` | Removes those values (undo uses it) | The same |
+
+Values are added to what the asset has; nothing is replaced. The `diff` lists one change per asset and field with
+`"list": true`, a `target` (`location`, `identifier` or `owner`) and the values before and after in `from_label` and
+`to_label`. `diff.warnings` lists `shared_host`, `same_identifier` and `server_address` warnings with the `row` of a
+spreadsheet, the `value` and the `other_assets`; the plan can still be applied. After applying, `result.inventory`
+lists what was really written, which undo removes again.
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/hierarchy/plans/" -d '{"name": "Addresses of srv03", "ops": [{"op": "set_fields", "asset": 20, "fields": {"ip_addresses": ["10.10.6.22"], "hostnames": "srv03-mgmt.example.com", "owner": ["alice"]}}, {"op": "create_asset", "name": "Wiki", "organization": "Internal IT", "parent": 20, "fields": {"asset_type": "application", "urls": ["https://srv03.example.com/wiki"]}}]}'
+```
+
+```json
+{
+  "id": 4, "name": "Addresses of srv03", "status": "draft", "source": "api",
+  "summary": {"ops": 2, "errors": 0, "warnings": 0, "assets_created": 1, "parents_changed": 1, "fields_changed": 5},
+  "diff": {
+    "changes": [
+      {"op": 0, "asset_id": 20, "asset_name": "srv03.example.com", "field": "ip_addresses", "list": true, "target": "location",
+       "from_label": "10.10.5.22", "to_label": "10.10.5.22, 10.10.6.22"},
+      {"op": 0, "asset_id": 20, "asset_name": "srv03.example.com", "field": "owner", "list": true, "target": "owner",
+       "from_label": "—", "to_label": "alice"},
+      {"op": 1, "asset_id": "new:Wiki", "asset_name": "Wiki", "field": "urls", "list": true, "target": "identifier",
+       "from_label": "—", "to_label": "https://srv03.example.com/wiki"}
+    ],
+    "errors": [], "warnings": []
+  }
+}
+```
+
+A warning as it appears in `diff.warnings`:
+
+```json
+{"op": 2, "row": 3, "code": "shared_host", "field": "ip_addresses", "asset_name": "srv04.example.com", "value": "10.10.5.21",
+ "other_assets": ["srv02.example.com"],
+ "message": "10.10.5.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 10.10.5.21 belongs to and leave it out. Keep it on one asset only."}
+```
+
+To remove a value: `{"op": "set_fields", "asset": 15, "fields": {"hostnames_remove": "srv01"}}`. The spreadsheet
+of **Download current state** (`GET /hierarchy/assets.csv/`) has the columns `owner`, `owner_group`, `ip_addresses`,
+`hostnames`, `ports` and `urls`, filled in from the asset inventory.
 
 #### Look at a plan
 
@@ -877,6 +1118,9 @@ A location can belong to several assets.
 | `q` | text in the value |
 | `o` | `value`, `last_seen`, `active_findings`, `total_findings` |
 
+*(new in 1.1.14)* With `asset`, each location also says `"inventory": true` when the asset inventory declared it for
+that asset (a change plan, or an IP address of its description at the upgrade), and `false` when scans brought it.
+
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/locations/?asset=12&type=ip,host&o=-active_findings"
 ```
@@ -906,7 +1150,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ### Components
 
 The software components (packages and their versions) named by findings, with how many are open and on how many
-assets (**Inventory › Components**). Takes the findings filters of section 6, such as `organization` or `asset`.
+assets (**Inventory › Components**). Takes the findings filters of section 6, such as `organization` or `asset`; since
+1.1.13 another parameter answers 400 (section 1, "Unknown query parameters").
 
 `GET /components/` · `finding.view` · not paged (at most 2,000 rows)
 
@@ -943,6 +1188,8 @@ creates a test in an engagement. Scan types and test types name the tools.
 | `overdue` | `true`: still running after its target end date |
 | `name`, `q`, `lead`, `tags`, `created_past_days` | name contains, text search, lead user ids, tags, created within n days |
 | `o` | `name`, `target_start`, `target_end`, `created`, `status`, `open_findings` |
+
+Since 1.1.13 another parameter answers 400 ("Unknown filter. Use the filter keys of engagements.").
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/engagements/?asset=6&active=true"
@@ -1020,6 +1267,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/engagemen
 | `category` | tool category: `SAST`, `DAST`, `SCA`, `Container`, `Infrastructure`, `Secrets`, `Cloud`, `IaC`, `Mobile`, `API`, `Pentest`, `Other` |
 | `title`, `q`, `tags`, `created_past_days` | title contains, text search, tags, created within n days |
 | `o` | `created`, `title`, `scan_type`, `open_findings` |
+
+Since 1.1.13 another parameter answers 400 ("Unknown filter. Use the filter keys of tests.").
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/tests/?engagement=6"
@@ -1206,7 +1455,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/reimport-
 ### Background imports
 
 With `background_import=true`, a report over 8 MB, or **Background imports from the API** switched on, the import is
-queued: the answer is 202 and the import runs in the `worker` service.
+queued: the answer is 202 and the import runs in the `worker` service. *(new in 1.1.14)* A call with an API token
+follows **Background imports from the API** when it does not send `background_import`; an import started in the web
+interface follows **Background imports from the UI**.
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/reimport-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy Scan" -F "test=51" -F "background_import=true"
@@ -1241,8 +1492,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/alerts/?unread=tr
 **Many assets** on **Add Findings**: one report that covers many servers (a Nessus, Qualys or OpenVAS export, or a
 findings spreadsheet with a host column) is uploaded once, and each host's findings go to that host's own asset. Hosts
 are matched to the assets you may import into by IP address, host name, an IP address in the asset's description or
-the short host name. With `dry_run=true`, Yaqiz answers which host goes to which asset and imports nothing: always check
-first.
+the short host name. *(new in 1.1.14)* The IP addresses and host names of the asset inventory count, and a finding on a
+service of a server goes on to the application whose port, host name or URL path fits it. With `dry_run=true`, Yaqiz
+answers which host goes to which asset and imports nothing: always check first.
 
 `POST /import-scan/split/` · `import.scan` on each asset; `asset.add` in the organization of `unmatched_organization`
 
@@ -1279,9 +1531,70 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
 ```
 
 `matched_by` says how each asset was found: `IP address`, `Host name`, `Existing location` (a location the asset has
-from earlier imports), `IP address in description`, `Short host name`, `Asset column` or `New asset`. `unmatched` hosts
-match no asset; `ambiguous` hosts fit several assets (`candidates`) and are not imported; `refused` assets are ones you
-may not import into.
+from earlier imports), `IP address in description`, `Short host name`, `Asset column` or `New asset`; *(new in 1.1.14)*
+also `IP address (asset inventory)`, `Host name (asset inventory)`, `Short host name (asset inventory)`,
+`Host name of an application` and `IP address of an application`. `unmatched` hosts match no asset; `ambiguous` hosts
+fit several assets (`candidates`) and are not imported; `refused` assets are ones you may not import into.
+
+*(new in 1.1.14)* An application's row has `server` (the server its findings were matched to) and a `matched_by` such
+as `Application port 8443`, `Application host name hr.example.com` or `Application URL https://10.10.5.20/intranet`.
+`warnings` lists what keeps findings from their asset: `shared_host` (an address or host name of several assets: its
+findings are left out) and `same_identifier` (applications of one server with the same identifier: those findings stay
+on the server), each with a `message` and the number of `findings`:
+
+```json
+{
+  "assets": [
+    {"asset_id": 16, "asset": "Payroll API", "organization": "Internal IT", "findings": 1, "hosts": ["10.10.5.20", "srv01.example.com"],
+     "matched_by": "Application port 8443", "server": "srv01.example.com", "engagement_exists": false, "new_asset": false},
+    {"asset_id": 15, "asset": "srv01.example.com", "organization": "Internal IT", "findings": 1, "hosts": ["10.10.5.20", "srv01.example.com"],
+     "matched_by": "IP address (asset inventory)", "server": null, "engagement_exists": false, "new_asset": false}
+  ],
+  "warnings": [
+    {"code": "same_identifier", "server": "srv01.example.com", "applications": ["Payroll API", "Timesheets"], "identifier": "port 8443", "findings": 2,
+     "message": "Payroll API and Timesheets on srv01.example.com share the port 8443 and cannot be told apart: 2 findings stay on the server. Give each application its own port, host name or URL path."}
+  ]
+}
+```
+
+#### A check in the background
+
+*(new in 1.1.14)* A report larger than `YQ_SYNC_IMPORT_MB` (8 MB by default), or a check sent with
+`background_import=true`, is checked by the `worker` service. `dry_run=true` then answers **202** with the address of
+the check, also in the `Location` header:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@quarterly-scan.csv" -F "scan_type=Generic Findings Import" -F "engagement_name=Quarterly infrastructure scan" -F "dry_run=true" -F "background_import=true"
+```
+
+```json
+{"dry_run": true, "background_check": true, "status": "queued", "check_id": 1,
+ "check_url": "https://yaqiz.example.com/api/v2/import-scan/split/checks/1/",
+ "message": "The matches are checked in the background. GET check_url until its status is done: its result is the preview."}
+```
+
+`GET /import-scan/split/checks/{id}/` · the person who started it (superusers: every check; others get 404)
+
+Ask every few seconds until `status` is `done` or `failed` (`queued` and `running` before). Once done, `result` is the
+preview, the same body as a check that answers 200; a failed check has the reason in `error`:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/checks/1/"
+```
+
+```json
+{"id": 1, "status": "done", "scan_type": "Generic Findings Import", "file_name": "quarterly-scan.csv", "file_size": 998,
+ "created": "2026-12-02T15:43:38.385259Z", "started": "2026-12-02T15:43:38.389723Z", "finished": "2026-12-02T15:43:38.411878Z",
+ "error": "",
+ "result": {"dry_run": true, "totals": {"findings": 7, "assets": 6, "matched_findings": 6, "unmatched_findings": 1},
+            "assets": [{"asset": "HR Portal", "matched_by": "Application host name hr.example.com", "server": "srv01.example.com"}],
+            "unmatched": [{"host": "10.10.5.30 (srv09.example.com)", "findings": 1}], "ambiguous": [], "refused": [], "warnings": []}}
+```
+
+`DELETE /import-scan/split/checks/{id}/` cancels and removes a check (204; a queued check is then not run); the web
+page does so when you leave it. Checks older than a day are removed when a new one starts. Nothing is imported by a
+check: send the same request without `dry_run` to import. In 1.1.13, `dry_run=true` with a report larger than 8 MB
+answered 400 `too_large_to_check`.
 
 ### One report for many assets: import (**changes data**)
 
@@ -1374,6 +1687,39 @@ An empty template of the spreadsheet format, with its instructions: `GET /scan-t
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/scan-types/generic-template/?kind=xlsx" -o yaqiz-findings-template.xlsx
 ```
 
+### Generic Findings Import: host columns and scanner exports
+
+*(new in 1.1.13)* A Generic Findings Import spreadsheet (CSV or Excel) without a `Host` column takes each row's host
+from these columns, so that **Many assets** matches the row to its asset:
+
+| Columns (any letter case, spaces ignored) | Read as |
+|---|---|
+| `IP`, `IP Address`, `IP Addresses`, `IPv4`, `IPv4 Address`, `Host IP`, `Host IP Address` | The host's IP address, first |
+| `DNS`, `DNS Name`, `Hostname`, `FQDN`, `NetBIOS`, `NetBIOS Name` | The names of the same host, after the IP address |
+
+A cell may hold several values separated by commas or semicolons. A `Host` column still wins: when a row has a value
+there, the columns above are not read. A `Url` of the same row is kept after the host.
+
+```text
+Title,Severity,IP,DNS,Description
+Weak TLS cipher suites,High,10.0.0.5,srv01.example.com,The server accepts 3DES …
+SMBv1 enabled,Critical,10.0.0.6,,SMB version 1 is enabled …
+```
+
+An export of a tool that has its own scan type is refused, because read as generic findings it would lose its hosts
+and its severity levels: a file with a `QID` column (Qualys), or with a `Plugin ID` column, or both `Plugin` and
+`Plugin Name` (Tenable or Nessus). The answer, for `/import-scan/`, `/reimport-scan/` and `/import-scan/split/`, also
+with `dry_run=true`:
+
+```json
+{"file": ["Could not parse the report: This looks like a Qualys export (it has a QID column). Choose the scan type Qualys Scan: it reads each row's host and the tool's own severity levels, which Generic Findings Import does not."],
+ "detail": "…"}
+```
+
+A queued import (202) reports the same reason in the alert that says it failed. Import the file again with
+`scan_type=Qualys Scan` (or `Tenable Scan`). A spreadsheet of your own that only keeps a Qualys or Tenable id for
+reference can rename the column, for example to `Qualys QID`.
+
 ### Import history
 
 Every import and reimport with what it changed (**Connect › Import › Import History**).
@@ -1424,10 +1770,15 @@ names in dashboards, report templates and saved views, is in [2. Filter queries]
 | `vulnerability_id`, `vulnerability_id_exact` | CVE or other id contains / is exactly (comma-separated) |
 | `component_name_exact`, `component_version_exact` | the component exactly, as **Components** and **Root Causes** count them |
 | `tags`, `any_tags` | tags of the finding / tags of the finding or of its asset (as the **Tags** filter of Insights) |
-| `category`, `end_of_life` | `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config`, `other` / `true` |
-| `age_gte`, `age_lte`, `date_after`, `date_before` | days since discovery / discovery date (`YYYY-MM-DD`) |
+| `category`, `end_of_life` | `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config`, `other` / `true`: about end-of-life software |
+| `asset_end_of_life` | *(new in 1.1.14)* `true`: on an end-of-life server or an application on one, whatever the finding is about; `false`: every other finding |
+| `age_gte`, `age_lte`, `date_after`, `date_before` | the age in days, as the aging methodology counts it (section 14; by default from discovery to today, or to the closing date of a closed finding, *changed in 1.1.14*) / discovery date (`YYYY-MM-DD`) |
+| `aged` | *(new in 1.1.14)* `true`: open (and, when the methodology includes them, risk-accepted) findings older than the **Aged after** days of their severity; `false`: every other finding |
 | `q` | text in the title, component, file path or vulnerability id, or a finding id |
-| `o` | `priority`, `severity`, `risk_score`, `epss_score`, `date`, `created`, `sla_expiration_date`, `asset__name`, `title`, … (`-` for descending) |
+| `o` | `priority`, `severity`, `risk_score`, `epss_score`, `date`, `created`, `sla_expiration_date`, `asset__name`, `title`, `age` *(new in 1.1.14)*, … (`-` for descending) |
+
+Since 1.1.13 a parameter that is neither a finding key nor a paging, order or format parameter answers 400:
+`{"severty": ["Unknown filter. Use the filter keys of findings."]}` (section 1, "Unknown query parameters").
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?organization=2&is_open=true&severity=Critical,High&outside_of_sla=true&o=-priority&limit=50"
@@ -1475,7 +1826,31 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?assigne
 ```
 
 `display_status` is the status shown on screen: `Active`, `Mitigated`, `False Positive`, `Out Of Scope`,
-`Risk Accepted`, `Duplicate`, `Under Review` or `Inactive`; `verified` says whether it was confirmed.
+`Risk Accepted`, `Duplicate`, `Under Review` or `Inactive`; `verified` says whether it was confirmed. `age` is the age
+in days by the aging methodology *(since 1.1.14)*.
+
+*(new in 1.1.14)* Every open finding on the end-of-life servers and their applications, oldest first, and the aged
+Critical findings:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?is_open=true&asset_end_of_life=true&o=-age&limit=1"
+```
+
+```json
+{"count": 19, "next": "https://yaqiz.example.com/api/v2/findings/?asset_end_of_life=true&is_open=true&limit=1&o=-age&offset=1",
+ "previous": null, "results": [
+  {"id": 665, "title": "Microsoft SQL Server out of support", "severity": "Critical", "date": "2025-11-02", "age": 395,
+   "asset": {"id": 21, "name": "srv05.example.com"}}
+]}
+```
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/counts/?aged=true&severity=Critical"
+```
+
+```json
+{"total": 30, "by_severity": {"Critical": 30, "High": 0, "Medium": 0, "Low": 0, "Info": 0}}
+```
 
 ### Count findings
 
@@ -1804,8 +2179,9 @@ The findings list as a file (**Export** › **Export as CSV**, **Export as XLSX*
 risk, priority, status, asset, organization, engagement, scan type, dates, age, SLA, CWE, vulnerability ids, EPSS, KEV,
 component, file, tags, assignee, description and mitigation.
 
-`GET /findings/export/?format_type=csv` (or `xlsx`, `json`) · `finding.view` and `asset.export` on the assets (Writer
-and above); findings of assets you may not export are left out
+`GET /findings/export/?format_type=csv` (or `xlsx`, `json`; `export_format` also works) · `finding.view` and
+`asset.export` on the assets (Writer and above); findings of assets you may not export are left out. Another parameter
+than a finding key answers 400 (1.1.13)
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/export/?format_type=csv&organization=2&is_open=true" -o retail-open-findings.csv
@@ -1919,7 +2295,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/risk-acceptances/
 ### Approve or reject a request (**changes data**)
 
 Only with **Risk Acceptance Approvals** on. With **Block self-approval** (**Settings › System Settings**, on by
-default), the requester cannot approve their own request; superusers can.
+default), the requester cannot approve their own request: 400 "You requested this risk acceptance: … needs another
+approver." *(Since 1.1.14 this applies to superusers too; 1.1.13 let them approve their own requests.)*
 
 `POST /risk-acceptances/{id}/approve/` (optional `{"updated": "<the request's updated time>"}`: refused if the
 request changed since you read it) and `POST /risk-acceptances/{id}/reject/` with `{"reason": "…"}` ·
@@ -2019,7 +2396,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ### Vulnerability Explorer
 
 Findings grouped per vulnerability id (CVE, GHSA, …) with EPSS and CISA KEV data (**Act › Vulnerability Explorer**).
-Takes the findings filters of section 6 to narrow the findings counted; `q` searches the id.
+Takes the findings filters of section 6 to narrow the findings counted; `q` searches the id. Another parameter answers
+400 (1.1.13).
 
 `GET /vulnerability-explorer/` · `finding.view` · `o`: `findings_active` (default, descending), `findings_total`,
 `assets_impacted`, `epss_score`, `first_seen`, `last_seen`, `vuln_id`, `kev_date`
@@ -2199,7 +2577,8 @@ check **Settings › System Settings › Outbound connections** and the server's
 
 ### Insights pages
 
-The five pages of **Overview › Insights**: `executive`, `priority`, `program`, `remediation` and `tool`. Each answers
+The six pages of **Overview › Insights**: `executive`, `priority`, `program`, `remediation`, `aging` *(new in
+1.1.14)* and `tool`. Each answers
 the figures of its tiles, charts and tables; every tile and chart point has the findings-list `link` that shows exactly
 what it counts. Everything is counted over the findings you can see.
 
@@ -2213,7 +2592,9 @@ The scope filters, the same on every page:
 | `owned_by`, `owned_by_group` | user ids or `me` / group ids (the **Owner** and **Group** filters) |
 | `tags` | tags of the findings or of their assets |
 | `test_type`, `test_type_category` | tool names (`Trivy Scan`) / tool categories (`SAST`, `Infrastructure`, …) |
-| `category`, `end_of_life`, `age_gte`, `age_lte` | as in the findings list (section 6) |
+| `category`, `end_of_life`, `age_gte`, `age_lte` | as in the findings list (section 6); the ages follow the aging methodology *(since 1.1.14)* |
+| `asset_end_of_life` | *(new in 1.1.14)* `true`: **EOS / EOL › On end-of-life servers**: the findings, and the assets and tests counted, of the end-of-life servers and their applications |
+| `date_after`, `date_before` | *(new in 1.1.13)* found on or after / on or before a day (`YYYY-MM-DD`): the days picked on the **Age** calendar. They decide which findings are counted; `date_range` still sets the period of the charts over time |
 | `date_range` | the timeframe in days, 1 to 730 (default 90); or `start_date` and `end_date` (`YYYY-MM-DD`) |
 
 ```bash
@@ -2280,7 +2661,38 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/tool/?te
  "tables": {"severity_by_tool_monthly": [{"month": "2026-11-01", "tool": "Trivy Scan", "total": 42, "critical": 13, "high": 20}]}}
 ```
 
-An unknown page answers 400 (`Unknown insights page. Use one of: executive, priority, program, remediation, tool.`).
+*(new in 1.1.14)* **Insights › Aging**: the open findings (and the risk-accepted ones when the methodology includes
+them) as of today, whatever `date_range` says. `methodology` is the aging methodology (section 14); the `matrix` has a
+row per severity and a cell per age range, each with its findings `link`; `severities` holds the average and median
+age, `aged` and `aged_pct` per severity; `oldest` the 10 oldest findings. Every link carries the page's filters.
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/aging/?organization=4"
+```
+
+```json
+{
+  "methodology": {"age_start": "discovered", "include_risk_accepted": false, "age_ranges": [30, 60, 90, 180, 365],
+                  "aged_after": {"Critical": 30, "High": 60, "Medium": 90, "Low": 180, "Info": null}, "population": {"is_open": "true"}},
+  "tiles": [{"key": "open", "label": "Open findings", "value": 38, "link": "/findings?organization=4&is_open=true"},
+            {"key": "aged", "label": "Aged findings", "value": 24, "sub": "63.2% past the aging threshold", "link": "/findings?organization=4&aged=true"},
+            {"key": "average", "label": "Average age", "value": 111.7, "sub": "days"},
+            {"key": "median", "label": "Median age", "value": 120.0, "sub": "days"}],
+  "matrix": {"labels": ["0-30 days", "31-60 days", "61-90 days", "91-180 days", "181-365 days", "Over 365 days"],
+             "rows": [{"severity": "Critical", "total": 8, "link": "/findings?organization=4&is_open=true&severity=Critical",
+                       "cells": [{"value": 0, "link": "/findings?organization=4&is_open=true&severity=Critical&age_gte=0&age_lte=30"},
+                                 {"value": 6, "link": "/findings?organization=4&is_open=true&severity=Critical&age_gte=91&age_lte=180"}]}]},
+  "severities": [{"severity": "Critical", "open": 8, "average": 193.4, "median": 165.0, "aged_after": 30, "aged": 8, "aged_pct": 100.0,
+                  "aged_link": "/findings?organization=4&aged=true&severity=Critical"}],
+  "oldest": [{"id": 674, "title": "Outdated OpenSSL library", "severity": "Critical", "asset": "srv02.example.com", "asset_id": 19, "age": 316,
+              "start": "2026-01-20", "status": "Active", "aged": true, "url": "/findings/674"}]
+}
+```
+
+The Executive chart `open_by_age` follows the methodology too, with a `links` list: the findings of each range.
+
+An unknown page answers 400
+(`Unknown insights page. Use one of: executive, priority, program, remediation, aging, tool.`).
 
 ### Home: the Command Center
 
@@ -2412,9 +2824,9 @@ posture score. The query is the widget's `query` object; its `filters` are the f
 |---|---|
 | `model` | `finding` (default), `asset`, `engagement`, `test`, `risk_acceptance` |
 | `filters` | an object of filters |
-| `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score` |
+| `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score` |
 | `limit`, `sort` | `top_records`: the number of rows (1 to 100, default 10) and `desc` (default) or `asc`; rows without a value come last. Charts: the number of groups (0 to 1,000; 0 or empty: all) |
-| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type`, `category` (vulnerability category), `test_type_category` (tool category), … (the catalog lists them) |
+| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type`, `category` (vulnerability category), `test_type_category` (tool category), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)* |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/count/" -d '{"model": "finding", "filters": {"is_open": "true", "severity": "Critical", "organization": 2}}'
@@ -2434,6 +2846,44 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
   {"id": 7, "name": "Storefront", "organization": "Retail", "grade": "F", "value": 18, "url": "/assets/7"}
 ]}
 ```
+
+*(new in 1.1.13)* Asset rows also carry `operating_system`, `end_of_life` and `end_of_support_date`. A chart of
+assets answers a `links` list next to its `labels`, one asset-list address per group, or `null` for a group the asset
+list cannot select (the "None" group of `end_of_support_entry` or `operating_system`, and groupings such as
+`platform`):
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/aggregate/" -d '{"model": "asset", "group_by": "end_of_support_entry", "filters": {"end_of_life": "true"}, "limit": 15}'
+```
+
+```json
+{"labels": ["Windows Server 2008 R2", "CentOS 7", "Windows Server 2012 R2"],
+ "series": [{"name": "value", "data": [3.0, 1.0, 1.0]}],
+ "links": ["/assets?end_of_life=true&end_of_support_entry=4", "/assets?end_of_life=true&end_of_support_entry=14",
+           "/assets?end_of_life=true&end_of_support_entry=6"]}
+```
+
+*(new in 1.1.14)* Findings grouped by age range, in range order; each group links to its findings (within the
+widget's own `age_gte` and `age_lte`). With `"series_by": "severity"` each range is split by severity:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/aggregate/" -d '{"model": "finding", "group_by": "age_bucket", "filters": {"is_open": "true", "organization": 4}}'
+```
+
+```json
+{"labels": ["0-30 days", "31-60 days", "61-90 days", "91-180 days", "181-365 days"],
+ "series": [{"name": "value", "data": [9.0, 2.0, 3.0, 21.0, 3.0]}],
+ "links": ["/findings?is_open=true&organization=4&age_gte=0&age_lte=30", "/findings?is_open=true&organization=4&age_gte=31&age_lte=60",
+           "/findings?is_open=true&organization=4&age_gte=61&age_lte=90", "/findings?is_open=true&organization=4&age_gte=91&age_lte=180",
+           "/findings?is_open=true&organization=4&age_gte=181&age_lte=365"]}
+```
+
+The open findings on end-of-life servers, as the starter tile **Open findings on end-of-life servers** counts them:
+`POST /widget-data/count/` with `{"model": "finding", "filters": {"is_open": "true", "asset_end_of_life": "true"}}`
+answers `{"value": 19}`.
+
+The **Color** and **Large numbers** of a **Top records** widget are display options stored in the widget's `options`
+(`"color": "red"`, `"large": true`); they are not part of the query.
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/widget-data/catalog/"
@@ -2862,6 +3312,13 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/issue-tra
 
 A failed test answers `"ok": false` with the reason in Yaqiz's words, for example
 `Jira answered HTTP 401 Unauthorized…` or `Connection timed out (jira.example.com)`.
+
+The `options` a tracker takes: Jira `close_transition`, `reopen_transition` and `priority_mapping`; GitHub
+`close_state_reason` (`completed` or `not_planned`, the reason GitHub shows on issues Yaqiz closes, *new in 1.1.14*);
+Azure DevOps `close_state` and `reopen_state`; ServiceDesk Plus `close_state`, `reopen_state`, `closure_code`,
+`priority_mapping` and `data_centre`. ServiceNow, Linear and the generic webhook post JSON events and take none. Any
+other option name answers 400 `{"options": ["Unknown options: table. Options: …"]}`: *(since 1.1.14)* also the
+ServiceNow option `table`, which was never used. A tracker saved earlier with it keeps it.
 
 #### Mappings
 
@@ -3490,6 +3947,148 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 `basis` is `severity` (the `…_days` fields) or `risk` (`urgent_days`, `needs_action_days`, `medium_risk_days`,
 `low_risk_days`). `GET /prioritization-engines/` lists the engines that compute priority and risk (**Prioritization
 Engines**; `config.engines` to change them).
+
+### End-of-support list
+
+*(new in 1.1.13)* The operating systems and the dates their vendors stop supporting them (**Settings › Risk &
+Matching › End of Support (EOS/EOL)**). An asset whose operating system matches an enabled entry is end of life from
+that date on and gets one "Unsupported operating system" finding. 28 entries are built in.
+
+| Call | Who may call it |
+|---|---|
+| `GET /end-of-support/`, `GET /end-of-support/{id}/` | Any signed-in user (not paged) |
+| `GET /end-of-support/match/?os=…` | Any signed-in user; changes nothing |
+| `POST /end-of-support/`, `PATCH /end-of-support/{id}/`, `DELETE /end-of-support/{id}/` | `config.settings` (Edit system settings) or a superuser (**changes data**) |
+
+`q` searches the names and patterns. `asset_count` and `end_of_life_count` count only the assets the caller may view
+(`asset.view`), so the list tells nobody how many servers other organizations have.
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/end-of-support/?q=windows%20server%202008"
+```
+
+```json
+[
+  {"id": 3, "name": "Windows Server 2008", "pattern": "…", "end_of_support": "2020-01-14",
+   "reference_url": "https://learn.microsoft.com/lifecycle/products/windows-server-2008", "severity": "High",
+   "enabled": true, "builtin": true, "builtin_end_of_support": "2020-01-14", "asset_count": 0, "end_of_life_count": 0},
+  {"id": 4, "name": "Windows Server 2008 R2", "pattern": "…", "end_of_support": "2020-01-14",
+   "reference_url": "https://learn.microsoft.com/lifecycle/products/windows-server-2008-r2", "severity": "High",
+   "enabled": true, "builtin": true, "builtin_end_of_support": "2020-01-14", "asset_count": 3, "end_of_life_count": 3}
+]
+```
+
+**Which entry a text matches**, as **Check an operating system** on the page (an entry of your own wins over a built-in
+one, then the longest match). `entry` is `null` when no enabled entry matches:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/end-of-support/match/?os=Microsoft%20Windows%20Server%202012%20R2%20Standard"
+```
+
+```json
+{"os": "Microsoft Windows Server 2012 R2 Standard",
+ "entry": {"id": 6, "name": "Windows Server 2012 R2", "end_of_support": "2023-10-10", "builtin": true},
+ "end_of_life": true}
+```
+
+**Add an entry** for firmware or an appliance (**changes data**). `name`, `pattern` (a regular expression, not
+case-sensitive, searched in the operating system) and `end_of_support` are required; `severity` is `Critical`, `High`
+(default), `Medium` or `Low`; `reference_url` is an http or https address; `enabled` is `true` by default.
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/end-of-support/" -d '{"name": "ExampleNet Switch OS 2", "pattern": "examplenet[\\s_-]*switch[\\s_-]*os[\\s_-]*2(?![0-9])", "end_of_support": "2025-12-31", "severity": "Medium", "reference_url": "https://support.example.com/lifecycle"}'
+```
+
+```json
+{"id": 29, "name": "ExampleNet Switch OS 2", "pattern": "examplenet[\\s_-]*switch[\\s_-]*os[\\s_-]*2(?![0-9])",
+ "end_of_support": "2025-12-31", "reference_url": "https://support.example.com/lifecycle", "severity": "Medium",
+ "enabled": true, "builtin": false, "builtin_end_of_support": null}
+```
+
+Refusals name the field: `{"pattern": ["The pattern matches empty text, so it would match every operating system."]}`,
+`{"pattern": ["The pattern can take too long to match (nested repetition such as (a+)+); simplify it."]}`,
+`{"pattern": ["Not a valid regular expression (…)."]}`, `{"end_of_support": ["Enter a date between 1990-01-01 and
+2100-12-31."]}`, `{"reference_url": ["Enter an http or https address."]}`.
+
+**Change, disable or delete an entry** (**changes data**). A built-in entry takes only `end_of_support`, `severity` and
+`enabled`; another field answers 400 ("A built-in entry keeps its name, pattern and reference: change its date or
+severity, disable it, or add an entry of your own (yours are matched first)."). Only your own entries can be deleted:
+for a built-in one, `DELETE` answers 400 `{"detail": "A built-in entry cannot be deleted; disable it instead."}`.
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/end-of-support/7/" -d '{"enabled": false}'
+```
+
+```json
+{"id": 7, "name": "Windows Server 2016", "end_of_support": "2027-01-12", "enabled": false, "builtin": true}
+```
+
+```bash
+curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/end-of-support/29/" -o /dev/null -w "%{http_code}\n"
+```
+
+```text
+204
+```
+
+Every change recomputes the end-of-life state of the assets in the background, within moments: findings of assets
+that are no longer end of life are closed with a note, and new end-of-life assets get their finding. Risk-accepted,
+false positive and out-of-scope end-of-life findings are never changed. Each change is recorded in the audit log. On the
+server, `manage.py recompute_end_of_life` does the same at once ([1. Server commands](01-server-commands.md),
+section 3).
+
+### Vulnerability aging methodology
+
+*(new in 1.1.14)* How the age of a finding is counted (**Settings › Risk & Matching › Vulnerability Aging**): where age
+starts, whether risk-accepted findings count in the aging views, the age ranges, and the days after which a finding of
+each severity is aged. Every age, age filter, `age_bucket` grouping and Insights age follows it.
+
+`GET /aging/` · any signed-in user; `PUT` or `PATCH /aging/` · `config.settings` (**changes data**)
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/aging/"
+```
+
+```json
+{
+  "age_start": "discovered", "age_start_label": "Discovered date",
+  "age_start_help": "The date the finding was discovered (by the scanner or the tester).",
+  "closed_findings": "Closed findings (fixed, false positive, out of scope) stop aging on the day they were closed; every other finding ages until today.",
+  "include_risk_accepted": false,
+  "age_ranges": [30, 60, 90, 180, 365],
+  "buckets": [{"label": "0-30 days", "gte": 0, "lte": 30}, {"label": "31-60 days", "gte": 31, "lte": 60},
+              {"label": "61-90 days", "gte": 61, "lte": 90}, {"label": "91-180 days", "gte": 91, "lte": 180},
+              {"label": "181-365 days", "gte": 181, "lte": 365}, {"label": "Over 365 days", "gte": 366, "lte": null}],
+  "aged_after": {"Critical": 30, "High": 60, "Medium": 90, "Low": 180, "Info": null},
+  "population": {"is_open": "true"},
+  "age_start_options": [{"value": "discovered", "label": "Discovered date"}, {"value": "imported", "label": "First imported into Yaqiz"},
+                        {"value": "published", "label": "Vulnerability published"}, {"value": "sla_start", "label": "SLA start date"}],
+  "defaults": {"age_start": "discovered", "include_risk_accepted": false, "age_ranges": [30, 60, 90, 180, 365],
+               "aged_after": {"Critical": 30, "High": 60, "Medium": 90, "Low": 180, "Info": null}},
+  "updated": null, "can_edit": true
+}
+```
+
+| Field to send | Values |
+|---|---|
+| `age_start` | `discovered` (default), `imported` (first imported into Yaqiz), `published` (vulnerability published, else discovered), `sla_start` (SLA start date, else discovered) |
+| `include_risk_accepted` | `true` / `false` (default): count risk-accepted findings that are not closed otherwise in the aging views |
+| `age_ranges` | 1 to 10 increasing whole numbers of days, each 1 to 3650 |
+| `aged_after` | an object of severities and days (1 to 3650) or `null` for never; only the severities sent change |
+
+`buckets` are the ranges as the findings filters take them (`age_gte`, `age_lte`); `population` is the findings of the
+aging views as findings-list parameters (with risk-accepted findings included: `status_any=Open,Risk Accepted` and
+`status_none=Duplicate,False Positive,Out Of Scope,Mitigated`). The read-only keys of the answer may be sent back
+unchanged. A call changes only the fields it sends, and each change is in the audit log:
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/aging/" -d '{"aged_after": {"Critical": 15, "High": 30}, "include_risk_accepted": true}'
+```
+
+A wrong value answers 400 and names the field: `{"age_ranges": ["The ranges must increase: 60 follows 90."]}`,
+`{"aged_after": {"Critcal": ["Unknown severity. Use: Critical, High, Medium, Low, Info."]}}`, or for an unknown field
+`{"agestart": ["Unknown field. Use: age_start, include_risk_accepted, age_ranges, aged_after."]}`. Without
+`config.settings`: 403.
 
 ### Feature flags
 

@@ -42,11 +42,18 @@ Useful filters: **Outside of SLA**, **SLA days remaining ≤**, **Known exploite
 To filter by what a finding is about, how old it is and who owns it:
 
 * **Category** (group Triage): one or more categories, such as **Windows OS** or **Web (servers, CMS, web apps)**.
-* **End of life (EOS/EOL)** (group Triage): **Yes** for only the findings about software past its end of life or end
-  of support, **No** for all others. Both are explained in
+* **End-of-life software (EOS/EOL)** (group Triage; called **End of life (EOS/EOL)** before 1.1.14): **Yes** for only
+  the findings about software past its end of life or end of support, **No** for all others. Both are explained in
   [Categories and end-of-life software](#categories-and-end-of-life-software).
-* **Age at least (days)** and **Age at most (days)** (group Dates): the days since a finding was discovered. Together
-  they give a range, for example 31 and 60 for the findings that are one to two months old.
+* **On end-of-life server (EOS/EOL)** (group Triage, new in 1.1.14): every finding on a server whose operating system
+  is past its end of support, and on the applications running on it, whatever the finding is about
+  ([Findings on end-of-life servers](../assets/05-operating-system-and-end-of-life.md#findings-on-end-of-life-servers)).
+* **Age at least (days)** and **Age at most (days)** (group Dates): the age of a finding in days. Together they give a
+  range, for example 31 and 60 for the findings that are one to two months old. Since 1.1.14 the age is counted as
+  **Settings › Risk & Matching › Vulnerability Aging** says: by default from the discovery date to today, or to the
+  closing date of a closed finding.
+* **Aged (past the aging threshold)** (group Dates, new in 1.1.14): the findings older than the days your
+  administrator allows for their severity, by default 30 for Critical, 60 for High, 90 for Medium and 180 for Low.
 * **Owned by user ID (or me)** and **Owned by group ID** (group Context): the findings a person or a group owns. A
   person or group owns a finding when it is assigned to them, or when they are members of its asset (on the asset or
   on its organization); a person also owns what their groups own. Enter `me` for your own findings, or the ID of a

@@ -54,7 +54,8 @@ import per asset: **When a Scan Has Landed** starts once for each asset's import
 findings that each of them creates.
 
 **Scope** uses the same filters as the findings list. Click **Add filter**, or switch to **Raw JSON**. Since Yaqiz
-1.1.8 they include **Category**, **End of life (EOS/EOL)** and **Age at most (days)**
+1.1.8 they include **Category**, **End of life (EOS/EOL)** (since 1.1.14 **End-of-life software (EOS/EOL)**, next to
+**On end-of-life server (EOS/EOL)** and **Aged (past the aging threshold)**) and **Age at most (days)**
 ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)), and the ownership filters
 **Owned by user ID (or me)** and **Owned by group ID** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)).
 In a rule's scope, enter a user ID: `me` matches nobody there.

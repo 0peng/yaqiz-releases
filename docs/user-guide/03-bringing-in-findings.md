@@ -20,7 +20,7 @@ In this chapter:
 * [Upstream connectors](#upstream-connectors)
 * [Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector)
 * [Collect report files](#collect-report-files)
-* [The DefectDojo connector (removed)](#the-defectdojo-connector-removed)
+* [Removed connector types](#removed-connector-types)
 * [Send results from CI/CD](#send-results-from-cicd)
 * [Add a single finding by hand](#add-a-single-finding-by-hand)
 
@@ -169,8 +169,10 @@ the permission to add assets in that organization. The new assets have only a na
 
 * One upload imports into at most 2,000 assets. For a larger report, choose only some organizations, or split the
   report.
-* A report larger than 8 MB is too large to check first. Yaqiz says so and offers **Import without checking**, which
-  imports it in the background.
+* A report larger than 8 MB is checked in the background (since 1.1.14): the card **Checking matches…** shows the
+  wait, and the preview appears when it is ready. Leaving the page cancels the check. In 1.1.13 and earlier Yaqiz said
+  the report was too large to check and offered **Import without checking**
+  ([Checking a large report](../import/02-one-or-many-assets.md#checking-a-large-report)).
 * These imports run in the background: reports larger than 8 MB, imports into more than 300 assets, and imports with
   **Run in background** turned on. The page then shows **Import queued**, and a notification ("Import finished: … on N
   assets") gives the new and closed findings and the number of findings that were not imported.
@@ -578,23 +580,20 @@ Tips:
   allowed by a superuser under **Settings › System Settings › Outbound connections**
   ([chapter 7](07-administration.md#outbound-connections)).
 
-## The DefectDojo connector (removed)
+## Removed connector types
 
-Yaqiz 1.1.8 had a connector that pulled findings from another DefectDojo server. Yaqiz 1.1.9 no longer offers it:
+When a release removes a connector type, the upgrade switches existing connectors of that type off. The findings they
+imported stay in Yaqiz with their history.
 
-* The upgrade to 1.1.9 switches existing DefectDojo connectors off. The findings they imported stay in Yaqiz with
-  their history.
-* **Connect › Upstream** still lists these connectors under their names, with the type
-  **DefectDojo (removed in 1.1.9)**, the state **Disabled** and the reason: "The DefectDojo connector was removed in
-  Yaqiz 1.1.9. The findings it imported stay in Yaqiz; delete this connector when you no longer need it."
+* **Connect › Upstream** still lists these connectors under their names, with the type marked
+  **(removed in <version>)**, the state **Disabled** and the reason.
 * Such a connector cannot be switched on again. **Discover**, **Sync**, **Edit** and mapping its records are not
   available; **Ignore** still works.
 * Delete it when you no longer need it. Deleting removes the connector with its records and history; the assets and
   findings it imported are kept.
-* The DefectDojo-compatible import API is unchanged. Scripts and pipelines that send reports to `/api/v2/import-scan/`
-  and `/api/v2/reimport-scan/` with DefectDojo's field names keep working; for example, `product_name` and
-  `product_type_name` are accepted in place of `asset_name` and `organization_name`
-  ([Send results from CI/CD](#send-results-from-cicd)).
+* The import API is not affected. Scripts and pipelines that send reports to `/api/v2/import-scan/` and
+  `/api/v2/reimport-scan/` keep working; `product_name` and `product_type_name` are still accepted in place of
+  `asset_name` and `organization_name` ([Send results from CI/CD](#send-results-from-cicd)).
 
 ## Send results from CI/CD
 
