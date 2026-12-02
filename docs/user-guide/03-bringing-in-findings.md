@@ -20,7 +20,7 @@ In this chapter:
 * [Upstream connectors](#upstream-connectors)
 * [Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector)
 * [Collect report files](#collect-report-files)
-* [The DefectDojo connector (removed)](#the-defectdojo-connector-removed)
+* [Removed connector types](#removed-connector-types)
 * [Send results from CI/CD](#send-results-from-cicd)
 * [Add a single finding by hand](#add-a-single-finding-by-hand)
 
@@ -580,23 +580,20 @@ Tips:
   allowed by a superuser under **Settings › System Settings › Outbound connections**
   ([chapter 7](07-administration.md#outbound-connections)).
 
-## The DefectDojo connector (removed)
+## Removed connector types
 
-Yaqiz 1.1.8 had a connector that pulled findings from another DefectDojo server. Yaqiz 1.1.9 no longer offers it:
+When a release removes a connector type, the upgrade switches existing connectors of that type off. The findings they
+imported stay in Yaqiz with their history.
 
-* The upgrade to 1.1.9 switches existing DefectDojo connectors off. The findings they imported stay in Yaqiz with
-  their history.
-* **Connect › Upstream** still lists these connectors under their names, with the type
-  **DefectDojo (removed in 1.1.9)**, the state **Disabled** and the reason: "The DefectDojo connector was removed in
-  Yaqiz 1.1.9. The findings it imported stay in Yaqiz; delete this connector when you no longer need it."
+* **Connect › Upstream** still lists these connectors under their names, with the type marked
+  **(removed in <version>)**, the state **Disabled** and the reason.
 * Such a connector cannot be switched on again. **Discover**, **Sync**, **Edit** and mapping its records are not
   available; **Ignore** still works.
 * Delete it when you no longer need it. Deleting removes the connector with its records and history; the assets and
   findings it imported are kept.
-* The DefectDojo-compatible import API is unchanged. Scripts and pipelines that send reports to `/api/v2/import-scan/`
-  and `/api/v2/reimport-scan/` with DefectDojo's field names keep working; for example, `product_name` and
-  `product_type_name` are accepted in place of `asset_name` and `organization_name`
-  ([Send results from CI/CD](#send-results-from-cicd)).
+* The import API is not affected. Scripts and pipelines that send reports to `/api/v2/import-scan/` and
+  `/api/v2/reimport-scan/` keep working; `product_name` and `product_type_name` are still accepted in place of
+  `asset_name` and `organization_name` ([Send results from CI/CD](#send-results-from-cicd)).
 
 ## Send results from CI/CD
 
