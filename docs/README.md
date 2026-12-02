@@ -4,8 +4,8 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 1.1.14**. Features new in 1.1.14 are marked *(new in 1.1.14)*; those of 1.1.13 keep their
-*(new in 1.1.13)* mark. Installing and upgrading are described in the [main README](../README.md) and in the
+Written for **Yaqiz 1.1.15**. Features new in 1.1.15 are marked *(new in 1.1.15)*; those of 1.1.14 and 1.1.13 keep
+their marks. Installing and upgrading are described in the [main README](../README.md) and in the
 installation guide in the release package.
 
 <table>
@@ -14,33 +14,34 @@ installation guide in the release package.
       <a href="import/README.md"><img src="images/icons/import.svg" width="48" height="48" alt="Import Data"></a>
       <h3><a href="import/README.md">Import Data</a></h3>
       Upload scanner reports, spreadsheets and Word reports, for one asset or for many at once, down to the
-      application on each server <em>(new in 1.1.14)</em>, and re-import to close what was fixed.
+      application on each server, create new hosts as servers or endpoints <em>(new in 1.1.15)</em>, and re-import to
+      close what was fixed.
     </td>
     <td width="25%" valign="top">
       <a href="findings/README.md"><img src="images/icons/findings.svg" width="48" height="48" alt="Triage Findings"></a>
       <h3><a href="findings/README.md">Triage Findings</a></h3>
-      Work through findings: statuses, duplicates, risk acceptances, filters and saved views (also by age and on
-      end-of-life servers, <em>new in 1.1.14</em>), the Vulnerability Explorer and advisories.
+      Work through findings: statuses, duplicates, risk acceptances, filters and saved views (also by asset type,
+      <em>new in 1.1.15</em>), the Vulnerability Explorer and advisories.
     </td>
     <td width="25%" valign="top">
       <a href="assets/README.md"><img src="images/icons/assets.svg" width="48" height="48" alt="Model Your Assets"></a>
       <h3><a href="assets/README.md">Model Your Assets</a></h3>
-      Organizations, assets and their hierarchy, owners and business context, the addresses and applications of a
-      server <em>(new in 1.1.14)</em>, and servers whose operating system reached end of life.
+      Organizations, assets and their hierarchy, owners and business context, servers and their applications, the
+      software inventory with its CVEs and endpoints <em>(new in 1.1.15)</em>, and end-of-life servers.
     </td>
     <td width="25%" valign="top">
       <a href="reports/README.md"><img src="images/icons/reports.svg" width="48" height="48" alt="Metrics &amp; Reports"></a>
       <h3><a href="reports/README.md">Metrics &amp; Reports</a></h3>
-      Track your security posture with Home, Insights and dashboards, see how old the backlog is with
-      vulnerability aging <em>(new in 1.1.14)</em>, and send scheduled reports.
+      Track your security posture with Home, Insights and dashboards, follow servers or endpoints on their own
+      <em>(new in 1.1.15)</em>, see how old the backlog is, and send scheduled reports.
     </td>
   </tr>
   <tr>
     <td width="25%" valign="top">
       <a href="connectors/README.md"><img src="images/icons/connectors.svg" width="48" height="48" alt="Connectors"></a>
       <h3><a href="connectors/README.md">Connectors</a></h3>
-      Pull findings from scanners and cloud tools, push tickets to Jira and other trackers, and notify Slack, Teams
-      and email.
+      Pull findings from scanners and cloud tools, with endpoint security devices typed as endpoints or servers
+      <em>(new in 1.1.15)</em>, push tickets to Jira and other trackers, and notify Slack, Teams and email.
     </td>
     <td width="25%" valign="top">
       <a href="automation/README.md"><img src="images/icons/automation.svg" width="48" height="48" alt="Automation &amp; API"></a>
@@ -55,8 +56,8 @@ installation guide in the release package.
     <td width="25%" valign="top">
       <a href="administration/README.md"><img src="images/icons/administration.svg" width="48" height="48" alt="Administration"></a>
       <h3><a href="administration/README.md">Administration</a></h3>
-      Users, roles and sign-in, SLAs and prioritization, the end-of-support list, the vulnerability aging
-      methodology <em>(new in 1.1.14)</em>, license and system status.
+      Users, roles and sign-in, SLAs and prioritization, the end-of-support list, the aging methodology, the
+      Software Check with NVD data for offline servers <em>(new in 1.1.15)</em>, license and system status.
     </td>
   </tr>
 </table>
@@ -89,10 +90,11 @@ installation guide in the release package.
 |---|---|
 | New to Yaqiz | [Introduction to importing](import/01-introduction.md), then [Introduction to Findings](findings/01-introduction.md) and [Organizations and assets](assets/01-introduction.md) |
 | An analyst triaging findings | [Finding statuses](findings/02-statuses.md), [Filters and saved views](findings/06-filters-and-views.md), [Risk acceptances](findings/04-risk-acceptances.md) |
-| An asset owner | [Owners and members](assets/04-owners-and-members.md), [Addresses, owners and applications](assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications), [Operating system and end of life](assets/05-operating-system-and-end-of-life.md) |
+| An asset owner | [Owners and members](assets/04-owners-and-members.md), [Addresses, owners and applications](assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications), [Software inventory and CVE matching](assets/07-software-inventory.md), [Operating system and end of life](assets/05-operating-system-and-end-of-life.md) |
+| Responsible for workstations and laptops | [Endpoints](assets/08-endpoints.md), [Insights › Endpoints](reports/02-insights.md#asset-type-and-insights--endpoints), [The Endpoints dashboard](reports/03-dashboards.md#the-endpoints-dashboard) |
 | A team lead or manager | [Insights](reports/02-insights.md), [Vulnerability aging](reports/07-vulnerability-aging.md), [Dashboards](reports/03-dashboards.md), [Reports and schedules](reports/05-reports-and-schedules.md) |
 | Connecting your tools | [Scanner connectors](connectors/02-scanner-connectors.md), [CI/CD pipelines](automation/02-ci-cd.md), [Supported tools](tools/README.md) |
-| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md), [Aging methodology](administration/08-vulnerability-aging.md), [Support guide](support/README.md) |
+| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md), [Software Check](administration/09-software-check.md), [Support guide](support/README.md) |
 
 ## Conventions
 
@@ -100,5 +102,8 @@ installation guide in the release package.
   sidebar, then **Add Findings**. Button and field names are in **bold**, exactly as on screen.
 * What you see depends on your role and on the modules your administrator enabled. When a page or button described
   here is missing, check **Profile › Your permissions** or ask your administrator.
-* Examples and screenshots use fictional sample data: the organizations, people, assets and findings in them are made
-  up.
+* Examples and screenshots use fictional sample data: the organizations, people, assets, software and findings in
+  them are made up. IP addresses of example assets are from the ranges reserved for documentation (192.0.2.0/24,
+  198.51.100.0/24 and 203.0.113.0/24).
+* Asset types are written as the screens show them (**Server**, **Endpoint**) and, in filters, files and the API, as
+  they are stored (`server`, `endpoint`).

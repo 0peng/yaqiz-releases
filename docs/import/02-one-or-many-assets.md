@@ -68,7 +68,8 @@ sees exactly the findings of their servers.
 4. Optionally add organizations under **Only these organizations**. Only their assets are matched. Leave it empty to
    match assets in every organization you may import into.
 5. Under **Hosts that match no asset**, keep **Leave them out (listed in the preview)**, or choose **Create an asset
-   for each one in organization** and pick the organization.
+   for each one in organization**, pick the organization and, *(new in 1.1.15)*, whether the new assets are
+   **Servers** (the default) or **Endpoints**.
 6. Set the options. **Close old findings** works asset by asset and is off by default here. **Across the whole
    asset**, **Group findings by** and **Service** are not offered, so the section is called **Build and environment**.
 7. Click **Check matches**. The check imports nothing: a **Preview** shows which asset each host's findings would go to.
@@ -160,7 +161,8 @@ Connector syncs route the findings of a server to its applications the same way
 The first line sums up the check, for example "7 findings will go to 4 assets · 1 finding on 1 host matches no asset".
 The table lists each asset with its **Organization**, **Hosts**, **Findings** (with the count per severity),
 **Matched by** and **Engagement**: **New** when the asset does not have the engagement yet, **Exists** when it does. A
-**New asset** badge marks the assets the import will create. Below the table, the preview lists what is left out:
+**New server** or **New endpoint** badge *(new in 1.1.15)* marks the assets the import will create (**New asset** when
+they get no type). Below the table, the preview lists what is left out:
 
 * **No matching asset**: hosts that match no asset. To import them, choose **Create an asset for each one** and check
   again.
@@ -185,9 +187,15 @@ asset](../user-guide/images/03-many-assets.png)
 ### Unmatched hosts and new assets
 
 With **Create an asset for each one in organization**, each host that matches no asset gets a new asset in that
-organization, named after its host name, or its IP address when it has none. You need the permission to add assets in
-that organization. The new assets have only a name: give them owners and business context next
-([Owners and members](../assets/04-owners-and-members.md), [Business context](../assets/06-business-context.md)).
+organization, named after its host name, or its IP address when it has none. *(new in 1.1.15)* The choice after **as**
+gives the new assets the type **Server** or **Endpoint**: a report of workstations, such as an endpoint scan, creates
+endpoints that appear on **Inventory › Endpoints** ([Endpoints](../assets/08-endpoints.md)). You need the permission to
+add assets in that organization. The new assets have only a name and a type: give them owners and business context
+next ([Owners and members](../assets/04-owners-and-members.md), [Business context](../assets/06-business-context.md)).
+
+**Last seen** *(new in 1.1.15)*. Every import, to one asset or to many, sets the **Last seen** of each asset it reaches
+to the report's scan date, or to the time of the import when the scan date is today or not given. It never moves back,
+so importing an old report leaves a later date ([Endpoints](../assets/08-endpoints.md#last-seen)).
 
 ### The result
 
@@ -247,7 +255,9 @@ web worker busy for longer.
 The same uploads work through the REST API: `POST /api/v2/import-scan/` for one asset and
 `POST /api/v2/import-scan/split/` for many assets, where `dry_run=true` only checks the matches. A check of a report
 larger than 8 MB, or one sent with `background_import=true`, answers **202** with a `check_url`
-(`/api/v2/import-scan/split/checks/{id}/`) to ask until its `status` is `done` *(new in 1.1.14)*. See
+(`/api/v2/import-scan/split/checks/{id}/`) to ask until its `status` is `done` *(new in 1.1.14)*. With
+`unmatched=create`, `unmatched_asset_type=server` or `endpoint` gives the new assets their type *(new in 1.1.15)*;
+without it, assets created through the API have no type. See
 [CI/CD pipelines](../automation/02-ci-cd.md) and the [API queries](../support/03-api-queries.md#5-imports) of the
 support guide.
 

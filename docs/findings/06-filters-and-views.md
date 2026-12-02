@@ -47,7 +47,8 @@ findings tables of asset, engagement and test pages.
 * **Exploitability**: **EPSS score ≥ (0-1)**, **EPSS percentile ≥ (0-1)**, **Known exploited (KEV)**, **Highly
   exploitable (EPSS ≥ 20% or KEV)**, **Used in ransomware**, **Priority ≥**, **Priority <**, **Reachability**, **Fix
   available**.
-* **Asset context**: **Asset internet accessible**, **Asset criticality**.
+* **Asset context**: **Asset type (endpoint, server …)** *(new in 1.1.15)*, **Asset internet accessible**, **Asset
+  criticality**.
 * **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has ticket**.
 * **Context**: **Organization ID**, **Asset ID**, **Engagement ID**, **Test ID**, **Location ID**, **Status at the
   location**, **Environment ID**, **Finding group ID**, **Owner team ID**, **Owned by user ID (or me)**, **Owned by
