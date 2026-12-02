@@ -1,12 +1,14 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 1.1.13 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 1.1.14 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
 1.1.13 adds the end-of-support list and the operating system of assets (sections 1.4, 2.8 to 2.11 and 3.10): those
-queries were written from the 1.1.13 migrations and models, and use the same SQL. They use only SQL that PostgreSQL 14
-to 19 support.
+queries were written from the 1.1.13 migrations and models, and use the same SQL. 1.1.14 adds the addresses and
+applications of assets, the aging methodology and background match checks (sections 1.4, 2.7, 2.12 to 2.14, 3.5,
+3.10, 3.11 and 4.5): those queries were written from the 1.1.14 migrations and models, and their logic was checked on
+a 1.1.14 test database with fictional data. They use only SQL that PostgreSQL 14 to 19 support.
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -145,6 +147,8 @@ UNION ALL SELECT 'findings (open)', count(*) FROM findings_finding f
     WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
       AND NOT f.risk_accepted AND NOT f.is_mitigated
 UNION ALL SELECT 'locations', count(*) FROM inventory_location
+UNION ALL SELECT 'addresses from the asset inventory', count(*) FROM inventory_locationassetreference WHERE source = 'inventory'
+UNION ALL SELECT 'application identifiers', count(*) FROM inventory_applicationidentifier
 UNION ALL SELECT 'vulnerability ids (CVE ...)', count(*) FROM findings_vulnerability
 UNION ALL SELECT 'risk acceptances', count(*) FROM findings_riskacceptance
 UNION ALL SELECT 'users', count(*) FROM core_user
@@ -175,18 +179,26 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.13 the Yaqiz parts show these latest migrations:
+On 1.1.14 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
 | `advisories` | `0002_seed_sources` |
 | `automation` | `0003_encrypt_rule_and_receiver_secrets` |
 | `core` | `0013_end_of_life_checked_on` |
-| `findings` | `0006_promote_duplicates_of_deleted_originals` |
-| `ingest` | `0003_disable_removed_connectors` |
-| `insights` | `0002_approaching_sla_starter_tile` |
+| `findings` | `0007_aging_methodology` |
+| `ingest` | `0004_import_check` |
+| `insights` | `0003_end_of_life_servers_starter_widgets` |
 | `integrations` | `0005_alter_notificationrule_event` |
-| `inventory` | `0006_seed_end_of_support` |
+| `inventory` | `0008_description_ips_to_locations` |
+
+1.1.14 added five: `inventory 0007_application_identifiers` (the table `inventory_applicationidentifier`, and the column
+`source` of `inventory_locationassetreference`: `inventory` for an address from the asset inventory, empty for scans
+and by hand), `inventory 0008_description_ips_to_locations` (the IP addresses of asset descriptions, as addresses of
+their asset), `findings 0007_aging_methodology` (the table `findings_agingmethodology`), `ingest 0004_import_check` (the
+table `ingest_importcheck`) and `insights 0003_end_of_life_servers_starter_widgets` (the new widgets of the starter
+end-of-life dashboard). On 1.1.13 the latest were `findings 0006_promote_duplicates_of_deleted_originals`, `ingest
+0003_disable_removed_connectors`, `insights 0002_approaching_sla_starter_tile` and `inventory 0006_seed_end_of_support`.
 
 1.1.13 added three: `inventory 0005_operating_system_end_of_support` (the table `inventory_endofsupportentry`, and on
 `inventory_asset` the columns `operating_system`, `operating_system_source`, `operating_system_scan_type`,
@@ -414,6 +426,10 @@ Each row is an address and the assets whose description holds it. An address wri
 not imported. Keep each address on one asset only. A name or host location of the asset is stronger evidence than the
 description.
 
+*(1.1.14)* The upgrade made each address that only one asset's description holds an IP address of that asset (source
+`inventory`, section 2.12), unless it was already an IP address of another asset; the rows above with `assets` 1
+should therefore also be in 2.12. Addresses written on several assets were left in the descriptions only.
+
 ### 2.8 End-of-support entries and the daily check
 
 Purpose: *(new in 1.1.13)* the end-of-support list (**Settings › Risk & Matching › End of Support (EOS/EOL)**), with
@@ -551,6 +567,97 @@ JOIN inventory_organization o ON o.id = a.organization_id
 GROUP BY o.name
 ORDER BY o.name;
 ```
+
+### 2.12 Addresses and host names of each asset
+
+Purpose: *(new in 1.1.14)* the IP addresses and host names of each asset, and the URLs the asset inventory declared, as
+the asset page's **Addresses and host names** card shows them, with where each came from.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       l.location_type AS type,
+       l.value,
+       CASE WHEN r.source = 'inventory' THEN 'asset inventory' ELSE 'scan or by hand' END AS source
+FROM inventory_locationassetreference r
+JOIN inventory_location l ON l.id = r.location_id
+JOIN inventory_asset a ON a.id = r.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE l.location_type IN ('ip', 'host', 'domain')
+   OR (l.location_type = 'url' AND r.source = 'inventory')
+ORDER BY o.name, a.name, l.location_type, l.value;
+```
+
+`asset inventory` rows come from the `ip_addresses`, `hostnames` and `urls` columns of change plans, or from an IP
+address of the asset's description at the upgrade to 1.1.14. Scanners often write an IP address as a `host` location;
+both kinds match. To check one server, add `AND a.name = 'srv01.example.com'` to the `WHERE` clause (in brackets with
+the conditions above).
+
+### 2.13 Addresses and host names of more than one asset
+
+Purpose: *(new in 1.1.14)* the IP addresses and host names that several assets have. **Many assets** imports and
+connector syncs cannot tell which of them a finding of such a host belongs to; the change plan review and the import
+preview warn about them.
+
+```sql
+SELECT l.location_type AS type,
+       l.value,
+       count(DISTINCT r.asset_id) AS assets,
+       string_agg(DISTINCT a.name, '; ') AS asset_names
+FROM inventory_locationassetreference r
+JOIN inventory_location l ON l.id = r.location_id
+JOIN inventory_asset a ON a.id = r.asset_id
+WHERE l.location_type IN ('ip', 'host')
+  AND NOT (a.parent_id IS NOT NULL
+           AND EXISTS (SELECT 1 FROM inventory_applicationidentifier ai WHERE ai.asset_id = a.id))
+GROUP BY l.location_type, l.value
+HAVING count(DISTINCT r.asset_id) > 1
+ORDER BY assets DESC, l.value;
+```
+
+Applications are left out: they are reached through their server, so the host locations their findings carry do not
+count. An empty result is what you want. For each row, keep the address on one asset: undo the change plan that added
+it, or remove it with a new plan (`…_remove` fields in the API). Asset names that are an IP address or a host name
+count as well; this query does not list them.
+
+### 2.14 Applications on servers and how they are told apart
+
+Purpose: *(new in 1.1.14)* every application with its server and its identifiers (port, host name or URL), as the
+server's **Applications on this server** card lists them.
+
+```sql
+SELECT o.name AS organization,
+       srv.name AS server,
+       srv.end_of_life AS server_end_of_life,
+       a.name AS application,
+       ai.kind,
+       ai.value
+FROM inventory_applicationidentifier ai
+JOIN inventory_asset a ON a.id = ai.asset_id
+LEFT JOIN inventory_asset srv ON srv.id = a.parent_id
+JOIN inventory_organization o ON o.id = a.organization_id
+ORDER BY o.name, srv.name, a.name, ai.kind, ai.value;
+```
+
+A row whose `server` is empty is an application without a parent: imports cannot route to it. Set its parent with a
+change plan (`parent_name`). Applications of one server with the same identifier cannot be told apart, and the
+findings there stay on the server:
+
+```sql
+SELECT srv.name AS server,
+       ai.kind,
+       ai.value,
+       string_agg(a.name, '; ' ORDER BY a.name) AS applications
+FROM inventory_applicationidentifier ai
+JOIN inventory_asset a ON a.id = ai.asset_id
+JOIN inventory_asset srv ON srv.id = a.parent_id
+GROUP BY srv.name, ai.kind, ai.value
+HAVING count(DISTINCT a.id) > 1
+ORDER BY srv.name, ai.kind, ai.value;
+```
+
+This compares the identifiers as written. Yaqiz also counts as the same a URL on the server's own address without a
+path and the port of that URL; the change plan review shows those too.
 
 ---
 
@@ -725,7 +832,8 @@ ORDER BY f.kev_due_date NULLS LAST, o.name, a.name, f.id;
 ### 3.5 Aging of open findings
 
 Purpose: open findings per age bucket and severity (the Insights "open by age" chart). The age is counted from the
-finding's date (when it was found).
+finding's date (when it was found). *(1.1.14)* This is the default aging methodology (section 3.11) with the default age
+ranges; with other settings, Yaqiz counts by those, and the **Aging** page of Insights shows the result.
 
 ```sql
 SELECT CASE
@@ -751,6 +859,23 @@ ORDER BY min(current_date - f.date);
 
 Buckets without findings are not listed. A large "Over 365 days" bucket is old backlog, or findings whose date was
 taken from an old scan report.
+
+*(new in 1.1.14)* The open findings past the default aging threshold of their severity (the **Aged findings** of
+**Insights › Aging** and the findings filter `aged=true`; Info findings never age):
+
+```sql
+SELECT f.severity,
+       count(*) AS open_findings,
+       count(*) FILTER (WHERE current_date - f.date > CASE f.severity WHEN 'Critical' THEN 30 WHEN 'High' THEN 60
+                                                                      WHEN 'Medium' THEN 90 WHEN 'Low' THEN 180 END) AS aged
+FROM findings_finding f
+WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+GROUP BY f.severity
+ORDER BY min(f.numerical_severity);
+```
+
+With other **Aged after** days (section 3.11), put those in the `CASE`.
 
 ### 3.6 Duplicates
 
@@ -865,32 +990,36 @@ out from the title.
 
 ### 3.10 Open findings on end-of-life servers
 
-Purpose: *(new in 1.1.13)* every open finding on the servers that are end of life, per server: what the server still
-exposes besides its unsupported operating system.
+Purpose: *(new in 1.1.13; applications added in 1.1.14)* every open finding on the servers that are end of life, and on
+the applications running on them, per asset: what the server still exposes besides its unsupported operating system.
+These are the findings of the findings filter `asset_end_of_life=true` and of **Insights › EOS / EOL › On end-of-life
+servers**.
 
 ```sql
 SELECT o.name AS organization,
        a.name AS asset,
-       a.operating_system,
-       a.end_of_support_date,
+       p.name AS runs_on,
+       coalesce(nullif(a.operating_system, ''), p.operating_system) AS operating_system,
+       coalesce(a.end_of_support_date, p.end_of_support_date) AS end_of_support_date,
        count(*) FILTER (WHERE f.severity = 'Critical') AS critical,
        count(*) FILTER (WHERE f.severity = 'High') AS high,
        count(*) AS open_findings,
        count(*) FILTER (WHERE f.end_of_life) AS about_end_of_life
 FROM inventory_asset a
 JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN inventory_asset p ON p.id = a.parent_id
 JOIN findings_finding f ON f.asset_id = a.id
-WHERE a.end_of_life
+WHERE (a.end_of_life OR p.end_of_life)
   AND f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
   AND NOT f.risk_accepted AND NOT f.is_mitigated
-GROUP BY a.id, o.name
+GROUP BY a.id, o.name, p.name, p.operating_system, p.end_of_support_date
 ORDER BY open_findings DESC, o.name, a.name;
 ```
 
-`about_end_of_life` counts the findings flagged **End of life (EOS/EOL)** (`f.end_of_life`): the "Unsupported operating
-system" finding and scanner findings about end-of-life software. The findings filter `end_of_life` keeps only those;
-the findings list has no key for the end-of-life state of the asset (see [2. Filter queries](02-filter-queries.md),
-section 7.14, for tagging the servers instead).
+`runs_on` names the end-of-life server of an application (empty for the server itself). `about_end_of_life` counts the
+findings flagged **End of life (EOS/EOL)** (`f.end_of_life`): the "Unsupported operating system" finding and scanner
+findings about end-of-life software, which the findings filter `end_of_life` keeps. The sum of `open_findings` is the
+count of the starter tile **Open findings on end-of-life servers**.
 
 The "Unsupported operating system" finding of each server and its state. Yaqiz creates it under the tool
 `Yaqiz end-of-life check`, in an engagement of that name, with `unique_id_from_tool` `eos:<entry>`:
@@ -924,6 +1053,25 @@ security updates). A `closed` row for the entry the server still matches is reop
 server upgraded to another end-of-life version gets a new row instead). An `open` row on a server that is no longer end
 of life is closed by it: if that does not happen, see
 [5. Troubleshooting](05-troubleshooting.md#numbers-that-look-wrong).
+
+### 3.11 The aging methodology
+
+Purpose: *(new in 1.1.14)* how Yaqiz counts the age of findings (**Settings › Risk & Matching › Vulnerability Aging**).
+
+```sql
+SELECT age_start,
+       include_risk_accepted,
+       age_ranges,
+       aged_after_critical, aged_after_high, aged_after_medium, aged_after_low, aged_after_info,
+       updated
+FROM findings_agingmethodology;
+```
+
+No row means that nobody has saved the settings yet: the defaults apply (`discovered`, risk-accepted findings not
+included, ranges `[30, 60, 90, 180, 365]`, aged after 30, 60, 90 and 180 days, Info never). `age_start` is
+`discovered` (the finding's `date`), `imported` (the day of `created`), `published` (`publish_date`, else `date`) or
+`sla_start` (`sla_start_date`, else `date`). An empty `aged_after_…` means never. Who changed it, and when, is in the
+audit log (section 11, `model_name` `agingmethodology`).
 
 ---
 
@@ -1062,6 +1210,33 @@ ORDER BY al.created DESC;
 "Background import failed" alerts carry the reason in `details`. A completed background import also appears in 4.2. An
 import that is queued but never produces an alert is still in the queue, or was lost when the worker restarted:
 `docker compose logs --since 2h worker`.
+
+### 4.5 Background checks of matches
+
+Purpose: *(new in 1.1.14)* the **Check matches** of **Many assets** reports that the worker checks in the background
+(reports larger than `YQ_SYNC_IMPORT_MB`), and their state.
+
+```sql
+SELECT c.id,
+       c.status,
+       u.username AS started_by,
+       c.scan_type,
+       c.file_name,
+       c.file_size,
+       c.created,
+       c.started,
+       c.finished,
+       left(c.error, 200) AS error
+FROM ingest_importcheck c
+JOIN core_user u ON u.id = c.user_id
+ORDER BY c.created DESC
+LIMIT 20;
+```
+
+`status` is `queued`, `running`, `done` or `failed`. A check stays `queued` while the worker has not taken it (section 6
+of [1. Server commands](01-server-commands.md)). The web page removes a check once it has shown its preview, or when the
+person leaves the page, so few rows remain; rows older than a day are removed when a new check starts. The preview
+itself is in the column `result` (JSON): leave it out of the query, it can be large.
 
 ---
 
@@ -1662,8 +1837,8 @@ connector sync or a triage rule (rules act with their owner's permissions, but t
 An empty `actor` belongs to an entry about a sign-in that did not succeed, such as a sign-in lock.
 `_context` among the fields names the change plan that made the change. To see the values of one entry, select
 `changes` for its `id`: secret values are recorded only as a short fingerprint. Add
-`AND l.model_name = 'asset'` (or `finding`, `user`, `systemsettings`, `endofsupportentry` for the end-of-support list
-...) to follow one type of object.
+`AND l.model_name = 'asset'` (or `finding`, `user`, `systemsettings`, `endofsupportentry` for the end-of-support list,
+`agingmethodology` for the aging methodology *(1.1.14)* ...) to follow one type of object.
 
 ### 11.2 Failed sign-ins in the last 24 hours
 
