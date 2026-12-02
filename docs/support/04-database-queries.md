@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 1.1.14 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 1.1.15 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -8,7 +8,10 @@ the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 chang
 queries were written from the 1.1.13 migrations and models, and use the same SQL. 1.1.14 adds the addresses and
 applications of assets, the aging methodology and background match checks (sections 1.4, 2.7, 2.12 to 2.14, 3.5,
 3.10, 3.11 and 4.5): those queries were written from the 1.1.14 migrations and models, and their logic was checked on
-a 1.1.14 test database with fictional data. They use only SQL that PostgreSQL 14 to 19 support.
+a 1.1.14 test database with fictional data. 1.1.15 adds endpoints, the standard asset types, the software inventory
+and the NVD data it is checked against (sections 1.3, 1.4, 2.15 to 2.21, 3.12, 4.6 and 10.3 to 10.5): those queries
+were run on a 1.1.15 test database (PostgreSQL 16) with fictional data. They use only SQL that PostgreSQL 14 to 19
+support.
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -138,6 +141,7 @@ SELECT 'organizations' AS what, count(*) AS row_count FROM inventory_organizatio
 UNION ALL SELECT 'assets', count(*) FROM inventory_asset
 UNION ALL SELECT 'assets with an operating system', count(*) FROM inventory_asset WHERE operating_system <> ''
 UNION ALL SELECT 'end-of-life assets', count(*) FROM inventory_asset WHERE end_of_life
+UNION ALL SELECT 'endpoints', count(*) FROM inventory_asset WHERE asset_type = 'endpoint'
 UNION ALL SELECT 'end-of-support entries', count(*) FROM inventory_endofsupportentry
 UNION ALL SELECT 'engagements', count(*) FROM inventory_engagement
 UNION ALL SELECT 'tests', count(*) FROM inventory_test
@@ -150,6 +154,9 @@ UNION ALL SELECT 'locations', count(*) FROM inventory_location
 UNION ALL SELECT 'addresses from the asset inventory', count(*) FROM inventory_locationassetreference WHERE source = 'inventory'
 UNION ALL SELECT 'application identifiers', count(*) FROM inventory_applicationidentifier
 UNION ALL SELECT 'vulnerability ids (CVE ...)', count(*) FROM findings_vulnerability
+UNION ALL SELECT 'software items', count(*) FROM software_softwareitem
+UNION ALL SELECT 'software installations', count(*) FROM software_softwareinstallation
+UNION ALL SELECT 'software CVE matches', count(*) FROM software_softwarematch
 UNION ALL SELECT 'risk acceptances', count(*) FROM findings_riskacceptance
 UNION ALL SELECT 'users', count(*) FROM core_user
 UNION ALL SELECT 'groups', count(*) FROM core_usergroup
@@ -158,12 +165,16 @@ UNION ALL SELECT 'upstream connectors', count(*) FROM ingest_connectorconfig
 UNION ALL SELECT 'issue trackers', count(*) FROM integrations_issuetrackerinstance
 UNION ALL SELECT 'tracker tickets', count(*) FROM integrations_ticketlink
 UNION ALL SELECT 'advisories', count(*) FROM advisories_advisory
+UNION ALL SELECT 'CVEs with NVD version data', count(*) FROM advisories_nvdcve
+UNION ALL SELECT 'NVD affected-version criteria', count(*) FROM advisories_nvdcpematch
 UNION ALL SELECT 'in-app alerts', count(*) FROM core_alert
 UNION ALL SELECT 'audit log entries', count(*) FROM core_auditlog;
 ```
 
 Compare `assets` and active users with the license (`./deploy/license.sh`). The difference between all and open
-findings is the closed history, which Yaqiz keeps.
+findings is the closed history, which Yaqiz keeps. *(1.1.15)* `CVEs with NVD version data` and `NVD affected-version
+criteria` are the first two counts of the card **Checks against NVD** (**Settings › Risk & Matching › Software
+Check**); both are `0` until the NVD feed has refreshed, a lookup has run or an NVD feed file is loaded.
 
 ### 1.4 Applied migrations (the schema version)
 
@@ -179,18 +190,30 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.14 the Yaqiz parts show these latest migrations:
+On 1.1.15 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
-| `advisories` | `0002_seed_sources` |
+| `advisories` | `0003_nvd_cpe_ranges` |
 | `automation` | `0003_encrypt_rule_and_receiver_secrets` |
 | `core` | `0013_end_of_life_checked_on` |
 | `findings` | `0007_aging_methodology` |
 | `ingest` | `0004_import_check` |
-| `insights` | `0003_end_of_life_servers_starter_widgets` |
+| `insights` | `0004_endpoints_starter_dashboard` |
 | `integrations` | `0005_alter_notificationrule_event` |
-| `inventory` | `0008_description_ips_to_locations` |
+| `inventory` | `0010_normalize_asset_types` |
+| `software` | `0001_initial` |
+
+1.1.15 added five, one of them in the new part `software`: `inventory 0009_endpoints` (on `inventory_asset` the columns
+`assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`), `inventory 0010_normalize_asset_types`
+(the asset types that are a common word for a standard type are stored as that type; it cannot be undone),
+`advisories 0003_nvd_cpe_ranges` (the tables `advisories_nvdcve`, `advisories_nvdcpematch`, `advisories_nvdlookup` and
+`advisories_nvdfileimport`: the affected versions NVD lists for each CVE, the online lookups and the NVD feed files),
+`software 0001_initial` (the tables `software_softwareitem`, `software_softwareinstallation`, `software_softwarematch`,
+`software_softwareupload` and `software_softwaresettings`) and `insights 0004_endpoints_starter_dashboard` (the starter
+dashboard **Endpoints**, on installations that already have the starter dashboards). On 1.1.14 the latest were
+`advisories 0002_seed_sources`, `insights 0003_end_of_life_servers_starter_widgets` and `inventory
+0008_description_ips_to_locations`, the others as above, without `software`.
 
 1.1.14 added five: `inventory 0007_application_identifiers` (the table `inventory_applicationidentifier`, and the column
 `source` of `inventory_locationassetreference`: `inventory` for an address from the asset inventory, empty for scans
@@ -659,6 +682,206 @@ ORDER BY srv.name, ai.kind, ai.value;
 This compares the identifiers as written. Yaqiz also counts as the same a URL on the server's own address without a
 path and the port of that URL; the change plan review shows those too.
 
+### 2.15 Assets per type
+
+Purpose: *(new in 1.1.15)* how many assets each asset type has, and which types are not one of the standard types
+(**Inventory › Assets**, filter **Asset type**).
+
+```sql
+SELECT CASE WHEN a.asset_type = '' THEN '(no type)' ELSE a.asset_type END AS asset_type,
+       a.asset_type IN ('server', 'endpoint', 'application', 'network_device', 'cloud_resource', 'container',
+                        'repository') AS standard_type,
+       count(*) AS assets
+FROM inventory_asset a
+GROUP BY a.asset_type
+ORDER BY assets DESC, a.asset_type;
+```
+
+The standard types are stored in lowercase, as in the query; the pages show them as **Server**, **Endpoint**,
+**Network device** and so on. The upgrade to 1.1.15 stored the common words for a standard type as that type
+(`Workstation`, `laptop` and `PC` became `endpoint`, `host` and `VM` became `server`, `router` and `firewall` became
+`network_device`), and Yaqiz does the same with every new value. A row with `standard_type` false is a custom type
+(for example `service` or `component`), kept as written because its meaning is not clear; filters and charts treat it
+like any other type. To give those assets a standard type, edit them or use a change plan (`asset_type`).
+
+### 2.16 Endpoints not seen in the last 30 days
+
+Purpose: *(new in 1.1.15)* the endpoints that no import or connector has reported for 30 days, or ever: the assets of
+the filter **Not seen in last N days (or never)** (`not_seen_past_days=30`), and of the tile **Endpoints not seen in 30
+days** of the starter dashboard **Endpoints**.
+
+```sql
+SELECT o.name AS organization,
+       a.name AS endpoint,
+       a.assigned_user,
+       a.department,
+       a.last_seen,
+       current_date - a.last_seen::date AS days_since_seen
+FROM inventory_asset a
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE a.asset_type = 'endpoint'
+  AND (a.last_seen IS NULL OR a.last_seen < now() - interval '30 days')
+ORDER BY a.last_seen NULLS LAST, o.name, a.name;
+```
+
+The longest unseen come first and the endpoints never seen last, as on the dashboard's table **Endpoints not seen in
+30 days (longest first)**. An empty `last_seen` (**Never** on the pages) means that no import or connector has
+reported the endpoint and nobody has set the date. Every import into an asset moves `last_seen` forward, and Microsoft
+Defender for Endpoint and CrowdStrike Falcon Spotlight give the time they last saw the device. Yaqiz never removes an
+endpoint that stops reporting: decide whether it was retired, and delete it or keep it.
+
+### 2.17 Endpoints per department
+
+Purpose: *(new in 1.1.15)* the endpoints of each department with their end-of-life count and open findings (the chart
+**Endpoints by department** of the starter dashboard **Endpoints**, with the findings added).
+
+```sql
+SELECT CASE WHEN a.department = '' THEN '(no department)' ELSE a.department END AS department,
+       count(DISTINCT a.id) AS endpoints,
+       count(DISTINCT a.id) FILTER (WHERE a.end_of_life) AS end_of_life,
+       count(f.id) FILTER (WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+                                 AND NOT f.risk_accepted AND NOT f.is_mitigated) AS open_findings,
+       count(f.id) FILTER (WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+                                 AND NOT f.risk_accepted AND NOT f.is_mitigated
+                                 AND f.severity IN ('Critical', 'High')) AS open_critical_high
+FROM inventory_asset a
+LEFT JOIN findings_finding f ON f.asset_id = a.id
+WHERE a.asset_type = 'endpoint'
+GROUP BY a.department
+ORDER BY open_findings DESC, department;
+```
+
+Departments are grouped exactly as written: `Finance` and `finance` are two rows here and two bars on the chart. The
+filter **Department (exactly)** (`department_exact`) ignores the letter case. Make the spelling the same in the source
+of the endpoints, or with a change plan (`department`).
+
+### 2.18 Software per organization
+
+Purpose: *(new in 1.1.15)* how much software each organization has in **Inventory › Software**, and how much of it NVD
+lists as affected.
+
+```sql
+SELECT o.name AS organization,
+       count(*) AS software_items,
+       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM software_softwareinstallation i
+                                      WHERE i.item_id = s.id)) AS installed,
+       count(*) FILTER (WHERE s.cve_count > 0) AS affected,
+       count(*) FILTER (WHERE s.kev_count > 0) AS known_exploited,
+       count(*) FILTER (WHERE s.possible_count > 0) AS may_be_affected,
+       count(*) FILTER (WHERE s.data_state = 'no_data') AS no_nvd_data,
+       count(*) FILTER (WHERE s.data_state = '') AS not_checked_yet
+FROM software_softwareitem s
+JOIN inventory_organization o ON o.id = s.organization_id
+GROUP BY o.name
+ORDER BY o.name;
+```
+
+A software item is one product in one version of one organization; `installed` counts those installed on at least
+one asset (the others are, for example, a list of licences). The other columns are the tiles of the software list:
+`affected` has at least one CVE whose affected versions include its version, `known_exploited` at least one of them in
+the KEV catalogue, `may_be_affected` a CVE of its product while its version is unknown. The counts on the item
+(`cve_count`, `kev_count`, `possible_count`) are those of the last check: `not_checked_yet` waits for the next one.
+These are the counts of a user who sees everything.
+
+### 2.19 Software with CVEs, and the assets it is installed on
+
+Purpose: *(new in 1.1.15)* the affected software, known exploited first, with the assets it is installed on (the list
+**Inventory › Software › All**, filter **Has CVEs**).
+
+```sql
+SELECT o.name AS organization,
+       s.vendor,
+       s.product,
+       s.version,
+       s.match_basis,
+       s.cve_count AS cves,
+       s.kev_count AS known_exploited,
+       s.highest_severity,
+       s.highest_cvss,
+       count(i.id) AS assets,
+       string_agg(a.name, ', ' ORDER BY a.name) AS asset_names
+FROM software_softwareitem s
+JOIN inventory_organization o ON o.id = s.organization_id
+LEFT JOIN software_softwareinstallation i ON i.item_id = s.id
+LEFT JOIN inventory_asset a ON a.id = i.asset_id
+WHERE s.cve_count > 0
+GROUP BY o.name, s.id
+ORDER BY s.kev_count DESC, s.severity_rank DESC, s.highest_cvss DESC NULLS LAST, s.product;
+```
+
+The known exploited CVEs, one row per asset and CVE, which is what to fix first:
+
+```sql
+SELECT a.name AS asset,
+       s.product,
+       s.version,
+       c.cve_id,
+       c.severity,
+       c.cvss_score,
+       m.basis
+FROM software_softwarematch m
+JOIN advisories_nvdcve c ON c.id = m.cve_id
+JOIN software_softwareitem s ON s.id = m.item_id
+JOIN software_softwareinstallation i ON i.item_id = s.id
+JOIN inventory_asset a ON a.id = i.asset_id
+WHERE m.status = 'affected' AND m.known_exploited
+ORDER BY a.name, c.cvss_score DESC NULLS LAST, c.cve_id;
+```
+
+`match_basis` and `basis` are `cpe` (the item has a CPE name) or `name` (matched by vendor and product name:
+**By name**, to confirm; see 2.21). With **Create findings from software matches** on, each row of the second query
+is also a finding (3.12).
+
+### 2.20 Software without NVD data
+
+Purpose: *(new in 1.1.15)* the software whose CVEs Yaqiz does not know, with the reason the item's page gives, and
+the software not checked yet (the filter **Checked against NVD data** set to **No**).
+
+```sql
+SELECT o.name AS organization,
+       s.vendor,
+       s.product,
+       s.version,
+       s.cpe,
+       CASE s.data_state WHEN '' THEN 'not checked yet' ELSE 'no NVD data' END AS state,
+       s.checked_at,
+       left(s.no_data_reason, 200) AS reason
+FROM software_softwareitem s
+JOIN inventory_organization o ON o.id = s.organization_id
+WHERE s.data_state IN ('', 'no_data')
+ORDER BY o.name, s.vendor, s.product, s.version;
+```
+
+`no NVD data` means that the list of CVEs is unknown, not empty: NVD could not be reached for the lookup, lookups are
+switched off, or the NVD feed is missing or switched off; `reason` says which. Software that NVD knows and that has no
+CVE is not listed. When most rows give the same reason, see
+[5. Troubleshooting](05-troubleshooting.md#software-shows-no-nvd-data-instead-of-its-cves).
+
+### 2.21 Software matched by name
+
+Purpose: *(new in 1.1.15)* the software matched **By name**, with the NVD products its CVEs come from: check these
+before you switch on findings from software (filter **Matched by** › **Name (to confirm)**).
+
+```sql
+SELECT o.name AS organization,
+       s.vendor,
+       s.product,
+       s.version,
+       count(m.id) FILTER (WHERE m.status = 'affected') AS affected_cves,
+       count(m.id) FILTER (WHERE m.status = 'possible') AS possible_cves,
+       string_agg(DISTINCT m.criteria, ', ') AS nvd_criteria
+FROM software_softwareitem s
+JOIN inventory_organization o ON o.id = s.organization_id
+JOIN software_softwarematch m ON m.item_id = s.id AND m.basis = 'name'
+GROUP BY o.name, s.id
+ORDER BY affected_cves DESC, s.product;
+```
+
+`nvd_criteria` names the NVD products as CPE names (`cpe:2.3:a:rarlab:winrar:…`). When one is not the item's product,
+the match is wrong: set the item's CPE name (the item's page offers CPE names from the NVD data as buttons, and the
+form's **CPE name** field suggests them), and the software is matched by CPE from then on. A row with only
+`possible_cves` is an item whose version Yaqiz cannot compare (for example `latest`): give it the installed version.
+
 ---
 
 ## 3. Findings
@@ -1073,6 +1296,65 @@ included, ranges `[30, 60, 90, 180, 365]`, aged after 30, 60, 90 and 180 days, I
 `sla_start` (`sla_start_date`, else `date`). An empty `aged_after_…` means never. Who changed it, and when, is in the
 audit log (section 11, `model_name` `agingmethodology`).
 
+### 3.12 Findings from the software check
+
+Purpose: *(new in 1.1.15)* the findings that the software inventory made, with their state. They exist only while,
+or after, **Create findings from software matches** was on (**Settings › Risk & Matching › Software Check**). Yaqiz
+creates them under the tool `Yaqiz software check`, in an engagement of that name and the test **Installed
+software**, with `unique_id_from_tool` `sw:<CVE>` and the software as the component:
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       f.id AS finding,
+       f.vuln_id_from_tool AS cve,
+       f.component_name AS software,
+       f.component_version AS version,
+       f.severity,
+       CASE WHEN f.duplicate THEN 'duplicate of #' || f.duplicate_finding_id
+            WHEN f.risk_accepted THEN 'risk accepted'
+            WHEN f.false_p THEN 'false positive'
+            WHEN f.out_of_scope THEN 'out of scope'
+            WHEN f.is_mitigated THEN 'closed'
+            WHEN f.active THEN 'open'
+            ELSE 'inactive' END AS state,
+       f.mitigated
+FROM findings_finding f
+JOIN inventory_test t ON t.id = f.test_id
+JOIN inventory_testtype tt ON tt.id = t.test_type_id
+JOIN inventory_asset a ON a.id = f.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE tt.name = 'Yaqiz software check'
+ORDER BY o.name, a.name, f.vuln_id_from_tool;
+```
+
+Per state, as totals:
+
+```sql
+SELECT CASE WHEN f.duplicate THEN 'duplicate'
+            WHEN f.risk_accepted THEN 'risk accepted'
+            WHEN f.false_p OR f.out_of_scope THEN 'false positive or out of scope'
+            WHEN f.is_mitigated THEN 'closed'
+            WHEN f.active THEN 'open'
+            ELSE 'inactive' END AS state,
+       count(*) AS findings,
+       count(DISTINCT f.asset_id) AS assets
+FROM findings_finding f
+JOIN inventory_test t ON t.id = f.test_id
+JOIN inventory_testtype tt ON tt.id = t.test_type_id
+WHERE tt.name = 'Yaqiz software check'
+GROUP BY 1
+ORDER BY 1;
+```
+
+With the setting on, an asset has one `open` finding per CVE that affects software installed on it, or a
+`duplicate of #…` row when a scanner reports the same CVE on the same asset (the
+scanner's finding then counts). `closed` findings were closed by the check: the software was upgraded or removed, NVD
+no longer lists the CVE for that version, or the setting was switched off; the note on the finding says which. A
+risk-accepted, false positive or out-of-scope finding is never changed by the check. An `open` row whose software is
+no longer affected is closed at the asset's next check: **Check now** on the software page, or
+`manage.py check_software` ([1. Server commands](01-server-commands.md), section 3).
+
 ---
 
 ## 4. Imports
@@ -1237,6 +1519,41 @@ LIMIT 20;
 of [1. Server commands](01-server-commands.md)). The web page removes a check once it has shown its preview, or when the
 person leaves the page, so few rows remain; rows older than a day are removed when a new check starts. The preview
 itself is in the column `result` (JSON): leave it out of the query, it can be large.
+
+### 4.6 Software uploads
+
+Purpose: *(new in 1.1.15)* the software lists uploaded on **Inventory › Software › Upload**, their review and what
+applying them changed. They are not imports of findings and are not in 4.1 or 4.2.
+
+```sql
+SELECT up.id,
+       up.name,
+       up.file_name,
+       up.source,
+       up.status,
+       cu.username AS uploaded_by,
+       up.created_at,
+       au.username AS applied_by,
+       up.applied_at,
+       up.inverse_of_id AS undoes_upload,
+       up.summary->>'rows' AS rows,
+       up.summary->>'items_created' AS created,
+       up.summary->>'items_updated' AS updated,
+       up.summary->>'items_deleted' AS deleted,
+       up.summary->>'unmatched_hosts' AS unmatched_hosts,
+       up.summary->>'errors' AS errors
+FROM software_softwareupload up
+LEFT JOIN core_user cu ON cu.id = up.created_by_id
+LEFT JOIN core_user au ON au.id = up.applied_by_id
+ORDER BY up.created_at DESC
+LIMIT 20;
+```
+
+`status` is `draft` (reviewed, not applied yet), `applied` or `discarded`; `source` is `file`, or `undo` for the undo of
+the upload in `undoes_upload`. A draft changes nothing until someone applies it. `unmatched_hosts` counts the values of
+`installed_on` that match no asset the uploader can see, or several assets: those installations were not added. The rows
+of the file and the review are in the columns `rows` and `preview` (JSON): leave them out of the query, they can be
+large.
 
 ---
 
@@ -1806,6 +2123,133 @@ ORDER BY adv.known_exploited DESC, open_findings DESC, adv.external_id;
 This is the count of a user who sees everything; in Yaqiz each user sees the count of the findings they may view. The
 same CVE can appear once per feed (KEV, NVD, GitHub). An advisory without a match here concerns no open finding.
 
+### 10.3 NVD data: affected versions per source
+
+Purpose: *(new in 1.1.15)* the CVEs whose affected versions Yaqiz holds for the software inventory, and where they came
+from (the card **Checks against NVD** of **Settings › Risk & Matching › Software Check**).
+
+```sql
+SELECT c.source,
+       count(*) AS cves,
+       count(*) FILTER (WHERE c.known_exploited) AS known_exploited,
+       (SELECT count(*) FROM advisories_nvdcpematch cm
+        JOIN advisories_nvdcve c2 ON c2.id = cm.cve_id
+        WHERE c2.source = c.source) AS criteria,
+       max(c.updated) AS last_updated
+FROM advisories_nvdcve c
+GROUP BY c.source
+ORDER BY c.source;
+```
+
+`source` is `feed` (the NVD advisory feed), `lookup` (an online lookup) or `file` (an NVD feed file); a CVE counts once,
+under the source that last changed its data. No row at all means that Yaqiz has no NVD data yet: every software item
+then shows **Unknown** (2.20). The affected versions of one CVE, as Yaqiz compares them with the versions of your
+software:
+
+```sql
+SELECT c.cve_id,
+       c.source,
+       c.severity,
+       c.cvss_score,
+       c.known_exploited,
+       cm.part,
+       cm.vendor,
+       cm.product,
+       cm.version,
+       cm.version_start_including,
+       cm.version_start_excluding,
+       cm.version_end_including,
+       cm.version_end_excluding,
+       cm.vulnerable
+FROM advisories_nvdcve c
+JOIN advisories_nvdcpematch cm ON cm.cve_id = c.id
+WHERE c.cve_id = 'CVE-2023-38831'
+ORDER BY cm.vendor, cm.product;
+```
+
+An empty `version` with a `version_end_excluding` of `6.23` reads "every version before 6.23". A CVE that NVD lists
+for your product without your version is not in `software_softwarematch` for that item: the version is outside every
+range.
+
+### 10.4 Online NVD lookups that failed
+
+Purpose: *(new in 1.1.15)* the products whose online lookup in NVD failed, and whether NVD can be reached at all.
+
+```sql
+SELECT l.vendor,
+       l.product,
+       l.checked_at,
+       l.last_ok_at,
+       left(l.error, 200) AS error
+FROM advisories_nvdlookup l
+WHERE NOT l.ok
+ORDER BY l.checked_at DESC;
+```
+
+All lookups as totals:
+
+```sql
+SELECT count(*) AS products,
+       count(*) FILTER (WHERE l.ok) AS looked_up,
+       count(*) FILTER (WHERE NOT l.ok) AS failed,
+       max(l.checked_at) FILTER (WHERE l.ok) AS last_successful_lookup,
+       max(l.checked_at) FILTER (WHERE NOT l.ok) AS last_failed_lookup
+FROM advisories_nvdlookup l;
+```
+
+`vendor` and `product` are the names NVD uses in its CPE names (`apache` and `http_server`). A failed lookup is tried
+again after an hour, a successful one after 7 days. When `last_failed_lookup` is newer than `last_successful_lookup`,
+or that is empty, the pages say "NVD cannot be reached from this server": the error is usually the outbound proxy or
+the firewall ([5. Troubleshooting](05-troubleshooting.md#software-shows-no-nvd-data-instead-of-its-cves)). No row at
+all means that no lookup has run: lookups are switched off, the NVD feed is missing or switched off, or no software
+has been added yet.
+
+### 10.5 NVD feed files and the software checks
+
+Purpose: *(new in 1.1.15)* the NVD feed files loaded on **Settings › Risk & Matching › Software Check**, and the state
+of the software checks.
+
+```sql
+SELECT fi.id,
+       fi.file_name,
+       pg_size_pretty(fi.size) AS size,
+       fi.status,
+       fi.cves,
+       fi.criteria,
+       fi.rejected,
+       u.username AS loaded_by,
+       fi.created,
+       fi.finished,
+       left(fi.error, 200) AS error
+FROM advisories_nvdfileimport fi
+LEFT JOIN core_user u ON u.id = fi.created_by_id
+ORDER BY fi.created DESC;
+```
+
+`status` is `queued`, `running`, `done` or `failed` (with the reason in `error`). `criteria` counts only the new or
+changed affected-version criteria, so loading the same file again shows `0`. A file stays `queued` while the worker
+has not taken it ([1. Server commands](01-server-commands.md), section 6). Files loaded with
+`manage.py import_nvd_files` are not listed here; their CVEs are in 10.3 under `file`.
+
+The settings and the last check:
+
+```sql
+SELECT create_findings,
+       online_lookups,
+       checked_on AS last_daily_check,
+       last_check_at,
+       check_started_at,
+       last_check
+FROM software_softwaresettings;
+```
+
+No row means that the settings have not been opened and no check has run yet: the defaults apply (findings off,
+lookups on). A `check_started_at` less than 3 hours old means that a check is running (**Checking against NVD…**); an
+older one is from a check that was stopped, and the next check starts normally. `last_check` (JSON) holds what the last
+check did: the `items` checked, the `affected` ones and, under `lookups`, the products `looked_up`, `failed` and
+`skipped`, and `blocked` when NVD could not be reached. A `last_daily_check` older than yesterday means that the
+scheduler (`beat`) is not running.
+
 ---
 
 ## 11. Audit log
@@ -1838,7 +2282,8 @@ An empty `actor` belongs to an entry about a sign-in that did not succeed, such 
 `_context` among the fields names the change plan that made the change. To see the values of one entry, select
 `changes` for its `id`: secret values are recorded only as a short fingerprint. Add
 `AND l.model_name = 'asset'` (or `finding`, `user`, `systemsettings`, `endofsupportentry` for the end-of-support list,
-`agingmethodology` for the aging methodology *(1.1.14)* ...) to follow one type of object.
+`agingmethodology` for the aging methodology *(1.1.14)*, `softwareitem`, `softwareinstallation` and `softwaresettings`
+for the software inventory *(1.1.15)* ...) to follow one type of object.
 
 ### 11.2 Failed sign-ins in the last 24 hours
 

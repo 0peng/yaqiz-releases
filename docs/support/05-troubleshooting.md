@@ -3,7 +3,7 @@
 Symptoms that administrators and support meet most often, each with the check that finds the cause and the fix. The
 examples use the address `vm.example.com` and the IP address `10.0.0.10`: put in your own. Commands run on the server in
 the installation folder (`cd /opt/yaqiz`), with `sudo` when you are not `root`; they are explained in
-[1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.14**.
+[1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.15**.
 
 **Start here, whatever the problem:**
 
@@ -26,6 +26,7 @@ Contents:
 * [People see nothing, or not enough](#people-see-nothing-or-not-enough)
 * [Imports](#imports)
 * [Numbers that look wrong](#numbers-that-look-wrong)
+* [Software inventory and endpoints](#software-inventory-and-endpoints) *(new in 1.1.15)*
 * [Connectors, tickets, email and advisories](#connectors-tickets-email-and-advisories)
 * [Scripts and the API](#scripts-and-the-api)
 * [Upgrades](#upgrades)
@@ -224,6 +225,7 @@ Each such check keeps a web worker busy for longer: raise the value in small ste
 | An asset shows **Not graded** (—) | Its **Last scanned** | Nothing has been scanned on it yet: import a scan. Versions before 1.1.12 showed such an asset as A |
 | A finding that was a duplicate is open again, with the note "The original finding #… was deleted" | The finding's notes and history | Its original was deleted, alone or with its test, engagement or asset: the oldest duplicate became the original. Close it, or mark it as a duplicate of another finding, if it should not be open |
 | Open finding counts rose after the upgrade to 1.1.13 | A chart grouped by tool; `/findings?is_open=true&test_type=Yaqiz%20end-of-life%20check` | Each end-of-life server gets one "Unsupported operating system" finding (tool **Yaqiz end-of-life check**), unless a scanner already reports the same end-of-life operating system. Expected: fix or accept them |
+| Open finding counts rose after **Create findings from software matches** was switched on *(1.1.15)* | A chart grouped by tool; `/findings?is_open=true&test_type=Yaqiz%20software%20check` | Expected: each asset gets one finding per CVE that affects software installed on it (tool **Yaqiz software check**), unless a scanner already reports that CVE on the asset. Check the software matched **By name** first; switching the setting off closes these findings |
 | **Aged counts differ from before**, or the **Age** filters give other numbers after the upgrade to 1.1.14 | **Settings › Risk & Matching › Vulnerability Aging**; whether the filters keep closed findings | With the default methodology, `age_gte` and `age_lte` now count a closed finding until its closing date, as its **Age** column always showed (1.1.13 counted until today): filters without `"is_open": "true"` can count fewer old findings. If someone changed **Age starts at**, **Include risk-accepted findings in aging**, the **Age ranges** or **Aged after**, every age, range and aged count follows it: the page shows when it was last changed, and the audit log who changed it ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)) |
 | **Insights › Aging** counts fewer findings than the **Executive** page | The **Timeframe** | **Aging** covers the open backlog as of today and ignores **Timeframe**; the other pages count within the timeframe. With **Include risk-accepted findings in aging** on, **Aging** also counts risk-accepted findings |
 | An age range or the **Aged** column counts a finding that the Findings page shows as younger | The finding's dates: discovered, created, published, SLA start | **Age starts at** may be another date than the discovered date. The **Age** column, the filters and Insights all use the same start, so compare with the **Age** column, not the discovered date |
@@ -279,6 +281,60 @@ matches its entry: upgraded, cleared, or the entry disabled, deleted or given a 
 
 ---
 
+## Software inventory and endpoints
+
+| Symptom | Check | Fix |
+|---|---|---|
+| Software shows **Unknown** instead of a number of CVEs, or the notice "NVD cannot be reached from this server (…)" *(1.1.15)* | The reason: hover **Unknown**, or open the software; the card **Checks against NVD** on **Settings › Risk & Matching › Software Check** | See [Software shows no NVD data instead of its CVEs](#software-shows-no-nvd-data-instead-of-its-cves) below |
+| A software item lists CVEs of another product, or its **Matched by** column shows **By name** in amber *(1.1.15)* | The software page: the note **Matched by name** and the **CVEs** tab | Without a CPE name, Yaqiz matches the vendor and product names with NVD's, and a product of a similar name can match. Click the right CPE name the note offers (**Use cpe:2.3:…**), or enter it under **Edit** › **CPE name**: the software is matched exactly from then on. Check this software (filter **Matched by** › **Name (to confirm)**) before you switch on **Create findings from software matches** |
+| Software shows **May be affected** but no CVEs *(1.1.15)* | Its **Version** (**Unknown** when empty) | The version is empty, or is not a version number (for example `latest`): Yaqiz cannot compare it, so it lists the product's CVEs as possible, and these never become findings. Enter the installed version |
+| A software upload warns "… matches no asset you can see: the software is not installed on it." or "… matches 2 assets (…)" *(1.1.15)* | The review's **Hosts not matched**; the `installed_on` column | Write the asset's name, or one of its IP addresses or host names, as Yaqiz has them; for a host that several assets share, the asset's name. Add a missing asset first (**Inventory › Assets › Change Plans**), then upload again |
+| No findings come from the software inventory *(1.1.15)* | **Settings › Risk & Matching › Software Check** › **Create findings from software matches** | It is off by default. Switched on, every asset gets one finding per CVE that affects software installed on it, under the tool **Yaqiz software check**, in the background. **May be affected** never makes a finding, and when a scanner reports the same CVE on the asset, its finding counts and the software check's is a duplicate ([Software Check](../administration/09-software-check.md#findings-from-software)) |
+| `check_software` answers "A software check is running already; try again when it is done." *(1.1.15)* | **Last checked** on **Inventory › Software › All** (**Checking against NVD…** while one runs) | Wait for the running check (the daily check, a check after an upload, or **Check all now**). A check that was stopped by a restart can hold the lock for up to 3 hours ([4. Database queries](04-database-queries.md), section 10.5) |
+| A Microsoft Defender for Endpoint or CrowdStrike Falcon Spotlight sync did not make a device an **Endpoint** or a **Server** *(1.1.15)* | The asset's **Asset type**; what the tool reports as the device's type and platform | The connector fills in the type only when the asset has none: a type set by hand, by a change plan or by an import is never changed, and devices mapped before 1.1.15 get their type at their next sync. A device whose tool names no kind and no known platform stays **Not set**, and a Linux device counts as a server ([Endpoints](../assets/08-endpoints.md#how-endpoints-get-into-yaqiz)). Set the type with **Bulk edit…** › **Asset type**: syncs keep it |
+| Endpoints never seen come last in the **Last seen** column, whichever way it is sorted *(1.1.15)* | | Expected: an endpoint that no import or connector has reported (**Never**) comes after the others in both orders, as assets without an end-of-support date do. To list only stale and never-seen endpoints, use the filter **Not seen in last N days (or never)** |
+| Setting **Last seen** is refused: "Must not be in the future." *(1.1.15)* | The date and its time zone | A date more than a day ahead is refused. Write the date of the last report, with `Z` or an offset for a time (`2026-11-30T08:15:00Z`) |
+
+### Software shows no NVD data instead of its CVEs
+
+Yaqiz shows **Unknown** instead of **0** when it has no NVD data for a product: the list of CVEs is unknown, not empty.
+The reason, on the software page or when you hover **Unknown**, says why:
+
+* **"NVD could not be reached to look up … (…)"**: the online lookup failed. The text in brackets is the error, for
+  example **Connection timed out** or **TLS error**. Check from the server that it reaches NVD:
+
+  ```bash
+  curl -s -o /dev/null -w '%{http_code}\n' "https://services.nvd.nist.gov/rest/json/cves/2.0?resultsPerPage=1"
+  ```
+
+  `200` means that NVD answers; `000` means that no answer came back: the firewall, DNS or a proxy stops HTTPS to
+  `services.nvd.nist.gov`. Allow it there. When the **NVD** feed's address (**Settings › Risk & Matching › Advisory
+  Feeds**) is a mirror on your internal network, a superuser allows that host under **Settings › System Settings ›
+  Outbound connections**. Yaqiz tries a failed lookup again after an hour; to try at once, run
+  `sudo docker compose exec api python manage.py check_software --force-lookups`.
+* **"Online NVD lookups are switched off …"**: **Look products up in NVD** is off. Load NVD feed files, switch lookups
+  on, or give the software a CPE name.
+* **"There is no NVD feed …"** or **"The NVD feed is switched off …"**: lookups use the address and API key of the
+  **NVD** feed. Add the feed or switch it on, or load NVD feed files.
+* **"Not looked up in NVD yet: the next check does it."**: the software was added after the last check. At most 200
+  products are looked up per run, so thousands of products take several days; an NVD API key on the NVD feed makes
+  each run faster.
+
+**Servers without internet access.** Download the NVD JSON 2.0 files for the years your software may be affected by
+(`nvdcve-2.0-2024.json.gz` …) on a computer with internet access, copy them into `deploy/feeds/` in the installation
+folder, and load them, then switch **Look products up in NVD** off:
+
+```bash
+sudo docker compose exec api python manage.py import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz
+```
+
+Files up to 200 MB can also be loaded on **Settings › Risk & Matching › Software Check**, card **NVD feed files**.
+**CVEs with version data** on that page then counts the CVEs Yaqiz knows, and the software is checked again. Which
+lookups failed, and what each file loaded: [4. Database queries](04-database-queries.md), sections 10.3 to 10.5. The
+settings and the NVD data: [Software Check](../administration/09-software-check.md).
+
+---
+
 ## Connectors, tickets, email and advisories
 
 | Symptom | Check | Fix |
@@ -300,6 +356,7 @@ matches its entry: upgraded, cleared, or the entry disabled, deleted or given a 
 | A script that sends `dry_run=true` to `/import-scan/split/` gets 202 instead of the preview *(1.1.14)* | The answer's `check_url` | The report is larger than `YQ_SYNC_IMPORT_MB` (8 MB), or the call sent `background_import=true`: the check runs in the background. `GET` the `check_url` until `status` is `done`, then read `result` ([3. API queries](03-api-queries.md#a-check-in-the-background)). 1.1.13 answered 400 `too_large_to_check` |
 | A superuser's approval of a risk acceptance is refused: "You requested this risk acceptance: … needs another approver." *(1.1.14)* | **Settings › System Settings › Risk acceptance** › **Block self-approval** | Since 1.1.14 **Block self-approval** applies to superusers too: another approver approves it |
 | Creating a ServiceNow tracker is refused: "Unknown options: table." *(1.1.14)* | The tracker's **Options (JSON)** | Remove `table`: it was never used. ServiceNow, Linear and generic webhook trackers take no options |
+| A script that compares an asset's `asset_type` with its own word (`Workstation`, `host`) finds nothing after the upgrade to 1.1.15 | `GET /assets/<id>/`: `asset_type` and `asset_type_label` | The common words are stored as the standard types `server`, `endpoint`, `application`, `network_device`, `cloud_resource`, `container` and `repository`; `asset_type_label` is the word on screen. Compare with those, or filter with `asset_type=`, which accepts the synonyms (`asset_type=Workstation` keeps the endpoints). An asset sent with `"asset_type": "Laptop"` is stored as `endpoint` |
 | 401 "Invalid token." | | The token was replaced or revoked: tokens are shown once and cannot be displayed again. Create a new one under **Profile › API token** (or on the service user's page) and store it in the script's secret store |
 | 401 "Token expired." | | Create a new token, with a longer expiry if needed |
 | 403 | The token's user: **Profile › Your permissions** | The user lacks the permission or the role on that organization or asset |
@@ -324,6 +381,8 @@ The API calls themselves are in [3. API queries](03-api-queries.md).
 | After the upgrade to 1.1.14 the starter dashboard **End of life (EOS/EOL)** has no tile **Open findings on end-of-life servers** | Whether the starter dashboard was changed before the upgrade | The upgrade updates only a starter left exactly as 1.1.13 created it. Add the tile and the chart yourself ([End of life dashboard](../reports/04-end-of-life-dashboard.md#build-the-same-view)) |
 | How many IP addresses the upgrade to 1.1.14 took from asset descriptions | `sudo docker compose logs api \| grep "IP addresses in asset descriptions"` | The line counts the addresses that became IP addresses of their asset, those left to description matching (in several descriptions) and those skipped (already an address of another asset). Shown only when some description holds an address |
 | After the upgrade to 1.1.13 no server is end of life, and the starter dashboard **End of life (EOS/EOL)** is empty | **Inventory › Assets › All**, **Columns** › **Operating system** | No asset has an operating system right after the upgrade. Import a scan of your servers, or set their operating system with **Bulk edit…** |
+| After the upgrade to 1.1.15 assets show another type, for example **Endpoint** where `Workstation` was typed, or **Server** for `host` | **Inventory › Assets › All**, **Columns** › **Type**; [4. Database queries](04-database-queries.md), section 2.15 | Expected: the upgrade stores the common words for a standard type as that type ([Endpoints](../assets/08-endpoints.md)). The original spelling is not kept, and the change cannot be undone. Filters with the old word still work. Words whose meaning is not clear (`service`, `app`, `component`) stay as typed. To change a type, use **Bulk edit…** › **Asset type** |
+| After the upgrade to 1.1.15 **Inventory › Software** is empty, and **CVEs with version data** is `0` | | Expected: the software inventory starts empty. Upload your software list ([Software inventory](../assets/07-software-inventory.md)). The NVD feed's next refresh starts keeping affected versions; online lookups or NVD feed files bring the older CVEs ([Software Check](../administration/09-software-check.md#after-upgrading-to-1115)) |
 | Not enough disk for the upgrade | `df -h /var/lib/docker` | Free space, then run the upgrade again; afterwards, delete the previous `yaqiz-<old version>-images.tar.gz` |
 
 ---
