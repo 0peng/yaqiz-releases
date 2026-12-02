@@ -70,12 +70,20 @@ and last scan date. **Add filter** offers, among others, **Organization**, **Bus
 accessible**, **Not scanned in last N days** and **Missing priority data**. **CSV (page)** downloads the rows on the
 current page.
 
+Since 1.1.15, **Inventory › Endpoints** shows the same list for laptops and desktops, with the person who uses each
+device, their department and when it was last seen ([Endpoints](../assets/08-endpoints.md)), and **Inventory ›
+Software** lists the software your organizations run, the assets it is installed on and the CVEs that NVD lists for
+its version ([Software inventory and CVE matching](../assets/07-software-inventory.md)).
+
 To create an asset you need `asset.add` in its organization, through a role on that organization or a global role:
 
 1. Click **New asset** (or **Add asset** on an organization page).
 2. Under **General**, enter a **Name** (`Web shop`), choose the **Organization** (`Retail`) and, optionally, a
-   **Parent asset** of the same organization, an **Asset type** (free text such as `application` or `host`),
-   **Tags** and a **Description**.
+   **Parent asset** of the same organization, an **Asset type**, **Tags** and a **Description**. Since 1.1.15 the
+   asset type is one of **Server**, **Endpoint**, **Application**, **Network device**, **Cloud resource**,
+   **Container** and **Repository**, or **Other (custom)…** for a type of your own; a common word such as `host` or
+   `laptop` is stored as the matching type ([Asset types](../assets/08-endpoints.md#asset-types)). An **Endpoint**
+   also has an **Assigned user**, **Department**, **Device model**, **Serial number** and **Last seen**.
 3. Under **Business context**, set **Business criticality** (**Very High** to **None**), **User records**, **Annual
    revenue (USD)**, **Internet accessible**, **External audience** and any **Regulations** (for example PCI DSS).
 4. Under **Classification**, choose **Platform**, **Lifecycle** and **Origin**. Administrators maintain these lists
@@ -153,11 +161,13 @@ global Owners see all of them).
 2. Edit the file in Excel. Keep only the rows you change. The columns are `asset_id`, `asset_name`, `organization`,
    `parent_id`, `parent_name`, `asset_type`, `business_criticality`, `user_records`, `revenue`, `external_audience`,
    `internet_accessible`, `prioritization_engine`, `sla_configuration`, `lifecycle`, `technical_contact`,
-   `team_manager`, `asset_manager`, `tags_add`, `tags_remove` and `delete`; since 1.1.13 also `operating_system`, and
+   `team_manager`, `asset_manager`, `tags_add`, `tags_remove` and `delete`; since 1.1.13 also `operating_system`,
    since 1.1.14 `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports` and `urls`, which record the owners and
    addresses of a server and the applications on it
-   ([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
-   Each row needs `asset_id` or `asset_name`; other columns are optional.
+   ([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)),
+   and since 1.1.15 `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`, the details of an
+   endpoint ([Endpoints](../assets/08-endpoints.md#endpoint-details)). Each row needs `asset_id` or `asset_name`;
+   other columns are optional.
    * An empty cell changes nothing; `null` clears a value (`null` in `parent_id` or `parent_name` makes the asset
      top-level).
    * Contacts are usernames, engines and SLA configurations are names, tags are comma-separated, yes/no columns take
