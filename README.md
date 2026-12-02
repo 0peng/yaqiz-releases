@@ -13,8 +13,6 @@
   <img alt="Sign-in" src="https://img.shields.io/badge/sign--in-MFA%20%7C%20LDAP%20%7C%20SSO-16a34a?style=for-the-badge">
 </p>
 
-<p align="center"><strong>▶ The Yaqiz story</strong> · one minute, with sound · <a href="docs/media/yaqiz-story.mp4">download</a></p>
-
 https://github.com/user-attachments/assets/d73f5755-85b7-4f7d-af06-ffd7ee951c75
 
 <p align="center">
