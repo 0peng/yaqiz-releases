@@ -124,6 +124,177 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
   </tr>
 </table>
 
+## Integrates with
+
+143 report formats and 47 API connectors bring in findings from the tools below, and tickets, notifications, pipelines
+and sign-in connect Yaqiz to the rest of your stack. Hover over a logo to see the tools behind it.
+
+<table>
+  <tr>
+    <td width="20%"><b>Scanners and endpoints</b></td>
+    <td>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/tenable.svg" width="48" height="48" alt="Tenable Nessus, Tenable Security Center, Terrascan" title="Tenable Nessus, Tenable Security Center, Terrascan"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/qualys.svg" width="48" height="48" alt="Qualys VMDR, Qualys WAS, Qualys SSL Labs" title="Qualys VMDR, Qualys WAS, Qualys SSL Labs"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/rapid7.svg" width="48" height="48" alt="Rapid7 InsightVM / Nexpose, AppSpider" title="Rapid7 InsightVM / Nexpose, AppSpider"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/greenbone.svg" width="48" height="48" alt="Greenbone / OpenVAS" title="Greenbone / OpenVAS"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/manageengine.svg" width="48" height="48" alt="ManageEngine Vulnerability Manager Plus, ServiceDesk Plus" title="ManageEngine Vulnerability Manager Plus, ServiceDesk Plus"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/crowdstrike.svg" width="48" height="48" alt="CrowdStrike Falcon Spotlight" title="CrowdStrike Falcon Spotlight"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/microsoft.svg" width="48" height="48" alt="Microsoft Defender for Endpoint, DevSkim, CredScan; Active Directory, Entra ID and ADFS sign-in" title="Microsoft Defender for Endpoint, DevSkim, CredScan; Active Directory, Entra ID and ADFS sign-in"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/wazuh.svg" width="48" height="48" alt="Wazuh" title="Wazuh"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/nmap.svg" width="48" height="48" alt="Nmap" title="Nmap"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/openscap.svg" width="48" height="48" alt="OpenSCAP" title="OpenSCAP"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/lynis.svg" width="48" height="48" alt="Lynis (CISOfy)" title="Lynis (CISOfy)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/testssl.svg" width="48" height="48" alt="testssl.sh" title="testssl.sh"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/sslyze.svg" width="48" height="48" alt="SSLyze" title="SSLyze"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="20%"><b>Web apps and APIs</b></td>
+    <td>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/burpsuite.svg" width="48" height="48" alt="Burp Suite DAST, Burp Scanner" title="Burp Suite DAST, Burp Scanner"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/zap.svg" width="48" height="48" alt="ZAP" title="ZAP"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/invicti.svg" width="48" height="48" alt="Invicti, Acunetix" title="Invicti, Acunetix"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/hcl-appscan.svg" width="48" height="48" alt="HCL AppScan" title="HCL AppScan"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/nuclei.svg" width="48" height="48" alt="Nuclei (ProjectDiscovery)" title="Nuclei (ProjectDiscovery)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/stackhawk.svg" width="48" height="48" alt="StackHawk HawkScan" title="StackHawk HawkScan"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/nikto.svg" width="48" height="48" alt="Nikto" title="Nikto"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/wapiti.svg" width="48" height="48" alt="Wapiti" title="Wapiti"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/wpscan.svg" width="48" height="48" alt="WPScan" title="WPScan"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="20%"><b>Code</b></td>
+    <td>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/checkmarx.svg" width="48" height="48" alt="Checkmarx One, Checkmarx SAST, KICS, 2ms" title="Checkmarx One, Checkmarx SAST, KICS, 2ms"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/fortify.svg" width="48" height="48" alt="OpenText Fortify: Software Security Center, Static Code Analyzer, WebInspect" title="OpenText Fortify: Software Security Center, Static Code Analyzer, WebInspect"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/veracode.svg" width="48" height="48" alt="Veracode" title="Veracode"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/snyk.svg" width="48" height="48" alt="Snyk Code, Snyk Open Source" title="Snyk Code, Snyk Open Source"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/sonarqube.svg" width="48" height="48" alt="SonarQube" title="SonarQube"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/semgrep.svg" width="48" height="48" alt="Semgrep" title="Semgrep"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/github.svg" width="48" height="48" alt="GitHub Advanced Security: code scanning and secret scanning; GitHub issues" title="GitHub Advanced Security: code scanning and secret scanning; GitHub issues"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/gitlab.svg" width="48" height="48" alt="GitLab SAST, DAST, dependency and container scanning, secret detection, API fuzzing; GitLab issues and CI" title="GitLab SAST, DAST, dependency and container scanning, secret detection, API fuzzing; GitLab issues and CI"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/kiuwan.svg" width="48" height="48" alt="Kiuwan" title="Kiuwan"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/codeclimate.svg" width="48" height="48" alt="Code Climate" title="Code Climate"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/horusec.svg" width="48" height="48" alt="Horusec" title="Horusec"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/bearer.svg" width="48" height="48" alt="Bearer CLI" title="Bearer CLI"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/bandit.svg" width="48" height="48" alt="Bandit (PyCQA)" title="Bandit (PyCQA)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/gosec.svg" width="48" height="48" alt="gosec" title="gosec"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/go.svg" width="48" height="48" alt="Staticcheck, govulncheck (Go)" title="Staticcheck, govulncheck (Go)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/ruby.svg" width="48" height="48" alt="Brakeman, bundler-audit (Ruby)" title="Brakeman, bundler-audit (Ruby)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/rubocop.svg" width="48" height="48" alt="RuboCop" title="RuboCop"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/eslint.svg" width="48" height="48" alt="ESLint" title="ESLint"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/nodejs.svg" width="48" height="48" alt="NodeJsScan (Node.js)" title="NodeJsScan (Node.js)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/phpstan.svg" width="48" height="48" alt="PHPStan" title="PHPStan"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/psalm.svg" width="48" height="48" alt="Psalm" title="Psalm"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/infer.svg" width="48" height="48" alt="Infer (Meta)" title="Infer (Meta)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/slither.svg" width="48" height="48" alt="Slither (Trail of Bits)" title="Slither (Trail of Bits)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/codechecker.svg" width="48" height="48" alt="CodeChecker (Ericsson)" title="CodeChecker (Ericsson)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/cpp.svg" width="48" height="48" alt="Cppcheck, Flawfinder (C and C++)" title="Cppcheck, Flawfinder (C and C++)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/checkstyle.svg" width="48" height="48" alt="Checkstyle" title="Checkstyle"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/pmd.svg" width="48" height="48" alt="PMD" title="PMD"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/spotbugs.svg" width="48" height="48" alt="SpotBugs" title="SpotBugs"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/shellcheck.svg" width="48" height="48" alt="ShellCheck" title="ShellCheck"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/sarif.svg" width="48" height="48" alt="SARIF (OASIS): any tool that writes SARIF" title="SARIF (OASIS): any tool that writes SARIF"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="20%"><b>Dependencies and SBOMs</b></td>
+    <td>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/blackduck.svg" width="48" height="48" alt="Black Duck SCA, Coverity" title="Black Duck SCA, Coverity"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/mend.svg" width="48" height="48" alt="Mend SCA" title="Mend SCA"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/sonatype.svg" width="48" height="48" alt="Sonatype Nexus IQ, OSS Index, AuditJS, Nancy" title="Sonatype Nexus IQ, OSS Index, AuditJS, Nancy"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/jfrog.svg" width="48" height="48" alt="JFrog Xray" title="JFrog Xray"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/fossa.svg" width="48" height="48" alt="FOSSA" title="FOSSA"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/meterian.svg" width="48" height="48" alt="Meterian" title="Meterian"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/scantist.svg" width="48" height="48" alt="Scantist" title="Scantist"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/dependency-check.svg" width="48" height="48" alt="OWASP Dependency-Check" title="OWASP Dependency-Check"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/dependency-track.svg" width="48" height="48" alt="OWASP Dependency-Track" title="OWASP Dependency-Track"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/cyclonedx.svg" width="48" height="48" alt="CycloneDX" title="CycloneDX"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/dependabot.svg" width="48" height="48" alt="GitHub Dependabot" title="GitHub Dependabot"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/google.svg" width="48" height="48" alt="OSV-Scanner (Google); Google sign-in" title="OSV-Scanner (Google); Google sign-in"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/retirejs.svg" width="48" height="48" alt="Retire.js" title="Retire.js"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/npm.svg" width="48" height="48" alt="npm audit" title="npm audit"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/yarn.svg" width="48" height="48" alt="Yarn audit" title="Yarn audit"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/safety.svg" width="48" height="48" alt="Safety" title="Safety"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/pip-audit.svg" width="48" height="48" alt="pip-audit (PyPA)" title="pip-audit (PyPA)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/uv.svg" width="48" height="48" alt="uv audit" title="uv audit"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/cargo-audit.svg" width="48" height="48" alt="cargo-audit (RustSec)" title="cargo-audit (RustSec)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/elixir.svg" width="48" height="48" alt="mix audit (Elixir)" title="mix audit (Elixir)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/composer.svg" width="48" height="48" alt="Composer audit" title="Composer audit"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/symfony.svg" width="48" height="48" alt="Symfony security check" title="Symfony security check"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/dotnet.svg" width="48" height="48" alt=".NET vulnerable packages" title=".NET vulnerable packages"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/xeol.svg" width="48" height="48" alt="Xeol" title="Xeol"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/bomber.svg" width="48" height="48" alt="bomber" title="bomber"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="20%"><b>Secrets</b></td>
+    <td>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/gitguardian.svg" width="48" height="48" alt="GitGuardian ggshield" title="GitGuardian ggshield"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/gitleaks.svg" width="48" height="48" alt="Gitleaks" title="Gitleaks"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/trufflehog.svg" width="48" height="48" alt="TruffleHog" title="TruffleHog"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/detect-secrets.svg" width="48" height="48" alt="detect-secrets (Yelp)" title="detect-secrets (Yelp)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/nosey-parker.svg" width="48" height="48" alt="Nosey Parker (Praetorian)" title="Nosey Parker (Praetorian)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/rusty-hog.svg" width="48" height="48" alt="Rusty Hog (New Relic)" title="Rusty Hog (New Relic)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/kingfisher.svg" width="48" height="48" alt="Kingfisher (MongoDB)" title="Kingfisher (MongoDB)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/talisman.svg" width="48" height="48" alt="Talisman (Thoughtworks)" title="Talisman (Thoughtworks)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/secretlint.svg" width="48" height="48" alt="Secretlint" title="Secretlint"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/tartufo.svg" width="48" height="48" alt="tartufo (GoDaddy)" title="tartufo (GoDaddy)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/whispers.svg" width="48" height="48" alt="Whispers (Skyscanner)" title="Whispers (Skyscanner)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/n0s1.svg" width="48" height="48" alt="n0s1 (Spark 1)" title="n0s1 (Spark 1)"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="20%"><b>Cloud, containers, IaC</b></td>
+    <td>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/aws.svg" width="48" height="48" alt="Amazon Inspector, AWS Security Hub, S3 report buckets" title="Amazon Inspector, AWS Security Hub, S3 report buckets"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/azure.svg" width="48" height="48" alt="Microsoft Defender for Cloud" title="Microsoft Defender for Cloud"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/google-cloud.svg" width="48" height="48" alt="Google Cloud Security Command Center" title="Google Cloud Security Command Center"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/wiz.svg" width="48" height="48" alt="Wiz" title="Wiz"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/prisma-cloud.svg" width="48" height="48" alt="Prisma Cloud Compute / Twistlock (Palo Alto Networks)" title="Prisma Cloud Compute / Twistlock (Palo Alto Networks)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/prowler.svg" width="48" height="48" alt="Prowler" title="Prowler"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/nccgroup.svg" width="48" height="48" alt="Scout Suite, VCG (NCC Group)" title="Scout Suite, VCG (NCC Group)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/checkov.svg" width="48" height="48" alt="Checkov (Bridgecrew)" title="Checkov (Bridgecrew)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/aqua.svg" width="48" height="48" alt="Aqua Security, tfsec, kube-bench" title="Aqua Security, tfsec, kube-bench"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/trivy.svg" width="48" height="48" alt="Trivy, Trivy Operator" title="Trivy, Trivy Operator"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/anchore.svg" width="48" height="48" alt="Anchore Enterprise / Engine, Grype" title="Anchore Enterprise / Engine, Grype"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/docker.svg" width="48" height="48" alt="Docker Scout" title="Docker Scout"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/harbor.svg" width="48" height="48" alt="Harbor" title="Harbor"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/sysdig.svg" width="48" height="48" alt="Sysdig Secure" title="Sysdig Secure"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/clair.svg" width="48" height="48" alt="Clair (Quay)" title="Clair (Quay)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/kubescape.svg" width="48" height="48" alt="Kubescape" title="Kubescape"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/kubeaudit.svg" width="48" height="48" alt="kubeaudit (Shopify)" title="kubeaudit (Shopify)"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/hadolint.svg" width="48" height="48" alt="Hadolint" title="Hadolint"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="20%"><b>Mobile, pentest, GRC</b></td>
+    <td>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/mobsf.svg" width="48" height="48" alt="MobSF" title="MobSF"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/hackerone.svg" width="48" height="48" alt="HackerOne" title="HackerOne"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/bugcrowd.svg" width="48" height="48" alt="Bugcrowd" title="Bugcrowd"></a>
+      <a href="docs/tools/README.md"><img src="docs/images/integrations/ciso-assistant.svg" width="48" height="48" alt="CISO Assistant (intuitem)" title="CISO Assistant (intuitem)"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="20%"><b>Tickets, chat, CI, sign-in</b></td>
+    <td>
+      <a href="docs/connectors/03-issue-trackers.md"><img src="docs/images/integrations/jira.svg" width="48" height="48" alt="Jira tickets" title="Jira tickets"></a>
+      <a href="docs/connectors/03-issue-trackers.md"><img src="docs/images/integrations/servicenow.svg" width="48" height="48" alt="ServiceNow tickets" title="ServiceNow tickets"></a>
+      <a href="docs/connectors/03-issue-trackers.md"><img src="docs/images/integrations/azure-devops.svg" width="48" height="48" alt="Azure DevOps work items, Azure Pipelines artifacts" title="Azure DevOps work items, Azure Pipelines artifacts"></a>
+      <a href="docs/automation/01-triage-rules.md"><img src="docs/images/integrations/slack.svg" width="48" height="48" alt="Slack notifications" title="Slack notifications"></a>
+      <a href="docs/automation/01-triage-rules.md"><img src="docs/images/integrations/teams.svg" width="48" height="48" alt="Microsoft Teams notifications" title="Microsoft Teams notifications"></a>
+      <a href="docs/tools/02-api-connectors.md#report-files"><img src="docs/images/integrations/jenkins.svg" width="48" height="48" alt="Jenkins build artifacts" title="Jenkins build artifacts"></a>
+      <a href="docs/tools/02-api-connectors.md#report-files"><img src="docs/images/integrations/github-actions.svg" width="48" height="48" alt="GitHub Actions artifacts" title="GitHub Actions artifacts"></a>
+      <a href="docs/administration/02-sign-in.md"><img src="docs/images/integrations/okta.svg" width="48" height="48" alt="Okta sign-in" title="Okta sign-in"></a>
+      <a href="docs/administration/02-sign-in.md"><img src="docs/images/integrations/keycloak.svg" width="48" height="48" alt="Keycloak sign-in" title="Keycloak sign-in"></a>
+    </td>
+  </tr>
+</table>
+
+Not listed? Any tool that writes SARIF or CycloneDX works, and so does a generic CSV or JSON file. Every format and
+connector is in the [tool catalog](docs/tools/README.md).
+
 ## Architecture
 
 Yaqiz runs as six containers on one Linux server. Only the web container is reachable from your network; the database
