@@ -378,6 +378,9 @@ The API calls themselves are in [3. API queries](03-api-queries.md).
 
 ## Upgrades
 
+What changes in each version, and what to do before or after the upgrade, is in the
+[upgrade notes](../upgrade-notes.md).
+
 | Symptom | Check | Fix |
 |---|---|---|
 | The downloaded package is tiny, `tar` fails, or `sha256sum -c` does not print `OK` | `ls -l yaqiz-*-onprem.tar.gz*` (the package is about 355 MB) | The file name or version was empty or wrong (for example an unset `$VERSION`), and the download saved an error page. Delete the files and download again with the version written out |
