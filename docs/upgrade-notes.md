@@ -1,0 +1,238 @@
+# Upgrade notes
+
+[Documentation](README.md) › Upgrade notes
+
+What changes when you upgrade an existing installation, version by version, and what to do before or after. **Read
+the notes of every version after the one you run, up to the one you install.** Going from 1.1.13 to 1.1.16, for
+example, read 1.1.14, 1.1.15 and 1.1.16. The upgrade itself is described in the
+[installation guide](installation.md#upgrade), and the full list of changes of each version is in its release notes on the
+[Releases page](https://github.com/0peng/yaqiz-releases/releases).
+
+## At a glance
+
+| Upgrading to | Before or after the upgrade |
+|---|---|
+| [1.1.16](#upgrading-to-1116) | Nothing to do. The UAE, Saudi Arabia and Egypt regulations are added; your own regulations are kept |
+| [1.1.15](#upgrading-to-1115) | Nothing to do. For the software check, the server reaches `services.nvd.nist.gov`, or you load NVD feed files |
+| [1.1.14](#upgrading-to-1114) | Nothing to do |
+| [1.1.13](#upgrading-to-1113) | Nothing to do. To flag end-of-life servers, import a scan of them or set their operating system |
+| [1.1.12](#upgrading-to-1112) | Nothing to do. Some counts change because filters do what they say |
+| [1.1.11](#upgrading-to-1111) | Nothing to do. Three things count differently |
+| [1.1.10](#upgrading-to-1110) | Review **Outbound connections**; scripts that read their API token must store it; switch on two-step verification for administrators when ready |
+| [1.1.9](#upgrading-to-119) | Nothing to do. Posture scores change |
+| [1.1.8](#upgrading-to-118) | Free disk space for the move to PostgreSQL 19 (the size of the database plus 1 GB); outbound HTTPS for advisories |
+| [1.1.6](#upgrading-to-116) | Switch issue-tracker mappings with an automatic push mode to **Manual** first if no tickets should be created yet |
+| [1.1.5](#upgrading-to-115) | Keep a copy of `YQ_DATA_KEYS` in your vault; check single sign-on with an email domain allow-list; check the backup schedule |
+| [1.1.4](#upgrading-to-114) | Scripts: scan imports larger than 8 MB return a background job |
+| [1.1.3](#upgrading-to-113) | Nothing to do. The demo accounts of the former `--demo` option are switched off |
+
+## Every upgrade
+
+* Your settings, certificates, data, backups and license are kept, and the upgrade takes a backup first.
+* Database changes are applied by the upgrade itself.
+* Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
+  after upgrading (sessions are kept).
+* Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.16
+
+No configuration change. The upgrade applies two small database changes by itself: change plans record whether they
+are endpoint uploads, and NVD feed file loads whether they were uploaded or loaded with the command. The new
+regulations are added when Yaqiz starts. Then:
+
+* Your own regulations are kept as they are: nothing is renamed or deleted. A regulation with the name of a built-in
+  one, in any letter case, is not added a second time; only its empty jurisdiction, description and reference are
+  filled. A regulation named "UAE Information Assurance Regulation" is treated as the UAE Information Assurance
+  Standard that replaced it: it keeps its name and acronym and gets the standard's description and link.
+* Software at OpenSSL 1.1.1a to 1.1.1u can show more CVEs, and software at 1.1.1v fewer, after the first daily check
+  (within a day) or **Check now**; with **Create findings from software matches** on, the findings follow. Nothing has
+  to be loaded again.
+* NVD feed files loaded with `import_nvd_files` before 1.1.16 are not listed (their data is in use): load them again
+  only if you want them listed.
+* **Inventory › Endpoints** becomes **Inventory › Endpoints › All**, at the same address.
+* Scripts: the change plans list (`/api/v2/hierarchy/plans/`) refuses unknown query keys (400), and the rows of
+  `/api/v2/software/nvd-files/` have `source`, with `created_by` empty for files loaded with the command.
+
+[1.1.16 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.16)
+
+## Upgrading to 1.1.15
+
+No configuration change. The upgrade applies its database changes by itself: the software inventory (empty) and NVD's
+affected-version data, the endpoint fields, normalized asset types and the starter **Endpoints** dashboard. Then:
+
+* Asset types are stored as standard types: host, server, VM and virtual machine become `server`; workstation, laptop,
+  desktop, PC and endpoint become `endpoint`; router, switch and firewall become `network_device`; repo becomes
+  `repository`, docker image `container`, cloud `cloud_resource`, and `Application` in any letter case `application`.
+  Words whose meaning is unclear (service, app, mobile, network …) and custom types stay as they are, and applications
+  on servers are recognized as before. The original spelling is not kept. The API and uploads store these words the
+  same way: `asset_type=Workstation` reads back `endpoint`.
+* The software inventory starts empty. The check after your first software upload looks the products up in NVD, so the
+  server must reach `services.nvd.nist.gov` over HTTPS. Servers without internet access load NVD feed files instead:
+  copy them into `deploy/feeds/` in the installation folder, run
+  `docker compose exec api python manage.py import_nvd_files /app/feeds/<file>` and switch **Look products up in NVD**
+  off (see [Software Check](administration/09-software-check.md#servers-without-internet-access)).
+* Findings from software stay off until an administrator switches on **Create findings from software matches**
+  (**Settings › Risk & Matching › Software Check**), so open finding counts do not change by themselves.
+* **Many assets** imports from the web interface create hosts that match no asset as Servers unless you choose
+  Endpoints; through the API they stay without a type unless `unmatched_asset_type` is sent.
+* Every import sets the **Last seen** of the assets it reports, and endpoints show none until their next scan, import or
+  sync.
+* Asset exports have five more columns after `operating_system`.
+
+[1.1.15 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.15)
+
+## Upgrading to 1.1.14
+
+No configuration change. The upgrade applies its database changes by itself: application identifiers and inventory
+addresses on assets, the IP addresses written in asset descriptions, the aging methodology with its defaults,
+background match checks, and the two new widgets of the starter **End of life (EOS/EOL)** dashboard where it was not
+changed. Then:
+
+* Every IP address written in an asset's description becomes an IP address of that asset, so imports match the server
+  by it at once; an address found in the descriptions of several assets, or already an address of another asset, is
+  left as it was. The log of the api service says how many addresses it moved.
+* The age filters (`age_gte`, `age_lte`) count a closed finding's age until its closing date, as its **Age** column
+  always showed; open findings give the same results as before. With the default aging settings, every other age, range
+  and chart counts as in 1.1.13.
+* A superuser who requested a risk acceptance can no longer approve it while **Block self-approval** is on.
+* Scripts that send `dry_run=true` to `/api/v2/import-scan/split/` with a report larger than the synchronous limit
+  (`YQ_SYNC_IMPORT_MB`, 8 MB) get 202 with a check address to poll instead of 400 `too_large_to_check`.
+* With **Background imports from the UI** on (**Settings › System Settings › Imports**), imports started on **Add
+  findings** start with **Run in background** switched on.
+* Creating a ServiceNow tracker with the option `table` is refused (the option was never used).
+
+[1.1.14 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.14)
+
+## Upgrading to 1.1.13
+
+No configuration change. The upgrade adds the operating-system and end-of-life fields to assets and fills the
+end-of-support list with its 28 built-in entries. After the upgrade no asset has an operating system yet, so nothing is
+flagged: import a scan of your servers, or set the operating system of the servers you know with **Inventory › Assets ›
+Bulk edit…**. Then:
+
+* Open finding counts rise by one per end-of-life server (unless a scanner already reports it), under the tool "Yaqiz
+  end-of-life check".
+* Scripts that send a query parameter a list does not know get a 400 naming it instead of an unfiltered list: correct or
+  remove the parameter.
+* Generic Findings Import refuses Qualys and Tenable exports: choose their own scan type.
+
+[1.1.13 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.13)
+
+## Upgrading to 1.1.12
+
+No configuration change. The upgrade makes three database changes by itself: it recomputes **Mitigated within SLA**,
+makes the oldest of each group of duplicates left without an original the new original (with a note on it), and updates
+the starter **Approaching SLA Violation** tile where it was not changed. Some numbers change because filters now do what
+they say:
+
+* Saved filters, dashboard widgets and scripts that use `is_open=false` or `outside_of_sla=true` select what they name,
+  so their counts can change.
+* Dashboard charts grouped by **Category** show vulnerability categories. To keep tool categories, choose **Tool
+  category**.
+* A widget, report block or schedule with a misspelled filter key shows "Unknown filter: …" instead of numbers until the
+  key is corrected.
+* Scripts: errors without a field answer `{"detail": "..."}` instead of a list, and
+  `POST /api/v2/users/{id}/api_token/` answers 201 instead of 200.
+
+[1.1.12 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12)
+
+## Upgrading to 1.1.11
+
+No configuration change and no database change. Three things count differently:
+
+* The findings filter **Tool** (`test_type`) now means the tool of the finding's test, as Insights, dashboards and Home
+  count. **Found by** (`found_by`) still means any tool that reported the finding. Saved filters and dashboard widgets
+  that use `test_type` can show fewer findings than before: those that only another tool reported.
+* An asset's **Mitigated** tile counts the findings closed as fixed only, no longer false positives or out-of-scope
+  findings.
+* A connector record's finding number is the number in its last report.
+
+[1.1.11 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.11)
+
+## Upgrading to 1.1.10
+
+* **Internal destinations need an entry**: the upgrade allows the internal servers your integrations already use
+  (*Allowed the internal destinations of existing integrations* in the audit log). Review the list under **Settings ›
+  System Settings › Outbound connections**; internal servers you add later need an entry first.
+* **API tokens can no longer be displayed**. Existing tokens keep working, and scripts that send
+  `Authorization: Token …` need no change. A script that read its token from `GET /api/v2/auth/api-token/` must store
+  it instead; `POST /api/v2/api-token-auth/` returns a new token on every call and the previous one stops working, so
+  pipelines that run in parallel under one account should store one token as a secret.
+* **Require two-step verification for administrators** is added switched off: switch it on when your administrators are
+  ready, then check **Settings › System Status**.
+* **Triage rules**: if a run lists findings left unchanged, give the rule's owner the permission named there.
+* **Going back to 1.1.9**: API tokens do not work there (create new ones in 1.1.9).
+
+[1.1.10 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.10)
+
+## Upgrading to 1.1.9
+
+No configuration change. Posture scores change after the upgrade (formula version 2): areas without data of their own
+(SLA posture with no tracked findings, exploit pressure with no exploit data) earn points only as far as recent scans
+cover your assets, and the Home page says *No score yet* until the first scan is imported.
+
+[1.1.9 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.9)
+
+## Upgrading to 1.1.8
+
+* **The bundled database moves from PostgreSQL 16 to PostgreSQL 19**, automatically and once: Yaqiz stops, the data is
+  copied in one transaction and the row count of every table is compared before the new version starts. If anything
+  fails, nothing is lost and the previous version starts again. The move needs the size of the database plus 1 GB free
+  where Docker keeps its data (`df -h /var/lib/docker` shows it) and makes the upgrade a few minutes longer. An
+  external PostgreSQL server (`--db-host`) is not changed.
+* **The PostgreSQL 16 data is kept unchanged** in its volume, for going back to your previous version. Once the new
+  version runs well, remove it with the command the upgrade prints (`docker volume rm yaqiz_pgdata`). Going back is
+  described in `docs/on-prem-installation.md`, section 7, in the package.
+* The job queue runs on **Valkey 9.2**, on a new volume: running jobs finish before the switch, and the upgrade prints
+  how to remove the old queue volume.
+* **Backups made by 1.1.8 and later restore only into 1.1.8 and later**, not into 1.1.7 or earlier.
+* **People are signed out after 30 minutes without activity**; a minute before, a **Still there?** dialog offers **Stay
+  signed in**. Change the time, or turn it off with 0, under **Settings › System Settings › Users › Sign out after
+  inactivity**. API tokens (scripts, CI/CD) are not affected.
+* **Advisories** need the server to reach `www.cisa.gov`, `services.nvd.nist.gov`, `api.github.com` and the RSS feeds
+  you turn on or add, over HTTPS. Without that, the **Advisories** page stays empty and each feed shows its last error.
+
+[1.1.8 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.8)
+
+## Upgrading to 1.1.6
+
+**Issue-tracker mappings set to an automatic push mode** start creating tickets after the upgrade (with *all matching
+findings*: within 30 minutes, at most 200 per mapping and run). Switch a mapping to **Manual** first if that is not
+wanted yet. Jira tickets are closed with the transition named in the tracker's options (`close_transition`, default
+"Done"); a workflow without it shows a **Sync error** on the ticket.
+
+[1.1.6 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.6)
+
+## Upgrading to 1.1.5
+
+* **Keep a copy of `YQ_DATA_KEYS`** from `/opt/yaqiz/.env` in your password vault. The upgrade adds this key, which
+  encrypts stored credentials. Backups do not contain it, and restoring on another server needs it.
+* **Single sign-on with an email domain allow-list**: the identity provider must send `email_verified`. Microsoft Entra
+  ID does not: add it as an optional claim, or set `YQ_OIDC_REQUIRE_EMAIL_VERIFIED=false`.
+* After the upgrade, open **Settings › System Status**. If it reports no backup schedule, run
+  `sudo ./deploy/schedule-backups.sh` (an upgrade does not change how backups are scheduled).
+* An external database configured with a `docker-compose.override.yml`: move its settings to `.env`, so that backups
+  dump that server.
+
+[1.1.5 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.5)
+
+## Upgrading to 1.1.4
+
+A scan import larger than 8 MB returns a background job that finishes shortly after, rather than a synchronous
+response.
+
+[1.1.4 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.4)
+
+## Upgrading to 1.1.3
+
+Installations made with the former `--demo` option had demo accounts (alice, bob, carol, ci-bot) that shared one
+published password; the upgrade switches their passwords off, and the `--demo` option and `YQ_SEED_DEMO` no longer
+exist. Very old HTTPS clients without modern ciphers can no longer connect (every current browser is supported).
+
+[1.1.3 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.3)
+
+## Related
+
+* [Installation](installation.md): install, upgrade and operate
+* [Troubleshooting](support/05-troubleshooting.md): upgrades
+* [Server commands](support/01-server-commands.md)

@@ -10,7 +10,7 @@ of change plans, the asset types and endpoints, the **Asset type** filter of Ins
 1.1.16 the endpoint uploads and vulnerabilities, the regulations of the UAE, Saudi Arabia and Egypt, and the **Asset
 type** of a rule's asset scope). Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on,
 email, backups) is covered by the installation guide, `docs/on-prem-installation.md`, in the release package, and
-summarized in the [main README](../../README.md). The [documentation home](../README.md) covers the same ground by
+summarized in [Installation](../installation.md). The [documentation home](../README.md) covers the same ground by
 topic, one subject per page. The [support guide](../support/README.md) holds the server commands, every **Filters
 (JSON)** key of dashboards and reports with ready-made queries, the API calls, read-only database queries and
 troubleshooting.
