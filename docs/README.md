@@ -5,8 +5,9 @@ prioritizes them by the business context of each asset, and follows them until t
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
 Written for **Yaqiz 1.1.16**. Features new in 1.1.16 are marked *(new in 1.1.16)*; those of 1.1.15, 1.1.14 and 1.1.13
-keep their marks. Installing and upgrading are described in the [main README](../README.md) and in the
-installation guide in the release package.
+keep their marks. Installing, upgrading and operating the server are described in [Installation](installation.md)
+and in the installation guide in the release package; what changes in each version when you upgrade is in the
+[upgrade notes](upgrade-notes.md).
 
 <table>
   <tr>
@@ -81,9 +82,10 @@ installation guide in the release package.
       Server commands, every filter key with ready-made queries, API and database queries, and troubleshooting.
     </td>
     <td width="33%" valign="top">
-      <a href="../README.md"><img src="images/icons/install.svg" width="40" height="40" alt="Install and upgrade"></a>
-      <h3><a href="../README.md">Install and upgrade</a></h3>
-      Requirements, step-by-step installation, upgrades, licenses and what changed in each release.
+      <a href="installation.md"><img src="images/icons/install.svg" width="40" height="40" alt="Install and upgrade"></a>
+      <h3><a href="installation.md">Install and upgrade</a></h3>
+      Requirements, step-by-step installation, upgrades, operations and licenses, with the
+      <a href="upgrade-notes.md">upgrade notes</a> of every version.
     </td>
   </tr>
 </table>
