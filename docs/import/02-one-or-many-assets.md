@@ -68,7 +68,8 @@ sees exactly the findings of their servers.
 4. Optionally add organizations under **Only these organizations**. Only their assets are matched. Leave it empty to
    match assets in every organization you may import into.
 5. Under **Hosts that match no asset**, keep **Leave them out (listed in the preview)**, or choose **Create an asset
-   for each one in organization** and pick the organization.
+   for each one in organization**, pick the organization and, *(new in 1.1.15)*, whether the new assets are
+   **Servers** (the default) or **Endpoints**.
 6. Set the options. **Close old findings** works asset by asset and is off by default here. **Across the whole
    asset**, **Group findings by** and **Service** are not offered, so the section is called **Build and environment**.
 7. Click **Check matches**. The check imports nothing: a **Preview** shows which asset each host's findings would go to.
@@ -115,20 +116,20 @@ server, as below.
 ### Applications on a server
 
 *(new in 1.1.14)* One server often runs several applications, each with its own owners: a payroll API on port 8443, an
-HR portal on the virtual host `hr.example.com`, an intranet under `https://10.10.5.20/intranet`. In Yaqiz, each is an
+HR portal on the virtual host `hr.example.com`, an intranet under `https://192.0.2.20/intranet`. In Yaqiz, each is an
 asset of type `application` whose parent is the server, told apart by a port, a host name or a URL path (its
 identifiers, set with a change plan:
 [Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
 Once a host is matched to a server, each of its findings goes on to the application it was found on:
 
 1. **Only findings on a service move.** A finding with a URL location names a service: network scanners (Nessus and
-   Tenable, Qualys, Rapid7, OpenVAS) write `https://10.10.5.20:8443` for a finding on a port, web scanners the page's
+   Tenable, Qualys, Rapid7, OpenVAS) write `https://192.0.2.20:8443` for a finding on a port, web scanners the page's
    URL, and a spreadsheet its **Url** or **Port** column. A finding without one stays on the server: missing patches,
    the operating system and installed software belong to the server.
 2. **An identifier fits** when its port is the finding's port (80 for `http`, 443 for `https` when the URL has none),
    its host name is the finding's host, and its URL path is the start of the finding's path, at a `/`, in any letter
    case. A URL identifier written on one of the server's own addresses or names fits all of them: an application at
-   `https://10.10.5.20/intranet` also gets a finding on `https://srv01.example.com/intranet/docs`.
+   `https://192.0.2.20/intranet` also gets a finding on `https://srv01.example.com/intranet/docs`.
 3. **The most specific fit wins**: the longest URL path, then a host name over none, then a port over none. A finding
    that no identifier fits stays on the server.
 4. **A tie stays on the server.** When two applications fit a finding equally well, for example both have port 8443,
@@ -145,11 +146,11 @@ The **Matched by** column of the preview says where each finding goes, and **on*
 |---|---|
 | **Application port 8443** on srv01.example.com | whose port is 8443 |
 | **Application host name hr.example.com** on srv01.example.com | whose host name is `hr.example.com` |
-| **Application URL https://10.10.5.20/intranet** on srv01.example.com | whose URL path starts the finding's URL |
+| **Application URL https://192.0.2.20/intranet** on srv01.example.com | whose URL path starts the finding's URL |
 
 ![Preview of a Many assets import into the engagement Quarterly infrastructure scan: 6 findings will go to 6 assets,
 three of them applications of srv01.example.com matched by Application host name hr.example.com, Application URL
-https://10.10.5.20/intranet and Application port 8443, three servers matched by IP address (asset inventory), and one
+https://192.0.2.20/intranet and Application port 8443, three servers matched by IP address (asset inventory), and one
 host under No matching asset](../images/import-many-assets-applications.png)
 
 Connector syncs route the findings of a server to its applications the same way
@@ -160,7 +161,8 @@ Connector syncs route the findings of a server to its applications the same way
 The first line sums up the check, for example "7 findings will go to 4 assets · 1 finding on 1 host matches no asset".
 The table lists each asset with its **Organization**, **Hosts**, **Findings** (with the count per severity),
 **Matched by** and **Engagement**: **New** when the asset does not have the engagement yet, **Exists** when it does. A
-**New asset** badge marks the assets the import will create. Below the table, the preview lists what is left out:
+**New server** or **New endpoint** badge *(new in 1.1.15)* marks the assets the import will create (**New asset** when
+they get no type). Below the table, the preview lists what is left out:
 
 * **No matching asset**: hosts that match no asset. To import them, choose **Create an asset for each one** and check
   again.
@@ -168,7 +170,7 @@ The table lists each asset with its **Organization**, **Hosts**, **Findings** (w
   organizations can make the match unique.
 * **Not allowed**: assets you may not import into, with the **Reason**.
 * **Warnings** *(new in 1.1.14)*: what keeps findings from their asset, each with its fix:
-  * "10.10.5.21 belongs to 2 assets (srv02.example.com, srv04.example.com): its 3 findings cannot be routed and are
+  * "192.0.2.21 belongs to 2 assets (srv02.example.com, srv04.example.com): its 3 findings cannot be routed and are
     left out. Keep the address or host name on one asset only."
   * "Payroll API and Timesheets on srv01.example.com share the port 8443 and cannot be told apart: 2 findings stay on
     the server. Give each application its own port, host name or URL path."
@@ -185,9 +187,15 @@ asset](../user-guide/images/03-many-assets.png)
 ### Unmatched hosts and new assets
 
 With **Create an asset for each one in organization**, each host that matches no asset gets a new asset in that
-organization, named after its host name, or its IP address when it has none. You need the permission to add assets in
-that organization. The new assets have only a name: give them owners and business context next
-([Owners and members](../assets/04-owners-and-members.md), [Business context](../assets/06-business-context.md)).
+organization, named after its host name, or its IP address when it has none. *(new in 1.1.15)* The choice after **as**
+gives the new assets the type **Server** or **Endpoint**: a report of workstations, such as an endpoint scan, creates
+endpoints that appear on **Inventory › Endpoints** ([Endpoints](../assets/08-endpoints.md)). You need the permission to
+add assets in that organization. The new assets have only a name and a type: give them owners and business context
+next ([Owners and members](../assets/04-owners-and-members.md), [Business context](../assets/06-business-context.md)).
+
+**Last seen** *(new in 1.1.15)*. Every import, to one asset or to many, sets the **Last seen** of each asset it reaches
+to the report's scan date, or to the time of the import when the scan date is today or not given. It never moves back,
+so importing an old report leaves a later date ([Endpoints](../assets/08-endpoints.md#last-seen)).
 
 ### The result
 
@@ -247,7 +255,9 @@ web worker busy for longer.
 The same uploads work through the REST API: `POST /api/v2/import-scan/` for one asset and
 `POST /api/v2/import-scan/split/` for many assets, where `dry_run=true` only checks the matches. A check of a report
 larger than 8 MB, or one sent with `background_import=true`, answers **202** with a `check_url`
-(`/api/v2/import-scan/split/checks/{id}/`) to ask until its `status` is `done` *(new in 1.1.14)*. See
+(`/api/v2/import-scan/split/checks/{id}/`) to ask until its `status` is `done` *(new in 1.1.14)*. With
+`unmatched=create`, `unmatched_asset_type=server` or `endpoint` gives the new assets their type *(new in 1.1.15)*;
+without it, assets created through the API have no type. See
 [CI/CD pipelines](../automation/02-ci-cd.md) and the [API queries](../support/03-api-queries.md#5-imports) of the
 support guide.
 

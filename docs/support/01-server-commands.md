@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 1.1.14**.
+one topic). Written for **Yaqiz 1.1.15**.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -56,6 +56,8 @@ installation: the volumes hold the database and the uploaded files.
 | Is the web address answering? | `curl -fsSk https://<host>/api/v2/health/` |
 | Upgrade with a release package | `./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.gz` |
 | Work out the end-of-life servers now (normally once a day) | `docker compose exec api python manage.py recompute_end_of_life` |
+| Check the software inventory against NVD now (normally once a day) *(new in 1.1.15)* | `docker compose exec api python manage.py check_software` |
+| Load NVD feed files on a server without internet access *(new in 1.1.15)* | `docker compose exec api python manage.py import_nvd_files /app/feeds/<file>` |
 
 ```bash
 docker compose logs --since 30m api worker | grep -i -e error -e traceback
@@ -202,12 +204,58 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 | `enrich [--epss-file /app/feeds/<file>] [--kev-file /app/feeds/<file>]` | Refresh EPSS and CISA KEV data now: downloads the feeds, or loads them from files on air-gapped servers. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `--epss-file /app/feeds/epss_scores-current.csv.gz`). | yes (intelligence) |
 | `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, engines, environments, test types, built-in end-of-support entries, feature flags) if missing. Idempotent; install and upgrade run it. | adds missing rows only |
 | `recompute_end_of_life [--asset ID] [--check "OS text"]` | Recompute now which assets run an operating system past its end of support (Settings › Risk & Matching › End of Support (EOS/EOL)) and create, close or reopen their "Unsupported operating system" findings, as the daily job does (it runs once a day, checked every hour by the `beat` service). Use it after restoring a backup, or when an asset's end-of-life badge looks wrong. `--asset` (repeatable): only those assets. `--check`: only print which entry an operating system text matches (e.g. `--check "Windows Server 2012 R2 Standard"`), nothing is changed. Idempotent: running it twice changes nothing more; risk-accepted findings are never touched. | yes (asset state, findings) |
+| `check_software [--item ID] [--no-lookups] [--force-lookups]` *(new in 1.1.15)* | Check the software inventory (Inventory › Software) against NVD now, as the daily job does (it runs once a day, checked every hour by the `beat` service): look the products up in NVD, match every version against the affected versions and the CISA KEV list, and create, close or reopen the software check's findings when **Create findings from software matches** is on (Settings › Risk & Matching › Software Check). `--item` (repeatable): only those software items. `--no-lookups`: match with the NVD data at hand, without asking NVD (servers without internet access). `--force-lookups`: ask NVD again about every product, even those looked up this week (at most 200 products per run, 6 seconds apart without an NVD API key). Idempotent; risk-accepted findings are never touched. | yes (matches, findings) |
+| `import_nvd_files <file> [<file> …]` *(new in 1.1.15)* | Load NVD JSON 2.0 feed files (`nvdcve-2.0-YYYY.json` or `.json.gz`, from the NVD data feeds page) on servers that cannot reach NVD, so the software inventory knows which versions each CVE affects. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz`). Files too large to upload in Settings › Risk & Matching › Software Check (200 MB) go this way. The software is checked again afterwards. | yes (NVD data) |
 | `showmigrations --plan` | The database schema migrations and whether each is applied (`[X]`). The `api` service applies them when it starts. | no |
 | `check --deploy` | Django's production configuration checks. | no |
 | `purge_demo [--dry-run] [--yes] [--include-audit]` | Remove the demo organizations, users and data of an evaluation installation. | yes |
 | `record_backup …` | Internal: called by `backup.sh` to record a finished backup for Settings › System status. | status only |
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
+
+**1.1.15** adds two management commands, `check_software` and `import_nvd_files` (below). Its database changes (the
+software inventory, NVD's affected-version data, the endpoint fields, normalized asset types, the starter **Endpoints**
+dashboard) are migrations that the `api` service applies when it starts after the upgrade:
+`docker compose exec api python manage.py showmigrations inventory advisories software insights` lists them
+(`inventory` 0009 and 0010, `advisories` 0003, `software` 0001, `insights` 0004). `inventory` 0010 stores the asset
+types as standard types (host, VM, laptop, workstation … become `server` or `endpoint`); it writes no log line, and
+it cannot be undone: the original spelling is not kept. The software check's settings are changed in the web interface
+(**Settings › Risk & Matching › Software Check**) or the API, not on the server.
+
+**Software check (1.1.15).** `check_software` answers with what it did, for example `8 items checked; 6 affected.`,
+with `12 products looked up in NVD, 0 failed` when it asked NVD and, when findings from software are on, the findings
+`created`, `closed`, `reopened`, `marked duplicate` and `kept (risk accepted, false positive or out of scope)`. When
+NVD cannot be reached it adds `NVD lookups stopped: <reason>`; when there is no NVD feed, or it is switched off, it
+says so (for example `The NVD feed is switched off (Settings › Advisory feeds), so Yaqiz does not look products up in
+NVD.`). A check already running stops the command (`A software check is running already; try again when it is
+done.`), and an unknown id stops it before it changes anything (`No software item with id 99.`):
+
+```bash
+docker compose exec api python manage.py check_software --no-lookups
+```
+
+```bash
+docker compose exec api python manage.py check_software --item 12 --force-lookups
+```
+
+On a server without internet access, copy NVD's yearly feed files into `deploy/feeds/` in the installation folder
+(the `api` container reads that folder as `/app/feeds/`, read-only), then load them:
+
+```bash
+ls -lh deploy/feeds/
+```
+
+```bash
+docker compose exec api python manage.py import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz
+```
+
+Each file answers with a line such as `nvdcve-2.0-2025.json.gz: 14820 CVEs with 61237 affected-version criteria.`
+(`, 12 rejected CVEs removed` when the file marks CVEs as rejected). A file that is not there answers
+`/app/feeds/<file>: no such file.`, and the command ends with `1 of 2 files could not be loaded.` (exit status 1); the
+other files are loaded. Loading the same file again counts 0 criteria: only new or changed criteria are written. Loads
+made with the command are not listed on **Settings › Risk & Matching › Software Check** under **NVD feed files**, and
+not counted in **NVD feed files loaded**; **CVEs with version data** counts them. See
+[Software Check](../administration/09-software-check.md#servers-without-internet-access).
 
 **1.1.14** adds no management command. Its database changes (application identifiers and inventory addresses on assets,
 the IP addresses of asset descriptions, the aging methodology, background match checks, the new widgets of the starter
@@ -323,6 +371,7 @@ docker compose logs --since 1h worker | grep -i "check of matches"
 | Ports listening on the host | `ss -ltnp '( sport = :80 or sport = :443 )'` |
 | The address Yaqiz expects (sign-in and links) | `grep -e '^YQ_SITE_URL=' -e '^YQ_ALLOWED_HOSTS=' .env` |
 | Can the server reach a connector or ticketing tool? | `curl -sv https://<tool-host>/ -o /dev/null` on the host |
+| Can the server reach NVD (software check lookups, 1.1.15)? | `curl -sv https://services.nvd.nist.gov/ -o /dev/null` on the host, then the last row of this table with `https://services.nvd.nist.gov/` |
 | Is the mail server's port open? | `timeout 5 bash -c '</dev/tcp/<smtp-host>/587' && echo open` on the host (587, 465 or 25, as in `YQ_EMAIL_PORT`) |
 | Does Yaqiz's mail reach the server? | `docker compose exec api python manage.py system_status --test-email you@company.com` (shows the mail server's answer) |
 | Destinations Yaqiz blocks or allows on purpose | **Settings → System Settings → Outbound connections** (internal destinations a superuser allowed); `grep '^YQ_OUTBOUND' .env` (`YQ_OUTBOUND_ALLOW`, `YQ_OUTBOUND_BLOCK_PRIVATE`) |
@@ -404,6 +453,8 @@ section 9.
 | **Check matches** stays on **Checking matches…** (1.1.14: reports over `YQ_SYNC_IMPORT_MB` are checked by the worker) | section 6: `docker compose exec worker celery -A yaqiz inspect ping`, `docker compose restart worker`; or raise `YQ_SYNC_IMPORT_MB` (section 9) to check larger reports while the browser waits |
 | **Check matches** says the report "is too large to check matches here" (1.1.13 and earlier) | **Import without checking**, or raise `YQ_SYNC_IMPORT_MB` (section 9); 1.1.14 checks such reports in the background |
 | A server's end-of-life badge looks wrong | `docker compose exec api python manage.py recompute_end_of_life --check "<operating system>"`, then `recompute_end_of_life --asset <id>` (section 3) |
+| Software shows no CVEs, or "NVD cannot be reached from this server" *(1.1.15)* | the server must reach `services.nvd.nist.gov` (section 7, Settings › System Settings › Outbound connections); without internet access: `import_nvd_files` with the files in `deploy/feeds/`, then `check_software --no-lookups` (section 3) |
+| An NVD feed file is too large to upload in Settings › Software Check *(1.1.15)* | copy it into `deploy/feeds/` and run `docker compose exec api python manage.py import_nvd_files /app/feeds/<file>` (section 3) |
 | Scheduled syncs or feeds do not run | `docker compose ps beat`; `docker compose logs --since 2h beat` |
 | Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@company.com` |
 | Disk full | `df -h`; `docker system df`; `du -sh backups/`; lower the retention: `./deploy/schedule-backups.sh --keep 7` |
@@ -421,4 +472,5 @@ cause is not clear, send `./deploy/support-bundle.sh`'s file to the vendor.
 |---|---|---|---|
 | `backup.sh` | backup written (and copied) | failed, nothing written | 3: written, off-site copy failed |
 | `system_status --strict` | no errors | a check reports an error | 2: the test email was refused (`--test-email`) |
+| `check_software`, `import_nvd_files` *(1.1.15)* | done | a software item could not be checked, a check was already running, or a file could not be loaded (the last line says which) | |
 | `install.sh`, `upgrade.sh`, `restore.sh` | done | stopped; the message says why. Options, settings and the backup to restore are checked before anything changes. A failure after an upgrade switched over leaves the new version in place (go back as in the installation guide, Upgrades, or restore the backup taken before it); a failed restore leaves the safety backup in `<backup folder>/pre-restore-<time>`. Then `./deploy/status.sh` and `docker compose logs` | |

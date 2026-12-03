@@ -5,9 +5,9 @@
 **Overview › Insights** has six pages that answer standard questions about your vulnerability program: how the
 posture is overall, where risk concentrates, how productive the program is, whether remediation keeps up, how old the
 backlog is *(new in 1.1.14)*, and what each tool contributes. This page explains the pages, the filter bar they share,
-with the **Age** calendar *(new in 1.1.14)*, what the **EOS / EOL** filter counts, also **On end-of-life servers**
-*(new in 1.1.14)*, and how every number opens the findings behind it. For your own choice of charts, use
-[Dashboards](03-dashboards.md).
+with the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar *(new in 1.1.14)*, what the **EOS / EOL**
+filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every number opens the findings behind it.
+For your own choice of charts, use [Dashboards](03-dashboards.md).
 
 ## The pages
 
@@ -38,6 +38,7 @@ place when you switch between the pages, and a banner below the bar repeats them
 |---|---|
 | **Timeframe** | Last 7, 14, 30, 90 or 180 days, or **Last 12 months** (90 days by default) |
 | **Organization**, **Asset** | Findings of these |
+| **Asset type** *(new in 1.1.15)* | **All asset types**, or the findings of **Servers**, **Endpoints**, **Applications**, **Network devices**, **Cloud resources**, **Containers** or **Repositories** ([below](#asset-type-and-insights--endpoints)) |
 | **Owner**, **Group** | The work of a person or a team ([Owners and members](../assets/04-owners-and-members.md)) |
 | **Category** | What the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Database**, … |
 | **EOS / EOL** | **All findings**, **On end-of-life servers** *(new in 1.1.14)*, **End-of-life software** or **Without end-of-life software** ([below](#end-of-life-findings-and-end-of-life-servers)) |
@@ -46,7 +47,24 @@ place when you switch between the pages, and a banner below the bar repeats them
 | **Tags** | Findings with these tags on the finding or on its asset |
 
 **Tests performed** and **Assets tested** follow the **Organization**, **Asset**, **Owner**, **Group**, **Tool** and
-**Tool category** filters only, and **EOS / EOL › On end-of-life servers** *(new in 1.1.14)*.
+**Tool category** filters only, and **EOS / EOL › On end-of-life servers** *(new in 1.1.14)* and **Asset type** *(new in
+1.1.15)*.
+
+## Asset type and Insights › Endpoints
+
+*(new in 1.1.15)* **Asset type** scopes every number, chart, table and link of every Insights page to the findings of
+one asset type: **All asset types**, **Servers**, **Endpoints**, **Applications**, **Network devices**, **Cloud
+resources**, **Containers** or **Repositories** ([Endpoints](../assets/08-endpoints.md#asset-types)). The banner then
+says, for example, "Asset type: **Endpoints**", and every link opens the findings list with `asset_type`. The filter
+stays when you switch between the pages.
+
+**Insights › Endpoints** in the sidebar opens **Executive Insights** with **Asset type** **Endpoints**, so the
+vulnerabilities of workstations and laptops can be followed on their own: their open findings, SLA compliance,
+remediation and age. The **Insights** button on **Inventory › Endpoints** does the same.
+
+![Executive Insights with Asset type Endpoints: the filter bar, the banner Asset type: Endpoints, and the cards Active
+findings 19 (High 13, Medium 5, Low 1), Risk bands, SLA compliance 100% and Remediation with Tests performed 8 and
+Assets tested 6](../images/insights-asset-type.png)
 
 ## Age
 
@@ -121,6 +139,7 @@ ranges follow the methodology since 1.1.14)*. A bar opens the findings of its ra
 ## Related
 
 * [Vulnerability aging](07-vulnerability-aging.md)
+* [Endpoints](../assets/08-endpoints.md): asset types, **Inventory › Endpoints** and the **Endpoints** dashboard
 * [Dashboards](03-dashboards.md) and [Reports and schedules](05-reports-and-schedules.md)
 * [Filters and saved views](../findings/06-filters-and-views.md)
 * [Filter queries](../support/02-filter-queries.md#3-insights-filters-and-their-findings-keys): the Insights

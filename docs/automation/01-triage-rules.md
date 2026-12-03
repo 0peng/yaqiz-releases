@@ -59,7 +59,10 @@ scope, enter a user id where the list accepts `me`: `me` matches nobody in a rul
 filters **On end-of-life server (EOS/EOL)** (`asset_end_of_life`: every finding on an end-of-life server or an
 application on it) and **Aged (past the aging threshold)** (`aged`), and the finding field `finding.age` of conditions
 counts days as the aging methodology does
-([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)).
+([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). *(new in 1.1.15)* Scopes take
+**Asset type (endpoint, server …)** (`asset_type`), for example to route the findings of endpoints to the desktop team
+([Endpoints](../assets/08-endpoints.md)). **Set an Asset Field** with the field `asset_type` stores common words as the
+standard type: `Workstation` becomes `endpoint`.
 
 The **Asset scope** says which assets the rule considers: on **On Asset Event**, and on **On a Schedule** and **Manual
 Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Grade**, **Business criticality**,
@@ -69,7 +72,10 @@ Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Gr
 * **End of life (EOS/EOL)**: **Yes** for servers whose operating system is past its end of support, **No** for others;
 * **Operating system contains**: a text such as `Windows Server` or `CentOS`.
 
-See [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md).
+See [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md). *(new in 1.1.15)* In **Raw
+JSON**, an asset scope also takes the asset keys of endpoints, for example `{"asset_type": "endpoint",
+"not_seen_past_days": "30"}` for the endpoints that no scan, import or connector has reported for 30 days
+([Filter queries](../support/02-filter-queries.md#41-asset-keys)).
 
 ## Example: send new end-of-life findings to the server team
 

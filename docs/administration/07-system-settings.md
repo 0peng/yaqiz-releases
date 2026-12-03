@@ -98,6 +98,10 @@ new CVEs, exploited vulnerabilities and vendor advisories. Changing it needs **E
   click **Add term**. **Suggestions from your assets** proposes terms from asset tags and common components.
 * **Network.** The server must reach the feeds over HTTPS (`www.cisa.gov`, `services.nvd.nist.gov`, `api.github.com`
   and each RSS feed's host), or use internal mirrors.
+* **NVD and the software inventory** *(new in 1.1.15)*. The NVD feed's refresh also keeps the affected versions of the
+  CVEs it reads, and the online lookups of the software inventory use the NVD feed's address and API key. Without the
+  NVD feed, or with it off, Yaqiz cannot look products up in NVD; servers without internet access load NVD feed files
+  instead ([Software Check](09-software-check.md)).
 
 ![Advisory feeds with the feeds, the watchlist and the Alerts card](../user-guide/images/07-advisory-feeds.png)
 
@@ -142,7 +146,9 @@ and **Note Types**. The others need **Edit system settings**.
    1.1.14)*: choose where a finding's age starts and set the **Aged after** days of your policy
    ([Vulnerability aging methodology](08-vulnerability-aging.md)).
 9. **Settings › Risk & Matching › Advisory Feeds**: turn on the vendor feeds you use, fill in the watchlist, and check
-   **Last poll**.
+   **Last poll**. **Software Check** *(new in 1.1.15)*: on a server without internet access, load the NVD feed files and
+   switch **Look products up in NVD** off; decide whether software matches become findings
+   ([Software Check](09-software-check.md)).
 10. **Settings › Notifications › System**: choose which events go to which channel. **Settings › Feature Flags**:
     switch the optional modules on or off.
 
@@ -152,4 +158,5 @@ and **Note Types**. The others need **Edit system settings**.
 * [System status and audit log](06-system-status-and-audit.md)
 * [Notifications](../connectors/04-notifications.md)
 * [Advisories](../findings/08-advisories.md)
+* [Software Check](09-software-check.md)
 * [Support guide](../support/README.md)

@@ -119,8 +119,13 @@ Yaqiz keeps the finding in line with the asset:
 **Inventory › Assets › All** has an **End of life** column. It shows a red badge with the end-of-support date and how
 long ago it was, an amber **End of support in …** badge when the date is less than 180 days away, and — otherwise.
 Click the heading to sort by end-of-support date. **Columns** › **Operating system** adds the operating system.
+Workstations and laptops are checked the same way *(new in 1.1.15)*: **Inventory › Endpoints** shows the **End of life**
+and **Operating system** columns, for example for endpoints still on Windows 10, and the **Endpoints** dashboard counts
+the **Endpoints on an end-of-life operating system** ([Endpoints](08-endpoints.md)).
 
-![Asset list of eight servers with the End of life and Operating system columns](../images/assets-list-end-of-life.png)
+![Asset list searched for srv: eight servers, each marked Server under its name, with the End of life column
+(CentOS Linux 7, Windows Server 2008 R2 and 2012 R2 past their end of life, Windows Server 2016 with End of support in
+41 days) and the Operating system column](../images/assets-list-end-of-life.png)
 
 **Add filter** › **Operating system** offers:
 
