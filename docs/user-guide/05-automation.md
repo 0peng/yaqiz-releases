@@ -60,6 +60,11 @@ findings that each of them creates.
 **Owned by user ID (or me)** and **Owned by group ID** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)).
 In a rule's scope, enter a user ID: `me` matches nobody there.
 
+The **Asset scope** of **On Asset Event**, and of **On a Schedule** and **Manual Run** when **Entity** is **Assets**,
+uses the asset filters, such as **Name contains**, **Business criticality** and **Not scanned in last N days**. Since
+1.1.16 it has an **Asset type** field: choose **Server**, **Endpoint** or another type, one or several
+([Triage rules](../automation/01-triage-rules.md#scope-and-asset-scope)).
+
 The other nodes are grouped in the palette:
 
 * **Logic**: **If / Filter** sends items that match its **Conditions** to its `true` output and all other items to
