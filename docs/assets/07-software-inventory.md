@@ -81,6 +81,8 @@ The same version of the same product in one organization is one software item: a
 
 **Inventory › Software › Uploads** changes many software items from one CSV or Excel file. As with asset change plans,
 nothing is written when you upload: Yaqiz first lists every change for review, and an applied upload can be undone.
+*(new in 1.1.16)* The same upload is step 2 of **Inventory › Endpoints › Uploads**, after the endpoints themselves
+([Endpoint uploads](08-endpoints.md#inventory--endpoints--uploads)).
 
 1. **Download.** Click **Download current list** for the software you may export, one row per software and version
    with the assets it is installed on, or **Template** for example rows.
@@ -169,6 +171,11 @@ versions, ranges ("from 2.4.17 and before 2.4.59") and "every version".
   2.4.0), letter releases after their number (1.1.1w is after 1.1.1t and before 1.1.2), update and patch suffixes
   (8.0u391 is before 8.0u401), long build numbers (10.0.19045.3803 is after 10.0.19045.3693), and pre-releases before
   the release (2.0-rc1 is before 2.0).
+* **A final "v" is a letter like the others** *(fixed in 1.1.16)*: 1.1.1u is before 1.1.1v, and 1.1.1v before 1.1.1w
+  and 1.1.2. Before 1.1.16 the "v" was left out, so OpenSSL 1.1.1v counted as 1.1.1: the CVEs fixed in 1.1.1v, such as
+  CVE-2023-3817, were missed on 1.1.1a to 1.1.1u, and software at 1.1.1v was shown as affected by the CVEs fixed in
+  1.1.1a to 1.1.1u. A "v" right before a number is still left out (Jetty's 9.4.51.v20230217 matches NVD's 9.4.51), and
+  so is a "v" in front (v2.4.58).
 * **An unknown version** (empty, `latest`, `unknown`, or without a digit): a CVE that affects a range or an exact
   version gives **May be affected (version unknown)**. Such CVEs are listed apart and are never counted as affecting
   the software or made into findings. A CVE that NVD lists for every version still counts.

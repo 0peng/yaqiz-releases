@@ -5,14 +5,18 @@
 *(new in 1.1.15)* Workstations, laptops and desktops are where people read mail, open attachments and run browsers, and
 a vulnerability on them is followed differently from one on a server: who uses the device, which department, and
 whether the device still reports at all. Since 1.1.15 every asset can have a standard **asset type**, and endpoints
-have their own details, their own list (**Inventory › Endpoints**), an **Insights** view and a starter dashboard. This
-page explains the asset types, the endpoint details and **Last seen**, the endpoints list and page, how endpoints get
-into Yaqiz, and where endpoints can be followed in Insights, dashboards and the findings list.
+have their own details, their own list, an **Insights** view and a starter dashboard. *(new in 1.1.16)* **Inventory ›
+Endpoints** is a section of its own in the menu, right after **Software**, with three entries: **All** (the endpoint
+list), **Vulnerabilities** (the vulnerabilities found on endpoints) and **Uploads** (your endpoints and the software on
+them, from a spreadsheet). This page explains the asset types, the endpoint details and **Last seen**, the endpoints
+list and page, the endpoint vulnerabilities, the endpoint uploads, how endpoints get into Yaqiz, and where endpoints can
+be followed in Insights, dashboards and the findings list.
 
-![Inventory › Endpoints: seven endpoints with their assigned user, department, organization, grade, open, Critical and
-High findings, last seen, end of life and operating system; Oct 25 and Oct 12, 2026 in amber (not seen for more than 30
-days), Never for laptop-071.example.com, and two Windows 10 desktops marked End of life; buttons Open findings,
-Insights, Dashboard and New endpoint](../images/endpoints-list.png)
+![Inventory › Endpoints › All: seven endpoints with their assigned user, department, organization, grade, open, Critical
+and High findings, last seen, end of life and operating system; Oct 25 and Oct 12, 2026 in amber (not seen for more
+than 30 days), Never for laptop-071.example.com, and two Windows 10 desktops marked End of life; buttons Open
+findings, Insights, Dashboard and New endpoint, as in 1.1.15 (1.1.16 adds Vulnerabilities and
+Uploads)](../images/endpoints-list.png)
 
 ## Asset types
 
@@ -57,6 +61,8 @@ Where the type is set:
   endpoints"), or **Clear (not set)**.
 * An asset upload (change plan): the column `asset_type`
   ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
+* An endpoint upload *(new in 1.1.16)*: an empty `asset_type` means endpoint
+  ([below](#endpoints-and-other-asset-types)).
 * **Import › Many assets**: new assets for hosts that match no asset are created as **Servers** or **Endpoints**
   ([below](#how-endpoints-get-into-yaqiz)).
 * Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight connectors: each device's type, when the asset has
@@ -101,17 +107,21 @@ asset has a **Last seen**, servers too; the endpoint views show it.
 An endpoint not reported for **more than 30 days** is shown in amber, in the list and on its page, because its findings
 may be out of date. **Never** means no scan, import or connector has reported it yet.
 
-## Inventory › Endpoints
+## Inventory › Endpoints › All
 
-**Inventory › Endpoints** (`/assets/endpoints`) lists the assets of type **Endpoint** that you can see: "Workstations,
-laptops and desktops: who uses them, when they were last seen, and their open findings." The same list, scoped to
-endpoints, as **Inventory › Assets › All**, with the endpoint columns and filters first.
+**Inventory › Endpoints › All** (`/assets/endpoints`) lists the assets of type **Endpoint** that you can see:
+"Workstations, laptops and desktops: who uses them, when they were last seen, and their open findings." The same list,
+scoped to endpoints, as **Inventory › Assets › All**, with the endpoint columns and filters first. In 1.1.15 this list
+was the menu entry **Inventory › Endpoints**; its address has not changed.
 
 The buttons at the top:
 
 * **Open findings**: the open findings on endpoints (`/findings?is_open=true&asset_type=endpoint`).
+* **Vulnerabilities** *(new in 1.1.16)*: **Inventory › Endpoints › Vulnerabilities**
+  ([below](#inventory--endpoints--vulnerabilities)).
 * **Insights**: **Executive Insights** for endpoints only ([below](#endpoints-in-insights-dashboards-and-findings)).
 * **Dashboard**: the starter dashboard **Endpoints**.
+* **Uploads** *(new in 1.1.16)*: **Inventory › Endpoints › Uploads** ([below](#inventory--endpoints--uploads)).
 * **New endpoint**: the asset form titled **New endpoint**, with **Asset type** set to **Endpoint** and the card
   **Endpoint** open.
 
@@ -152,7 +162,8 @@ too. **CSV (page)** downloads the rows of the page as `endpoints.csv`, with `ass
 
 The page of an endpoint is the asset page ([Organizations and assets](01-introduction.md#the-asset-page)), with:
 
-* a breadcrumb that starts with **Endpoints**, and in the header the type, the assigned user and the department;
+* a breadcrumb that starts with **Endpoints**, and in the header the type, the assigned user and the department. In
+  the sidebar, the page of an endpoint and its form are under **Endpoints › All** *(new in 1.1.16)*;
 * the card **Endpoint** on the **Overview**: **Assigned user**, **Department** (a click lists the endpoints of that
   department), **Device model**, **Serial number** and **Last seen** with how many days ago, then the open findings by
   severity, each opening those findings. **Edit** opens the form;
@@ -168,12 +179,132 @@ reported by a scan, import or connector for over 30 days, and the open findings 
 An asset of another type shows the card **Endpoint** too when its assigned user, department, device model or serial
 number is filled in.
 
+## Inventory › Endpoints › Vulnerabilities
+
+*(new in 1.1.16)* **Inventory › Endpoints › Vulnerabilities** (`/assets/endpoints/vulnerabilities`, page **Endpoint
+vulnerabilities**) is the [Vulnerability Explorer](../findings/07-vulnerability-explorer.md) locked to the findings on
+endpoints: "The vulnerabilities found on your endpoints, grouped by CVE / advisory, with the endpoints affected."
+
+![Inventory › Endpoints › Vulnerabilities: seven fictional CVEs found on endpoints, sorted by Endpoints affected,
+CVE-2099-1005 Critical on 5 endpoints, CVE-2099-1006 Medium on 4, CVE-2099-1001 High on 3, CVE-2099-1002 Critical and
+CVE-2099-1007 Low on 2, CVE-2099-1004 High on 1, and CVE-2099-1003 with no active finding left; the column Type is
+hidden](../images/endpoints-vulnerabilities.png)
+
+* **Endpoints affected** counts the endpoints with an active finding of the vulnerability. The rows are sorted by it,
+  most first; click another heading to sort by it.
+* The other columns are those of the Vulnerability Explorer: **Vulnerability**, **Type**, **Max severity**, **EPSS**,
+  **Exploitation** (**KEV**, **Ransomware**), **Active findings**, **All findings**, **First seen** and **Last seen**.
+  **Columns** adds **EPSS percentile**, **Endpoints (all findings)** (the endpoints with any finding of it, closed ones
+  too) and **Engagements**, and hides any column (the image above hides **Type**).
+* **Every number opens the findings it counts**, on endpoints only: **Endpoints affected** and **Active findings** open
+  the active findings of the vulnerability, **All findings** all of them. A click on the row opens all its findings.
+* **Add filter** offers the filters of the Vulnerability Explorer except **Asset type**: the page, its filters, its
+  sorting and its links always keep to endpoints. When nothing matches, the page says "No vulnerability found on the
+  endpoints you can see."
+
+Use it to find the vulnerabilities spread across the most devices, for example the browser or office version to roll
+out first. The same numbers for all assets are on **Act › Vulnerability Explorer**, where **Columns** offers
+**Assets affected** *(new in 1.1.16)*.
+
+## Inventory › Endpoints › Uploads
+
+*(new in 1.1.16)* **Inventory › Endpoints › Uploads** (page **Endpoint uploads**) adds and updates your endpoints, then
+the software installed on them, from CSV or Excel: "Every change is reviewed before anything is written, and applied
+uploads can be undone." The page has two steps, each with its recent uploads below it.
+
+![Inventory › Endpoints › Uploads: step 1 Endpoints with the buttons Download template, Download current endpoints and
+Upload CSV / Excel, the columns, and three recent endpoint uploads, Department changes (draft, 1 warning), New laptops,
+December (applied, 4 endpoints added) and Laptops and desktops, November (applied); step 2 Software on your endpoints
+with the same buttons and two applied software uploads](../images/endpoints-uploads.png)
+
+### Step 1: the endpoints
+
+"Upload your endpoints first: one row per device, with the person using it, the department, the device and when it
+was last seen." An endpoint upload is a change plan made for endpoints.
+
+1. Click **Download template** for the endpoint template, with three example devices (laptop-042.example.com,
+   desktop-017.example.com and mac-007.example.com), or **Download current endpoints** for every endpoint you may export
+   (needs `asset.export`), in the same format. Uploaded again unchanged, that file changes nothing.
+2. Fill in the file, one row per endpoint. Keep only the rows you change.
+3. Click **Upload CSV / Excel**. In **Upload endpoints from CSV or Excel**, choose the **File** (CSV or `.xlsx`, first
+   sheet, up to 10 MB and 10,000 rows) and, optionally, a **Name** (the file name by default). **Create assets that
+   don't exist yet** is on: rows with an `asset_name` that is not found and an `organization` become new endpoints.
+   Switch on **Create organizations that don't exist yet** only if unknown organization names should become new
+   organizations. Click **Review the upload**.
+4. The review is a change plan review, marked **Endpoint upload**: its tiles, every change, the warnings and the errors
+   ([Import, review and run](02-hierarchy-and-change-plans.md#import-review-and-run)). Nothing is written yet. Click
+   **Run plan** and confirm. **Undo** on an applied upload reverses it.
+
+The columns, in the order of the template:
+
+| Column | Takes |
+|---|---|
+| `asset_name` | The device, for example `laptop-042.example.com`: the endpoint is found by its name |
+| `organization` | The organization of a new endpoint. A new endpoint without one is an error: "An organization is required." |
+| `operating_system` | For example `Windows 11 Enterprise` |
+| `assigned_user` | The person using the device: a name or an e-mail address |
+| `department`, `device_model`, `serial_number` | For example `Finance`, `Acme Book 14`, `ACME-0042` |
+| `last_seen` | A date (`2026-11-30`, read as midnight) or a date and time in ISO 8601 (`2026-11-30T08:15:00Z`) |
+| `ip_addresses`, `hostnames` | Several values, separated by commas or semicolons. They are added to what the endpoint has, so scans find it |
+| `owner`, `owner_group` | User names or e-mail addresses, and group names: they get the **Owner** role on the endpoint |
+| `business_criticality` | very high, high, medium, low, very low or none |
+| `tags_add` | Tags to add, comma-separated |
+| `asset_type` | `endpoint`, or empty ([below](#endpoints-and-other-asset-types)) |
+| `delete` | `yes` deletes the endpoint, with its engagements, tests and findings |
+
+An empty cell changes nothing; `null` clears a value. The other columns of an asset upload, such as `asset_id`, are read
+as in a change plan ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#prepare-the-file)).
+
+### Endpoints and other asset types
+
+An endpoint upload only makes endpoints, and never turns another asset into an endpoint without you seeing it:
+
+* **An empty `asset_type` means endpoint**: a new asset becomes an endpoint, and so does an existing asset without a
+  type.
+* **An asset of another type keeps its type.** The other cells of its row still change it, and the review warns:
+  "'srv-410.example.com' is not an endpoint (asset type Server): it keeps that type, and the row's other cells change
+  it. Write endpoint in its asset_type cell to make it an endpoint, or remove the row."
+* **`endpoint` in its `asset_type` cell makes it an endpoint.** The review lists the change and warns: "… changes its
+  asset type from Server to Endpoint (its asset_type cell says endpoint). Remove the row if it is not an endpoint."
+* **Another type in the `asset_type` cell is an error**: "'server' is not an endpoint: an endpoint upload takes
+  endpoints only (asset_type endpoint, or empty). Add other assets in Inventory › Assets › Change plans."
+* **Deleting an asset that is not an endpoint is an error**: "… an endpoint upload deletes endpoints only. Delete it in
+  Inventory › Assets."
+
+A plan with warnings can run; a plan with errors cannot. Fix the file and upload it again.
+
+### Step 2: the software on your endpoints
+
+"Then upload the software installed on them: one row per software and version, with `installed_on` naming the
+endpoints (their names, IP addresses or host names)." This is the same upload as **Inventory › Software › Uploads**,
+with the same buttons (**Download template**, **Download current list**, **Upload CSV / Excel**) and the same review,
+which lists every host it could not match to an endpoint. The CVEs of the software show in **Inventory › Software ›
+Vulnerabilities** and on the **Software** tab of each endpoint
+([Upload a software list](07-software-inventory.md#upload-a-software-list)). Upload the endpoints first, so that
+`installed_on` finds them.
+
+### Recent uploads
+
+Each step lists its recent uploads, newest first; click one to open its review.
+
+* Endpoint uploads: **Upload**, **Status**, **Source** (**Spreadsheet**, **Undo** or **Re-run**), **Created**,
+  **Endpoints added**, **Fields changed**, **Deleted**, **Warnings** and **Errors**.
+* Software uploads: **Name**, **Status**, **Source**, **Created**, **Software added / changed / deleted**, **Hosts not
+  matched** and **Errors**.
+
+Endpoint uploads are change plans: **Inventory › Assets › Change Plans** lists them too, marked **Endpoint upload**,
+and opens them on this page. That page also says "Adding endpoints? Use Inventory › Endpoints › Uploads, with a
+template made for endpoints." Creating an endpoint upload needs the same permissions as a change plan; the software
+upload needs `asset.edit`, as on **Software › Uploads**.
+
 ## How endpoints get into Yaqiz
 
-* **By hand**: **Inventory › Endpoints › New endpoint**, or any asset form with **Asset type** **Endpoint**.
-* **From a spreadsheet**: an asset upload (**Inventory › Assets › Change Plans**) with `asset_type` `endpoint` and the
-  columns `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`. The template has an
-  endpoint row (laptop-042.example.com, alex.morgan@example.com, Finance)
+* **By hand**: **Inventory › Endpoints › All › New endpoint**, or any asset form with **Asset type** **Endpoint**.
+* **From a spreadsheet** *(new in 1.1.16)*: **Inventory › Endpoints › Uploads**, with a template made for endpoints
+  ([above](#inventory--endpoints--uploads)).
+* **From an asset upload**: **Inventory › Assets › Change Plans** with `asset_type` `endpoint` and the columns
+  `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`, together with other assets. The
+  template has an endpoint row (laptop-042.example.com, alex.morgan@example.com, Finance)
   ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)).
 * **From one report of many hosts**: **Import › Many assets** with **Create an asset for each one in organization …
   as Endpoints** creates the hosts that match no asset as endpoints; the preview marks them **New endpoint**
@@ -228,6 +359,30 @@ curl -s -H "Authorization: Token $TOKEN" "https://vm.example.com/api/v2/assets/?
 `asset_type=workstation` finds the endpoints too: the filter reads the words as they are stored. More examples are in
 the support guide ([Endpoints and asset types](../support/03-api-queries.md#endpoints-and-asset-types)).
 
+*(new in 1.1.16)* The endpoint upload has its own calls:
+
+* `GET /api/v2/hierarchy/endpoints.csv/` downloads your endpoints in the columns of the endpoint template
+  (**Download current endpoints**); `?template=1` gives the template, and `?organization=` (organization ids) limits
+  the export.
+* An endpoint upload is a change plan of `kind` `endpoints`: send the file to `POST /api/v2/hierarchy/plans/` with
+  `kind=endpoints`, then apply the plan as any other. `GET /api/v2/hierarchy/plans/?kind=endpoints` lists the endpoint
+  uploads.
+* **Endpoints affected** is `assets_active` in
+  `GET /api/v2/vulnerability-explorer/?asset_type=endpoint&o=-assets_active`.
+
+```bash
+curl -s -H "Authorization: Token $TOKEN" "https://vm.example.com/api/v2/hierarchy/plans/" -F "file=@laptops.csv" -F "kind=endpoints" -F "name=New laptops, December" -F "create_missing_assets=true"
+```
+
+See [Change plans](../support/03-api-queries.md#change-plans) in the support guide.
+
+## After upgrading to 1.1.16
+
+* **Inventory › Endpoints** is now a menu group. The endpoint list is **Inventory › Endpoints › All**, at the same
+  address (`/assets/endpoints`), so bookmarks keep working.
+* The change plans made before the upgrade are asset uploads (`kind` `assets`); only uploads made on **Inventory ›
+  Endpoints › Uploads** are endpoint uploads.
+
 ## After upgrading to 1.1.15
 
 * **Asset types are normalized.** The upgrade stores the common words of the table [above](#asset-types) as the
@@ -244,7 +399,9 @@ the support guide ([Endpoints and asset types](../support/03-api-queries.md#endp
 ## Related
 
 * [Organizations and assets](01-introduction.md)
+* [Hierarchy and change plans](02-hierarchy-and-change-plans.md): the review of an upload, and asset uploads
 * [Software inventory and CVE matching](07-software-inventory.md)
+* [Vulnerability Explorer](../findings/07-vulnerability-explorer.md)
 * [Operating system and end of life](05-operating-system-and-end-of-life.md)
 * [Insights](../reports/02-insights.md) and [Dashboards](../reports/03-dashboards.md)
 * [Filter queries](../support/02-filter-queries.md#41-asset-keys): every asset filter key.
