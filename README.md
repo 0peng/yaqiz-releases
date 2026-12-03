@@ -1,6 +1,10 @@
 <h1 align="center">
-  <img src="docs/images/logo/yaqiz-banner.svg" alt="Yaqiz يقظ" width="100%">
+  <img src="docs/images/logo/yaqiz-mark.svg" alt="" width="44" height="44" align="top"> Yaqiz
 </h1>
+
+<p align="center">
+  <strong>يقظ · "vigilant"</strong>
+</p>
 
 <h3 align="center">Not another scanner. What comes after the scan.</h3>
 
@@ -19,13 +23,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/0peng/yaqiz-releases?style=for-the-badge&label=latest%20release&labelColor=0b0d08&color=c6fd3e"></a>
-  <img alt="On-prem and air-gapped" src="https://img.shields.io/badge/deploy-on--prem%20%7C%20air--gapped-c6fd3e?style=for-the-badge&labelColor=0b0d08">
-  <img alt="Linux x86_64 with Docker" src="https://img.shields.io/badge/runs%20on-Linux%20%2B%20Docker-c6fd3e?style=for-the-badge&labelColor=0b0d08&logo=docker&logoColor=white">
+  <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><img alt="Latest release" height="34" src="https://img.shields.io/github/v/release/0peng/yaqiz-releases?style=for-the-badge&label=latest%20release&color=2f6fe4"></a>
+  <img alt="On-prem and air-gapped" height="34" src="https://img.shields.io/badge/deploy-on--prem%20%7C%20air--gapped-2f6fe4?style=for-the-badge">
+  <img alt="Linux x86_64 with Docker" height="34" src="https://img.shields.io/badge/runs%20on-Linux%20x86__64%20%2B%20Docker-2496ed?style=for-the-badge&logo=docker&logoColor=white">
   <br>
-  <img alt="143 report formats" src="https://img.shields.io/badge/report%20formats-143-c6fd3e?style=for-the-badge&labelColor=0b0d08">
-  <img alt="47 API connectors" src="https://img.shields.io/badge/API%20connectors-47-c6fd3e?style=for-the-badge&labelColor=0b0d08">
-  <img alt="Sign-in with MFA, LDAP and SSO" src="https://img.shields.io/badge/sign--in-MFA%20%7C%20LDAP%20%7C%20SSO-c6fd3e?style=for-the-badge&labelColor=0b0d08">
+  <img alt="143 report formats" height="34" src="https://img.shields.io/badge/report%20formats-143-2f6fe4?style=for-the-badge">
+  <img alt="47 API connectors" height="34" src="https://img.shields.io/badge/API%20connectors-47-2f6fe4?style=for-the-badge">
+  <img alt="Sign-in with MFA, LDAP and SSO" height="34" src="https://img.shields.io/badge/sign--in-MFA%20%7C%20LDAP%20%7C%20SSO-16a34a?style=for-the-badge">
 </p>
 
 <p align="center">
