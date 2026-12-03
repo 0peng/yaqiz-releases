@@ -126,6 +126,13 @@ The routing and the events are described in [Notifications](../connectors/04-not
 (needs **Manage test types**), **Environments** (needs **Manage environments**), **Asset Attributes**, **Regulations**
 and **Note Types**. The others need **Edit system settings**.
 
+*(New in 1.1.16)* **Regulations** comes with 40 built-in regulations, among them the main cybersecurity and data
+protection regulations of the United Arab Emirates, Saudi Arabia and Egypt, each with a jurisdiction, a short
+description and, where there is one, a link to the regulator's page. Filter the list by **Jurisdiction** (a country
+includes its emirates and free zones) and **Category**. The asset form groups the regulations by country. The upgrade
+adds the new regulations without renaming or deleting yours; see
+[Business context](../assets/06-business-context.md#regulations).
+
 ## Your first week
 
 1. **Settings › System Status**: fix every red and amber check, then send a test email. Check that the nightly backup

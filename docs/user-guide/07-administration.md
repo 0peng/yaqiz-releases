@@ -305,6 +305,10 @@ These pages are under **Settings › Risk & Matching**.
   guide, section 4). KEV status raises risk through each engine's **Actively exploited floor** and can cap SLAs.
 * **Advisory Feeds** (`config.settings`): the feeds and the watchlist of the **Advisories** page; see
   [Advisory Feeds](#advisory-feeds).
+* **Software Check** (`config.settings`, new in 1.1.15): whether the software inventory's CVE matches become findings,
+  whether products are looked up in NVD, and the NVD feed files of servers without internet access. Since 1.1.16 the
+  files loaded on the server with `import_nvd_files` are listed too, with **By** **Command line**, and counted in **NVD
+  feed files loaded**; see [Software Check](../administration/09-software-check.md).
 
 ![The Default prioritization engine with its multipliers for vulnerability, exposure and business context](images/07-prioritization-engine.png)
 
@@ -363,7 +367,7 @@ These pages are under **Settings › Data Model**.
 | **Test Types** | The scanners and assessment types that imports record. **Category**, **Active**, **Static tool**, **Dynamic tool**. Needs `config.test_types`. |
 | **Environments** | Where tested code runs, with a **Production mapping**. Needs `config.environments`. |
 | **Asset Attributes** | Option lists for an asset's platform, lifecycle and origin: **Label**, **Value**, **Icon**, **Order**. |
-| **Regulations** | Compliance frameworks for assets (PCI DSS, GDPR, ISO 27001, NIS2 and others are built in). |
+| **Regulations** | Compliance frameworks for assets (PCI DSS, GDPR, ISO 27001, NIS2 and others are built in). Since 1.1.16, 40 are built in, among them the cybersecurity and data protection regulations of the UAE, Saudi Arabia and Egypt, each with a **Jurisdiction**, a description and a link. Filter the list by **Jurisdiction** (a country includes its emirates and free zones) and **Category**; the asset form groups the regulations by country ([Regulations](../assets/06-business-context.md#regulations)). |
 | **Note Types** | Categories for finding notes. **Single** allows one note of the type per finding; **Mandatory** requires one. |
 
 Pages without another permission named here need **Edit system settings**.

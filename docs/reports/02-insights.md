@@ -60,7 +60,7 @@ stays when you switch between the pages.
 
 **Insights › Endpoints** in the sidebar opens **Executive Insights** with **Asset type** **Endpoints**, so the
 vulnerabilities of workstations and laptops can be followed on their own: their open findings, SLA compliance,
-remediation and age. The **Insights** button on **Inventory › Endpoints** does the same.
+remediation and age. The **Insights** button on **Inventory › Endpoints › All** does the same.
 
 ![Executive Insights with Asset type Endpoints: the filter bar, the banner Asset type: Endpoints, and the cards Active
 findings 19 (High 13, Medium 5, Low 1), Risk bands, SLA compliance 100% and Remediation with Tests performed 8 and
@@ -139,7 +139,8 @@ ranges follow the methodology since 1.1.14)*. A bar opens the findings of its ra
 ## Related
 
 * [Vulnerability aging](07-vulnerability-aging.md)
-* [Endpoints](../assets/08-endpoints.md): asset types, **Inventory › Endpoints** and the **Endpoints** dashboard
+* [Endpoints](../assets/08-endpoints.md): asset types, **Inventory › Endpoints** (**All**, **Vulnerabilities**,
+  **Uploads**) and the **Endpoints** dashboard
 * [Dashboards](03-dashboards.md) and [Reports and schedules](05-reports-and-schedules.md)
 * [Filters and saved views](../findings/06-filters-and-views.md)
 * [Filter queries](../support/02-filter-queries.md#3-insights-filters-and-their-findings-keys): the Insights

@@ -77,6 +77,12 @@ JSON**, an asset scope also takes the asset keys of endpoints, for example `{"as
 "not_seen_past_days": "30"}` for the endpoints that no scan, import or connector has reported for 30 days
 ([Filter queries](../support/02-filter-queries.md#41-asset-keys)).
 
+*(new in 1.1.16)* The asset scope has an **Asset type** field in the group **Asset**: choose **Server**, **Endpoint**,
+**Application**, **Network device**, **Cloud resource**, **Container** or **Repository**, one or several. A rule over
+your laptops, for example, takes **Asset type** = **Endpoint**. Before 1.1.16, `asset_type` could be set only in **Raw
+JSON**. As in the asset list, a common word is read as its type: `Workstation` selects endpoints. The finding scope
+keeps its own filter **Asset type (endpoint, server …)**.
+
 ## Example: send new end-of-life findings to the server team
 
 This rule gives every new end-of-life finding on a Windows server to the Windows server team and opens a ticket.

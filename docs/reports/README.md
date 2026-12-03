@@ -5,13 +5,14 @@
 Yaqiz shows the state of your vulnerability program in several places: the Command Center on Home with its Posture
 Score, six Insights pages that answer standard questions, dashboards you build from widgets, and reports that are
 generated on demand or sent by email on a schedule. Every number counts only the organizations and assets you may see,
-and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.15; what is new in this release
-is marked *(new in 1.1.15)*. 1.1.15 adds the **Asset type** filter on every Insights page (**Insights › Endpoints**
-opens them for endpoints), the starter dashboard **Endpoints**, the **Count** choice **Distinct assets**, the groupings
-**Asset type**, **Title** and **Vulnerability ID (CVE)** for findings and **Department** for assets, **Top records**
-ranked by `last_seen`, and the endpoint columns of report tables. 1.1.14 added vulnerability aging (the **Insights ›
-Aging** page, the **Age range** grouping and an **Age** calendar on Insights) and every finding on end-of-life servers
-(**EOS / EOL › On end-of-life servers** on Insights, and a tile and a chart on the end-of-life dashboard).
+and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.16, which changes nothing in this
+section; what is new in 1.1.15 is marked *(new in 1.1.15)*. 1.1.15 adds the **Asset type** filter on every Insights page
+(**Insights › Endpoints** opens them for endpoints), the starter dashboard **Endpoints**, the **Count** choice
+**Distinct assets**, the groupings **Asset type**, **Title** and **Vulnerability ID (CVE)** for findings and
+**Department** for assets, **Top records** ranked by `last_seen`, and the endpoint columns of report tables. 1.1.14
+added vulnerability aging (the **Insights › Aging** page, the **Age range** grouping and an **Age** calendar on
+Insights) and every finding on end-of-life servers (**EOS / EOL › On end-of-life servers** on Insights, and a tile and a
+chart on the end-of-life dashboard).
 
 | Page | What it covers |
 |---|---|

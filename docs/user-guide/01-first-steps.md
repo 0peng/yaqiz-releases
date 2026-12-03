@@ -149,7 +149,9 @@ button next to the logo to collapse the sidebar to icons and **»** to expand it
 * **Act**: **Triage Engine** (automation rules), **Vulnerability Explorer**, **Advisories** (new CVEs, exploited
   vulnerabilities and vendor advisories), **Root Causes** and **Risk Acceptances**.
 * **Inventory**: **Locations**, **Components**, **Organizations**, **Assets**, **Engagements**, **Tests** and
-  **Findings** (Open, Mitigated, Risk Accepted, All, Groups, Templates).
+  **Findings** (Open, Mitigated, Risk Accepted, All, Groups, Templates). Since 1.1.15 also **Software** (All,
+  Vulnerabilities, Uploads) after **Components**, and since 1.1.16 **Endpoints** (All, Vulnerabilities, Uploads)
+  after **Software**.
 * **Settings**: configuration pages, shown only to administrators (see
   [What you can see](#what-you-can-see-permissions-and-feature-flags)).
 

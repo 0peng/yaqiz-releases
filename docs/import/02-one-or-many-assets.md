@@ -189,9 +189,10 @@ asset](../user-guide/images/03-many-assets.png)
 With **Create an asset for each one in organization**, each host that matches no asset gets a new asset in that
 organization, named after its host name, or its IP address when it has none. *(new in 1.1.15)* The choice after **as**
 gives the new assets the type **Server** or **Endpoint**: a report of workstations, such as an endpoint scan, creates
-endpoints that appear on **Inventory › Endpoints** ([Endpoints](../assets/08-endpoints.md)). You need the permission to
-add assets in that organization. The new assets have only a name and a type: give them owners and business context
-next ([Owners and members](../assets/04-owners-and-members.md), [Business context](../assets/06-business-context.md)).
+endpoints that appear on **Inventory › Endpoints › All** ([Endpoints](../assets/08-endpoints.md)). You need the
+permission to add assets in that organization. The new assets have only a name and a type: give them owners and
+business context next
+([Owners and members](../assets/04-owners-and-members.md), [Business context](../assets/06-business-context.md)).
 
 **Last seen** *(new in 1.1.15)*. Every import, to one asset or to many, sets the **Last seen** of each asset it reaches
 to the report's scan date, or to the time of the import when the scan date is today or not given. It never moves back,
