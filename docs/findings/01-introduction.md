@@ -13,7 +13,10 @@ To add a finding by hand, see [Creating findings by hand](05-creating-findings.m
 Findings come from scanner reports that you import, from connectors that pull from your tools, from CI/CD pipelines
 and from people who record them by hand. Yaqiz also creates one finding for each server whose operating system is past
 its end of support *(new in 1.1.13)*: see
-[Operating system and end of life](../assets/05-operating-system-and-end-of-life.md).
+[Operating system and end of life](../assets/05-operating-system-and-end-of-life.md). When an administrator switches
+them on, the software inventory creates one finding per CVE that affects software installed on an asset, found by
+**Yaqiz software check** *(new in 1.1.15)*: see
+[Software inventory and CVE matching](../assets/07-software-inventory.md#findings-from-software).
 
 Every finding belongs to a test, and every test to an engagement of an asset:
 **Organization › Asset › Engagement › Test › Finding**. As each finding arrives, Yaqiz:
@@ -108,7 +111,7 @@ Cards on the right show the **Risk acceptance** and the issue tracker **Tickets*
 Lists are sorted by priority, highest first; a click on the **Age** heading sorts by age, as the aging methodology
 counts it *(new in 1.1.14)*. Above the table, one button per severity shows its count and filters the list. **Keyword
 search**, **Add filter**, **Columns** and **Export** (CSV, XLSX or JSON, up to 50,000 findings) work as described in
-[Filters and saved views](06-filters-and-views.md). **My Work** also offers shortcuts such as **My open findings** and
+[Filters and saved views](06-filters-and-views.md). **Columns** adds **Asset type** *(new in 1.1.15)*. **My Work** also offers shortcuts such as **My open findings** and
 **Unassigned urgent findings**.
 
 ![Open findings list with severity buttons, filter chips and selected rows](../user-guide/images/04-findings-list.png)

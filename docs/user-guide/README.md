@@ -4,9 +4,10 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 1.1.12**; the passages that later releases changed say so, up to 1.1.14 (vulnerability aging, the
-**Age** calendar of Insights, findings on end-of-life servers, background checks of large reports and the inventory
-columns of change plans). Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on,
+Written for **Yaqiz 1.1.12**; the passages that later releases changed say so, up to 1.1.15 (vulnerability aging, the
+**Age** calendar of Insights, findings on end-of-life servers, background checks of large reports, the inventory
+columns of change plans, the asset types and endpoints, the **Asset type** filter of Insights and the software
+inventory). Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on,
 email, backups) is covered by the installation guide, `docs/on-prem-installation.md`, in the release package, and
 summarized in the [main README](../../README.md). The [documentation home](../README.md) covers the same ground by
 topic, one subject per page. The [support guide](../support/README.md) holds the server commands,

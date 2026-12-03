@@ -97,7 +97,24 @@ Scripts that worked before can now get a 400. Typical causes:
 * keys that only the web page uses: `tab`, `view`, `bc`.
 
 Correct or remove the parameter. The keys of each list are in [Filter queries](../support/02-filter-queries.md);
-dashboards, reports and schedules have refused unknown keys since 1.1.12.
+dashboards, reports and schedules have refused unknown keys since 1.1.12. The lists of the software inventory
+*(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`.
+
+## New in 1.1.15
+
+* **Software inventory**: `/api/v2/software/` (with `vulnerabilities/`, `summary/`, `export/`, `template/`,
+  `cpe-suggestions/`, `check/` and `status/`), `/api/v2/software/cves/`, `/api/v2/software/uploads/` (with `apply/`,
+  `discard/` and `undo/`), `/api/v2/software/settings/` and `/api/v2/software/nvd-files/`. Reads follow the asset
+  permissions, changes need `asset.edit`, and the settings and NVD files need `config.settings`
+  ([Software inventory and CVE matching](../assets/07-software-inventory.md#from-a-script)).
+* **Assets**: the fields `asset_type`, `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`,
+  and the filters `asset_type`, `assigned_user`, `department`, `department_exact`, `last_seen_past_days`,
+  `not_seen_past_days` and `open_findings_severity` ([Endpoints](../assets/08-endpoints.md#from-a-script)).
+  `asset_type=Workstation` is stored and read back as `endpoint`; `OPTIONS /api/v2/assets/` lists the standard types.
+* **Findings**: the filter `asset_type`, and `asset_type` in the `asset` object of each finding.
+* **Many assets imports**: `unmatched_asset_type` (`server` or `endpoint`) with `unmatched=create`.
+
+Examples of each call are in [API queries](../support/03-api-queries.md#software-inventory).
 
 ## Limits
 

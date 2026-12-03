@@ -2,12 +2,12 @@
 
 [Documentation](../README.md) › [Model Your Assets](README.md)
 
-An asset is something you scan and fix: an application, a service, a server, a repository. Every asset belongs to one
-organization, and every finding to one asset. This page explains that model, the organization and asset lists, the
-asset page, the asset form with its five cards, and how to change or export many assets at once. Parents and children
-are covered in [Hierarchy and change plans](02-hierarchy-and-change-plans.md), access in
-[Owners and members](04-owners-and-members.md), and the fields that weigh findings in
-[Business context](06-business-context.md).
+An asset is something you scan and fix: an application, a service, a server, a laptop, a repository. Every asset
+belongs to one organization, and every finding to one asset. This page explains that model, the organization and asset
+lists, the asset page, the asset form with its cards, and how to change or export many assets at once. Parents and
+children are covered in [Hierarchy and change plans](02-hierarchy-and-change-plans.md), access in
+[Owners and members](04-owners-and-members.md), the fields that weigh findings in
+[Business context](06-business-context.md), and asset types and endpoints in [Endpoints](08-endpoints.md).
 
 ## The data model
 
@@ -49,26 +49,35 @@ findings. The buttons at the top open **Hierarchy**, **Needs attention** and **N
 
 | Column | Shows |
 |---|---|
-| **Asset** | Name, asset type, an **internet** mark and an **incomplete** mark when business context is missing |
+| **Asset** | Name, asset type (**Server**, **Endpoint** … *(new in 1.1.15)*), an **internet** mark and an **incomplete** mark when business context is missing |
 | **Organization**, **Parent**, **Children** | Where the asset sits in the hierarchy |
 | **Criticality**, **Grade** | Business criticality, and the grade **A** to **F** (— when not graded) |
 | **Open**, **Critical**, **High** | Open findings |
 | **Locations**, **Asset manager**, **Last scanned**, **Tags** | As named; **Never** when not scanned |
 | **End of life** | A red or amber badge for an end-of-life server *(new in 1.1.13)* |
 
-**Columns** shows more: **Operating system** *(new in 1.1.13)*, **Platform**, **Lifecycle**, **SLA** and **Created**.
-Your choice is kept in this browser. Click a heading to sort.
+**Columns** shows more: **Operating system** *(new in 1.1.13)*, **Platform**, **Lifecycle**, **SLA** and **Created**,
+and *(new in 1.1.15)* **Type**, **Assigned user**, **Department**, **Last seen**, **Device model** and **Serial
+number**. Your choice is kept in this browser. Click a heading to sort; rows without a value sort last in both orders.
 
-**Add filter** offers filters in four groups:
+**Add filter** offers filters in five groups:
 
-* **Ownership**: **Organization**, **Is a child asset**, **Tags (any)**.
-* **Posture**: **Grade**, **Scanned in last N days**, **Not scanned in last N days**, **Has open findings**.
+* **Ownership**: **Asset type** *(new in 1.1.15)*, **Organization**, **Is a child asset**, **Tags (any)**. **Asset type**
+  accepts the common words too: `workstation` finds the endpoints ([Endpoints](08-endpoints.md#asset-types)).
+* **Posture**: **Grade**, **Scanned in last N days**, **Not scanned in last N days**, **Has open findings**, **Has open
+  findings of severity** *(new in 1.1.15)*.
 * **Business context**: **Business criticality**, **Internet accessible**, **External audience**, **Missing priority
   data**.
 * **Operating system** *(new in 1.1.13)*: **End of life (EOS/EOL)**, **On an end-of-life server (the server or its
   applications)** *(new in 1.1.14)*, **Operating system**, **End of support within N days**, **Operating system
   (exactly)**, **End-of-support entry**
   ([Operating system and end of life](05-operating-system-and-end-of-life.md#find-end-of-life-servers)).
+* **Endpoint** *(new in 1.1.15)*: **Department contains**, **Department (exactly)**, **Assigned user contains (name or
+  e-mail)**, **Not seen in last N days (or never)**, **Seen in last N days**.
+
+**Inventory › Endpoints** *(new in 1.1.15)* is the same list for the assets of type **Endpoint**, with the endpoint
+columns and filters first ([Endpoints](08-endpoints.md#inventory--endpoints)). The search box also finds an asset by its
+assigned user or serial number.
 
 The same keys work in the page address and in dashboard filters; see
 [Filter queries](../support/02-filter-queries.md#41-asset-keys).
@@ -78,14 +87,17 @@ The same keys work in the page address and in dashboard filters; see
 ![Asset page of Web shop on the Overview tab](../user-guide/images/02-asset-detail.png)
 
 The header shows the grade, the business criticality, the asset type, the operating system and its end-of-life badge
-*(new in 1.1.13)*, the exposure marks and the tags. The red **End of life** badge opens all the open findings of the
+*(new in 1.1.13)*, the assigned user and the department of an endpoint *(new in 1.1.15)*, the exposure marks and the
+tags. The red **End of life** badge opens all the open findings of the
 asset *(new in 1.1.14)*; an application whose server is end of life shows a **Server end of life** badge that opens the
 server. **Import scan** imports a report straight into this asset, and
 **Edit** opens the form. The **…** menu offers **New engagement**, **New risk acceptance**, **Add child asset**,
 **Copy asset ID** and **Delete asset**.
 
-The tabs are **Overview**, **Findings**, **Engagements**, **Tests**, **Locations**, **Components**, **Members** and
-**Risk Acceptances**. The **Overview** holds:
+The tabs are **Overview**, **Findings**, **Engagements**, **Tests**, **Locations**, **Components**, **Software**
+*(new in 1.1.15)*, **Members** and **Risk Acceptances**. **Software** lists the software installed on the asset with its
+CVEs ([Software inventory and CVE matching](07-software-inventory.md#the-software-tab-of-an-asset)). The **Overview**
+holds:
 
 * tiles **Open**, **Past SLA**, **Known exploited**, **Mitigated** (closed as fixed), **Engagements** and **Tests**,
   each opening what it counts;
@@ -93,6 +105,9 @@ The tabs are **Overview**, **Findings**, **Engagements**, **Tests**, **Locations
 * **Posture**: the grade and its score out of 100, or **Not graded** until the asset has been scanned;
 * **Priority drivers**: how each business field changes the priority of the asset's findings
   ([Business context](06-business-context.md#priority-drivers));
+* on an endpoint, the card **Endpoint** *(new in 1.1.15)*: the assigned user, department, device model, serial number
+  and **Last seen**, a warning when no scan, import or connector has reported it for over 30 days, and its open findings
+  by severity ([Endpoints](08-endpoints.md#the-endpoint-page));
 * **Addresses and host names** *(new in 1.1.14)*: the asset's IP addresses and host names, and the URLs the asset
   inventory declared. Those from a change plan, or from its description at the upgrade to 1.1.14, are marked
   **Inventory**; those from scans have no mark. **All locations** opens the **Locations** tab, which marks them the same
@@ -103,8 +118,8 @@ The tabs are **Overview**, **Findings**, **Engagements**, **Tests**, **Locations
   server is end of life, and **Told apart on its server by** its port, host name or URL;
 * **Child assets**, **Description** and **Details**, among them **Operating system** and **End of life (EOS/EOL)**.
 
-![The cards Addresses and host names, with 10.10.5.20 and srv01.example.com marked Inventory, and Applications on this
-server, with HR Portal (hr.example.com), Intranet (https://10.10.5.20/intranet) and Payroll API (port
+![The cards Addresses and host names, with 192.0.2.20 and srv01.example.com marked Inventory, and Applications on this
+server, with HR Portal (hr.example.com), Intranet (https://192.0.2.20/intranet) and Payroll API (port
 8443)](../images/asset-page-addresses-applications.png)
 
 How addresses and applications are set, and what they do for imports, is in
@@ -116,18 +131,25 @@ Deleting an asset deletes its engagements, tests and findings. Its child assets 
 
 You need `asset.add` in the organization, through a role on it or a global role.
 
-1. Click **New asset**, or **Add asset** on an organization page.
+1. Click **New asset**, or **Add asset** on an organization page, or **New endpoint** on **Inventory › Endpoints**
+   *(new in 1.1.15)*.
 2. Fill in the cards of the form, described below. Only **Name** and **Organization** are required.
 3. Click **Create asset**. Yaqiz opens the new asset.
 
-The form has five cards:
+The form has five cards, and a sixth for endpoints:
 
 * **General**: **Name**, **Organization**, **Parent asset**, **Asset type**, **Tags** and **Description**. **Parent
-  asset** offers the assets of the same organization that you may edit. **Asset type** is free text; the field
-  suggests `application`, `service`, `host`, `database`, `container` and more.
+  asset** offers the assets of the same organization that you may edit. **Asset type** *(new in 1.1.15)* offers **Not
+  set**, **Server**, **Endpoint**, **Application**, **Network device**, **Cloud resource**, **Container**,
+  **Repository** and **Other (custom)…**, which opens a text field for a type of your own. A common word such as
+  `workstation` or `host` is stored as the standard type ([Endpoints](08-endpoints.md#asset-types)). For an
+  **Application**, choose its server as the **Parent asset**.
 * **Business context**: **Business criticality**, **User records**, **Annual revenue (USD)**, **Internet
   accessible**, **External audience** and **Regulations**. The prioritization engine weighs the asset's findings with
   them ([Business context](06-business-context.md)).
+* **Endpoint** *(new in 1.1.15)*, "The device and the person using it": **Assigned user**, **Department**, **Device
+  model**, **Serial number** and **Last seen**. Shown when **Asset type** is **Endpoint**, or when one of these fields
+  is filled in ([Endpoints](08-endpoints.md#endpoint-details)).
 * **Classification**: **Platform**, **Lifecycle** and **Origin**, from lists that administrators keep under
   **Settings › Data Model › Asset Attributes**, and the **Operating system** with the **End of life (EOS/EOL)** state
   it gives *(new in 1.1.13)* ([Operating system and end of life](05-operating-system-and-end-of-life.md)).
@@ -151,6 +173,8 @@ To move an asset to another organization, change its **Organization**. Its child
 1. On **Inventory › Assets › All**, tick the assets. Filter the list first if that helps.
 2. Click **Bulk edit…**. The dialog is titled with the number of assets, for example **Bulk edit 5 assets**.
 3. Set what should change. Fields left on **Unchanged** stay as they are:
+   * **Asset type** (or **Clear (not set)**), for example to mark the selected assets as endpoints *(new in 1.1.15)*;
+   * **Department**: **Set to…** a value, or **Clear** it *(new in 1.1.15)*;
    * **Business criticality** (or **Clear (not set)**), **Internet accessible**, **External audience**;
    * **Add tags**;
    * **Operating system**: **Set to…** a value, or **Clear** it *(new in 1.1.13)*.
@@ -165,10 +189,13 @@ and **Delete…** opens a change plan that lists what would be deleted before an
 
 **CSV (page)** downloads the rows on the current page of the list, with the columns `id`, `name`, `organization`,
 `parent`, `business_criticality`, `grade`, `open_findings`, `critical_findings`, `high_findings`, `last_scanned`,
-`tags`, `operating_system`, `end_of_life` and `end_of_support_date`. To export every asset you may export, use
+`tags`, `operating_system`, `end_of_life` and `end_of_support_date`, then *(new in 1.1.15)* `asset_type`,
+`assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`. On **Inventory › Endpoints** the file
+is named `endpoints.csv`. To export every asset you may export, use
 **Download current state** on **Inventory › Assets › Change Plans**
 ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)). Since 1.1.14 that file also holds each
-asset's owners, inventory addresses and host names, and the identifiers of each application.
+asset's owners, inventory addresses and host names, and the identifiers of each application; since 1.1.15 also the
+endpoint columns.
 
 ## Related
 
@@ -176,4 +203,5 @@ asset's owners, inventory addresses and host names, and the identifiers of each 
 * [Owners and members](04-owners-and-members.md)
 * [Operating system and end of life](05-operating-system-and-end-of-life.md)
 * [Business context](06-business-context.md)
+* [Software inventory and CVE matching](07-software-inventory.md) and [Endpoints](08-endpoints.md)
 * [One asset or many assets](../import/02-one-or-many-assets.md): how an import finds the asset of each server.

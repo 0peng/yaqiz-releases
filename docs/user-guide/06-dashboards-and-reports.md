@@ -81,10 +81,10 @@ most 100 widgets.
 
 ## Insights
 
-**Overview › Insights** has six pages that answer standard questions about your program (the sixth, **Aging**, is new
-in 1.1.14). All pages share a filter
-bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 days by default), **Organization**,
-**Asset**, **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**, **Tool**, **Tool category** and **Tags**. Click
+**Overview › Insights** has six pages that answer standard questions about your program (the sixth, **Aging**, is new in
+1.1.14). All pages share a filter bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 days by
+default), **Organization**, **Asset**, **Asset type** (new in 1.1.15: **All asset types**, **Servers**, **Endpoints**
+…), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**, **Tool**, **Tool category** and **Tags**. Click
 **Apply** to use the filters and **Clear** to reset them. The filters stay in place when you switch between the pages.
 
 * **Owner** and **Group** show the work of one person or one team. **Owner** keeps the findings assigned to the person

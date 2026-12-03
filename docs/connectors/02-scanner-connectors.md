@@ -132,6 +132,13 @@ Scheduled syncs pause while Yaqiz is read-only for lack of a valid license ([Lic
   and Security Center, Qualys VMDR, Rapid7 InsightVM, Greenbone / OpenVAS, Microsoft Defender for Endpoint and
   CrowdStrike Falcon Spotlight, and report files of those formats
   ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)).
+* **Endpoints and servers** *(new in 1.1.15)*: Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight say
+  what kind of device each record is. **Create asset** and automatic mapping create it as an **Endpoint**
+  (workstations, laptops, desktops, macOS, mobile devices) or a **Server** (Windows Server, Linux, CrowdStrike's Server
+  and Domain Controller), and a sync fills in the type of a mapped asset that has none. A type already set, by hand or
+  otherwise, is never changed; devices mapped before 1.1.15 get their type at their next sync. The same connectors set
+  the asset's **Last seen** to the time the tool last saw the device; every other connector sets it to the time of the
+  sync ([Endpoints](../assets/08-endpoints.md#how-endpoints-get-into-yaqiz)).
 * **Applications on a server** *(new in 1.1.14)*: when a record is mapped to a server that has applications, each
   finding goes on to the application whose port, host name or URL path it was found on, into the engagement
   "Connector - *name*" on that application, with a test named like the server's. Findings without a service (missing

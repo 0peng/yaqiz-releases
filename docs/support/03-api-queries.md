@@ -1,12 +1,15 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.14, for administrators who script against Yaqiz and for the
+The REST API calls behind every function of Yaqiz 1.1.15, for administrators who script against Yaqiz and for the
 vendor's support engineers. Each call shows what it is for, the method and path, the permission it needs, its main
 parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11 server, and
 the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked *(new in
 1.1.13)*) were checked against the 1.1.13 code; their example answers show the fields that code returns. The calls new
 or changed in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation filled with fictional
-data (the servers srv01.example.com to srv06.example.com and the applications on srv01).
+data (the servers srv01.example.com to srv06.example.com and the applications on srv01). The calls new or changed in
+1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software inventory and the Software Check) were run
+against a 1.1.15 test installation with fictional endpoints (laptop-017.example.com to laptop-071.example.com and two
+desktops of Internal IT) and fictional software; ids differ from the earlier examples.
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -493,7 +496,7 @@ The assets you can see (**Inventory › Assets › All**), with their open findi
 | Parameter | Meaning |
 |---|---|
 | `organization` | organization ids, comma-separated |
-| `q` / `name` | text in the name or description / in the name |
+| `q` / `name` | text in the name or description (*1.1.15:* also the assigned user and serial number) / in the name |
 | `business_criticality` | `very high`, `high`, `medium`, `low`, `very low`, `none` (comma-separated) |
 | `internet_accessible`, `external_audience` | `true` / `false` |
 | `has_open_findings` | `true`: assets with at least one open finding (the "Vulnerable assets" of Home) |
@@ -508,7 +511,11 @@ The assets you can see (**Inventory › Assets › All**), with their open findi
 | `end_of_support_after`, `end_of_support_before` | *(new in 1.1.13)* end-of-support date on or after / on or before a day (`YYYY-MM-DD`) |
 | `end_of_support_next_days` | *(new in 1.1.13)* end of support still to come, within that many days (0 or more) |
 | `on_end_of_life_server` | *(new in 1.1.14)* `true`: the end-of-life servers and the assets whose parent is one (the applications on them); `false`: all other assets |
-| `o` | `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`, `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date` |
+| `asset_type` | *(new in 1.1.15)* `server`, `endpoint`, `application`, `network_device`, `cloud_resource`, `container`, `repository` or a custom type, comma-separated, any case; synonyms are read as stored (`workstation` finds the endpoints) |
+| `assigned_user`, `department` / `department_exact` | *(new in 1.1.15)* text the assigned user or the department contains / the whole department, any case |
+| `last_seen_past_days` / `not_seen_past_days` | *(new in 1.1.15)* last seen within that many days / not seen for that many days, or never |
+| `open_findings_severity` | *(new in 1.1.15)* `Critical`, `High`, `Medium`, `Low`, `Info`: at least one open finding of those severities |
+| `o` | `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`, `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, and *(new in 1.1.15)* `asset_type`, `assigned_user`, `department`, `device_model`, `last_seen` (assets never seen come last in both orders) |
 
 Any other parameter answers 400 (`{"severity": ["Unknown filter. Use the filter keys of assets."]}`): see "Unknown
 query parameters" in section 1.
@@ -635,13 +642,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/15/summary
 ```json
 {
   "grade": "F", "open": 5, "children": [{"id": 17, "name": "HR Portal"}, {"id": 18, "name": "Intranet"}, {"id": 16, "name": "Payroll API"}],
-  "addresses": [{"id": 386, "type": "host", "value": "10.10.5.20", "source": ""},
+  "addresses": [{"id": 386, "type": "host", "value": "192.0.2.20", "source": ""},
                 {"id": 374, "type": "host", "value": "srv01.example.com", "source": "inventory"},
-                {"id": 373, "type": "ip", "value": "10.10.5.20", "source": "inventory"}],
+                {"id": 373, "type": "ip", "value": "192.0.2.20", "source": "inventory"}],
   "identifiers": [], "server": null,
   "applications": [
     {"id": 17, "name": "HR Portal", "identifiers": [{"kind": "host", "value": "hr.example.com"}], "open_findings": 2, "critical_high": 0},
-    {"id": 18, "name": "Intranet", "identifiers": [{"kind": "url", "value": "https://10.10.5.20/intranet"}], "open_findings": 1, "critical_high": 0},
+    {"id": 18, "name": "Intranet", "identifiers": [{"kind": "url", "value": "https://192.0.2.20/intranet"}], "open_findings": 1, "critical_high": 0},
     {"id": 16, "name": "Payroll API", "identifiers": [{"kind": "port", "value": "8443"}], "open_findings": 2, "critical_high": 0}
   ]
 }
@@ -662,7 +669,9 @@ configuration or engine other than the default also needs `asset.configure`
 |---|---|
 | `name`, `organization` | required; the name is unique within the organization |
 | `parent` | id of the parent asset (same organization) |
-| `description`, `asset_type`, `tags` | free text, short text, list of tags |
+| `description`, `tags` | free text, list of tags |
+| `asset_type` | `server`, `endpoint`, `application`, `network_device`, `cloud_resource`, `container`, `repository`, or a custom type (at most 64 characters). *(changed in 1.1.15)* Common words are stored as the standard type: `Workstation` and `Laptop` become `endpoint`, `Host` and `VM` become `server` |
+| `assigned_user`, `department`, `device_model`, `serial_number`, `last_seen` | *(new in 1.1.15)* the endpoint details: see "Endpoints and asset types" below |
 | `business_criticality` | `very high`, `high`, `medium`, `low`, `very low` or `none` |
 | `user_records`, `revenue` | number of user records held, yearly revenue (a decimal) |
 | `internet_accessible`, `external_audience` | `true` / `false` |
@@ -737,6 +746,64 @@ The end-of-life finding is then closed with a note ("Closed by the Yaqiz end-of-
 asset was cleared."). A text with control characters is refused ("Must not contain control characters."). Which entry
 a text would match, without changing anything: `GET /end-of-support/match/?os=…` (section 14).
 
+### Endpoints and asset types
+
+*(new in 1.1.15)* Every asset has a type, and endpoints (workstations, laptops, desktops) have the details of
+**Inventory › Endpoints** ([Endpoints](../assets/08-endpoints.md)). They are fields of the asset: `GET`, `POST` and
+`PATCH /assets/` read and write them with the asset permissions above.
+
+| Field | Meaning |
+|---|---|
+| `asset_type` | The stored type: a standard type or a custom one. Common words are stored as the standard type (`host`, `server`, `vm`, `virtual machine` → `server`; `workstation`, `laptop`, `desktop`, `pc`, `endpoint` → `endpoint`; `router`, `switch`, `firewall` → `network_device`; `repo` → `repository`; `docker image` → `container`; `cloud` → `cloud_resource`; `Application` in any case → `application`). Other words are kept as sent |
+| `asset_type_label` | Read-only: `Endpoint`, `Network device` …; a custom type as it is |
+| `assigned_user` | The person using the device: a name or an e-mail address (at most 255 characters) |
+| `department`, `device_model`, `serial_number` | Text, at most 128 characters each |
+| `last_seen` | When a scan, import or connector last reported the device (ISO date and time). Imports and syncs only move it forward; set by hand or through the API it takes any time up to one day ahead. Empty (`null`) until something reports the asset |
+
+The endpoints of Finance not seen for 30 days, longest first:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/?asset_type=endpoint&department_exact=Finance&not_seen_past_days=30&o=last_seen"
+```
+
+```json
+{"count": 1, "next": null, "previous": null, "results": [
+  {"id": 19, "name": "laptop-055.example.com", "organization": 4, "organization_name": "Internal IT",
+   "asset_type": "endpoint", "asset_type_label": "Endpoint", "assigned_user": "jordan.diaz@example.com",
+   "department": "Finance", "device_model": "Acme Book 13", "serial_number": "ACME-0055",
+   "last_seen": "2026-10-12T09:30:00Z", "operating_system": "Windows 11 Pro", "end_of_life": false,
+   "open_findings": 2, "critical_findings": 0, "high_findings": 2}
+]}
+```
+
+`asset_type=Workstation` gives the same answer: the filter reads the word as it is stored. Create an endpoint
+(**changes data**); `"Laptop"` is stored as `endpoint`:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/" -d '{"name": "laptop-088.example.com", "organization": 4, "asset_type": "Laptop", "assigned_user": "dana.wells@example.com", "department": "Finance", "device_model": "Acme Book 14", "serial_number": "ACME-0088", "operating_system": "Windows 11 Enterprise", "business_criticality": "medium"}'
+```
+
+```json
+{"id": 34, "name": "laptop-088.example.com", "organization": 4, "asset_type": "endpoint", "asset_type_label": "Endpoint",
+ "assigned_user": "dana.wells@example.com", "department": "Finance", "device_model": "Acme Book 14",
+ "serial_number": "ACME-0088", "last_seen": null, "operating_system": "Windows 11 Enterprise", "end_of_life": false}
+```
+
+Set the last seen time by hand (**changes data**), for example after a manual check of the device:
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/34/" -d '{"last_seen": "2026-12-02T08:30:00Z"}'
+```
+
+```json
+{"id": 34, "asset_type": "endpoint", "last_seen": "2026-12-02T08:30:00Z", "department": "Finance"}
+```
+
+A time more than a day ahead is refused: `{"last_seen": ["Must not be in the future."]}`. A custom type is kept as
+sent (`{"asset_type": "kiosk"}` answers `"asset_type": "kiosk", "asset_type_label": "kiosk"`). The findings of
+endpoints: `GET /findings/?is_open=true&asset_type=endpoint` (section 6); their Insights:
+`GET /insights/executive/?asset_type=endpoint` (section 9).
+
 ### Assets that need attention
 
 The assets whose business context is incomplete (**Inventory › Assets › Needs Attention**).
@@ -770,7 +837,7 @@ engine changes)
 | Field | Meaning |
 |---|---|
 | `ids` | asset ids, at most 1,000 |
-| `changes` | any of `business_criticality`, `internet_accessible`, `external_audience`, `user_records`, `revenue`, `sla_configuration`, `prioritization_engine`, `organization`, `parent`, `lifecycle`, `platform`, `origin`, `operating_system` *(new in 1.1.13)*, plus `tags_add` (a list) |
+| `changes` | any of `business_criticality`, `internet_accessible`, `external_audience`, `user_records`, `revenue`, `sla_configuration`, `prioritization_engine`, `organization`, `parent`, `lifecycle`, `platform`, `origin`, `operating_system` *(new in 1.1.13)*, `asset_type` and `department` *(new in 1.1.15)*, plus `tags_add` (a list) |
 | `dry_run` | `true` to review first |
 
 ```bash
@@ -820,6 +887,25 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 Without `"dry_run": true` it answers `{"updated": 3}`.
+
+*(new in 1.1.15)* **Bulk edit…** › **Asset type** and **Department** mark many assets as endpoints and set their
+department. The type is stored as for one asset: an asset that is already an endpoint shows no change for `"Laptop"`:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/bulk_update/" -d '{"ids": [21, 34], "changes": {"asset_type": "Laptop", "department": "Sales"}, "dry_run": true}'
+```
+
+```json
+{
+  "changes": [
+    {"op": 1, "asset_id": 34, "asset_name": "laptop-088.example.com", "field": "department", "from": "Finance", "to": "Sales",
+     "from_label": "Finance", "to_label": "Sales"}
+  ],
+  "errors": [],
+  "warnings": [],
+  "summary": {"ops": 2, "errors": 0, "ops_with_changes": 1, "ops_without_changes": 1, "fields_changed": 1}
+}
+```
 
 ### Members of an asset
 
@@ -920,13 +1006,16 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/assets.
 ```
 
 ```text
-asset_id,asset_name,organization,parent_id,parent_name,asset_type,business_criticality,user_records,revenue,…,lifecycle,operating_system,technical_contact,…,delete
-8,Checkout API,Retail,6,Web shop,component,high,,,true,true,Default,Default,,,,,,,,
-21,srv01.example.com,Internal IT,,,server,high,,,false,false,Default,Default,,Microsoft Windows Server 2008 R2 Standard Service Pack 1,,,,,,
+asset_id,asset_name,organization,parent_id,parent_name,asset_type,business_criticality,user_records,revenue,external_audience,internet_accessible,prioritization_engine,sla_configuration,lifecycle,operating_system,assigned_user,department,device_model,serial_number,last_seen,technical_contact,team_manager,asset_manager,owner,owner_group,ip_addresses,hostnames,ports,urls,tags_add,tags_remove,delete
+15,srv01.example.com,Internal IT,,,server,high,,,false,false,Default,Default,,Windows Server 2012 R2 Standard,,,,,2026-12-02T20:14:31Z,,,,,,192.0.2.20,srv01; srv01.example.com,,,,,
+17,laptop-042.example.com,Internal IT,,,endpoint,medium,,,false,false,Default,Default,,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0042,2026-12-01T16:40:00Z,,,,,,192.0.2.42,laptop-042.example.com,,,,,
 ```
 
 *(new in 1.1.13)* The `operating_system` column follows `lifecycle`. A value in it is applied as set by hand, `null`
-clears it, and an empty cell leaves it unchanged.
+clears it, and an empty cell leaves it unchanged. *(new in 1.1.15)* `assigned_user`, `department`, `device_model`,
+`serial_number` and `last_seen` follow `operating_system`; `asset_type` holds the stored type (`endpoint`, `server` …).
+`last_seen` takes a date (`2026-12-01`) or a date and time (`2026-12-01T16:40:00Z`; without a time zone, the server's).
+`?template=1` has an endpoint row (laptop-042.example.com).
 
 ### Change plans
 
@@ -958,7 +1047,7 @@ organization); each operation is checked against your permissions
 |---|---|
 | `set_parent` | `{"op": "set_parent", "asset": 7, "parent": 5}` (`"parent": null` removes the parent) |
 | `set_organization` | `{"op": "set_organization", "asset": 12, "organization": {"match": {"name": "Retail"}}, "move_children": true}` |
-| `set_fields` | `{"op": "set_fields", "asset": 7, "fields": {"business_criticality": "high", "tags_add": ["pci"]}}`; *(new in 1.1.13)* also `{"operating_system": "Ubuntu 18.04.6 LTS"}` (`null` clears it); *(new in 1.1.14)* also `ip_addresses`, `hostnames`, `ports`, `urls`, `owner`, `owner_group` and their `…_remove` forms (below) |
+| `set_fields` | `{"op": "set_fields", "asset": 7, "fields": {"business_criticality": "high", "tags_add": ["pci"]}}`; *(new in 1.1.13)* also `{"operating_system": "Ubuntu 18.04.6 LTS"}` (`null` clears it); *(new in 1.1.14)* also `ip_addresses`, `hostnames`, `ports`, `urls`, `owner`, `owner_group` and their `…_remove` forms (below); *(new in 1.1.15)* also `asset_type`, `assigned_user`, `department`, `device_model`, `serial_number`, `last_seen` |
 | `create_asset` | `{"op": "create_asset", "name": "payments-api", "organization": "Payments Platform", "parent": null}` |
 | `create_organization` | `{"op": "create_organization", "name": "Payments", "org_type": "team"}` |
 | `delete_asset` | `{"op": "delete_asset", "asset": 41}` (with its engagements, tests and findings) |
@@ -1015,7 +1104,7 @@ spreadsheet, the `value` and the `other_assets`; the plan can still be applied. 
 lists what was really written, which undo removes again.
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/hierarchy/plans/" -d '{"name": "Addresses of srv03", "ops": [{"op": "set_fields", "asset": 20, "fields": {"ip_addresses": ["10.10.6.22"], "hostnames": "srv03-mgmt.example.com", "owner": ["alice"]}}, {"op": "create_asset", "name": "Wiki", "organization": "Internal IT", "parent": 20, "fields": {"asset_type": "application", "urls": ["https://srv03.example.com/wiki"]}}]}'
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/hierarchy/plans/" -d '{"name": "Addresses of srv03", "ops": [{"op": "set_fields", "asset": 20, "fields": {"ip_addresses": ["198.51.100.22"], "hostnames": "srv03-mgmt.example.com", "owner": ["alice"]}}, {"op": "create_asset", "name": "Wiki", "organization": "Internal IT", "parent": 20, "fields": {"asset_type": "application", "urls": ["https://srv03.example.com/wiki"]}}]}'
 ```
 
 ```json
@@ -1025,7 +1114,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
   "diff": {
     "changes": [
       {"op": 0, "asset_id": 20, "asset_name": "srv03.example.com", "field": "ip_addresses", "list": true, "target": "location",
-       "from_label": "10.10.5.22", "to_label": "10.10.5.22, 10.10.6.22"},
+       "from_label": "192.0.2.22", "to_label": "192.0.2.22, 198.51.100.22"},
       {"op": 0, "asset_id": 20, "asset_name": "srv03.example.com", "field": "owner", "list": true, "target": "owner",
        "from_label": "—", "to_label": "alice"},
       {"op": 1, "asset_id": "new:Wiki", "asset_name": "Wiki", "field": "urls", "list": true, "target": "identifier",
@@ -1039,9 +1128,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 A warning as it appears in `diff.warnings`:
 
 ```json
-{"op": 2, "row": 3, "code": "shared_host", "field": "ip_addresses", "asset_name": "srv04.example.com", "value": "10.10.5.21",
+{"op": 2, "row": 3, "code": "shared_host", "field": "ip_addresses", "asset_name": "srv04.example.com", "value": "192.0.2.21",
  "other_assets": ["srv02.example.com"],
- "message": "10.10.5.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 10.10.5.21 belongs to and leave it out. Keep it on one asset only."}
+ "message": "192.0.2.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only."}
 ```
 
 To remove a value: `{"op": "set_fields", "asset": 15, "fields": {"hostnames_remove": "srv01"}}`. The spreadsheet
@@ -1127,7 +1216,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/locations/?asset=
 
 ```json
 {"count": 2, "next": null, "previous": null, "results": [
-  {"id": 141, "location_type": "ip", "value": "10.10.177.182", "tags": [], "first_seen": "2026-09-02T08:00:00Z",
+  {"id": 141, "location_type": "ip", "value": "203.0.113.182", "tags": [], "first_seen": "2026-09-02T08:00:00Z",
    "last_seen": "2026-11-22T13:10:09.000000Z", "active_findings": 9, "total_findings": 12, "asset_count": 1}
 ]}
 ```
@@ -1167,6 +1256,287 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/components/?organ
 ```
 
 `GET /assets/{id}/components/` gives the same for one asset (`asset.view`).
+
+### Software inventory
+
+*(new in 1.1.15)* The software your organizations run, the assets it is installed on, and the CVEs that NVD lists for
+each version (**Inventory › Software**; [Software inventory and CVE matching](../assets/07-software-inventory.md)).
+Components (above) are what scanners report; software is what you upload or add.
+
+Who may call what: a software item is visible to whoever sees its organization or an asset it is installed on, and only
+the installations on assets you can see are shown. Adding, changing and deleting software, uploads and `check/` need
+`asset.edit` (for the organization, or on every asset concerned); `export/` needs `asset.export`; the settings and NVD
+feed files need `config.settings` to change (the settings are readable by every signed-in user). Every list refuses an
+unknown query key: `{"severty": ["Unknown filter. Use the filter keys of software."]}`. The keys are in
+[2. Filter queries](02-filter-queries.md#44-software-keys).
+
+| Call | What it does |
+|---|---|
+| `GET /software/` | The software list, with the filters of the page, `ordering`, `limit`, `offset` |
+| `GET /software/{id}/` | One item, with its installations |
+| `GET /software/{id}/vulnerabilities/` | The CVEs of one item |
+| `GET /software/summary/` | The tiles of the list, for the same filters |
+| `GET /software/export/`, `GET /software/template/` | The list as an upload spreadsheet (CSV), the template |
+| `GET /software/cpe-suggestions/` | CPE names that NVD data knows for a vendor and product |
+| `POST /software/`, `PATCH /software/{id}/`, `DELETE /software/{id}/` | Add, change, delete an item (**changes data**) |
+| `POST /software/check/`, `GET /software/status/` | **Check now** (202), the state of the checks and of the NVD data |
+| `GET /software/cves/`, `GET /software/cves/{cve_id}/` | **Inventory › Software › Vulnerabilities**: every CVE that affects your software / one CVE with its software and assets |
+| `GET /software/uploads/`, `POST /software/uploads/`, `GET /software/uploads/{id}/`, `POST …/apply/`, `…/discard/`, `…/undo/` | Uploads (**changes data**) |
+| `GET`, `PUT /software/settings/` | **Settings › Risk & Matching › Software Check** |
+| `GET`, `POST /software/nvd-files/` | NVD feed files (servers without internet access) |
+
+#### List software
+
+`GET /software/` · the software you can see · sorted by highest severity first (`ordering=-severity`)
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/software/?organization=4&has_cves=true&match_basis=name&limit=1"
+```
+
+```json
+{"count": 3, "next": "https://yaqiz.example.com/api/v2/software/?has_cves=true&limit=1&match_basis=name&offset=1&organization=4", "previous": null,
+ "results": [
+  {"id": 5, "organization": {"id": 4, "name": "Internal IT"}, "vendor": "Apache Software Foundation", "product": "HTTP Server",
+   "version": "2.4.57", "cpe": "", "label": "Apache Software Foundation HTTP Server 2.4.57", "source": "upload",
+   "checked_at": "2026-12-02T19:56:51.177094Z", "match_basis": "name", "data_state": "known", "no_data_reason": "",
+   "cve_count": 5, "possible_count": 0, "kev_count": 0,
+   "severity_counts": {"critical": 1, "high": 3, "medium": 1, "low": 0, "none": 0},
+   "highest_cvss": 9.8, "highest_severity": "Critical",
+   "installations": [{"id": 12, "asset": {"id": 16, "name": "srv02.example.com"}, "matched_by": "Asset name", "value": "srv02.example.com"}],
+   "installation_count": 1, "can_edit": true}
+ ]}
+```
+
+`match_basis` is `cpe` (matched by the CPE name) or `name` (**By name**: confirm it). `data_state` is `known` (checked
+against NVD data), `no_data` (NVD has no data on the product, or could not be asked: `no_data_reason` says why, and the
+CVEs are unknown, not none) or empty (not checked yet). `possible_count` counts the CVEs that may affect an item whose
+version is unknown. `GET /software/{id}/` answers the same fields for one item.
+
+#### The CVEs of one item
+
+`GET /software/{id}/vulnerabilities/` · as the item · filters `status`, `known_exploited`, `severity`, `q` · sorted
+by CVSS, highest first
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/software/5/vulnerabilities/?limit=1"
+```
+
+```json
+{"count": 5, "next": "…", "previous": null, "results": [
+  {"cve_id": "CVE-2024-38476", "status": "affected", "basis": "name", "range_text": "before 2.4.60",
+   "criteria": "cpe:2.3:a:apache:http_server:*:*:*:*:*:*:*:*", "known_exploited": false, "severity": "Critical",
+   "cvss_score": 9.8, "published": "2024-07-01T00:00:00Z", "first_seen": "2026-12-02T19:56:51.177094Z",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38476"}
+]}
+```
+
+`range_text` is the affected versions as the page shows them (**Affected versions (NVD)**); `status` is `affected` or
+`possible` (**May be affected (version unknown)**).
+
+#### The tiles of the list
+
+`GET /software/summary/` · the same filters as the list
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/software/summary/?organization=4"
+```
+
+```json
+{"items": 8, "affected": 6, "kev": 3, "possible": 1, "no_data": 0, "by_name": 3, "highest_cvss": 9.8,
+ "highest_severity": {"critical": 1, "high": 5, "medium": 0, "low": 0}, "cves": 15, "kev_cves": 3,
+ "check": {"running": false, "started_at": null, "last_check_at": "2026-12-02T19:57:11.144254Z", "checked_on": null},
+ "nvd": {"cves": 18, "criteria": 18, "files_loaded": 1, "online_lookups": true, "lookups_available": true, "blocked": false,
+         "last_lookup_at": null, "last_error_at": null, "error": "", "message": ""},
+ "can_write": true, "can_export": true}
+```
+
+#### Add, change or delete an item (**changes data**)
+
+`POST /software/` · `asset.edit` for the organization, or on every asset in `asset_ids`
+
+| Field | Meaning |
+|---|---|
+| `organization`, `vendor`, `product` | required |
+| `version` | empty, or `latest`: the version is unknown (**May be affected**) |
+| `cpe` | a CPE 2.3 name (`cpe:2.3:a:vendor:product:version:…`); empty: matched by name |
+| `asset_ids` | the assets it is installed on (of the same organization) |
+| `owner`, `owner_group`, `notes` | user id, group id, text |
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/software/" -d '{"organization": 4, "vendor": "Mozilla", "product": "Thunderbird", "version": "115.5.0", "asset_ids": [20], "notes": "Mail client"}'
+```
+
+```json
+{"id": 10, "organization": {"id": 4, "name": "Internal IT"}, "vendor": "Mozilla", "product": "Thunderbird",
+ "version": "115.5.0", "cpe": "", "label": "Mozilla Thunderbird 115.5.0", "source": "manual", "match_basis": "name",
+ "installations": [{"id": 19, "asset": {"id": 20, "name": "laptop-063.example.com"}, "matched_by": "Chosen", "value": ""}]}
+```
+
+The same vendor, product and version twice in one organization is refused: `{"version": ["This software (vendor,
+product and version) is in Internal IT already."]}`. `PATCH /software/10/` with `{"version": "115.6.0"}` records an
+upgrade (the item is checked again); `DELETE /software/10/` answers 204.
+
+CPE names that the NVD data at hand knows for a product, to confirm a match **By name**:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/software/cpe-suggestions/?vendor=Apache%20Software%20Foundation&product=HTTP%20Server&version=2.4.57"
+```
+
+```json
+{"results": [{"cpe": "cpe:2.3:a:apache:http_server:2.4.57:*:*:*:*:*:*:*", "part": "a", "vendor": "apache",
+              "product": "http_server", "criteria": 5, "exact": true}]}
+```
+
+#### Check now and the state of the checks
+
+`POST /software/check/` · `asset.edit` somewhere · body: `items` (ids; default: every item you can see), `lookups`
+(`false`: match with the NVD data at hand) · answers 202, the check runs in the `worker` service
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/software/check/" -d '{"items": [5], "lookups": false}'
+```
+
+```json
+{"queued": 1,
+ "check": {"running": false, "started_at": null, "last_check_at": "2026-12-02T20:48:15.957727Z", "checked_on": null},
+ "nvd": {"cves": 18, "criteria": 18, "files_loaded": 1, "online_lookups": true, "lookups_available": true, "blocked": true,
+         "last_error_at": "2026-12-02T20:48:09.590137Z", "error": "Proxy error (services.nvd.nist.gov)",
+         "message": "NVD cannot be reached from this server (Proxy error (services.nvd.nist.gov)). Software without NVD data shows why instead of \"no CVEs\". Allow the address in Settings › System Settings › Outbound connections, or load NVD feed files (Settings › Software Check)."}}
+```
+
+`GET /software/status/` (any signed-in user) answers `check`, `nvd` and the `settings`. In `nvd`, `blocked: true` with
+`error` means the last lookup could not reach NVD (this test server had no internet access); `message` is the text the
+pages show. `cves` and `criteria` count the NVD data the server holds; `files_loaded` the files loaded through the web
+interface or the API.
+
+#### Every CVE that affects your software
+
+`GET /software/cves/` · the software you can see · filters `status`, `known_exploited`, `severity`, `organization`,
+`asset`, `software`, `q`
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/software/cves/?known_exploited=true&status=affected"
+```
+
+`GET /software/cves/{cve_id}/` answers one CVE with the software it affects and the assets of each:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/software/cves/CVE-2023-38831/"
+```
+
+```json
+{"cve_id": "CVE-2023-38831", "severity": "High", "cvss_score": 7.8, "known_exploited": true,
+ "published": "2023-08-23T00:00:00Z", "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-38831",
+ "software": [{"id": 3, "label": "RARLAB WinRAR 6.22", "version": "6.22", "organization": {"id": 4, "name": "Internal IT"},
+               "status": "affected", "basis": "name", "range_text": "before 6.23",
+               "assets": [{"id": 22, "name": "desktop-108.example.com"}, {"id": 23, "name": "desktop-121.example.com"},
+                          {"id": 17, "name": "laptop-042.example.com"}]}],
+ "affected_assets": 3}
+```
+
+In the list, `items` counts the software items the CVE concerns, `affected_items` those it affects, and `assets` their
+assets.
+
+#### Upload a software list (**changes data**)
+
+An upload is checked first and written only when applied, as a change plan. `POST /software/uploads/` (multipart:
+`file`, a CSV or Excel file of at most 10 MB, and an optional `name`) answers 201 with a draft and its `preview`;
+`POST /software/uploads/{id}/apply/` writes it; `…/discard/` drops a draft; `…/undo/` creates a draft that reverses an
+applied upload (apply it to undo). The columns are those of `GET /software/template/`: `software_id`, `vendor`,
+`product`, `version`, `cpe`, `organization`, `owner`, `owner_group`, `installed_on`, `notes`, `delete`.
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/software/uploads/" -F "file=@vpn-client.csv" -F "name=VPN client rollout"
+```
+
+```json
+{"id": 3, "name": "VPN client rollout", "file_name": "vpn-client.csv", "source": "file", "status": "draft",
+ "summary": {"rows": 1, "items_created": 1, "items_updated": 0, "items_deleted": 0, "installations_added": 2,
+             "installations_removed": 0, "versions_changed": 0, "errors": 0, "warnings": 0, "unmatched_hosts": 0},
+ "preview": {"changes": [{"index": 0, "kind": "create_item", "rows": [2],
+                          "fields": [{"field": "product", "from": "", "to": "Acme VPN Client"}, {"field": "version", "from": "", "to": "5.1.2"}],
+                          "install": [{"asset_id": 17, "asset": "laptop-042.example.com", "how": "Asset name", "value": "laptop-042.example.com"},
+                                      {"asset_id": 19, "asset": "laptop-055.example.com", "how": "Asset name", "value": "laptop-055.example.com"}]}],
+             "errors": [], "warnings": [], "unmatched_hosts": []}}
+```
+
+`unmatched_hosts` lists the `installed_on` values that match no asset you can see, or several; the software is not
+installed on them. Apply it, then undo it:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/software/uploads/3/apply/"
+```
+
+```json
+{"id": 3, "status": "applied", "applied_by": {"id": 1, "username": "admin"}, "applied_at": "2026-12-02T20:48:09.576018Z",
+ "result": {"created": [9], "updated": [], "deleted": [], "assets": [17, 19]}}
+```
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/software/uploads/3/undo/"
+```
+
+```json
+{"id": 4, "name": "Undo: VPN client rollout", "source": "undo", "status": "draft", "inverse_of": 3,
+ "summary": {"items_deleted": 1}}
+```
+
+Applying an upload checks its software against NVD in the background. `GET /software/uploads/?status=draft` lists the
+drafts; `GET /software/export/?organization=4` downloads the list in the same format (uploading it again unchanged
+changes nothing):
+
+```text
+software_id,vendor,product,version,cpe,organization,owner,owner_group,installed_on,notes,delete
+4,7-Zip,7-Zip,23.01,cpe:2.3:a:7-zip:7-zip:23.01:*:*:*:*:*:*:*,Internal IT,,,laptop-017.example.com; laptop-055.example.com,,
+8,Acme,Payroll Client,4.2,,Internal IT,,,laptop-042.example.com; laptop-055.example.com,In-house client,
+```
+
+#### Software Check settings (**changes data**)
+
+`GET /software/settings/` · any signed-in user · `PUT` or `PATCH` · `config.settings`
+
+```bash
+curl -s --cacert tls.crt -X PUT -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/software/settings/" -d '{"create_findings": true}'
+```
+
+```json
+{"create_findings": true, "online_lookups": true, "updated": "2026-12-02T20:50:33.103715Z", "can_edit": true,
+ "check": {"running": false, "started_at": null, "last_check_at": "2026-12-02T20:48:25.854932Z", "checked_on": null},
+ "nvd": {"cves": 18, "criteria": 18, "files_loaded": 2, "online_lookups": true, "lookups_available": true, "blocked": true}}
+```
+
+Only `create_findings` and `online_lookups` can be changed; another field is refused:
+`{"online_lookup": ["Unknown field. Use: create_findings, online_lookups."]}`. Switching `create_findings` brings every
+asset's findings in line in the background ([Software Check](../administration/09-software-check.md)).
+
+#### NVD feed files (**changes data**)
+
+`POST /software/nvd-files/` · `config.settings` · multipart `file`: `nvdcve-2.0-YYYY.json` or `.json.gz`, up to the
+upload limit (200 MB) · answers 202; the `worker` service loads it. `GET /software/nvd-files/` lists the last 50 loads.
+Larger files: `import_nvd_files` on the server ([1. Server commands](01-server-commands.md), section 3).
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/software/nvd-files/" -F "file=@nvdcve-2.0-2025.json.gz"
+```
+
+```json
+{"id": 2, "file_name": "nvdcve-2.0-2025.json.gz", "size": 748, "status": "queued", "cves": 0, "criteria": 0,
+ "rejected": 0, "error": "", "created": "2026-12-02T20:48:31.321113Z", "finished": null, "created_by": "admin"}
+```
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/software/nvd-files/"
+```
+
+```json
+{"results": [{"id": 2, "file_name": "nvdcve-2.0-2025.json.gz", "status": "done", "cves": 1, "criteria": 0, "rejected": 0,
+              "error": "", "finished": "2026-12-02T20:48:31.335409Z", "created_by": "admin"}],
+ "nvd": {"cves": 18, "criteria": 18, "files_loaded": 2}}
+```
+
+`status` is `queued`, `running`, `done` or `failed` (**Queued**, **Loading**, **Loaded**, **Failed**); a file loaded
+again counts 0 `criteria`, as here: only new or changed criteria are written. Another file is refused: `{"file":
+["Upload an NVD JSON 2.0 feed file: nvdcve-2.0-YYYY.json or nvdcve-2.0-YYYY.json.gz."]}`.
 
 ---
 
@@ -1505,6 +1875,7 @@ answers which host goes to which asset and imports nothing: always check first.
 | `organizations` | organization ids, comma-separated: match only assets of these organizations |
 | `unmatched` | `skip` (default): leave out hosts that match no asset; `create`: create an asset for each, named after the host |
 | `unmatched_organization` | with `unmatched=create`: the organization id of the new assets |
+| `unmatched_asset_type` | *(new in 1.1.15)* with `unmatched=create`: `server` or `endpoint`, the type of the new assets. Left out, they get no type (the web page sends `server` unless you choose **Endpoints**) |
 | other import options | as for `/import-scan/` (`scan_date`, `minimum_severity`, `tags`, `close_old_findings`, …) |
 
 ```bash
@@ -1520,10 +1891,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
              "refused_findings": 0, "new_assets": 0, "created": 0, "closed": 0, "duplicates": 0, "imported_assets": 0},
   "assets": [
     {"asset_id": 14, "asset": "Build Infrastructure", "organization": "Internal IT", "findings": 2,
-     "severities": {"critical": 1, "high": 0, "medium": 1, "low": 0, "info": 0}, "hosts": ["10.1.203.202"],
+     "severities": {"critical": 1, "high": 0, "medium": 1, "low": 0, "info": 0}, "hosts": ["192.0.2.202"],
      "matched_by": "Existing location", "engagement_exists": false, "new_asset": false}
   ],
-  "unmatched": [{"host": "10.99.4.17", "findings": 1, "new_asset": null},
+  "unmatched": [{"host": "203.0.113.17", "findings": 1, "new_asset": null},
                 {"host": "storefront.retail.example", "findings": 1, "new_asset": null}],
   "ambiguous": [],
   "refused": []
@@ -1537,7 +1908,7 @@ also `IP address (asset inventory)`, `Host name (asset inventory)`, `Short host 
 fit several assets (`candidates`) and are not imported; `refused` assets are ones you may not import into.
 
 *(new in 1.1.14)* An application's row has `server` (the server its findings were matched to) and a `matched_by` such
-as `Application port 8443`, `Application host name hr.example.com` or `Application URL https://10.10.5.20/intranet`.
+as `Application port 8443`, `Application host name hr.example.com` or `Application URL https://192.0.2.20/intranet`.
 `warnings` lists what keeps findings from their asset: `shared_host` (an address or host name of several assets: its
 findings are left out) and `same_identifier` (applications of one server with the same identifier: those findings stay
 on the server), each with a `message` and the number of `findings`:
@@ -1545,9 +1916,9 @@ on the server), each with a `message` and the number of `findings`:
 ```json
 {
   "assets": [
-    {"asset_id": 16, "asset": "Payroll API", "organization": "Internal IT", "findings": 1, "hosts": ["10.10.5.20", "srv01.example.com"],
+    {"asset_id": 16, "asset": "Payroll API", "organization": "Internal IT", "findings": 1, "hosts": ["192.0.2.20", "srv01.example.com"],
      "matched_by": "Application port 8443", "server": "srv01.example.com", "engagement_exists": false, "new_asset": false},
-    {"asset_id": 15, "asset": "srv01.example.com", "organization": "Internal IT", "findings": 1, "hosts": ["10.10.5.20", "srv01.example.com"],
+    {"asset_id": 15, "asset": "srv01.example.com", "organization": "Internal IT", "findings": 1, "hosts": ["192.0.2.20", "srv01.example.com"],
      "matched_by": "IP address (asset inventory)", "server": null, "engagement_exists": false, "new_asset": false}
   ],
   "warnings": [
@@ -1588,13 +1959,36 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/import-scan/split
  "error": "",
  "result": {"dry_run": true, "totals": {"findings": 7, "assets": 6, "matched_findings": 6, "unmatched_findings": 1},
             "assets": [{"asset": "HR Portal", "matched_by": "Application host name hr.example.com", "server": "srv01.example.com"}],
-            "unmatched": [{"host": "10.10.5.30 (srv09.example.com)", "findings": 1}], "ambiguous": [], "refused": [], "warnings": []}}
+            "unmatched": [{"host": "192.0.2.30 (srv09.example.com)", "findings": 1}], "ambiguous": [], "refused": [], "warnings": []}}
 ```
 
 `DELETE /import-scan/split/checks/{id}/` cancels and removes a check (204; a queued check is then not run); the web
 page does so when you leave it. Checks older than a day are removed when a new one starts. Nothing is imported by a
 check: send the same request without `dry_run` to import. In 1.1.13, `dry_run=true` with a report larger than 8 MB
 answered 400 `too_large_to_check`.
+
+*(new in 1.1.15)* Hosts that match no asset created as endpoints: each asset row carries `asset_type`, and the new
+asset is marked `new_asset` (the preview shows **New endpoint**):
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@endpoints-scan.csv" -F "scan_type=Generic Findings Import" -F "engagement_name=Endpoint scan" -F "organizations=4" -F "unmatched=create" -F "unmatched_organization=4" -F "unmatched_asset_type=endpoint" -F "dry_run=true"
+```
+
+```json
+{
+  "dry_run": true,
+  "totals": {"findings": 2, "assets": 2, "matched_findings": 2, "unmatched_findings": 0, "new_assets": 1},
+  "assets": [
+    {"asset_id": 17, "asset": "laptop-042.example.com", "organization": "Internal IT", "findings": 1,
+     "hosts": ["laptop-042.example.com"], "matched_by": "Host name", "new_asset": false, "server": null, "asset_type": "endpoint"},
+    {"asset_id": null, "asset": "laptop-090.example.com", "organization": "Internal IT", "findings": 1,
+     "hosts": ["laptop-090.example.com"], "matched_by": "New asset", "new_asset": true, "server": null, "asset_type": "endpoint"}
+  ]
+}
+```
+
+Another value is refused: `{"unmatched_asset_type": ["\"laptop\" is not a type for new assets. Use server or endpoint."]}`.
+Every import sets the **Last seen** of the assets it reports (section 3, "Endpoints and asset types").
 
 ### One report for many assets: import (**changes data**)
 
@@ -1616,7 +2010,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
      "matched_by": "Existing location", "test_id": 52,
      "statistics": {"created": {"total": 2}, "closed": {"total": 0}}, "error": null}
   ],
-  "unmatched": [{"host": "10.99.4.17", "findings": 1, "new_asset": null}]
+  "unmatched": [{"host": "203.0.113.17", "findings": 1, "new_asset": null}]
 }
 ```
 
@@ -1702,8 +2096,8 @@ there, the columns above are not read. A `Url` of the same row is kept after the
 
 ```text
 Title,Severity,IP,DNS,Description
-Weak TLS cipher suites,High,10.0.0.5,srv01.example.com,The server accepts 3DES …
-SMBv1 enabled,Critical,10.0.0.6,,SMB version 1 is enabled …
+Weak TLS cipher suites,High,192.0.2.20,srv01.example.com,The server accepts 3DES …
+SMBv1 enabled,Critical,192.0.2.22,,SMB version 1 is enabled …
 ```
 
 An export of a tool that has its own scan type is refused, because read as generic findings it would lose its hosts
@@ -1772,6 +2166,7 @@ names in dashboards, report templates and saved views, is in [2. Filter queries]
 | `tags`, `any_tags` | tags of the finding / tags of the finding or of its asset (as the **Tags** filter of Insights) |
 | `category`, `end_of_life` | `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config`, `other` / `true`: about end-of-life software |
 | `asset_end_of_life` | *(new in 1.1.14)* `true`: on an end-of-life server or an application on one, whatever the finding is about; `false`: every other finding |
+| `asset_type` | *(new in 1.1.15)* the type of the finding's asset: `endpoint`, `server`, `application` … or a custom type, comma-separated, any case (`workstation` finds the endpoints) |
 | `age_gte`, `age_lte`, `date_after`, `date_before` | the age in days, as the aging methodology counts it (section 14; by default from discovery to today, or to the closing date of a closed finding, *changed in 1.1.14*) / discovery date (`YYYY-MM-DD`) |
 | `aged` | *(new in 1.1.14)* `true`: open (and, when the methodology includes them, risk-accepted) findings older than the **Aged after** days of their severity; `false`: every other finding |
 | `q` | text in the title, component, file path or vulnerability id, or a finding id |
@@ -1779,6 +2174,8 @@ names in dashboards, report templates and saved views, is in [2. Filter queries]
 
 Since 1.1.13 a parameter that is neither a finding key nor a paging, order or format parameter answers 400:
 `{"severty": ["Unknown filter. Use the filter keys of findings."]}` (section 1, "Unknown query parameters").
+*(new in 1.1.15)* The `asset` object of each finding carries its `asset_type`:
+`"asset": {"id": 20, "name": "laptop-063.example.com", "asset_type": "endpoint"}`.
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?organization=2&is_open=true&severity=Critical,High&outside_of_sla=true&o=-priority&limit=50"
@@ -2594,6 +2991,7 @@ The scope filters, the same on every page:
 | `test_type`, `test_type_category` | tool names (`Trivy Scan`) / tool categories (`SAST`, `Infrastructure`, …) |
 | `category`, `end_of_life`, `age_gte`, `age_lte` | as in the findings list (section 6); the ages follow the aging methodology *(since 1.1.14)* |
 | `asset_end_of_life` | *(new in 1.1.14)* `true`: **EOS / EOL › On end-of-life servers**: the findings, and the assets and tests counted, of the end-of-life servers and their applications |
+| `asset_type` | *(new in 1.1.15)* **Asset type**: the findings, and the assets and tests counted, of assets of that type (`endpoint` for **Insights › Endpoints**) |
 | `date_after`, `date_before` | *(new in 1.1.13)* found on or after / on or before a day (`YYYY-MM-DD`): the days picked on the **Age** calendar. They decide which findings are counted; `date_range` still sets the period of the charts over time |
 | `date_range` | the timeframe in days, 1 to 730 (default 90); or `start_date` and `end_date` (`YYYY-MM-DD`) |
 
@@ -2609,6 +3007,21 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/executiv
               "mitigated": 47, "mttr": 37.6},
   "organizations": [{"id": 2, "name": "Retail", "active": 70, "critical": 20, "sla_compliance": 45.6, "mttr": 37.6}],
   "assets": [{"id": 8, "name": "Checkout API", "organization": "Retail", "grade": "F", "active": 16, "critical": 6}]
+}
+```
+
+*(new in 1.1.15)* The executive page for endpoints only:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/executive/?asset_type=endpoint&date_range=90"
+```
+
+```json
+{
+  "window": {"start": "2026-09-03", "end": "2026-12-02", "days": 90},
+  "summary": {"active": 19, "critical": 0, "high": 13, "medium": 5, "low": 1, "info": 0, "within_sla": 19, "outside_sla": 0,
+              "sla_compliance": 100.0, "mitigated": 0, "mttr": null},
+  "assets": [{"id": 22, "name": "desktop-108.example.com", "organization": "Internal IT", "grade": "F", "active": 5, "high": 3}]
 }
 ```
 
@@ -2824,9 +3237,10 @@ posture score. The query is the widget's `query` object; its `filters` are the f
 |---|---|
 | `model` | `finding` (default), `asset`, `engagement`, `test`, `risk_acceptance` |
 | `filters` | an object of filters |
-| `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score` |
+| `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)*; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score` |
+| `aggregation` | *(new in 1.1.15)* `distinct_assets` for `count` and charts of findings: each asset counted once (**Count** › **Distinct assets**); refused for other models ("Counting distinct assets works for findings only."). Also `sum`, `avg`, `max`, `min` with a `metric` |
 | `limit`, `sort` | `top_records`: the number of rows (1 to 100, default 10) and `desc` (default) or `asc`; rows without a value come last. Charts: the number of groups (0 to 1,000; 0 or empty: all) |
-| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type`, `category` (vulnerability category), `test_type_category` (tool category), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)* |
+| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type`, `category` (vulnerability category), `test_type_category` (tool category), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)*; *(new in 1.1.15)* for findings `asset_type`, `title`, `vulnerability_id`, for assets `department` |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/count/" -d '{"model": "finding", "filters": {"is_open": "true", "severity": "Critical", "organization": 2}}'
@@ -2878,6 +3292,37 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
            "/findings?is_open=true&organization=4&age_gte=181&age_lte=365"]}
 ```
 
+*(new in 1.1.15)* The vulnerabilities spread across the most endpoints, as the starter dashboard **Endpoints** shows
+them: each bar counts endpoints, not findings, and links to the findings with exactly that title:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/aggregate/" -d '{"model": "finding", "group_by": "title", "aggregation": "distinct_assets", "filters": {"is_open": "true", "asset_type": "endpoint"}, "limit": 3}'
+```
+
+```json
+{"labels": ["Google Chrome < 120.0.6099.129 Multiple Vulnerabilities", "Missing Microsoft Office security update (November 2026)", "RARLAB WinRAR < 6.23 Code Execution"],
+ "series": [{"name": "value", "data": [5.0, 3.0, 3.0]}],
+ "links": ["/findings?is_open=true&asset_type=endpoint&title_exact=Google+Chrome+%3C+120.0.6099.129+Multiple+Vulnerabilities", "…", "…"]}
+```
+
+The endpoints not seen for the longest (`"sort": "asc"`; endpoints never seen come last), with their last seen day as
+`value`:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/top_records/" -d '{"model": "asset", "filters": {"asset_type": "endpoint"}, "metric": "last_seen", "sort": "asc", "limit": 2}'
+```
+
+```json
+{"rows": [
+  {"id": 19, "name": "laptop-055.example.com", "organization": "Internal IT", "grade": "F", "value": "2026-10-12", "url": "/assets/19",
+   "operating_system": "Windows 11 Pro", "end_of_life": false, "asset_type": "endpoint", "assigned_user": "jordan.diaz@example.com",
+   "department": "Finance", "last_seen": "2026-10-12T09:30:00+00:00"},
+  {"id": 23, "name": "desktop-121.example.com", "organization": "Internal IT", "grade": "F", "value": "2026-10-25", "url": "/assets/23",
+   "operating_system": "Windows 10 Pro", "end_of_life": true, "end_of_support_date": "2025-10-14", "asset_type": "endpoint",
+   "assigned_user": "riley.chen@example.com", "department": "Retail Operations", "last_seen": "2026-10-25T14:10:00+00:00"}
+]}
+```
+
 The open findings on end-of-life servers, as the starter tile **Open findings on end-of-life servers** counts them:
 `POST /widget-data/count/` with `{"model": "finding", "filters": {"is_open": "true", "asset_end_of_life": "true"}}`
 answers `{"value": 19}`.
@@ -2920,6 +3365,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/report-templates/
    "owner": 1, "owner_name": "alice"}
 ]}
 ```
+
+*(new in 1.1.15)* A **Findings table** block takes the column `asset_type`; an **Assets table** block takes
+`assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`, and its `asset_type` column shows the
+label (`Endpoint`). A **Chart** groups findings by `asset_type`, `title` and `vulnerability_id`, assets by
+`department`, and runtime filters with `asset_type` narrow the asset blocks too ([2. Filter
+queries](02-filter-queries.md#6-report-blocks)). For example, a block of the endpoints of Finance:
+`{"type": "assets_table", "header": "Finance endpoints", "filters": {"asset_type": "endpoint", "department_exact": "Finance"}, "columns": ["name", "assigned_user", "device_model", "last_seen", "open"]}`.
 
 `POST /report-templates/{id}/preview/` with optional `{"filters": {…}}` answers the report as HTML for your own data
 (`{"html": "<html>…"}`) without making a file · any signed-in user
@@ -3895,6 +4347,10 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/system-settings/"
   "read_only_mode": false
 }
 ```
+
+The **Software Check** settings (**Settings › Risk & Matching › Software Check**) have their own address,
+`/software/settings/`, and NVD feed files `/software/nvd-files/` *(new in 1.1.15)*: see "Software inventory" in
+section 3.
 
 ### Outbound connections
 

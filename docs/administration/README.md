@@ -3,11 +3,12 @@
 [Documentation](../README.md)
 
 These pages are for the people who run a Yaqiz installation: who may sign in and what they may do, how deadlines and
-priorities are computed, which operating systems count as end of life, how the age of a vulnerability is counted, the
-license, the health of the installation and the system-wide settings. Most pages are under **Settings** in the sidebar,
+priorities are computed, which operating systems count as end of life, how the age of a vulnerability is counted, how
+the software inventory is checked against NVD, the license, the health of the installation and the system-wide
+settings. Most pages are under **Settings** in the sidebar,
 which appears only for superusers and for users who hold at least one configuration permission. Server tasks such as
 TLS, the mail server, backups and upgrades are done on the server: see the [support guide](../support/README.md) for the
-server commands. Written for Yaqiz 1.1.14; what is new in this release is marked *(new in 1.1.14)*.
+server commands. Written for Yaqiz 1.1.15; what is new in this release is marked *(new in 1.1.15)*.
 
 | Page | What it covers |
 |---|---|
@@ -19,6 +20,7 @@ server commands. Written for Yaqiz 1.1.14; what is new in this release is marked
 | [System status and audit log](06-system-status-and-audit.md) | Health checks, test email, audit log, admin alerts |
 | [System settings](07-system-settings.md) | Settings, feature flags, connections, feeds, webhooks, your first week |
 | [Vulnerability aging methodology](08-vulnerability-aging.md) | *(New in 1.1.14)* Where age starts, risk-accepted findings, age ranges, aged after |
+| [Software Check](09-software-check.md) | *(New in 1.1.15)* Findings from software, NVD lookups, NVD feed files for servers without internet access |
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
 
@@ -28,5 +30,7 @@ Setting up a new installation? Start with [Your first week](07-system-settings.m
 * Organizations, assets and memberships: [Owners and members](../assets/04-owners-and-members.md)
 * Operating systems of assets: [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)
 * Where ages are shown: [Vulnerability aging](../reports/07-vulnerability-aging.md)
+* The software inventory that the Software Check matches:
+  [Software inventory and CVE matching](../assets/07-software-inventory.md)
 * Tokens and service users for scripts: [API tokens](../automation/03-api-tokens.md)
 * Slack, Teams, email and issue trackers: [Notifications](../connectors/04-notifications.md)
