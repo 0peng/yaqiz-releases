@@ -75,6 +75,17 @@ device, their department and when it was last seen ([Endpoints](../assets/08-end
 Software** lists the software your organizations run, the assets it is installed on and the CVEs that NVD lists for
 its version ([Software inventory and CVE matching](../assets/07-software-inventory.md)).
 
+Since 1.1.16, **Inventory › Endpoints** is a menu group after **Software**, with three pages:
+
+* **All**: the endpoint list, at the same address as before.
+* **Vulnerabilities**: the Vulnerability Explorer for endpoints only, sorted by **Endpoints affected**; every number
+  opens the findings it counts
+  ([Endpoints › Vulnerabilities](../assets/08-endpoints.md#inventory--endpoints--vulnerabilities)).
+* **Uploads**: adds and updates your endpoints from CSV or Excel, in two steps. Step 1 is the endpoints, with their
+  own template and **Download current endpoints**; an empty `asset_type` means endpoint, and an asset of another type
+  keeps its type, with a warning in the review. Step 2 is the software installed on them, the same upload as
+  **Software › Uploads** ([Endpoints › Uploads](../assets/08-endpoints.md#inventory--endpoints--uploads)).
+
 To create an asset you need `asset.add` in its organization, through a role on that organization or a global role:
 
 1. Click **New asset** (or **Add asset** on an organization page).
@@ -86,6 +97,8 @@ To create an asset you need `asset.add` in its organization, through a role on t
    also has an **Assigned user**, **Department**, **Device model**, **Serial number** and **Last seen**.
 3. Under **Business context**, set **Business criticality** (**Very High** to **None**), **User records**, **Annual
    revenue (USD)**, **Internet accessible**, **External audience** and any **Regulations** (for example PCI DSS).
+   Since 1.1.16 the regulations are grouped by country, the UAE, Saudi Arabia and Egypt have their own, and pointing
+   at a regulation shows its name and jurisdiction ([Regulations](../assets/06-business-context.md#regulations)).
 4. Under **Classification**, choose **Platform**, **Lifecycle** and **Origin**. Administrators maintain these lists
    under **Settings › Data Model › Asset Attributes**.
 5. Under **People**, pick the **Technical contact**, **Team manager** and **Asset manager**.
@@ -154,7 +167,8 @@ which needs `asset.edit` on the parent) or with a change plan.
 Nothing is written when you upload: Yaqiz first shows every effect for review, and an applied plan can be undone. You
 can create plans if you may edit, configure or add assets somewhere, or create organizations; every row is still
 checked against your permissions on its own asset. The list shows the plans you created or applied (superusers and
-global Owners see all of them).
+global Owners see all of them). Since 1.1.16 the list also shows the endpoint uploads, marked **Endpoint upload**, and
+the page points to **Inventory › Endpoints › Uploads**, which has a template made for endpoints.
 
 1. Click **Download current state** to get one row per asset you may export (needs `asset.export`), or **Empty
    template** to start from scratch.
