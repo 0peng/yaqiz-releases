@@ -75,9 +75,10 @@ number**. Your choice is kept in this browser. Click a heading to sort; rows wit
 * **Endpoint** *(new in 1.1.15)*: **Department contains**, **Department (exactly)**, **Assigned user contains (name or
   e-mail)**, **Not seen in last N days (or never)**, **Seen in last N days**.
 
-**Inventory › Endpoints** *(new in 1.1.15)* is the same list for the assets of type **Endpoint**, with the endpoint
-columns and filters first ([Endpoints](08-endpoints.md#inventory--endpoints)). The search box also finds an asset by its
-assigned user or serial number.
+**Inventory › Endpoints › All** *(new in 1.1.15; a menu group of its own since 1.1.16)* is the same list for the
+assets of type **Endpoint**, with the endpoint columns and filters first
+([Endpoints](08-endpoints.md#inventory--endpoints--all)). The search box also finds an asset by its assigned user or
+serial number.
 
 The same keys work in the page address and in dashboard filters; see
 [Filter queries](../support/02-filter-queries.md#41-asset-keys).
@@ -131,8 +132,8 @@ Deleting an asset deletes its engagements, tests and findings. Its child assets 
 
 You need `asset.add` in the organization, through a role on it or a global role.
 
-1. Click **New asset**, or **Add asset** on an organization page, or **New endpoint** on **Inventory › Endpoints**
-   *(new in 1.1.15)*.
+1. Click **New asset**, or **Add asset** on an organization page, or **New endpoint** on **Inventory › Endpoints ›
+   All** *(new in 1.1.15)*.
 2. Fill in the cards of the form, described below. Only **Name** and **Organization** are required.
 3. Click **Create asset**. Yaqiz opens the new asset.
 
@@ -145,8 +146,9 @@ The form has five cards, and a sixth for endpoints:
   `workstation` or `host` is stored as the standard type ([Endpoints](08-endpoints.md#asset-types)). For an
   **Application**, choose its server as the **Parent asset**.
 * **Business context**: **Business criticality**, **User records**, **Annual revenue (USD)**, **Internet
-  accessible**, **External audience** and **Regulations**. The prioritization engine weighs the asset's findings with
-  them ([Business context](06-business-context.md)).
+  accessible**, **External audience** and **Regulations**, grouped by country *(new in 1.1.16)*. The prioritization
+  engine weighs the asset's findings with them ([Business context](06-business-context.md)); the regulations are
+  recorded only ([Regulations](06-business-context.md#regulations)).
 * **Endpoint** *(new in 1.1.15)*, "The device and the person using it": **Assigned user**, **Department**, **Device
   model**, **Serial number** and **Last seen**. Shown when **Asset type** is **Endpoint**, or when one of these fields
   is filled in ([Endpoints](08-endpoints.md#endpoint-details)).
@@ -190,12 +192,14 @@ and **Delete…** opens a change plan that lists what would be deleted before an
 **CSV (page)** downloads the rows on the current page of the list, with the columns `id`, `name`, `organization`,
 `parent`, `business_criticality`, `grade`, `open_findings`, `critical_findings`, `high_findings`, `last_scanned`,
 `tags`, `operating_system`, `end_of_life` and `end_of_support_date`, then *(new in 1.1.15)* `asset_type`,
-`assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`. On **Inventory › Endpoints** the file
-is named `endpoints.csv`. To export every asset you may export, use
+`assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`. On **Inventory › Endpoints › All** the
+file is named `endpoints.csv`. To export every asset you may export, use
 **Download current state** on **Inventory › Assets › Change Plans**
 ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)). Since 1.1.14 that file also holds each
 asset's owners, inventory addresses and host names, and the identifiers of each application; since 1.1.15 also the
-endpoint columns.
+endpoint columns. *(new in 1.1.16)* **Download current endpoints** on **Inventory › Endpoints › Uploads** exports every
+endpoint you may export in the columns of the endpoint upload
+([Endpoint uploads](08-endpoints.md#inventory--endpoints--uploads)).
 
 ## Related
 

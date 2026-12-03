@@ -307,7 +307,13 @@ new vulnerabilities as they are published, use [Advisories](#advisories).
 2. Read the row: **Max severity**, **EPSS** (bar and score), **Exploitation** (**KEV** and **Ransomware** badges with
    the date added), the number of **Active** and **Total** findings, **Assets** and **Engagements** affected, and when
    it was **First seen** and **Last seen**. Rows are sorted by active findings; click a heading to re-sort.
-3. Click a row to list all its findings, or the **Active** count to list only the active ones.
+3. Click a row to list all its findings, or the **Active** count to list only the active ones. Since 1.1.16 every
+   count opens the findings it counts, and **Columns** can add **Assets affected**, the assets with an active finding
+   of the vulnerability.
+
+Since 1.1.16 the vulnerabilities of your endpoints have their own page, **Inventory › Endpoints › Vulnerabilities**,
+sorted by the number of endpoints affected
+([Endpoints › Vulnerabilities](../assets/08-endpoints.md#inventory--endpoints--vulnerabilities)).
 
 Superusers also see **Sync KEV/EPSS**, which downloads the latest CISA KEV catalog and EPSS scores and applies them.
 

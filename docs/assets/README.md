@@ -7,19 +7,25 @@ which findings, how each finding is prioritized and how the numbers add up on da
 explains organizations and assets, the asset hierarchy and bulk changes, the IP addresses, host names, owners and
 applications of a server that an asset upload brings *(new in 1.1.14)*, engagements and tests, owners and members,
 business context, the operating system of a server with its end-of-life state *(new in 1.1.13)*, the software
-inventory with its CVEs, and asset types and endpoints *(new in 1.1.15)*. Written for Yaqiz 1.1.15; what is new in this
-release is marked *(new in 1.1.15)*.
+inventory with its CVEs, and asset types and endpoints *(new in 1.1.15)*, with their own uploads and vulnerabilities
+*(new in 1.1.16)*. Written for Yaqiz 1.1.16; what is new in this release is marked *(new in 1.1.16)*.
 
 | Page | What it covers |
 |---|---|
 | [Organizations and assets](01-introduction.md) | The data model, lists, the asset page (addresses and applications *(new in 1.1.14)*), the form with asset types *(new in 1.1.15)*, bulk edit, CSV |
-| [Hierarchy and change plans](02-hierarchy-and-change-plans.md) | Parent and child assets, changes from a spreadsheet, [addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications) *(new in 1.1.14)*, endpoint columns *(new in 1.1.15)* |
+| [Hierarchy and change plans](02-hierarchy-and-change-plans.md) | Parent and child assets, changes from a spreadsheet, [addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications) *(new in 1.1.14)*, endpoint columns *(new in 1.1.15)*, endpoint uploads marked *(new in 1.1.16)* |
 | [Engagements and tests](03-engagements-and-tests.md) | Engagements for a pentest or a pipeline, and their tests |
 | [Owners and members](04-owners-and-members.md) | Who sees what, roles, **Assign owner…**, asset manager and assignee |
 | [Operating system and end of life](05-operating-system-and-end-of-life.md) | EOS/EOL servers *(new in 1.1.13)*, all the findings on them *(new in 1.1.14)* |
-| [Business context](06-business-context.md) | Criticality, exposure, **Needs Attention**, priority drivers, grades |
-| [Software inventory and CVE matching](07-software-inventory.md) | *(New in 1.1.15)* Upload your software, CVEs by exact version, **Software** tab, findings from software |
-| [Endpoints](08-endpoints.md) | *(New in 1.1.15)* Asset types, **Inventory › Endpoints**, assigned user, department, last seen |
+| [Business context](06-business-context.md) | Criticality, exposure, **Needs Attention**, priority drivers, grades, [regulations](06-business-context.md#regulations) by country *(new in 1.1.16)* |
+| [Software inventory and CVE matching](07-software-inventory.md) | *(New in 1.1.15)* Upload your software, CVEs by exact version (versions ending in "v" *(fixed in 1.1.16)*), **Software** tab, findings from software |
+| [Endpoints](08-endpoints.md) | *(New in 1.1.15)* Asset types, **Inventory › Endpoints › All**, assigned user, department, last seen; [Vulnerabilities](08-endpoints.md#inventory--endpoints--vulnerabilities) and [Uploads](08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)* |
+
+New in 1.1.16: **Inventory › Endpoints** is a menu group with **All**, **Vulnerabilities** and **Uploads**. An endpoint
+upload adds and changes your endpoints from one spreadsheet and then the software on them, in two steps
+([Endpoints](08-endpoints.md#inventory--endpoints--uploads)). Yaqiz has 40 built-in regulations, among them those of
+the UAE, Saudi Arabia and Egypt, and the asset form groups them by country
+([Business context](06-business-context.md#regulations)).
 
 ## Related sections
 

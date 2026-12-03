@@ -4,8 +4,8 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 1.1.15**. Features new in 1.1.15 are marked *(new in 1.1.15)*; those of 1.1.14 and 1.1.13 keep
-their marks. Installing and upgrading are described in the [main README](../README.md) and in the
+Written for **Yaqiz 1.1.16**. Features new in 1.1.16 are marked *(new in 1.1.16)*; those of 1.1.15, 1.1.14 and 1.1.13
+keep their marks. Installing and upgrading are described in the [main README](../README.md) and in the
 installation guide in the release package.
 
 <table>
@@ -21,13 +21,15 @@ installation guide in the release package.
       <a href="findings/README.md"><img src="images/icons/findings.svg" width="48" height="48" alt="Triage Findings"></a>
       <h3><a href="findings/README.md">Triage Findings</a></h3>
       Work through findings: statuses, duplicates, risk acceptances, filters and saved views (also by asset type,
-      <em>new in 1.1.15</em>), the Vulnerability Explorer and advisories.
+      <em>new in 1.1.15</em>), the Vulnerability Explorer, also for endpoints <em>(new in 1.1.16)</em>, and
+      advisories.
     </td>
     <td width="25%" valign="top">
       <a href="assets/README.md"><img src="images/icons/assets.svg" width="48" height="48" alt="Model Your Assets"></a>
       <h3><a href="assets/README.md">Model Your Assets</a></h3>
       Organizations, assets and their hierarchy, owners and business context, servers and their applications, the
-      software inventory with its CVEs and endpoints <em>(new in 1.1.15)</em>, and end-of-life servers.
+      software inventory with its CVEs and endpoints <em>(new in 1.1.15)</em>, endpoint uploads and the regulations of
+      the UAE, Saudi Arabia and Egypt <em>(new in 1.1.16)</em>, and end-of-life servers.
     </td>
     <td width="25%" valign="top">
       <a href="reports/README.md"><img src="images/icons/reports.svg" width="48" height="48" alt="Metrics &amp; Reports"></a>
@@ -46,7 +48,8 @@ installation guide in the release package.
     <td width="25%" valign="top">
       <a href="automation/README.md"><img src="images/icons/automation.svg" width="48" height="48" alt="Automation &amp; API"></a>
       <h3><a href="automation/README.md">Automation &amp; API</a></h3>
-      Let triage rules do the routine work, import from CI/CD pipelines and use the REST API with an API token.
+      Let triage rules do the routine work, also for one asset type <em>(new in 1.1.16)</em>, import from CI/CD
+      pipelines and use the REST API with an API token.
     </td>
     <td width="25%" valign="top">
       <a href="tools/README.md"><img src="images/icons/tools.svg" width="48" height="48" alt="Supported Tools"></a>
@@ -57,7 +60,8 @@ installation guide in the release package.
       <a href="administration/README.md"><img src="images/icons/administration.svg" width="48" height="48" alt="Administration"></a>
       <h3><a href="administration/README.md">Administration</a></h3>
       Users, roles and sign-in, SLAs and prioritization, the end-of-support list, the aging methodology, the
-      Software Check with NVD data for offline servers <em>(new in 1.1.15)</em>, license and system status.
+      Software Check with NVD data for offline servers <em>(new in 1.1.15)</em>, also loaded on the command line
+      <em>(new in 1.1.16)</em>, license and system status.
     </td>
   </tr>
 </table>
@@ -90,8 +94,8 @@ installation guide in the release package.
 |---|---|
 | New to Yaqiz | [Introduction to importing](import/01-introduction.md), then [Introduction to Findings](findings/01-introduction.md) and [Organizations and assets](assets/01-introduction.md) |
 | An analyst triaging findings | [Finding statuses](findings/02-statuses.md), [Filters and saved views](findings/06-filters-and-views.md), [Risk acceptances](findings/04-risk-acceptances.md) |
-| An asset owner | [Owners and members](assets/04-owners-and-members.md), [Addresses, owners and applications](assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications), [Software inventory and CVE matching](assets/07-software-inventory.md), [Operating system and end of life](assets/05-operating-system-and-end-of-life.md) |
-| Responsible for workstations and laptops | [Endpoints](assets/08-endpoints.md), [Insights › Endpoints](reports/02-insights.md#asset-type-and-insights--endpoints), [The Endpoints dashboard](reports/03-dashboards.md#the-endpoints-dashboard) |
+| An asset owner | [Owners and members](assets/04-owners-and-members.md), [Business context and regulations](assets/06-business-context.md#regulations), [Addresses, owners and applications](assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications), [Software inventory and CVE matching](assets/07-software-inventory.md), [Operating system and end of life](assets/05-operating-system-and-end-of-life.md) |
+| Responsible for workstations and laptops | [Endpoints](assets/08-endpoints.md), [Endpoint uploads](assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*, [Insights › Endpoints](reports/02-insights.md#asset-type-and-insights--endpoints), [The Endpoints dashboard](reports/03-dashboards.md#the-endpoints-dashboard) |
 | A team lead or manager | [Insights](reports/02-insights.md), [Vulnerability aging](reports/07-vulnerability-aging.md), [Dashboards](reports/03-dashboards.md), [Reports and schedules](reports/05-reports-and-schedules.md) |
 | Connecting your tools | [Scanner connectors](connectors/02-scanner-connectors.md), [CI/CD pipelines](automation/02-ci-cd.md), [Supported tools](tools/README.md) |
 | An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md), [Software Check](administration/09-software-check.md), [Support guide](support/README.md) |

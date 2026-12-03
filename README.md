@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
 
 <p align="center">
   <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><strong>⬇ Download the latest release</strong></a> ·
-  <a href="#whats-new-in-1115"><strong>What's new</strong></a> ·
+  <a href="#whats-new-in-1116"><strong>What's new</strong></a> ·
   <a href="#what-yaqiz-does"><strong>What it does</strong></a> ·
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#install-step-by-step"><strong>Install</strong></a> ·
@@ -33,89 +33,102 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
 
 ---
 
-## What's new in 1.1.15
+## What's new in 1.1.16
 
-Upload the software your organizations run and see which CVEs affect the exact versions you have, on which assets.
-Endpoints become an asset type of their own, with their own list, Insights view and starter dashboard, so
-vulnerabilities can be followed from the endpoint perspective. The full list is in the
-[1.1.15 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.15).
+Endpoints get a section of their own next to Software: their list, the vulnerabilities found on them, and an upload
+made for them, with the software installed on them in the same place. **Settings → Data Model → Regulations** comes
+with the main cybersecurity and data protection regulations of the United Arab Emirates, Saudi Arabia and Egypt. The
+full list is in the [1.1.16 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.16).
 
-- **Software inventory and CVE matching**:
-  - **Inventory → Software → Uploads** takes a CSV or Excel list, one row per software and version: `vendor`,
-    `product`, `version`, optionally a `cpe` name, the `organization` and `installed_on` (asset names, IP addresses or
-    host names, several per cell). Hosts are matched to assets as **Many assets** imports match them, nothing is
-    written until you apply the upload, and an applied upload can be undone. A downloaded list uploads again
-    unchanged: edit its versions or `installed_on` cells to record upgrades and removals.
-  - Each version is checked against the affected versions NVD lists for each CVE, exact versions and ranges, compared
-    as vendors number them (2.4.58, 1.1.1w, 10.0.19045.3803, 8.0u391, 2.0-rc1). With a CPE name the product is matched
-    exactly; without one, by vendor and product names, marked **By name** to confirm. Software with an unknown version
-    is **May be affected (version unknown)**, and CVEs on the CISA Known Exploited Vulnerabilities list are flagged
-    **KEV**.
-  - The software list, each software's page with its CVEs and assets, **Inventory → Software → Vulnerabilities** and
-    the new **Software** tab of the asset page show the results. See
-    [Software inventory and CVE matching](docs/assets/07-software-inventory.md).
-  - **Settings → Risk & Matching → Software Check**: the NVD data comes from the NVD feed and a weekly lookup of
-    each product in the NVD API; servers without internet access load NVD feed files instead. **Create findings from
-    software matches** (off by default) gives each asset one finding per CVE that affects its software, closed when
-    the software is upgraded or removed and never counted twice with a scanner's finding. See
-    [Software Check](docs/administration/09-software-check.md).
 - **Endpoints**:
-  - Every asset can be a **Server**, **Endpoint**, **Application**, **Network device**, **Cloud resource**,
-    **Container** or **Repository**, or keep a custom type. Endpoints have an assigned user, a department, a device
-    model, a serial number and a **Last seen** date, which every scan, import and connector that reports the device
-    sets, and asset uploads take them as columns (`assigned_user`, `department`, `device_model`, `serial_number`,
-    `last_seen`).
-  - **Inventory → Endpoints** lists every endpoint with its user, department, last seen, operating system, end of life
-    and open findings, with filters such as **Not seen in last N days (or never)**; the endpoint page warns when it has
-    not been seen for 30 days.
-  - **Insights → Asset type** scopes every Insights page, and **Insights → Endpoints** opens them for endpoints. The
-    Findings page, the Vulnerability Explorer, dashboard widgets and reports filter by **Asset type** (`asset_type`),
-    and the starter dashboard **Endpoints** shows the most vulnerable endpoints, the vulnerabilities spread across the
-    most endpoints and the endpoints not seen for the longest.
-  - Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight create devices as endpoints or servers, and
-    **Import → Many assets** creates hosts that match no asset as **Servers** or **Endpoints**. See
+  - **Inventory → Endpoints** is a menu group of its own after Software: **All** (the endpoint list, at the same
+    address as before), **Vulnerabilities** and **Uploads**.
+  - **Inventory → Endpoints → Uploads** adds and updates your endpoints from CSV or Excel, in two steps. Step 1 is the
+    endpoints, with a template of their own (`asset_name`, `organization`, `operating_system`, `assigned_user`,
+    `department`, `device_model`, `serial_number`, `last_seen`, `ip_addresses`, `hostnames`, owners, criticality,
+    tags, `asset_type`, `delete`) and **Download current endpoints**, which uploads again unchanged. Step 2 is the
+    software installed on them, the same upload as **Software → Uploads**. Every change is reviewed before anything
+    is written, and an applied upload can be undone.
+  - An empty `asset_type` means endpoint. An asset of another type, a server for example, is never turned into an
+    endpoint without you seeing it: it keeps its type unless its `asset_type` cell says endpoint, and the review warns
+    about both. **Assets → Change Plans** lists the endpoint uploads too, marked **Endpoint upload**, and points to
+    the new page.
+  - **Inventory → Endpoints → Vulnerabilities** is the Vulnerability Explorer locked to endpoints, with an **Endpoints
+    affected** column it is sorted by; every number opens the findings it counts. See
     [Endpoints](docs/assets/08-endpoints.md).
-- **Dashboards and reports**: findings group by asset type, title and vulnerability ID, and assets by department;
-  **Distinct assets** counts each asset once; tables rank assets by last seen; reports have the asset type and the
-  endpoint details as columns.
+- **Regulations**: 28 new regulations make 40 built in, each with its acronym, jurisdiction, a short description and,
+  where there is one, a link to the regulator's page. In the UAE: the Information Assurance Standard, the national
+  cloud, IoT and CIIP policies, Dubai's DESC regulation and standards, ADHICS, the CBUAE, DFSA and ADGM FSRA rules, and
+  the federal, DIFC and ADGM data protection laws. In Saudi Arabia: the NCA's ECC, CSCC, CCC, DCC and OTCC, the PDPL,
+  SAMA, CST and NDMO. In Egypt: the PDPL, the cybercrime law and the financial cybersecurity framework. **Regulations**
+  filters by **Jurisdiction** (a country includes its emirates and free zones) and **Category**, and the asset form
+  groups regulations by country. See [Business context](docs/assets/06-business-context.md#regulations).
+- **Fixes**: versions ending in the letter "v" are compared correctly, so the CVEs fixed in OpenSSL 1.1.1v are found
+  again; NVD feed files loaded with `manage.py import_nvd_files` are listed in **Settings → Risk & Matching →
+  Software Check** with **By: Command line**, and counted; the asset scope of triage rules has an **Asset type**
+  field.
+- **API**: `GET /api/v2/hierarchy/endpoints.csv/` (`?template=1` for the template, `?organization=` to limit the
+  export); change plans have a `kind` (`assets` or `endpoints`) and the list filters by `?kind=`; the Vulnerability
+  Explorer returns `assets_active`; NVD feed file rows have `source`. See
+  [API overview](docs/automation/04-api.md#new-in-1116).
 
 <p align="center">
-  <img src="docs/images/software-list.png" alt="Inventory → Software: eight software items with the CVEs that affect their versions, counted by severity and KEV, the highest CVSS and how each was matched, by CPE or by name, on servers and laptops of the organization Internal IT" width="85%">
+  <img src="docs/images/endpoints-uploads.png" alt="Inventory → Endpoints → Uploads: step 1 Endpoints with Download template, Download current endpoints and Upload CSV / Excel, the columns and three recent endpoint uploads; step 2 Software on your endpoints with two applied software uploads" width="85%">
 </p>
 
-### New in 1.1.14
+### New in 1.1.15
 
-Coming from 1.1.13 or earlier, you also get the changes of 1.1.14
-([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.14)): an asset upload carries each server's
-IP addresses, host names, owners and applications, so the first scan matches every server by its IP address and scans
-and connectors send each finding to the server or to the application on it
-([Addresses, owners and applications](docs/assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications));
-**Insights → EOS / EOL → On end-of-life servers** and the findings filter **On end-of-life server (EOS/EOL)** cover
-every finding on end-of-life servers; **Settings → Risk & Matching → Vulnerability Aging** sets how the age of a
-vulnerability is counted, with a new **Insights → Aging** page
-([Vulnerability aging](docs/reports/07-vulnerability-aging.md)); and **Check matches** works for reports of any size.
+Coming from 1.1.14 or earlier, you also get the changes of 1.1.15
+([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.15)): upload the software your
+organizations run and see which CVEs affect the exact versions you have, on which assets, with NVD feed files for
+servers without internet access and, if you switch it on, one finding per CVE
+([Software inventory and CVE matching](docs/assets/07-software-inventory.md),
+[Software Check](docs/administration/09-software-check.md)); every asset can be a **Server**, **Endpoint**,
+**Application**, **Network device**, **Cloud resource**, **Container** or **Repository**, and endpoints have an
+assigned user, a department, a device model, a serial number and a **Last seen** date
+([Endpoints](docs/assets/08-endpoints.md)); **Insights → Endpoints**, the starter dashboard **Endpoints** and an
+**Asset type** filter on findings, the Vulnerability Explorer, dashboards and reports follow vulnerabilities from the
+endpoint perspective; and Microsoft Defender for Endpoint, CrowdStrike Falcon Spotlight and **Many assets** imports
+create hosts as endpoints or servers.
 
-This builds on **1.1.13** (end-of-life servers recognised by their operating system, with an "Unsupported operating
-system" finding and the starter dashboard **End of life (EOS/EOL)**; the list pages and the API refuse a misspelled
-filter), **1.1.12** (filters do what they say: "No" selects the opposite of "Yes", **Needs attention** and **Outside of
-SLA** count what they name, **Group by Category** groups by vulnerability category, dashboards, reports and schedules
-refuse a misspelled filter key), **1.1.11** (every number opens exactly the findings it counted; one upload for a
-penetration test with an Asset column), **1.1.10** (a security release: outbound connections reach internal addresses
-only when allowed, API tokens shown once and able to expire, two-step verification required for administrators, 143
-report formats and 54 connectors), **1.1.9** (one upload for many assets, matched by host; **No score yet** until the
-first scan; the CISO Assistant connector; commands for operating and troubleshooting), **1.1.8** (advisories, backups
-that are verified, encrypted and copied off the server, **Assign owner…**, finding categories and EOS/EOL, connectors
-for Qualys, Rapid7, Tenable Security Center, Burp Suite DAST, Acunetix, Invicti, ZAP, Nuclei, Microsoft Defender for
-Endpoint, CrowdStrike, Checkmarx One, Fortify, Wiz, Harbor and GitLab, sign-out after inactivity, PostgreSQL 19 and
-Valkey 9.2), **1.1.7** (signing out clears the screen in every tab, change plans delete assets, Qualys CSV), **1.1.6**
-(51 more scanner formats, working connectors, issue-tracker mappings that do what they say), **1.1.5** (security fixes
-from an independent assessment, Settings → System Status, email, backups and external PostgreSQL set up by the
-installer, encrypted stored credentials, Excel and Word findings import) and **1.1.4** and **1.1.3** (hardening; no demo
-data or demo accounts in release packages).
+This builds on **1.1.14** (an asset upload carries each server's IP addresses, host names, owners and applications;
+every finding on end-of-life servers; a vulnerability aging methodology with **Insights → Aging**; **Check matches** for
+reports of any size), **1.1.13** (end-of-life servers recognised by their operating system, with an "Unsupported
+operating system" finding and the starter dashboard **End of life (EOS/EOL)**; the list pages and the API refuse a
+misspelled filter), **1.1.12** (filters do what they say: "No" selects the opposite of "Yes", **Needs attention** and
+**Outside of SLA** count what they name, **Group by Category** groups by vulnerability category, dashboards, reports and
+schedules refuse a misspelled filter key), **1.1.11** (every number opens exactly the findings it counted; one upload
+for a penetration test with an Asset column), **1.1.10** (a security release: outbound connections reach internal
+addresses only when allowed, API tokens shown once and able to expire, two-step verification required for
+administrators, 143 report formats and 54 connectors), **1.1.9** (one upload for many assets, matched by host; **No
+score yet** until the first scan; the CISO Assistant connector; commands for operating and troubleshooting), **1.1.8**
+(advisories, backups that are verified, encrypted and copied off the server, **Assign owner…**, finding categories and
+EOS/EOL, connectors for Qualys, Rapid7, Tenable Security Center, Burp Suite DAST, Acunetix, Invicti, ZAP, Nuclei,
+Microsoft Defender for Endpoint, CrowdStrike, Checkmarx One, Fortify, Wiz, Harbor and GitLab, sign-out after inactivity,
+PostgreSQL 19 and Valkey 9.2), **1.1.7** (signing out clears the screen in every tab, change plans delete assets, Qualys
+CSV), **1.1.6** (51 more scanner formats, working connectors, issue-tracker mappings that do what they say), **1.1.5**
+(security fixes from an independent assessment, Settings → System Status, email, backups and external PostgreSQL set up
+by the installer, encrypted stored credentials, Excel and Word findings import) and **1.1.4** and **1.1.3** (hardening;
+no demo data or demo accounts in release packages).
 
 > [!IMPORTANT]
 > **Upgrading from an earlier version?**
 >
+> - **1.1.16** needs no configuration change. The upgrade applies two small database changes by itself: change plans
+>   record whether they are endpoint uploads, and NVD feed file loads whether they were uploaded or loaded with the
+>   command. The new regulations are added when Yaqiz starts. Then:
+>   - your own regulations are kept as they are: nothing is renamed or deleted. A regulation with the name of a
+>     built-in one, in any letter case, is not added a second time; only its empty jurisdiction, description and
+>     reference are filled. A regulation named "UAE Information Assurance Regulation" is treated as the UAE Information
+>     Assurance Standard that replaced it: it keeps its name and acronym and gets the standard's description and link;
+>   - software at OpenSSL 1.1.1a to 1.1.1u can show more CVEs, and software at 1.1.1v fewer, after the first daily
+>     check (within a day) or **Check now**; with **Create findings from software matches** on, the findings follow.
+>     Nothing has to be loaded again;
+>   - NVD feed files loaded with `import_nvd_files` before 1.1.16 are not listed (their data is in use): load them
+>     again only if you want them listed;
+>   - **Inventory → Endpoints** becomes **Inventory → Endpoints → All**, at the same address;
+>   - scripts: the change plans list (`/api/v2/hierarchy/plans/`) refuses unknown query keys (400), and the rows of
+>     `/api/v2/software/nvd-files/` have `source`, with `created_by` empty for files loaded with the command.
 > - **1.1.15** needs no configuration change. The upgrade applies its database changes by itself: the software
 >   inventory (empty) and NVD's affected-version data, the endpoint fields, normalized asset types and the starter
 >   **Endpoints** dashboard. Then:
@@ -235,7 +248,8 @@ data or demo accounts in release packages).
 >   backups dump that server (see the 1.1.5 release notes).
 > - Upgrading from **1.1.3 or earlier**: a scan import larger than 8 MB returns a background job that finishes
 >   shortly after, rather than a synchronous response.
-> - **The full list** is in the [1.1.15](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.15),
+> - **The full list** is in the [1.1.16](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.16),
+>   [1.1.15](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.15),
 >   [1.1.14](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.14),
 >   [1.1.13](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.13),
 >   [1.1.12](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.12),
@@ -273,7 +287,7 @@ data from Yaqiz. The server does not need internet access at all: one download c
 | ⏱ **Track** | SLAs by severity or risk, due dates, breach alerts, risk acceptances with expiry and approval, full history of every change; a category for every finding (Windows OS, Unix / Linux OS, application, web, database, network …) and a flag for end-of-life software (EOS/EOL) |
 | ⚙️ **Automate** | A visual rule engine: when a finding or import matches your conditions, change it, notify Slack / Teams / e-mail, or open a ticket in Jira, GitHub, GitLab, Azure DevOps or ManageEngine ServiceDesk Plus |
 | 📊 **Report** | Command Center with a posture score, drag-and-drop dashboards, executive and program insights filtered by owner, group, category, end of life, age and asset type, with a view for endpoints, vulnerability aging counted the way you set it, where every number opens exactly the findings it counted, a CVE explorer and scheduled reports (HTML, Excel, CSV, JSON) |
-| 🗂 **Organize** | Organizations and assets (servers, endpoints, applications, network devices …) with owners, criticality and exposure; endpoints with their assigned user, department and last seen; a software inventory that shows which CVEs affect the exact versions you run, and on which assets; give a person or group a role on many assets at once; import and reorganize your asset inventory from Excel or CSV with review and undo, with the IP addresses, host names and owners of each server and the applications running on it |
+| 🗂 **Organize** | Organizations and assets (servers, endpoints, applications, network devices …) with owners, criticality, exposure and the regulations that apply, with those of the UAE, Saudi Arabia and Egypt built in; endpoints with their assigned user, department and last seen, their own upload and their own vulnerability view; a software inventory that shows which CVEs affect the exact versions you run, and on which assets; give a person or group a role on many assets at once; import and reorganize your asset inventory from Excel or CSV with review and undo, with the IP addresses, host names and owners of each server and the applications running on it |
 | 🔐 **Control access** | Roles per organization and asset for users and groups, two-step verification, LDAP / Active Directory and single sign-on (Entra ID, Okta, Keycloak, ADFS, Google), audit log |
 
 <p align="center">
@@ -398,7 +412,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.15
+VERSION=1.1.16
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -506,7 +520,7 @@ installation folder** and upgrade. Your settings, certificates, data and backups
 backup first. Read the release notes on the release page first: they list the changes you may notice.
 
 ```bash
-VERSION=1.1.15
+VERSION=1.1.16
 ```
 
 ```bash
@@ -520,7 +534,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see the upgrade notes under
-[What's new](#whats-new-in-1115)).
+[What's new](#whats-new-in-1116)).
 
 **A renewed license or more users and assets.** Your vendor sends you a new license file. Install it under
 **Settings → License**, or on the server — it takes effect immediately, without a restart:

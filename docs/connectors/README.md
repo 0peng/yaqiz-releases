@@ -5,8 +5,8 @@
 Connectors link Yaqiz with the tools around it. Upstream connectors pull findings from scanners, cloud tools and the
 report files your pipelines write, on a schedule; downstream connectors open tickets for findings in Jira, ServiceDesk
 Plus and other trackers and keep them in step; notifications reach people in the alert bell, by email, in Slack and
-Teams, and other systems through webhooks. Written for Yaqiz 1.1.15; what is new in 1.1.15 is marked
-*(new in 1.1.15)*.
+Teams, and other systems through webhooks. Written for Yaqiz 1.1.16, which changes nothing in this section; what is
+new in 1.1.15 is marked *(new in 1.1.15)*.
 
 New in 1.1.15: Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight create each device as an **Endpoint**
 (workstations, laptops, macOS) or a **Server** (Windows Server, Linux, CrowdStrike Server or Domain Controller) and give

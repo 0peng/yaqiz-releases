@@ -5,8 +5,9 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an import works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how a re-import keeps a test up to
-date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.15; what is new in
-1.1.15 is marked *(new in 1.1.15)*.
+date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.16, which changes
+nothing in this section; what is new in 1.1.15 is marked *(new in 1.1.15)*. To add or change endpoints themselves from a
+spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*.
 
 | Page | What it covers |
 |---|---|

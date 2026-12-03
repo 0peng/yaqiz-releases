@@ -6,7 +6,8 @@
 with the affected versions that NVD lists for each CVE. **Settings › Risk & Matching › Software Check** decides
 whether those matches become findings, whether Yaqiz looks products up in NVD online, and, on servers without internet
 access, which NVD feed files it has loaded. This page explains each setting, where the NVD data comes from, how to load
-NVD feed files on an offline server, and what to check after the upgrade.
+NVD feed files on an offline server, and what to check after the upgrade. *(New in 1.1.16)* NVD feed files loaded on
+the server with `import_nvd_files` are listed and counted like the files loaded on this page.
 
 ![Settings › Risk & Matching › Software Check: the card Findings with Create findings from software matches off and the
 rules of those findings, the card Checks against NVD with Look products up in NVD on, 18 CVEs with version data, 18
@@ -62,7 +63,8 @@ Yaqiz keeps, for each CVE it knows, the versions that NVD lists as affected. The
 3. **NVD feed files** that you load, on servers without internet access ([below](#servers-without-internet-access)).
 
 The card **Checks against NVD** shows **CVEs with version data**, **Affected-version criteria**, **NVD feed files
-loaded** (files loaded on this page), **Last successful lookup** and **Last check** (**Running now** during a check).
+loaded** (files loaded on this page, and *(new in 1.1.16)* with the command on the server), **Last successful lookup**
+and **Last check** (**Running now** during a check).
 **Check all now** checks all the software again.
 
 Software is checked once a day (the `beat` service looks every hour whether the daily check is due), after each upload,
@@ -91,9 +93,10 @@ data feeds page. Download them on a computer with internet access, then load the
 
 1. On **Settings › Risk & Matching › Software Check**, card **NVD feed files (servers without internet access)**,
    choose the file (`.json` or `.json.gz`) and click **Load file**.
-2. "File received. It is loaded in the background; the software is checked again afterwards." The table lists each
-   load with **File**, **Status** (**Queued**, **Loading**, **Loaded** or **Failed** with the reason), **CVEs**,
-   **Criteria**, **Loaded** and **By**.
+2. "File received. It is loaded in the background; the software is checked again afterwards." The table lists the
+   last ten loads with **File**, **Status** (**Queued**, **Loading**, **Loaded** or **Failed** with the reason),
+   **CVEs**, **Criteria**, **Loaded** and **By**: the user who uploaded the file, or *(new in 1.1.16)* **Command line**
+   for a file loaded on the server.
 
 **On the server**, for larger files or many files at once:
 
@@ -108,8 +111,12 @@ data feeds page. Download them on a computer with internet access, then load the
    Each file answers with a line such as `nvdcve-2.0-2025.json.gz: 14820 CVEs with 61237 affected-version criteria.`,
    and `, 12 rejected CVEs removed` when the file marks CVEs as rejected. A missing file gives `<file>: no such file.`
    and the command ends with `1 of 2 files could not be loaded.`
-3. The software is checked again afterwards. Loads made with the command are not listed in the table of the page, and
-   not counted in **NVD feed files loaded**; **CVEs with version data** counts them.
+3. The software is checked again afterwards. *(New in 1.1.16)* Each file loaded with the command is listed in the
+   table of the page, as an upload is, with its status, CVE and criteria counts and time, and **By** shows **Command
+   line**. A loaded file counts in **NVD feed files loaded**. A file that cannot be read is listed as **Failed** with
+   the reason. A load stopped with Ctrl+C is listed as **Failed** with "The load was stopped before the end." instead
+   of staying at **Loading**. A missing file (`no such file`) is not listed. Before 1.1.16 the loads made with the
+   command were not listed and not counted.
 
 A file may hold up to 400,000 CVEs and 3 GB of unpacked JSON. A file replaces the data Yaqiz holds for each CVE in it,
 whatever the file's age, so load current files rather than an old copy. Loading the same file again changes nothing:
@@ -137,6 +144,29 @@ curl -s -X POST -H "Authorization: Token $TOKEN" -F "file=@nvdcve-2.0-2025.json.
 ```
 
 See [API queries](../support/03-api-queries.md#software-inventory).
+
+## Versions ending in "v"
+
+*(Fixed in 1.1.16)* A final "v" in a version is a letter like the others: OpenSSL 1.1.1u is before 1.1.1v, and 1.1.1v
+before 1.1.1w and 1.1.2. Before 1.1.16 the check read the "v" as no letter at all, so OpenSSL 1.1.1v counted as 1.1.1:
+the CVEs fixed in 1.1.1v were missed on 1.1.1a to 1.1.1u, and software at 1.1.1v was shown as affected by the CVEs
+fixed in 1.1.1a to 1.1.1u. A "v" right before a number is still left out (Jetty's 9.4.51.v20230217 matches NVD's
+9.4.51), and so is a "v" in front (v2.4.58). See
+[Software inventory and CVE matching](../assets/07-software-inventory.md).
+
+## After upgrading to 1.1.16
+
+* No configuration change is needed. Nothing has to be loaded again.
+* The first daily check after the upgrade (within a day) matches all software against the NVD data already stored.
+  Software at OpenSSL 1.1.1a to 1.1.1u can show more CVEs, and software at 1.1.1v fewer. With **Create findings from
+  software matches** on, the findings are created or closed to match. **Check now** on **Inventory › Software › All**
+  does the same at once for the software you can see.
+* NVD feed files loaded with `import_nvd_files` before 1.1.16 left no record, so they are not listed; their data is in
+  use. Load them again only if you want them listed.
+* On a server that loads NVD feed files with the command, software whose product is in none of the loaded files is
+  shown as checked with no known CVEs, as after an upload, instead of "no NVD data".
+* For scripts: each row of `GET /api/v2/software/nvd-files/` has `source`, `upload` or `command`; `created_by` is
+  empty for files loaded with the command.
 
 ## After upgrading to 1.1.15
 
