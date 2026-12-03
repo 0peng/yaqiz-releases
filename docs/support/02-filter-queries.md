@@ -2,7 +2,8 @@
 
 Every key that the **Filters (JSON)** boxes understand, what it does and which values it takes, with a cookbook of
 ready-to-paste queries. The same keys filter the Findings page (in its address), dashboard widgets, report blocks,
-report previews and schedules, and the API. Written for **Yaqiz 1.1.15**. Every key and every example on this page was
+report previews and schedules, and the API. Written for **Yaqiz 1.1.16**, which adds no key; it adds the page
+**Inventory › Endpoints › Vulnerabilities** (marked *(new in 1.1.16)*). Every key and every example on this page was
 run against 1.1.12; the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code,
 those new in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation with fictional data, and
 those new in 1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software lists) against a 1.1.15 test
@@ -37,7 +38,8 @@ In this page:
 | **Overview › Reporting › Generated**, **Generate report** | **Runtime filters (JSON)** | Finding keys | They narrow every block: the block's own filters and these both hold. |
 | **Overview › Reporting › Schedules**, **New schedule** | **Runtime filters (JSON)** | Finding keys | The report is generated as the schedule's owner: `me` means the owner. |
 | **Inventory › Assets › All**, **Inventory › Engagements**, **Inventory › Tests** | The page address and **Add filter** | [Asset, engagement and test keys](#4-asset-engagement-and-test-filter-keys) | `/assets?end_of_life=true` lists the end-of-life servers (1.1.13). A key the list does not know shows "Unknown filter" (since 1.1.13). |
-| **Inventory › Endpoints** *(new in 1.1.15)* | The page address and **Add filter** | [Asset keys](#41-asset-keys) | The asset list of the endpoints: `/assets/endpoints?not_seen_past_days=30` lists the endpoints not seen for 30 days. |
+| **Inventory › Endpoints › All** *(new in 1.1.15)* | The page address and **Add filter** | [Asset keys](#41-asset-keys) | The asset list of the endpoints: `/assets/endpoints?not_seen_past_days=30` lists the endpoints not seen for 30 days. |
+| **Inventory › Endpoints › Vulnerabilities** *(new in 1.1.16)* | The page address and **Add filter** | Finding keys, as in the Vulnerability Explorer | Always on endpoints (`asset_type` is fixed and not offered): `/assets/endpoints/vulnerabilities?known_exploited=true` lists the exploited vulnerabilities on endpoints. |
 | **Inventory › Software** (**All**, **Vulnerabilities**) *(new in 1.1.15)* | The page address and **Add filter** | [Software keys](#44-software-keys) | `/software?known_exploited=true`. No widget, report block or rule takes these keys. |
 | **Act › Triage Engine › Rules**, a rule's **Scope** (**Add filter** or **Raw JSON**) | The rule's scope | Finding keys (asset keys for **Asset scope**) | `me` matches nobody in a rule; enter a user id. See the [user guide, chapter 5](../user-guide/05-automation.md). |
 | **Overview › Insights** | Its own filter bar (no JSON box) | [Insights keys](#3-insights-filters-and-their-findings-keys) | Every number opens the Findings page with the matching finding keys. |
@@ -525,10 +527,10 @@ of the end-of-support list opens (`/assets?end_of_support_entry=4`), or in `GET 
 
 *(new in 1.1.15)* `asset_type` and the five endpoint keys (`department`, `department_exact`, `assigned_user`,
 `last_seen_past_days`, `not_seen_past_days`) and `open_findings_severity` work in the asset list (**Add filter** ›
-**Endpoint**, **Ownership** and **Posture**), in **Inventory › Endpoints**, in widgets whose **Data model** is `asset`,
-in an **Assets table** and in a report **Chart** of assets. **Last seen** is set by every scan, import and connector
-that reports the asset; an asset never reported has none, and `not_seen_past_days` keeps it ("or never"), while
-`last_seen_past_days` does not. Example: `/assets/endpoints?department_exact=Finance&not_seen_past_days=30`.
+**Endpoint**, **Ownership** and **Posture**), in **Inventory › Endpoints › All**, in widgets whose **Data model** is
+`asset`, in an **Assets table** and in a report **Chart** of assets. **Last seen** is set by every scan, import and
+connector that reports the asset; an asset never reported has none, and `not_seen_past_days` keeps it ("or never"),
+while `last_seen_past_days` does not. Example: `/assets/endpoints?department_exact=Finance&not_seen_past_days=30`.
 
 The Assets list sorts with `o`: `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`,
 `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, `id`, and *(new in 1.1.15)*
