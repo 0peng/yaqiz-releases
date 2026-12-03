@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="88" viewBox="0 0 320 88" role="img" aria-label="Yaqiz">
-  <g transform="translate(4 8) scale(2.25)">
-    <rect width="32" height="32" rx="8" fill="#3564ff"/>
-    <path d="M9 9l7 8 7-8M16 17v7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="16" cy="25" r="1.6" fill="#fff"/>
-  </g>
-  <text x="98" y="60" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="-1" fill="#0f172a">Yaqiz</text>
-  <text x="262" y="60" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="26" font-weight="600" fill="#475569">يقظ</text>
-</svg>
