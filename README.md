@@ -269,7 +269,7 @@ To report a security issue, contact us.
 
 ## License
 
-Yaqiz is commercial software. Each installation runs with a license file from your vendor that names your organization,
+Yaqiz is commercial software. Each installation runs with a license file that names your organization,
 the expiry date and the number of users and assets. The license is checked on your server, offline. After expiry and a
 grace period Yaqiz becomes read-only: nothing is deleted, and installing the renewed license restores full access at
 once. See [License](docs/administration/05-license.md).
