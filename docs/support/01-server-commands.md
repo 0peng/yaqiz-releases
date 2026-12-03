@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 1.1.15**.
+one topic). Written for **Yaqiz 1.1.16**.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -202,16 +202,23 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 | `drf_create_token [-r] [--expires-in-days 30\|90\|180\|365] <username>` | Create an API token for an account and print it once, e.g. for a service user that imports from CI/CD. Only a digest of the token is stored (1.1.10), so it cannot be printed again: for an account that has a token, `-r` replaces it (the old one stops working at once). `--expires-in-days`: the token expires (default: never). Treat the token like a password. | yes (token) |
 | `rotate_data_key` | Re-encrypt every stored credential (connector credentials, issue-tracker tokens, webhook secrets and headers, Slack/Teams URLs, secrets in rule steps, advisory feed tokens, two-step verification secrets) with the first key in `YQ_DATA_KEYS`. In this order: put the new key first in `YQ_DATA_KEYS` (keep the old one after a comma), run `docker compose up -d` (a running container keeps the keys it started with), run `rotate_data_key`, check Settings › System status › Stored credentials, then remove the old key and run `docker compose up -d` again. Removing the old key before the containers know the new one makes the credentials unreadable. | yes |
 | `enrich [--epss-file /app/feeds/<file>] [--kev-file /app/feeds/<file>]` | Refresh EPSS and CISA KEV data now: downloads the feeds, or loads them from files on air-gapped servers. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `--epss-file /app/feeds/epss_scores-current.csv.gz`). | yes (intelligence) |
-| `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, engines, environments, test types, built-in end-of-support entries, feature flags) if missing. Idempotent; install and upgrade run it. | adds missing rows only |
+| `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, engines, environments, test types, built-in end-of-support entries, built-in regulations, feature flags) if missing. Idempotent; install and upgrade run it. *(1.1.16)* It also fills the empty jurisdiction, description and reference of the built-in regulations; it renames and deletes nothing. | adds missing rows only (and fills empty regulation fields) |
 | `recompute_end_of_life [--asset ID] [--check "OS text"]` | Recompute now which assets run an operating system past its end of support (Settings › Risk & Matching › End of Support (EOS/EOL)) and create, close or reopen their "Unsupported operating system" findings, as the daily job does (it runs once a day, checked every hour by the `beat` service). Use it after restoring a backup, or when an asset's end-of-life badge looks wrong. `--asset` (repeatable): only those assets. `--check`: only print which entry an operating system text matches (e.g. `--check "Windows Server 2012 R2 Standard"`), nothing is changed. Idempotent: running it twice changes nothing more; risk-accepted findings are never touched. | yes (asset state, findings) |
 | `check_software [--item ID] [--no-lookups] [--force-lookups]` *(new in 1.1.15)* | Check the software inventory (Inventory › Software) against NVD now, as the daily job does (it runs once a day, checked every hour by the `beat` service): look the products up in NVD, match every version against the affected versions and the CISA KEV list, and create, close or reopen the software check's findings when **Create findings from software matches** is on (Settings › Risk & Matching › Software Check). `--item` (repeatable): only those software items. `--no-lookups`: match with the NVD data at hand, without asking NVD (servers without internet access). `--force-lookups`: ask NVD again about every product, even those looked up this week (at most 200 products per run, 6 seconds apart without an NVD API key). Idempotent; risk-accepted findings are never touched. | yes (matches, findings) |
-| `import_nvd_files <file> [<file> …]` *(new in 1.1.15)* | Load NVD JSON 2.0 feed files (`nvdcve-2.0-YYYY.json` or `.json.gz`, from the NVD data feeds page) on servers that cannot reach NVD, so the software inventory knows which versions each CVE affects. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz`). Files too large to upload in Settings › Risk & Matching › Software Check (200 MB) go this way. The software is checked again afterwards. | yes (NVD data) |
+| `import_nvd_files <file> [<file> …]` *(new in 1.1.15)* | Load NVD JSON 2.0 feed files (`nvdcve-2.0-YYYY.json` or `.json.gz`, from the NVD data feeds page) on servers that cannot reach NVD, so the software inventory knows which versions each CVE affects. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz`). Files too large to upload in Settings › Risk & Matching › Software Check (200 MB) go this way. The software is checked again afterwards. *(1.1.16)* Each file is listed in Settings › Risk & Matching › Software Check › NVD feed files with **By** **Command line**, as an upload is. | yes (NVD data) |
 | `showmigrations --plan` | The database schema migrations and whether each is applied (`[X]`). The `api` service applies them when it starts. | no |
 | `check --deploy` | Django's production configuration checks. | no |
 | `purge_demo [--dry-run] [--yes] [--include-audit]` | Remove the demo organizations, users and data of an evaluation installation. | yes |
 | `record_backup …` | Internal: called by `backup.sh` to record a finished backup for Settings › System status. | status only |
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
+
+**1.1.16** adds no management command. Its two database changes are migrations that the `api` service applies when it
+starts after the upgrade: `docker compose exec api python manage.py showmigrations inventory advisories` lists them
+(`inventory` 0011_changeplan_kind, which records whether a change plan is an endpoint upload, and `advisories`
+0004_nvd_file_import_source, which records whether an NVD feed file was uploaded or loaded with the command). The new
+regulations are added by `bootstrap` when the `api` service starts: nothing is renamed or deleted
+([Business context](../assets/06-business-context.md#after-upgrading-to-1116)).
 
 **1.1.15** adds two management commands, `check_software` and `import_nvd_files` (below). Its database changes (the
 software inventory, NVD's affected-version data, the endpoint fields, normalized asset types, the starter **Endpoints**
@@ -252,9 +259,14 @@ docker compose exec api python manage.py import_nvd_files /app/feeds/nvdcve-2.0-
 Each file answers with a line such as `nvdcve-2.0-2025.json.gz: 14820 CVEs with 61237 affected-version criteria.`
 (`, 12 rejected CVEs removed` when the file marks CVEs as rejected). A file that is not there answers
 `/app/feeds/<file>: no such file.`, and the command ends with `1 of 2 files could not be loaded.` (exit status 1); the
-other files are loaded. Loading the same file again counts 0 criteria: only new or changed criteria are written. Loads
-made with the command are not listed on **Settings › Risk & Matching › Software Check** under **NVD feed files**, and
-not counted in **NVD feed files loaded**; **CVEs with version data** counts them. See
+other files are loaded. Loading the same file again counts 0 criteria: only new or changed criteria are written.
+
+*(1.1.16)* Each file loaded with the command is listed on **Settings › Risk & Matching › Software Check** under **NVD
+feed files**, with its status, CVE and criteria counts and time, and **By** shows **Command line**; a loaded file counts
+in **NVD feed files loaded**. A file that cannot be read is listed as **Failed** with the reason the command prints,
+for example `nvdcve-2.0-2025.json.gz: The file is damaged: it could not be unpacked (gzip).` A load stopped with Ctrl+C
+is listed as **Failed** with "The load was stopped before the end." A file that is not there is not listed. Loads made
+with the command before 1.1.16 left no record and are not listed; their data is in use. See
 [Software Check](../administration/09-software-check.md#servers-without-internet-access).
 
 **1.1.14** adds no management command. Its database changes (application identifiers and inventory addresses on assets,

@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 1.1.15 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 1.1.16 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -10,7 +10,9 @@ applications of assets, the aging methodology and background match checks (secti
 3.10, 3.11 and 4.5): those queries were written from the 1.1.14 migrations and models, and their logic was checked on
 a 1.1.14 test database with fictional data. 1.1.15 adds endpoints, the standard asset types, the software inventory
 and the NVD data it is checked against (sections 1.3, 1.4, 2.15 to 2.21, 3.12, 4.6 and 10.3 to 10.5): those queries
-were run on a 1.1.15 test database (PostgreSQL 16) with fictional data. They use only SQL that PostgreSQL 14 to 19
+were run on a 1.1.15 test database (PostgreSQL 16) with fictional data. 1.1.16 adds two columns, `kind` on
+`inventory_changeplan` (endpoint uploads) and `source` on `advisories_nvdfileimport` (sections 1.4 and 10.5): those
+changes were written from the 1.1.16 migrations and models. The queries use only SQL that PostgreSQL 14 to 19
 support.
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
@@ -190,19 +192,25 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.15 the Yaqiz parts show these latest migrations:
+On 1.1.16 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
-| `advisories` | `0003_nvd_cpe_ranges` |
+| `advisories` | `0004_nvd_file_import_source` |
 | `automation` | `0003_encrypt_rule_and_receiver_secrets` |
 | `core` | `0013_end_of_life_checked_on` |
 | `findings` | `0007_aging_methodology` |
 | `ingest` | `0004_import_check` |
 | `insights` | `0004_endpoints_starter_dashboard` |
 | `integrations` | `0005_alter_notificationrule_event` |
-| `inventory` | `0010_normalize_asset_types` |
+| `inventory` | `0011_changeplan_kind` |
 | `software` | `0001_initial` |
+
+1.1.16 added two: `inventory 0011_changeplan_kind` (the column `kind` of `inventory_changeplan`: `endpoints` for an
+endpoint upload, `assets` for every other plan and every plan made before) and `advisories 0004_nvd_file_import_source`
+(the column `source` of `advisories_nvdfileimport`: `command` for a file loaded with `import_nvd_files`, `upload` for
+every other load and every load recorded before). On 1.1.15 the latest were `advisories 0003_nvd_cpe_ranges` and
+`inventory 0010_normalize_asset_types`, the others as above.
 
 1.1.15 added five, one of them in the new part `software`: `inventory 0009_endpoints` (on `inventory_asset` the columns
 `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`), `inventory 0010_normalize_asset_types`
@@ -2217,6 +2225,7 @@ SELECT fi.id,
        fi.cves,
        fi.criteria,
        fi.rejected,
+       fi.source,
        u.username AS loaded_by,
        fi.created,
        fi.finished,
@@ -2227,9 +2236,12 @@ ORDER BY fi.created DESC;
 ```
 
 `status` is `queued`, `running`, `done` or `failed` (with the reason in `error`). `criteria` counts only the new or
-changed affected-version criteria, so loading the same file again shows `0`. A file stays `queued` while the worker
-has not taken it ([1. Server commands](01-server-commands.md), section 6). Files loaded with
-`manage.py import_nvd_files` are not listed here; their CVEs are in 10.3 under `file`.
+changed affected-version criteria, so loading the same file again shows `0`. A file stays `queued` while the worker has
+not taken it ([1. Server commands](01-server-commands.md), section 6). *(1.1.16)* `source` is `upload` for a file loaded
+on the page or through the API, and `command` for a file loaded with `manage.py import_nvd_files`, whose `loaded_by` is
+empty. A command load stopped with Ctrl+C is `failed`, with the error "The load was stopped before the end." Files
+loaded with the command before 1.1.16 are not listed here (the query on 1.1.15 has no `source`: leave that line out);
+their CVEs are in 10.3 under `file`.
 
 The settings and the last check:
 

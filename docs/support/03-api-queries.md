@@ -1,6 +1,6 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.15, for administrators who script against Yaqiz and for the
+The REST API calls behind every function of Yaqiz 1.1.16, for administrators who script against Yaqiz and for the
 vendor's support engineers. Each call shows what it is for, the method and path, the permission it needs, its main
 parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11 server, and
 the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked *(new in
@@ -9,7 +9,11 @@ or changed in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test i
 data (the servers srv01.example.com to srv06.example.com and the applications on srv01). The calls new or changed in
 1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software inventory and the Software Check) were run
 against a 1.1.15 test installation with fictional endpoints (laptop-017.example.com to laptop-071.example.com and two
-desktops of Internal IT) and fictional software; ids differ from the earlier examples.
+desktops of Internal IT) and fictional software; ids differ from the earlier examples. The calls new or changed in
+1.1.16 (marked *(new in 1.1.16)*: endpoint uploads, the `kind` of change plans, `assets_active` and the `source` of NVD
+feed files) were run against a 1.1.16 test installation with other fictional endpoints (laptop-101.example.com,
+laptop-142.example.com to laptop-146.example.com, desktop-201.example.com and desktop-202.example.com) and fictional
+CVEs (CVE-2099-1001 to CVE-2099-1007).
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -235,8 +239,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?severty
 ```
 
 This covers the findings list, `/findings/counts/`, `/findings/export/`, `/vulnerability-explorer/` and
-`/components/` (the finding keys), and `/assets/`, `/engagements/` and `/tests/` ("Use the filter keys of assets.",
-"… of engagements.", "… of tests."). Besides the filter keys, every one of them accepts `limit`, `offset`, `o` (or
+`/components/` (the finding keys), `/assets/`, `/engagements/` and `/tests/` ("Use the filter keys of assets.",
+"… of engagements.", "… of tests."), and *(new in 1.1.16)* `/hierarchy/plans/` ("… of change plans."). Besides the filter keys, every one of them accepts `limit`, `offset`, `o` (or
 `ordering`), `q` (or `search`), `format` (`json`, or `api` for the browsable API), and `page` and `page_size`, which
 are accepted and not used. The export also reads `format_type` (or `export_format`). The keys of each list are in
 [2. Filter queries](02-filter-queries.md). Other lists, such as `/locations/` or `/test-imports/`, do not refuse
@@ -677,7 +681,7 @@ configuration or engine other than the default also needs `asset.configure`
 | `internet_accessible`, `external_audience` | `true` / `false` |
 | `technical_contact`, `team_manager`, `asset_manager` | user ids |
 | `platform`, `lifecycle`, `origin` | ids from `GET /platforms/`, `/lifecycles/`, `/origins/` |
-| `regulations` | ids from `GET /regulations/` |
+| `regulations` | ids from `GET /regulations/` (*1.1.16:* 40 built in, each with its `acronym`, `jurisdiction`, `description` and `reference`; the list is not paged) |
 | `sla_configuration`, `prioritization_engine` | ids (default when left out) |
 | `operating_system` | *(new in 1.1.13)* the operating system, set by hand: scans do not change it |
 
@@ -749,8 +753,8 @@ a text would match, without changing anything: `GET /end-of-support/match/?os=�
 ### Endpoints and asset types
 
 *(new in 1.1.15)* Every asset has a type, and endpoints (workstations, laptops, desktops) have the details of
-**Inventory › Endpoints** ([Endpoints](../assets/08-endpoints.md)). They are fields of the asset: `GET`, `POST` and
-`PATCH /assets/` read and write them with the asset permissions above.
+**Inventory › Endpoints › All** ([Endpoints](../assets/08-endpoints.md)). They are fields of the asset: `GET`, `POST`
+and `PATCH /assets/` read and write them with the asset permissions above.
 
 | Field | Meaning |
 |---|---|
@@ -802,7 +806,10 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 A time more than a day ahead is refused: `{"last_seen": ["Must not be in the future."]}`. A custom type is kept as
 sent (`{"asset_type": "kiosk"}` answers `"asset_type": "kiosk", "asset_type_label": "kiosk"`). The findings of
 endpoints: `GET /findings/?is_open=true&asset_type=endpoint` (section 6); their Insights:
-`GET /insights/executive/?asset_type=endpoint` (section 9).
+`GET /insights/executive/?asset_type=endpoint` (section 9); their vulnerabilities, with the endpoints affected:
+`GET /vulnerability-explorer/?asset_type=endpoint&o=-assets_active` *(new in 1.1.16)* (section 7). *(new in 1.1.16)*
+To add and change endpoints from a spreadsheet, see "Download the endpoints as a spreadsheet" and "An endpoint upload"
+below.
 
 ### Assets that need attention
 
@@ -1017,6 +1024,44 @@ clears it, and an empty cell leaves it unchanged. *(new in 1.1.15)* `assigned_us
 `last_seen` takes a date (`2026-12-01`) or a date and time (`2026-12-01T16:40:00Z`; without a time zone, the server's).
 `?template=1` has an endpoint row (laptop-042.example.com).
 
+### Download the endpoints as a spreadsheet
+
+*(new in 1.1.16)* Your endpoints in the columns of an endpoint upload (**Inventory › Endpoints › Uploads**, **Download
+current endpoints**): edit the file and upload it as an endpoint upload (below). Uploaded again unchanged, it changes
+nothing. `?template=1` gives the endpoint template instead (**Download template**).
+
+`GET /hierarchy/endpoints.csv/` · `asset.export` (only the endpoints you may export)
+
+| Parameter | Meaning |
+|---|---|
+| `organization` | organization ids, comma-separated (default: all) |
+| `template` | `1` for the template with three example devices |
+
+Another parameter answers 400: `{"orgs": ["Unknown parameter. Use template or organization."]}`.
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/endpoints.csv/?organization=4" -o internal-it-endpoints.csv
+```
+
+```text
+asset_name,organization,operating_system,assigned_user,department,device_model,serial_number,last_seen,ip_addresses,hostnames,owner,owner_group,business_criticality,tags_add,asset_type,delete
+desktop-202.example.com,Internal IT,Windows 11 Pro,morgan.price@example.com,Support,Acme Tower 5,ACME-0202,2026-12-02T00:00:00Z,192.0.2.202,desktop-202.example.com,,,low,,endpoint,
+laptop-142.example.com,Internal IT,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0142,2026-11-28T08:15:00Z,192.0.2.142,laptop-142.example.com,,,medium,laptop,endpoint,
+```
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/endpoints.csv/?template=1" -o endpoints-template.csv
+```
+
+```text
+asset_name,organization,operating_system,assigned_user,department,device_model,serial_number,last_seen,ip_addresses,hostnames,owner,owner_group,business_criticality,tags_add,asset_type,delete
+laptop-042.example.com,Retail Banking,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0042,2026-01-15T08:15:00Z,192.0.2.42,laptop-042.example.com; LAPTOP-042,,,medium,laptop,endpoint,
+desktop-017.example.com,Retail Banking,Windows 10 Pro,Sam Lee,Sales,Acme Tower 5,ACME-1017,2026-01-14,192.0.2.17,desktop-017.example.com,,,low,,endpoint,
+mac-007.example.com,Retail Banking,macOS 14 Sonoma,kim.ito@example.com,Marketing,Acme Air 13,ACME-7007,,198.51.100.7,,,,medium,"laptop, remote",endpoint,
+```
+
+The columns are described in [Endpoints](../assets/08-endpoints.md#step-1-the-endpoints).
+
 ### Change plans
 
 A change plan (**Inventory › Assets › Change Plans**) collects hierarchy changes, shows every effect before anything
@@ -1025,7 +1070,9 @@ is written, and is applied in one step; an applied plan can be undone. Creating 
 #### List change plans
 
 `GET /hierarchy/plans/` · any signed-in user (the plans you may see) · filters `status` (`draft`, `applied`,
-`discarded`, …), `source` (`api`, `ui`, `csv`), `q`
+`discarded`, …), `source` (`api`, `ui`, `csv`), `q`, and *(new in 1.1.16)* `kind` (`assets` or `endpoints`). Since
+1.1.16 another parameter answers 400: `{"kindd": ["Unknown filter. Use the filter keys of change plans."]}`, and
+`?kind=device` answers `{"kind": ["Select a valid choice. device is not one of the available choices."]}`.
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/plans/?status=draft"
@@ -1035,6 +1082,25 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/plans/?
 {"count": 1, "next": null, "previous": null, "results": [
   {"id": 1, "name": "Group the payment services", "status": "draft", "source": "ui", "summary": {"ops": 3, "errors": 0},
    "created_by": {"id": 3, "username": "carol"}, "created_at": "2026-11-25T10:02:11.000000Z", "applied_at": null}
+]}
+```
+
+*(new in 1.1.16)* Each plan has a `kind`: `endpoints` for an endpoint upload (**Inventory › Endpoints › Uploads**),
+`assets` for every other plan, also those made before 1.1.16. The endpoint uploads:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/plans/?kind=endpoints"
+```
+
+```json
+{"count": 3, "next": null, "previous": null, "results": [
+  {"id": 6, "name": "Department changes", "status": "draft", "source": "csv", "kind": "endpoints",
+   "summary": {"ops": 3, "errors": 0, "warnings": 1, "fields_changed": 3}, "created_by": {"id": 1, "username": "admin"},
+   "created_at": "2026-12-03T04:13:59.596876Z", "applied_at": null},
+  {"id": 5, "name": "New laptops, December", "status": "applied", "source": "csv", "kind": "endpoints",
+   "summary": {"ops": 4, "errors": 0, "warnings": 0, "assets_created": 4, "fields_changed": 42},
+   "created_by": {"id": 1, "username": "admin"}, "created_at": "2026-12-03T04:13:51.000346Z",
+   "applied_at": "2026-12-03T04:13:55.476307Z"}
 ]}
 ```
 
@@ -1084,6 +1150,46 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/hierarchy
 ```json
 {"id": 3, "name": "Retail clean-up", "status": "draft", "source": "csv", "summary": {"ops": 0, "errors": 0}}
 ```
+
+#### An endpoint upload (**changes data**: creates a draft only)
+
+*(new in 1.1.16)* Send the endpoint spreadsheet (above) with `kind=endpoints`. The plan is then an endpoint upload: an
+empty `asset_type` cell means endpoint, an asset of another type keeps its type (warning `other_type`), and another
+type in the `asset_type` cell is an error
+([Endpoints and other asset types](../assets/08-endpoints.md#endpoints-and-other-asset-types)). Without `kind`, or
+with `kind=assets`, the file is read as an asset upload. Another value is refused:
+`{"kind": ["\"device\" is not a valid choice."]}`.
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/hierarchy/plans/" -F "file=@departments.csv" -F "kind=endpoints" -F "name=Department changes"
+```
+
+Here the file moves two endpoints to the department Treasury, and one row names a server:
+
+```json
+{"id": 7, "name": "Department changes", "status": "draft", "source": "csv", "kind": "endpoints",
+ "summary": {"ops": 3, "errors": 0, "warnings": 1, "fields_changed": 3},
+ "diff": {
+   "changes": [
+     {"op": 0, "asset_id": 15, "asset_name": "laptop-101.example.com", "field": "department", "from_label": "Finance",
+      "to_label": "Treasury"},
+     {"op": 1, "asset_id": 17, "asset_name": "desktop-201.example.com", "field": "department", "from_label": "Finance",
+      "to_label": "Treasury"},
+     {"op": 2, "asset_id": 19, "asset_name": "srv-410.example.com", "field": "department", "from_label": "IT",
+      "to_label": "IT Operations"}
+   ],
+   "errors": [],
+   "warnings": [
+     {"op": 2, "op_type": "set_fields", "code": "other_type", "field": "asset_type", "asset_id": 19,
+      "asset_name": "srv-410.example.com", "value": "Server", "row": 4,
+      "message": "'srv-410.example.com' is not an endpoint (asset type Server): it keeps that type, and the row's other cells change it. Write endpoint in its asset_type cell to make it an endpoint, or remove the row."}
+   ]
+ }}
+```
+
+The plan can be applied with its warnings: srv-410.example.com stays a server, in the department IT Operations. Apply,
+undo and discard it as any plan (below). `-F "create_missing_assets=true"` creates the rows whose endpoint does not
+exist yet, as **Create assets that don't exist yet** does on the page.
 
 #### Addresses, owners and applications in a plan (**changes data**: creates a draft only)
 
@@ -1537,6 +1643,19 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/software/nvd-file
 `status` is `queued`, `running`, `done` or `failed` (**Queued**, **Loading**, **Loaded**, **Failed**); a file loaded
 again counts 0 `criteria`, as here: only new or changed criteria are written. Another file is refused: `{"file":
 ["Upload an NVD JSON 2.0 feed file: nvdcve-2.0-YYYY.json or nvdcve-2.0-YYYY.json.gz."]}`.
+
+*(new in 1.1.16)* Each row has `source`: `upload` for a file loaded through this call or the web page, `command` for a
+file loaded with `import_nvd_files` on the server, whose `created_by` is empty (**By** **Command line** on the page).
+`files_loaded` counts both:
+
+```json
+{"results": [{"id": 1, "file_name": "nvdcve-2.0-2099.json.gz", "size": 670, "status": "done", "cves": 2, "criteria": 2,
+              "rejected": 0, "error": "", "created": "2026-12-03T04:14:46.681131Z",
+              "finished": "2026-12-03T04:14:46.780163Z", "created_by": null, "source": "command"}],
+ "nvd": {"cves": 2, "criteria": 2, "files_loaded": 1}}
+```
+
+A command load stopped with Ctrl+C has `"status": "failed"` and `"error": "The load was stopped before the end."`.
 
 ---
 
@@ -2797,7 +2916,7 @@ Takes the findings filters of section 6 to narrow the findings counted; `q` sear
 400 (1.1.13).
 
 `GET /vulnerability-explorer/` · `finding.view` · `o`: `findings_active` (default, descending), `findings_total`,
-`assets_impacted`, `epss_score`, `first_seen`, `last_seen`, `vuln_id`, `kev_date`
+`assets_impacted`, *(new in 1.1.16)* `assets_active`, `epss_score`, `first_seen`, `last_seen`, `vuln_id`, `kev_date`
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/vulnerability-explorer/?known_exploited=true&o=-epss_score"
@@ -2809,6 +2928,27 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/vulnerability-exp
    "severity": "Critical", "epss_score": 0.975, "epss_percentile": 0.999, "known_exploited": true,
    "ransomware_used": true, "kev_date": "2021-12-10", "findings_total": 5, "findings_active": 4, "assets_impacted": 5,
    "first_seen": "2026-06-02", "last_seen": "2026-11-22"}
+]}
+```
+
+*(new in 1.1.16)* Each row also has `assets_active`, the assets with an active finding of the vulnerability (the
+column **Assets affected**, and **Endpoints affected** on **Inventory › Endpoints › Vulnerabilities**), next to
+`assets_impacted` (the assets with any finding of it) and `engagements_impacted`. The vulnerabilities spread across the
+most endpoints:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/vulnerability-explorer/?asset_type=endpoint&o=-assets_active&limit=2"
+```
+
+```json
+{"count": 7, "next": "https://yaqiz.example.com/api/v2/vulnerability-explorer/?asset_type=endpoint&limit=2&o=-assets_active&offset=2",
+ "previous": null, "results": [
+  {"id": 24, "vuln_id": "CVE-2099-1005", "type": "cve", "severity": "Critical", "known_exploited": null,
+   "findings_total": 5, "findings_active": 5, "assets_impacted": 5, "assets_active": 5, "engagements_impacted": 5,
+   "first_seen": "2026-12-03", "last_seen": "2026-12-03"},
+  {"id": 25, "vuln_id": "CVE-2099-1006", "type": "cve", "severity": "Medium", "known_exploited": null,
+   "findings_total": 4, "findings_active": 4, "assets_impacted": 4, "assets_active": 4, "engagements_impacted": 4,
+   "first_seen": "2026-12-03", "last_seen": "2026-12-03"}
 ]}
 ```
 
