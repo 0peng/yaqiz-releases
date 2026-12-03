@@ -98,7 +98,25 @@ Scripts that worked before can now get a 400. Typical causes:
 
 Correct or remove the parameter. The keys of each list are in [Filter queries](../support/02-filter-queries.md);
 dashboards, reports and schedules have refused unknown keys since 1.1.12. The lists of the software inventory
-*(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`.
+*(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`, and
+so does the list of change plans *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter keys of change
+plans."]}`.
+
+## New in 1.1.16
+
+* **Endpoints as a spreadsheet**: `GET /api/v2/hierarchy/endpoints.csv/` downloads your endpoints in the columns of an
+  endpoint upload; `?template=1` gives the empty template with example rows, and `?organization=` (organization ids)
+  limits the export ([Endpoints](../assets/08-endpoints.md#from-a-script)).
+* **Change plans**: each plan has a `kind`, `assets` or `endpoints`. Send `kind=endpoints` with the file to
+  `POST /api/v2/hierarchy/plans/` for an endpoint upload, and filter the list with `?kind=endpoints`. The list refuses
+  unknown query keys (400), as the other lists do.
+* **Vulnerability Explorer**: each row has `assets_active`, the assets with an active finding of the vulnerability, and
+  the list sorts by it with `o=-assets_active`.
+* **NVD feed files**: each row of `/api/v2/software/nvd-files/` has `source`, `upload` or `command`; `created_by` is
+  empty for the files loaded with `import_nvd_files`
+  ([Software Check](../administration/09-software-check.md#from-a-script)).
+
+Examples of each call are in [API queries](../support/03-api-queries.md).
 
 ## New in 1.1.15
 

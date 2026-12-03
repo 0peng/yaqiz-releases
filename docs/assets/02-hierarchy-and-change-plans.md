@@ -5,8 +5,9 @@
 Assets can have child assets: the servers of a platform, the services of an application. This page shows how to set
 a parent, how to read the hierarchy tree, and how change plans create, move, change and delete many assets at once
 from a CSV or Excel file, with a review before anything is written. A plan also records the IP addresses, host names
-and owners of each server and the applications running on it *(new in 1.1.14)*, so that imports find them. Single
-assets are added and edited as described in [Organizations and assets](01-introduction.md).
+and owners of each server and the applications running on it *(new in 1.1.14)*, so that imports find them. Endpoints
+have an upload of their own *(new in 1.1.16)*, described in [Endpoints](08-endpoints.md#inventory--endpoints--uploads).
+Single assets are added and edited as described in [Organizations and assets](01-introduction.md).
 
 ## Parent and child assets
 
@@ -36,6 +37,12 @@ filter the tree, and use **Expand all** and **Collapse all**.
 Yaqiz first shows every effect for review, and an applied plan can be undone. You can create plans if you may edit,
 configure or add assets somewhere, or create organizations; each row is still checked against your permissions on
 its own asset. The list shows the plans you created or applied (superusers and global Owners see all).
+
+*(new in 1.1.16)* **Adding endpoints?** Use **Inventory › Endpoints › Uploads**, which has a template made for
+endpoints ([Endpoint uploads](08-endpoints.md#inventory--endpoints--uploads)); the page says so above its steps.
+Endpoint uploads are change plans too: this list shows them with the badge **Endpoint upload** next to their source,
+and opens them on **Inventory › Endpoints › Uploads**. An asset upload can still create and change endpoints, with
+`asset_type` `endpoint`, as below.
 
 ### Prepare the file
 
