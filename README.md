@@ -1,12 +1,11 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo/yaqiz-logo-dark.svg">
-    <img alt="Yaqiz" src="docs/images/logo/yaqiz-logo-light.svg" width="320">
-  </picture>
+  <img src="docs/images/logo/yaqiz-banner.svg" alt="Yaqiz يقظ" width="100%">
 </h1>
 
+<h3 align="center">Not another scanner. What comes after the scan.</h3>
+
 <p align="center">
-  <strong>On-premises vulnerability management: every scanner in one place, prioritized by real-world risk</strong>
+  <strong>Every scanner in one view · ranked by real-world risk · driven to closure · on your servers, nowhere else</strong>
 </p>
 
 <p align="center">
@@ -20,12 +19,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/0peng/yaqiz-releases?label=latest%20release&color=2f6fe4"></a>
-  <img alt="On-prem and air-gapped" src="https://img.shields.io/badge/deploy-on--prem%20%7C%20air--gapped-2f6fe4">
-  <img alt="Linux x86_64 with Docker" src="https://img.shields.io/badge/runs%20on-Linux%20x86__64%20%2B%20Docker-2496ed?logo=docker&logoColor=white">
-  <img alt="Sign-in" src="https://img.shields.io/badge/sign--in-MFA%20%7C%20LDAP%20%7C%20SSO-16a34a">
-  <img alt="143 report formats" src="https://img.shields.io/badge/report%20formats-143-6b7280">
-  <img alt="47 API connectors" src="https://img.shields.io/badge/API%20connectors-47-6b7280">
+  <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/0peng/yaqiz-releases?style=for-the-badge&label=latest%20release&labelColor=0b0d08&color=c6fd3e"></a>
+  <img alt="On-prem and air-gapped" src="https://img.shields.io/badge/deploy-on--prem%20%7C%20air--gapped-c6fd3e?style=for-the-badge&labelColor=0b0d08">
+  <img alt="Linux x86_64 with Docker" src="https://img.shields.io/badge/runs%20on-Linux%20%2B%20Docker-c6fd3e?style=for-the-badge&labelColor=0b0d08&logo=docker&logoColor=white">
+  <br>
+  <img alt="143 report formats" src="https://img.shields.io/badge/report%20formats-143-c6fd3e?style=for-the-badge&labelColor=0b0d08">
+  <img alt="47 API connectors" src="https://img.shields.io/badge/API%20connectors-47-c6fd3e?style=for-the-badge&labelColor=0b0d08">
+  <img alt="Sign-in with MFA, LDAP and SSO" src="https://img.shields.io/badge/sign--in-MFA%20%7C%20LDAP%20%7C%20SSO-c6fd3e?style=for-the-badge&labelColor=0b0d08">
 </p>
 
 <p align="center">
@@ -33,65 +33,89 @@
   <br><em>The Command Center in light and dark mode. All screenshots show fictional sample data.</em>
 </p>
 
-**Yaqiz** (يقظ, "vigilant") is a vulnerability management platform that runs entirely inside your own network. It
-collects the findings of your scanners, penetration tests and cloud tools, merges the duplicates, ranks what is left by
-how likely it is to be exploited and how much the affected system matters, and follows every issue until it is fixed.
+**Yaqiz** (يقظ, *"vigilant"*) is the risk-based vulnerability management platform for security teams that are drowning in
+scanner output and cannot send their security data to the cloud. It turns the results of **143 report formats** and
+**47 tool APIs** into one source of truth: duplicates collapse into a single finding, every finding is ranked by how
+likely it is to be exploited and how much the affected system matters, and every fix is driven to closure with SLAs,
+tickets, automation and reporting from the engineer to the board.
 
-Yaqiz installs on a single Linux server with Docker and needs no internet access: one download contains the whole
-platform. Your data stays on your server; only the integrations you configure yourself, such as an issue tracker,
-email or a chat tool, receive anything from it.
+Yaqiz runs entirely on your own servers, fully air-gapped if you need it: no cloud service, no call-home, one download
+for the whole platform. Your findings, assets and reports stay inside your network and reach only the integrations
+you connect yourself. Built by a vulnerability management practitioner with more than fourteen years in the field, for
+the teams who live this problem every week.
 
 https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
 
 ## Features
 
-- **Collect from every tool.** 143 report formats, among them Tenable Nessus, Qualys, Rapid7, OpenVAS, Trivy, Grype,
-  Snyk, Semgrep, SonarQube, Checkmarx, Fortify, Veracode, Burp, ZAP, Nuclei, Prowler, SARIF and CycloneDX, plus Excel,
-  Word and CSV findings and a no-code parser for any CSV, JSON or XML. 47 API connectors pull findings from tools such
-  as Qualys, Rapid7, Tenable, Microsoft Defender, CrowdStrike, Wiz and AWS Security Hub, and report files are collected
-  from web servers, shared folders, S3 and CI pipelines. One upload can cover many servers, each finding going to its
-  own asset.
-- **One finding per issue.** The same issue reported twice, by one tool or several, becomes one finding. Re-imports
-  close what was fixed and reopen what came back.
-- **Prioritize by real-world risk.** A 0–100 risk score from severity, EPSS exploit probability, the CISA Known
-  Exploited Vulnerabilities list, internet exposure and business criticality, so the urgent work rises to the top.
-- **Watch new threats.** Advisories from CISA KEV, NVD, the GitHub Advisory Database and RSS feeds, matched against
-  your findings, your assets and a watchlist of your products and vendors, with alerts in the app, by email, Slack,
-  Teams or webhook.
-- **Track remediation.** SLAs by severity or risk, due dates and breach alerts, risk acceptances with expiry and
-  approval, vulnerability aging, finding categories, end-of-life flags and the full history of every change.
-- **Automate the routine.** A visual rule engine that updates findings, notifies Slack, Teams or email, and opens
-  tickets in Jira, GitHub, GitLab, Azure DevOps or ManageEngine ServiceDesk Plus; a REST API for CI/CD pipelines.
-- **Report with confidence.** A Command Center with a posture score, drag-and-drop dashboards, executive and program
-  insights and scheduled reports (HTML, Excel, CSV, JSON). Every number opens exactly the findings it counted.
-- **Know your assets.** Organizations, servers, endpoints, applications and network devices with owners, criticality,
-  exposure and the regulations that apply, with those of the UAE, Saudi Arabia and Egypt built in. A software
-  inventory shows which CVEs affect the exact versions you run; end-of-life operating systems are flagged; asset and
-  endpoint inventories are uploaded from Excel or CSV with review and undo.
-- **Control access.** Roles per organization and asset for users and groups, two-step verification, LDAP / Active
-  Directory, single sign-on (Entra ID, Okta, Keycloak, ADFS, Google) and an audit log.
-
-## Screenshots
-
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <img src="docs/images/finding-detail.png" alt="Finding detail for Log4Shell: known exploited, EPSS 97.5%, risk Urgent, SLA overdue, affected dependency and duplicate cluster">
-      <br><em>A finding with its exploit probability, CISA KEV status, risk, SLA and the duplicates merged into it</em>
+    <td width="33%" valign="top">
+      <h3>🔌 Unify every tool</h3>
+      143 report formats and 47 API connectors: Tenable, Qualys, Rapid7, OpenVAS, Burp, ZAP, Nuclei, Snyk, Trivy,
+      SonarQube, Checkmarx, Fortify, Wiz, Microsoft Defender, CrowdStrike, AWS Security Hub and more. Excel, Word and
+      CSV findings, and a no-code parser for anything else.
     </td>
-    <td width="50%" valign="top">
-      <img src="docs/images/endpoints-vulnerabilities.png" alt="Inventory › Endpoints › Vulnerabilities: the CVEs found on endpoints, sorted by the number of endpoints affected">
-      <br><em>The vulnerabilities of your endpoints, sorted by the number of endpoints affected</em>
+    <td width="33%" valign="top">
+      <h3>🧹 One finding per issue</h3>
+      The same vulnerability reported by one tool or ten becomes a single finding. Re-imports close what was fixed and
+      reopen what came back, so the backlog shows what is really open.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🎯 Prioritize by real risk</h3>
+      A 0–100 risk score from severity, EPSS exploit probability, the CISA Known Exploited Vulnerabilities catalog,
+      internet exposure and business criticality. Fix first what attackers will use first.
     </td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <img src="docs/images/software-item-cves.png" alt="Software page of Apache HTTP Server 2.4.57 with its 5 affecting CVEs, highest CVSS 9.8">
-      <br><em>A software version and the CVEs that affect it</em>
+    <td width="33%" valign="top">
+      <h3>🚨 Catch new threats early</h3>
+      New CVEs and zero-days from CISA KEV, NVD, the GitHub Advisory Database and RSS feeds, matched against your
+      findings, assets and product watchlist, with alerts in the app, by email, Slack, Teams or webhook.
     </td>
-    <td width="50%" valign="top">
-      <img src="docs/images/insights-aging.png" alt="Aging Insights: open and aged findings, average and median age, open findings by severity and age range, oldest open findings">
-      <br><em>Vulnerability aging: how old the open backlog is, by severity</em>
+    <td width="33%" valign="top">
+      <h3>📦 Know your software</h3>
+      Upload what you run and see which CVEs affect the exact versions installed, and on which assets, online or with
+      offline NVD feed files. End-of-life operating systems are flagged automatically.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🖥️ Servers and endpoints</h3>
+      Servers, endpoints, applications, network devices, cloud resources, containers and repositories with owners,
+      criticality and exposure. Inventories upload from Excel or CSV, reviewed before anything changes, with undo.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>⏱️ Track to closure</h3>
+      SLAs by severity or risk, due dates and breach alerts, risk acceptances with expiry and approval, vulnerability
+      aging and the full history of every change to every finding.
+    </td>
+    <td width="33%" valign="top">
+      <h3>⚙️ Automate the routine</h3>
+      A visual rule engine that updates findings, notifies Slack, Teams or email, and opens tickets in Jira, GitHub,
+      GitLab, Azure DevOps or ManageEngine ServiceDesk Plus. A REST API for your CI/CD pipelines.
+    </td>
+    <td width="33%" valign="top">
+      <h3>📊 Report at every level</h3>
+      A Command Center with a posture score, drag-and-drop dashboards, executive insights and scheduled reports in
+      HTML, Excel, CSV and JSON. Every number opens exactly the findings it counted.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🏛️ Regional compliance built in</h3>
+      40 built-in regulations, among them the cybersecurity and data protection rules of the UAE, Saudi Arabia and
+      Egypt: NCA ECC, SAMA, PDPL, ADHICS, DESC and more, assigned to the assets they govern.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🔐 Enterprise access control</h3>
+      Many organizations in one installation, with roles per organization and asset, two-step verification,
+      LDAP / Active Directory, single sign-on (Entra ID, Okta, Keycloak, ADFS, Google) and a full audit log.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🛡️ On your servers, nowhere else</h3>
+      One Linux server, air-gapped if you need it. TLS with HSTS, encrypted secrets, unprivileged containers, and
+      nightly backups that are verified and can be encrypted and copied off the server.
     </td>
   </tr>
 </table>
