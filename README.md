@@ -348,6 +348,18 @@ flowchart LR
 | **PostgreSQL 19** | All application data, in a Docker volume on the server |
 | **Valkey 9.2** | Job queue and shared cache |
 
+## Built with
+
+<img src="docs/images/languages/bar.svg" width="100%" height="8" alt="Python 81.6%, TypeScript 17.1%, Shell 1.1%, Other 0.2%">
+
+<img src="docs/images/languages/python.svg" width="12" height="12" alt=""> <b>Python</b> 81.6% &nbsp;&nbsp;
+<img src="docs/images/languages/typescript.svg" width="12" height="12" alt=""> <b>TypeScript</b> 17.1% &nbsp;&nbsp;
+<img src="docs/images/languages/shell.svg" width="12" height="12" alt=""> <b>Shell</b> 1.1% &nbsp;&nbsp;
+<img src="docs/images/languages/other.svg" width="12" height="12" alt=""> <b>Other</b> 0.2%
+
+Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, and Shell for
+the installer, upgrades, backups and support tools. The figures are for Yaqiz 1.1.16.
+
 ## Quick start
 
 You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 12) with 4 vCPU, 8 GB RAM, 50 GB disk
