@@ -358,7 +358,7 @@ flowchart LR
 <img src="docs/images/languages/other.svg" width="12" height="12" alt=""> <b>Other</b> 0.2%
 
 Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, and Shell for
-the installer, upgrades, backups and support tools. The figures are for Yaqiz 1.1.16.
+the installer, upgrades, backups and support tools. The figures are for Yaqiz 1.1.17.
 
 ## Quick start
 
@@ -366,7 +366,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name, your TLS certificate and the license file from your vendor.
 
 ```bash
-VERSION=1.1.16
+VERSION=1.1.17
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -414,7 +414,7 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.16
+VERSION=1.1.17
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
