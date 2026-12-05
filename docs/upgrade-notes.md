@@ -3,8 +3,8 @@
 [Documentation](README.md) › Upgrade notes
 
 What changes when you upgrade an existing installation, version by version, and what to do before or after. **Read
-the notes of every version after the one you run, up to the one you install.** Going from 1.1.13 to 1.1.16, for
-example, read 1.1.14, 1.1.15 and 1.1.16. The upgrade itself is described in the
+the notes of every version after the one you run, up to the one you install.** Going from 1.1.14 to 1.1.17, for
+example, read 1.1.15, 1.1.16 and 1.1.17. The upgrade itself is described in the
 [installation guide](installation.md#upgrade), and the full list of changes of each version is in its release notes on the
 [Releases page](https://github.com/0peng/yaqiz-releases/releases).
 
@@ -12,6 +12,7 @@ example, read 1.1.14, 1.1.15 and 1.1.16. The upgrade itself is described in the
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.17](#upgrading-to-1117) | Nothing to do. The starter dashboards are listed without **(template)** after their names |
 | [1.1.16](#upgrading-to-1116) | Nothing to do. The UAE, Saudi Arabia and Egypt regulations are added; your own regulations are kept |
 | [1.1.15](#upgrading-to-1115) | Nothing to do. For the software check, the server reaches `services.nvd.nist.gov`, or you load NVD feed files |
 | [1.1.14](#upgrading-to-1114) | Nothing to do |
@@ -33,6 +34,16 @@ example, read 1.1.14, 1.1.15 and 1.1.16. The upgrade itself is described in the
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.17
+
+No configuration change and no database change. **Overview › Dashboards** lists the starter dashboards, Default
+Dashboard, End of life (EOS/EOL), Endpoints and Risk & Exploitability, by their names, without **(template)** after
+them. They are the same dashboards: everyone sees them, superusers change them with **Customize**, and everyone else
+copies one with **Customize a copy**. Your own dashboards and the ★ of your default are as before. Reload browser tabs
+that were open during the upgrade.
+
+[1.1.17 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.17)
 
 ## Upgrading to 1.1.16
 
