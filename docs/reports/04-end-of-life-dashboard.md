@@ -12,7 +12,7 @@ that a server is end of life is explained in
 
 ## Open it
 
-Open **Overview › Dashboards** and choose **End of life (EOS/EOL) (template)** in the drop-down list of the title.
+Open **Overview › Dashboards** and choose **End of life (EOS/EOL)** in the drop-down list of the title.
 The dashboard appears for everyone after the upgrade to 1.1.13; dashboards that existed before are not changed. It
 stays empty until assets have an operating system: import a scan of your servers or set their operating system with
 **Bulk edit…**.

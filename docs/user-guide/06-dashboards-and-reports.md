@@ -50,8 +50,9 @@ When Yaqiz holds no findings yet, a **Get started** card suggests ways to bring 
 ## Dashboards
 
 **Overview › Dashboards** shows one dashboard at a time. Pick another one from the drop-down list in the page title.
-Yaqiz ships two starter dashboards, **Default Dashboard** and **Risk & Exploitability**, marked *(template)*. Everyone
-sees them, but only superusers can change them. Dashboards that you create are yours: other users do not see them.
+Yaqiz ships four starter dashboards, **Default Dashboard**, **Risk & Exploitability**, **End of life (EOS/EOL)** and
+**Endpoints**, listed by their names (since 1.1.17 without *(template)* after them). Everyone sees them, but only
+superusers can change them. Dashboards that you create are yours: other users do not see them.
 
 To build your own dashboard:
 
