@@ -7,7 +7,9 @@ posture is overall, where risk concentrates, how productive the program is, whet
 backlog is *(new in 1.1.14)*, and what each tool contributes. This page explains the pages, the filter bar they share,
 with the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar *(new in 1.1.14)*, what the **EOS / EOL**
 filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every number opens the findings behind it.
-For your own choice of charts, use [Dashboards](03-dashboards.md).
+Superusers choose the pages of the menu for everyone: they add pages of widgets, rename and move pages, and remove the
+ones you do not use *(new in 1.1.18, [below](#changing-the-insights-menu))*. For your own choice of charts, use
+[Dashboards](03-dashboards.md).
 
 ## The pages
 
@@ -135,6 +137,58 @@ ranges follow the methodology since 1.1.14)*. A bar opens the findings of its ra
 ([Vulnerability aging](07-vulnerability-aging.md#open-findings-by-age-and-average-age)).
 
 ![Executive charts: open findings by category and by age](../user-guide/images/06-insights-categories.png)
+
+## Changing the Insights menu
+
+*(new in 1.1.18)* The Insights menu is the same for everyone: the sidebar under **Insights**, the tabs above the
+filter bar and the search (Ctrl K) show the same pages in the same order. Superusers change it from the **⋮** button
+at the top right of any Insights page: **Add page**, **Rename page**, **Manage pages** and **Remove page** (or **Delete
+page** on a page you added). Everyone else sees the menu the superusers set, without the ⋮ button, and every page shows
+only the organizations and assets they may see.
+
+**Manage pages** lists the menu in its order:
+
+* the arrows move a page up or down;
+* the pencil renames a page;
+* the bin removes a built-in page or deletes a page you added, after you confirm;
+* **Removed built-in pages** lists the built-in pages taken out of the menu, each with **Restore**, which puts the page
+  back at the end of the menu;
+* **Add page** adds a page of widgets.
+
+![Manage Insights pages: Executive, Priority, Remediation, Aging, Tool and Endpoints as built-in pages and Endpoint
+health as a page of widgets with 11 widgets, each with arrows, a pencil and a bin; under Removed built-in pages,
+Program with Restore](../images/insights-manage-pages.png)
+
+### Built-in pages
+
+**Executive**, **Priority**, **Program**, **Remediation**, **Aging**, **Tool** and **Endpoints** keep their content.
+A superuser can rename them, give them a description of your own (shown under the title instead of the built-in one;
+empty keeps it), move them and remove them. A removed page is kept for **Restore**, and an upgrade does not bring it
+back. Someone who opens the address of a removed page, from a bookmark for example, sees that it was removed from
+Insights.
+
+### Pages of widgets
+
+**Add page** asks for a name, a description and what to start with: **An empty page**, or the widgets of one of your
+dashboards. The page is added at the end of the menu and opens; an empty page opens ready for its first widget.
+
+A page of widgets works like a [dashboard](03-dashboards.md): **Edit page** adds widgets from the same catalog, and
+lets you move, resize and configure them; **Save** keeps the changes for everyone, **Cancel** drops them. The Insights
+filters of the page (**Organization**, **Asset**, **Asset type**, **Owner**, **Group**, **Category**, **EOS / EOL**,
+**Age**, **Tool**, **Tool category** and **Tags**) narrow every widget, and every number and chart opens what it
+counts with those filters. A widget sets its own dates, so these pages have no **Timeframe**. **Export as PDF** prints
+the page.
+
+![The page of widgets Endpoint health filtered by the organization Payments Platform: Endpoints 5, Endpoints with open
+Critical/High findings 5, Open findings on endpoints 7, Endpoints not seen in 30 days 2, Endpoints on an end-of-life
+operating system 1, and the charts Open findings on endpoints by severity and Most vulnerable endpoints
+(top 10)](../images/insights-widget-page.png)
+
+**Delete page** deletes a page you added and its widgets for everyone. It cannot be undone; the dashboard it started
+from is not changed.
+
+Every change to the menu is recorded in **Settings › Audit Logs** (object type *insightspage*). The menu holds at most
+50 pages, removed built-in pages included.
 
 ## Related
 

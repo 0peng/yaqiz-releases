@@ -3,8 +3,8 @@
 [Documentation](README.md) › Upgrade notes
 
 What changes when you upgrade an existing installation, version by version, and what to do before or after. **Read
-the notes of every version after the one you run, up to the one you install.** Going from 1.1.14 to 1.1.17, for
-example, read 1.1.15, 1.1.16 and 1.1.17. The upgrade itself is described in the
+the notes of every version after the one you run, up to the one you install.** Going from 1.1.15 to 1.1.18, for
+example, read 1.1.16, 1.1.17 and 1.1.18. The upgrade itself is described in the
 [installation guide](installation.md#upgrade), and the full list of changes of each version is in its release notes on the
 [Releases page](https://github.com/0peng/yaqiz-releases/releases).
 
@@ -12,6 +12,7 @@ example, read 1.1.15, 1.1.16 and 1.1.17. The upgrade itself is described in the
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.18](#upgrading-to-1118) | Nothing to do. The Insights menu keeps its seven pages; superusers can now change it for everyone |
 | [1.1.17](#upgrading-to-1117) | Nothing to do. The starter dashboards are listed without **(template)** after their names |
 | [1.1.16](#upgrading-to-1116) | Nothing to do. The UAE, Saudi Arabia and Egypt regulations are added; your own regulations are kept |
 | [1.1.15](#upgrading-to-1115) | Nothing to do. For the software check, the server reaches `services.nvd.nist.gov`, or you load NVD feed files |
@@ -34,6 +35,17 @@ example, read 1.1.15, 1.1.16 and 1.1.17. The upgrade itself is described in the
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.18
+
+No configuration change. The upgrade adds a table for the Insights menu and fills it with the seven pages of 1.1.17
+(Executive, Priority, Program, Remediation, Aging, Tool and Endpoints) in the same order, so everyone sees the same
+menu as before. From then on superusers change it for everyone with the **⋮** button of any Insights page: they add
+pages of widgets, rename and move pages, remove built-in pages (and restore them) and delete the pages they added
+([Changing the Insights menu](reports/02-insights.md#changing-the-insights-menu)). An upgrade never brings back a
+built-in page a superuser removed. Reload browser tabs that were open during the upgrade.
+
+[1.1.18 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.18)
 
 ## Upgrading to 1.1.17
 
