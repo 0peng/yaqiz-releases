@@ -14,7 +14,7 @@ The starter dashboard for end-of-life servers has its own page: [End of life das
 ## Choose a dashboard
 
 Pick a dashboard from the drop-down list in the page title. Your own dashboards come first; ★ marks your default.
-Starter dashboards are marked **(template)**:
+The starter dashboards are listed by their names *(new in 1.1.17; before, each had **(template)** after its name)*:
 
 | Starter dashboard | Shows |
 |---|---|
@@ -33,7 +33,7 @@ dashboards only). The round-arrow button refreshes every widget; widgets keep th
 
 ## The Endpoints dashboard
 
-*(new in 1.1.15)* **Endpoints (template)**: "Vulnerabilities from the endpoint perspective: the most vulnerable
+*(new in 1.1.15)* **Endpoints**: "Vulnerabilities from the endpoint perspective: the most vulnerable
 endpoints, the most widespread vulnerabilities, endpoints not seen recently." It counts the assets of type
 **Endpoint** ([Endpoints](../assets/08-endpoints.md)) and their open findings. The **Dashboard** button on **Inventory ›
 Endpoints** opens it.
@@ -51,7 +51,7 @@ Endpoints** opens it.
 | **Endpoints by operating system**, **Endpoints by department** | Endpoints per operating system and per department, top 15 | The endpoints of that group |
 | **Endpoints not seen in 30 days (longest first)** (top records) | Up to 25 endpoints, ranked by `last_seen`, oldest first | The endpoint |
 
-![The Endpoints (template) dashboard: tiles Endpoints 7, Endpoints with open Critical/High findings 6, Open findings on
+![The Endpoints dashboard: tiles Endpoints 7, Endpoints with open Critical/High findings 6, Open findings on
 endpoints 19, Endpoints not seen in 30 days 3 and Endpoints on an end-of-life operating system 2; the donut by
 severity; the stacked bars of the most vulnerable endpoints; and the most widespread vulnerabilities across endpoints,
 led by a Google Chrome vulnerability on 5 endpoints](../images/dashboard-endpoints.png)
