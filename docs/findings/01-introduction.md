@@ -83,8 +83,15 @@ closed finding ([Vulnerability aging methodology](../administration/08-vulnerabi
 
 **Notes.** Type a note and click **Add note**. Mention a colleague with @username to alert them; tick **Private: only
 you (the author) can see it** to keep a note to yourself. Notes typed when closing a finding appear here too.
+*(New in 1.1.19)* Choose a **Note type** when your administrator has set some up. The pencil next to a note edits it
+(permission *note.edit*: Writer and above) and the bin deletes it after asking (*note.delete*: Maintainer and above).
+A note type marked **Single** allows one note of that type per finding; one marked **Mandatory** asks for a note of
+that type before the finding is closed, marked a false positive or put out of scope
+([Note types](../administration/07-system-settings.md#data-model)).
 
-**Files.** Attach evidence, up to 50 MB per file (documents, images, reports and archives), and click **Upload**.
+**Files.** Attach evidence, up to 50 MB per file (documents, images, reports and archives), and click **Upload**. A file
+name may be up to 255 bytes long (in UTF-8, for example 140 Arabic letters); a longer one is refused with a message.
+*(New in 1.1.19)* The bin next to a file deletes it after asking (permission *finding.edit*).
 
 **History.** **Status changes** (from, to, when, who and the source, such as import, bulk or rule), **Field changes**
 and **Imports**.
