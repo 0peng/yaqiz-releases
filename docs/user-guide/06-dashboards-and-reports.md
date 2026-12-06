@@ -50,21 +50,30 @@ When Yaqiz holds no findings yet, a **Get started** card suggests ways to bring 
 ## Dashboards
 
 **Overview › Dashboards** shows one dashboard at a time. Pick another one from the drop-down list in the page title.
-Yaqiz ships four starter dashboards, **Default Dashboard**, **Risk & Exploitability**, **End of life (EOS/EOL)** and
-**Endpoints**, listed by their names (since 1.1.17 without *(template)* after them). Everyone sees them, but only
-superusers can change them. Dashboards that you create are yours: other users do not see them.
+Yaqiz ships five starter dashboards, **Default Dashboard**, **Risk & Exploitability**, **End of life (EOS/EOL)**,
+**Endpoints** and, since 1.1.20, **Ownership**, listed by their names (since 1.1.17 without *(template)* after them).
+Everyone sees them, but only superusers can change them. Dashboards that you create are yours: other users do not see
+them.
+
+*(1.1.20)* **Ownership** shows how many vulnerabilities are open under each group and each person, by severity: your
+own open findings, the open Critical and High findings nobody is assigned to, those past their SLA, and tables with a
+row per owner group or owner and a column per severity. A finding owned by two groups counts in both rows; the totals
+count it once ([The Ownership dashboard](../reports/03-dashboards.md#the-ownership-dashboard)).
 
 To build your own dashboard:
 
 1. Open a starter dashboard and click **Customize a copy**, or open the menu (⋮) and choose **New dashboard**, enter a
    **Name** and click **Create**.
 2. Click **Customize** if the dashboard is not already in edit mode, then click **Add widget**.
-3. Enter a **Title** and choose the **Widget type**: **Count tile**, **Pie**, **Donut**, **Bar**, **Horizontal bar**,
-   **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**.
+3. Enter a **Title** and choose the **Widget type**: **Count tile**, **Table** *(1.1.20)*, **Pie**, **Donut**, **Bar**,
+   **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**. A **Table** has
+   **Rows** and **Columns**, for example **Owner group** × **Severity**, with a **Total** column and an **All findings**
+   row ([Table](../reports/03-dashboards.md#table)).
 4. Choose the **Data model** (`finding`, `asset`, `engagement` or `test`). For charts, choose **Group by** and
    optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For findings, **Category** groups
-   by vulnerability category (Windows OS, Web, Application, …) and **Tool category** by the category of the tool (SAST,
-   Infrastructure, …). For **Top records**, choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count
+   by vulnerability category (Windows OS, Web, Application, …), **Tool category** by the category of the tool (SAST,
+   Infrastructure, …), and **Owner group** and **Owner** *(1.1.20)* by the groups and people that own the findings.
+   For **Top records**, choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count
    tile**, set a **Unit label** and **Color**.
 5. In **Filters (JSON, same keys as the list pages)**, narrow the data, for example
    `{"is_open": "true", "severity": "Critical,High"}`. A key the data model does not filter by is flagged as you type

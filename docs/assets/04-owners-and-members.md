@@ -87,7 +87,10 @@ ID** filters of the findings list, count a person's or a team's work:
   findings on assets where the group is a member, on the asset or on its organization.
 
 So once a team is assigned to its assets, its work shows up there
-([Insights](../reports/02-insights.md), [Filters and saved views](../findings/06-filters-and-views.md)).
+([Insights](../reports/02-insights.md), [Filters and saved views](../findings/06-filters-and-views.md)). *(New in
+1.1.20)* The **Owner group** and **Owner** groupings of dashboards follow the same rules, so a **Table** shows every
+team or person at once, a column per severity; the starter dashboard **Ownership** has them ready
+([The Ownership dashboard](../reports/03-dashboards.md#the-ownership-dashboard)).
 
 ## Asset manager and assignee
 
