@@ -248,7 +248,8 @@ cd /opt/yaqiz && sudo ./deploy/license.sh ~/renewal.lic
 
 **Moving to a new server:** restore a backup there (see [Operations](#operations)). The Installation ID is part of the
 restored data, so the license keeps working; stop the old server. A new installation without your data gets a new ID
-and needs its own license. A license for another installation is refused with *This license is for installation …*.
+and needs its own license. A license for another installation is refused, with a message naming the license's
+Installation ID and this server's.
 
 **The server clock:** turning the clock back does not bring an expired license back. If the clock was set too far
 ahead by mistake, set it right, then run `sudo ./deploy/license.sh --reset-clock`, send the request it prints to your
