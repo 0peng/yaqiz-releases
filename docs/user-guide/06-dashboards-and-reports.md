@@ -167,12 +167,19 @@ Click a bar to open those findings.
 
 ![Executive Insights charts Average age by severity, Average age by risk, Open findings by category and Open findings by age](images/06-insights-categories.png)
 
-**Your own Insights pages** *(new in 1.1.18)*. The Insights menu is the same for everyone, and superusers change it with
-the **⋮** button at the top right of any Insights page. **Add page** adds a page of widgets, empty or with the widgets of
-a dashboard; **Edit page** changes its widgets as on a dashboard, and the Insights filters of the page narrow every
-widget. **Rename page**, **Manage pages** (move, rename, remove, restore) and **Remove page** work on the built-in pages
-too, whose content stays as it is; a removed built-in page can be restored. Everyone else sees the pages the superusers
-chose. See [Changing the Insights menu](../reports/02-insights.md#changing-the-insights-menu).
+**Your own Insights pages** *(new in 1.1.18)*. Superusers set the Insights menu for everyone with the **⋮** button at
+the top right of any Insights page. **Add page** adds a page of widgets, empty or with the widgets of a dashboard;
+**Edit page** changes its widgets as on a dashboard, and the Insights filters of the page narrow every widget. **Page
+settings** (called **Rename page** before 1.1.21), **Manage pages** (move, rename, choose who sees a page, remove,
+restore) and **Remove page** work on the built-in pages too, whose content stays as it is; a removed built-in page can
+be restored. Everyone else sees the pages the superusers chose. See
+[Changing the Insights menu](../reports/02-insights.md#changing-the-insights-menu).
+
+**A page for chosen people** *(1.1.21)*. In **Add page** or **Page settings**, **Visible to** › **Only chosen people and
+groups** puts the page only in the menu of the people and groups you tick, for example a board view for the
+executives. Superusers see every page, and the page still shows each person only what they may see.
+
+![Page settings with Visible to set to Only chosen people and groups](../images/insights-page-visible-to.png)
 
 ## My Work
 
