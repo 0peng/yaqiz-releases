@@ -58,7 +58,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.21
+VERSION=1.1.22
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -179,7 +179,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=1.1.21
+   VERSION=1.1.22
    ```
 
    ```bash
