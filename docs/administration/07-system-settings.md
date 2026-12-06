@@ -147,7 +147,8 @@ adds the new regulations without renaming or deleting yours; see
 
 1. **Settings › System Status**: fix every red and amber check, then send a test email. Check that the nightly backup
    ran and is not kept only on the server's own disk ([System status and audit log](06-system-status-and-audit.md)).
-2. **Settings › License**: install the license file from your vendor ([License](05-license.md)).
+2. **Settings › License**: send the **Installation ID** to your vendor and install the license file you receive; until
+   then Yaqiz is view only ([License](05-license.md)).
 3. **Settings › System Settings**: set the **Team name**; under **Notifications**, set up email and the Slack or Teams
    URLs; under **Users**, choose the **Default group**, decide on two-step verification and **Sign out after
    inactivity**; add a **Login banner** if your policy needs one. Click **Save settings**.

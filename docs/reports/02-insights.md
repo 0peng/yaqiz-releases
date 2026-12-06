@@ -8,7 +8,8 @@ backlog is *(new in 1.1.14)*, and what each tool contributes. This page explains
 with the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar *(new in 1.1.14)*, what the **EOS / EOL**
 filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every number opens the findings behind it.
 Superusers choose the pages of the menu for everyone: they add pages of widgets, rename and move pages, and remove the
-ones you do not use *(new in 1.1.18, [below](#changing-the-insights-menu))*. For your own choice of charts, use
+ones you do not use *(new in 1.1.18, [below](#changing-the-insights-menu))*, and can show a page to chosen people only
+*(new in 1.1.21, [below](#who-sees-a-page))*. For your own choice of charts, use
 [Dashboards](03-dashboards.md).
 
 ## The pages
@@ -140,24 +141,43 @@ ranges follow the methodology since 1.1.14)*. A bar opens the findings of its ra
 
 ## Changing the Insights menu
 
-*(new in 1.1.18)* The Insights menu is the same for everyone: the sidebar under **Insights**, the tabs above the
-filter bar and the search (Ctrl K) show the same pages in the same order. Superusers change it from the **⋮** button
-at the top right of any Insights page: **Add page**, **Rename page**, **Manage pages** and **Remove page** (or **Delete
-page** on a page you added). Everyone else sees the menu the superusers set, without the ⋮ button, and every page shows
-only the organizations and assets they may see.
+*(new in 1.1.18)* The superusers set the Insights menu for everyone: the sidebar under **Insights**, the tabs above
+the filter bar and the search (Ctrl K) show the same pages in the same order, except pages shown to chosen people only
+([Who sees a page](#who-sees-a-page)). Superusers change it from the **⋮** button at the top right of any Insights
+page: **Add page**, **Page settings** (it was **Rename page** before 1.1.21), **Manage pages** and **Remove page** (or
+**Delete page** on a page you added). Everyone else sees the menu the superusers set, without the ⋮ button, and every
+page shows only the organizations and assets they may see.
 
 **Manage pages** lists the menu in its order:
 
+* under each name, the kind of page and who sees it: **Everyone**, or for example **2 people and 1 group** with a lock
+  *(new in 1.1.21)*;
 * the arrows move a page up or down;
 * the pencil renames a page;
+* the lock opens the page's settings: its name, description and who sees it *(new in 1.1.21)*;
 * the bin removes a built-in page or deletes a page you added, after you confirm;
 * **Removed built-in pages** lists the built-in pages taken out of the menu, each with **Restore**, which puts the page
   back at the end of the menu;
 * **Add page** adds a page of widgets.
 
-![Manage Insights pages: Executive, Priority, Remediation, Aging, Tool and Endpoints as built-in pages and Endpoint
-health as a page of widgets with 11 widgets, each with arrows, a pencil and a bin; under Removed built-in pages,
-Program with Restore](../images/insights-manage-pages.png)
+![Manage Insights pages: the seven built-in pages, each shown to Everyone, and Board view, a page of widgets shown to 1
+person; each with arrows, a pencil, a lock and a bin](../images/insights-manage-pages.png)
+
+### Who sees a page
+
+*(new in 1.1.21)* **Add page** and **Page settings** have **Visible to**:
+
+* **Everyone**: the page is in everyone's menu;
+* **Only chosen people and groups**: the page is in the menu of the people you tick and of the members of the groups
+  you tick. Search by name to find them. Others do not see it in their menu, and its address tells them it is not in
+  their menu.
+
+![Page settings of Board view: Name, Description, and Visible to set to Only chosen people and groups, with one person
+ticked](../images/insights-page-visible-to.png)
+
+Superusers see every page. What a page shows still follows each person's permissions: choosing someone shows them the
+page, not findings they may not see. Together with a role's [Short menu](../administration/01-users-groups-roles.md#short-menu-new-in-1121),
+this gives executives a simple menu with the pages meant for them.
 
 ### Built-in pages
 

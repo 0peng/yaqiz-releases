@@ -12,11 +12,11 @@ server commands. Written for Yaqiz 1.1.16; what is new in this release is marked
 
 | Page | What it covers |
 |---|---|
-| [Users, groups and roles](01-users-groups-roles.md) | Roles, permissions, users, service users, groups |
+| [Users, groups and roles](01-users-groups-roles.md) | Roles, permissions, the short menu, users, service users, groups |
 | [Sign-in](02-sign-in.md) | Local accounts, two-step verification, LDAP, single sign-on, sign-out, sign-in protection |
 | [SLAs and prioritization](03-slas-and-prioritization.md) | SLA configurations, prioritization engines, policies |
 | [End-of-support list](04-end-of-support-list.md) | *(New in 1.1.13)* Operating systems and their support dates |
-| [License](05-license.md) | Installing and renewing the license, usage, read-only mode |
+| [License](05-license.md) | The Installation ID, installing and renewing the license, view only without a license, the server clock, usage |
 | [System status and audit log](06-system-status-and-audit.md) | Health checks, test email, audit log, admin alerts |
 | [System settings](07-system-settings.md) | Settings, feature flags, connections, feeds, webhooks, regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week |
 | [Vulnerability aging methodology](08-vulnerability-aging.md) | *(New in 1.1.14)* Where age starts, risk-accepted findings, age ranges, aged after |

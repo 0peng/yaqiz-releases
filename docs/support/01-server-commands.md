@@ -47,7 +47,7 @@ installation: the volumes hold the database and the uploaded files.
 | Follow a service's log | `docker compose logs -f --tail 200 api` |
 | Restart one service | `docker compose restart worker` |
 | Start everything (after a reboot, or after changing `.env`) | `docker compose up -d` |
-| License status / install a renewed license | `./deploy/license.sh` / `./deploy/license.sh customer.lic` |
+| License status and Installation ID / install a renewed license | `./deploy/license.sh` (only the ID: `--id`) / `./deploy/license.sh customer.lic` |
 | Back up now / check the newest backup | `./deploy/backup.sh` / `./deploy/backup.sh --verify` |
 | Account locked after failed sign-ins | `docker compose exec api python manage.py unlock_account <username>` |
 | Forgotten password | `docker compose exec api python manage.py changepassword <username>` |
@@ -161,9 +161,18 @@ Uses a systemd timer named `yaqiz-backup` (for `/opt/yaqiz`), or `/etc/cron.d` w
 ### `license.sh`: license status and renewal
 
 ```
-./deploy/license.sh                  show the current status
-./deploy/license.sh customer.lic     install (replaces the current license immediately)
+./deploy/license.sh                         show the current status and this installation's ID
+./deploy/license.sh customer.lic            install (replaces the current license immediately)
+./deploy/license.sh --id                    show only this installation's ID
+./deploy/license.sh --reset-clock           make a clock reset request for your vendor (audit-logged)
+./deploy/license.sh --reset-clock reset.txt apply the reset code your vendor sent (audit-logged)
 ```
+
+*(New in 1.1.21)* A license is issued for one installation: its **Installation ID** (`YQI-…`, also under Settings ›
+License). A license for another installation is refused. License dates are judged by the latest date Yaqiz has seen
+and by its newest records, so turning the clock back does not revive an expired license. After a clock was set too far
+ahead by mistake, set it right and run `--reset-clock`: it prints a request to send to your vendor, who answers with a
+reset code (a file) that works once, on this installation, within 7 days.
 
 ### `gen-self-signed-cert.sh`: a self-signed certificate (**changes the certificate**)
 
@@ -194,7 +203,7 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 | Command | What it does | Changes data |
 |---|---|---|
 | `system_status [--json] [--strict] [--test-email ADDRESS] [--wait-background SECONDS]` | The checks of Settings › System status: configuration, database, queue, background jobs, email, backups, license, disk. `--strict`: exit 1 when a check reports an error. `--test-email`: also send a test email (exit 2 if the mail server refuses it). | no |
-| `install_license [<file> or -] [--status]` | Install a license file (`-` reads standard input), or show the status. `./deploy/license.sh` wraps it. | license only |
+| `install_license [<file> or -] [--status] [--installation-id] [--reset-clock [CODE]]` | Install a license file (`-` reads standard input), show the status, show this installation's ID, or (after a clock set too far ahead) make a clock reset request / apply the vendor's reset code (a file, the code, or `-`). `./deploy/license.sh` wraps it. | license and clock reset |
 | `unlock_account <username>` | Lift every sign-in lock on an account after failed attempts, for all addresses at once. Recorded in the audit log. | yes (locks) |
 | `reset_mfa <username>` | Remove an account's two-step verification (authenticator and recovery codes), e.g. for the only administrator after losing the phone. Confirm the person's identity first. Recorded in the audit log. Other users: Settings › Users › the user › **Reset MFA**. | yes |
 | `changepassword <username>` | Set a new password for an account (asks for it twice). | yes |
@@ -470,7 +479,7 @@ section 9.
 | Scheduled syncs or feeds do not run | `docker compose ps beat`; `docker compose logs --since 2h beat` |
 | Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@company.com` |
 | Disk full | `df -h`; `docker system df`; `du -sh backups/`; lower the retention: `./deploy/schedule-backups.sh --keep 7` |
-| "Read-only: no valid license" | `./deploy/license.sh`; install the renewal with `./deploy/license.sh customer.lic` |
+| "View only" banner, or "No license is installed" / "license was not accepted" | `./deploy/license.sh` shows the status and the Installation ID; send the ID to your vendor and install the license with `./deploy/license.sh customer.lic` |
 | After any fix | `./deploy/status.sh` |
 
 More symptoms, with the checks and fixes step by step, are in [5. Troubleshooting](05-troubleshooting.md). When the

@@ -3,8 +3,8 @@
 [Documentation](README.md) › Upgrade notes
 
 What changes when you upgrade an existing installation, version by version, and what to do before or after. **Read
-the notes of every version after the one you run, up to the one you install.** Going from 1.1.16 to 1.1.20, for
-example, read 1.1.17, 1.1.18, 1.1.19 and 1.1.20. The upgrade itself is described in the
+the notes of every version after the one you run, up to the one you install.** Going from 1.1.17 to 1.1.21, for
+example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described in the
 [installation guide](installation.md#upgrade), and the full list of changes of each version is in its release notes on the
 [Releases page](https://github.com/0peng/yaqiz-releases/releases).
 
@@ -12,6 +12,7 @@ example, read 1.1.17, 1.1.18, 1.1.19 and 1.1.20. The upgrade itself is described
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.21](#upgrading-to-1121) | Check that your license is valid: without one, Yaqiz is now strictly view only (API tokens and exports included). Ask for renewals with your **Installation ID** |
 | [1.1.20](#upgrading-to-1120) | Nothing to do. The starter dashboard **Ownership** is added; split charts add up groups that share a name |
 | [1.1.19](#upgrading-to-1119) | Nothing to do. A **Landing page** chosen earlier now takes effect; **Mandatory** note types are now enforced; API scripts that create findings send a description |
 | [1.1.18](#upgrading-to-1118) | Nothing to do. The Insights menu keeps its seven pages; superusers can now change it for everyone |
@@ -37,6 +38,41 @@ example, read 1.1.17, 1.1.18, 1.1.19 and 1.1.20. The upgrade itself is described
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.21
+
+A small database change (the Installation ID), applied by the upgrade. Before you upgrade, check **Settings ›
+License**: the status must be **Licensed**, **Trial**, **Expiring soon** or **Expired, grace period**. What is new or
+works differently after the upgrade:
+
+* **Without a valid license, view only.** Until now, exports, reports, API tokens and scheduled jobs kept working
+  without a license. Now, without a valid license (none installed, or after the grace period), people can only look:
+  no changes, no CSV or Excel exports, no reports, every request with an API token answers 403
+  `license_read_only` (scripts and CI pipelines stop), and scheduled jobs (connector syncs, scheduled rules, report
+  e-mails, feeds) wait. Everything starts again at once when a license is installed
+  ([License › View only](administration/05-license.md#view-only)).
+* **Installation ID.** The upgrade gives your installation an **Installation ID**, shown under **Settings › License**
+  and by `sudo ./deploy/license.sh`. Your current license names no installation and keeps working until it expires.
+  Send the Installation ID to your vendor when you ask for the renewal: new licenses work only on the installation
+  they name. A backup restored onto a new server keeps the ID.
+* **The server clock.** Turning the clock back no longer brings an expired license back. If the server clock was set
+  too far ahead by mistake, **Settings › License** and **System Status** say so; see
+  [The server clock](administration/05-license.md#the-server-clock-new-in-1121).
+* **Buttons follow permissions.** People no longer see buttons, menus and bulk selection for actions their roles do
+  not allow. What they may do has not changed.
+* **People accounts need a name and an email address.** A new person needs a first name, a last name, an email address
+  and a password, and no two accounts can share an email address. Existing accounts keep working; the form asks for
+  the missing fields the next time the account is saved, and an address two accounts already share stays as it is.
+  Service users, directory and single sign-on accounts are not
+  affected. Scripts that create people with `POST /users/` must send `first_name`, `last_name`, `email` and
+  `password`.
+* **Insights: Page settings.** **Rename page** in the ⋮ menu of Insights is now **Page settings**, with **Visible to**.
+  Every existing page stays visible to everyone.
+* **Short menu.** Custom roles have a **Short menu** switch, off for every existing role.
+
+Reload browser tabs that were open during the upgrade.
+
+[1.1.21 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.21)
 
 ## Upgrading to 1.1.20
 

@@ -69,6 +69,10 @@ Click **Revoke** on the card and confirm **Revoke token**. The token stops worki
 use it are refused with "Invalid token.". Do this when a token may have leaked; it works even while the license has
 expired or read-only mode is on. Deactivating a user also stops their token.
 
+*(Changed in 1.1.21)* Without a valid license (none installed, or expired after its grace period) Yaqiz is view only:
+every request with an API token answers 403 with the code `license_read_only`, and no new token can be created.
+Scripts and CI pipelines work again as soon as a license is installed. See [License](../administration/05-license.md#view-only).
+
 Creating, replacing and revoking tokens is recorded in the audit log, with the token's first characters only.
 
 ## Tokens from a script

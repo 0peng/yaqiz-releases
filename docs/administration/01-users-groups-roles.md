@@ -19,6 +19,14 @@ A **role** is a set of permissions. You grant it in three ways:
 
 Everything below an asset (engagements, tests, findings) follows. Superusers see and may do everything.
 
+People see only what their roles allow *(new in 1.1.21)*. Buttons, menus and bulk selection for actions they may not
+take are not shown: **New asset**, **Edit**, **Delete**, **Import scan**, **Bulk edit**, **Assign owner**, **Export**,
+**Change status** and the other triage actions, adding and removing members, uploads. A list offers no selection
+checkboxes when none of its bulk actions is allowed. Pages that exist only to do one thing, such as **New finding** or
+**Import › Add Findings**, say which permission is needed instead of showing a form, and the menu leaves out pages a
+person cannot read (**Findings** needs the finding view permission). What people may do has not changed: the server
+refused these actions before as well.
+
 ## Built-in roles
 
 | Role | What it allows |
@@ -70,14 +78,44 @@ requires … permission". Users who may configure assets but hold no configurati
 **Owner role** marks roles whose holders may manage owners (superusers only). A role that is still assigned, as a
 global role, in a membership or in the default group, cannot be deleted.
 
+### Short menu *(new in 1.1.21)*
+
+**Short menu** on a custom role gives the people who hold it a menu with only **Home**, **Dashboards**, **Insights**,
+**Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). The search box (**Ctrl K**)
+offers the same pages. Use it for people who only read, such as executives who follow dashboards, Insights and reports.
+
+![A custom role with Short menu switched on](../images/role-short-menu.png)
+
+* It changes the menu only: what they may see and do still follows the role's permissions.
+* A person gets the short menu only when **every** role they hold has it. A role without it, as a global role, a
+  group's role or a role on an organization or asset, gives them the full menu. Superusers always get the full menu.
+* Built-in roles cannot be changed: create a custom role or clone one. A clone keeps the setting.
+
+<img src="../images/short-menu.png" width="256" alt="The short menu of an executive: Home, Dashboards, Insights with its pages, Reporting and Calendar">
+
+### Example: a read-only view for executives
+
+1. **Settings › Roles › New custom role**. Name it, for example "Executive viewer", and start from **Reader**. Tick
+   **Generate reports**, switch on **Short menu**, and click **Save**.
+2. **Settings › Users › New user**: first and last name, email address, password, and **Global role** "Executive
+   viewer".
+3. **Insights › ⋮ › Add page**, or **Page settings** of an existing page: under **Visible to**, choose **Only chosen
+   people and groups** and tick the executives ([Insights pages for chosen people](../reports/02-insights.md)).
+
 ![Roles page with a custom role selected and its object permissions](../user-guide/images/07-roles.png)
 
 ## Users
 
 1. Open **Settings › Users** and click **New user**.
-2. Fill in **Username**, **Email**, **First name**, **Last name**, an optional **Password** and the **Global role**.
-   Tick **Active**, and **Superuser** or **Service user** where needed.
+2. Fill in **Username**, **First name**, **Last name**, **Email**, **Password** and the **Global role**. Tick
+   **Active**, and **Superuser** or **Service user** where needed.
 3. Click **Create user**.
+
+*(Changed in 1.1.21)* A person needs a first name, a last name, an email address and a password; a **Service user**
+needs only a username. No two accounts can have the same email address (letter case does not count), and a person's
+first name, last name and email address cannot be cleared, here or in their profile. Accounts created earlier without
+them keep working; the form asks for them the next time the account is saved. Directory and single sign-on accounts
+take their names from there.
 
 Directory and single sign-on accounts are created at their first sign-in and need no form ([Sign-in](02-sign-in.md)).
 Only superusers can make someone a superuser, and other administrators can only grant roles whose permissions they

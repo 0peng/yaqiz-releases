@@ -113,7 +113,7 @@ The **Sync schedule** is **Manual only**, **Every hour**, **Every 6 hours**, **E
 default) or **Weekly**. Yaqiz checks every 30 minutes which enabled connectors are due. A scheduled run discovers the
 records first, maps new ones automatically when the connector does so, then syncs every mapped record. Automatic
 mapping in a scheduled run maps only what the connector's creator could map by hand; other records stay **New**.
-Scheduled syncs pause while Yaqiz is read-only for lack of a valid license ([License](../administration/05-license.md)).
+Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([License](../administration/05-license.md)).
 
 ## What a sync does
 

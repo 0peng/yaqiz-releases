@@ -363,22 +363,24 @@ the installer, upgrades, backups and support tools. The figures are for Yaqiz 1.
 ## Quick start
 
 You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 12) with 4 vCPU, 8 GB RAM, 50 GB disk
-and Docker Engine 24+ with the Compose plugin, a DNS name, your TLS certificate and the license file from your vendor.
+and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=1.1.20
+VERSION=1.1.21
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
 sudo mkdir -p /opt/yaqiz && sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 sudo cp fullchain.pem /opt/yaqiz/deploy/certs/tls.crt && sudo cp private.key /opt/yaqiz/deploy/certs/tls.key && sudo chmod 600 /opt/yaqiz/deploy/certs/tls.key
-cd /opt/yaqiz && sudo ./deploy/install.sh --host vm.example.com --tls provided --offline yaqiz-$VERSION-images.tar.gz --license ~/your-company.lic
+cd /opt/yaqiz && sudo ./deploy/install.sh --host vm.example.com --tls provided --offline yaqiz-$VERSION-images.tar.gz
 ```
 
-- The installer checks its options, generates random secrets, loads the images, starts the platform, installs the
-  license and schedules the nightly backup.
-- It prints the address, the administrator password and the system status. Sign in at `https://vm.example.com` as
-  **admin**.
+- The installer checks its options, generates random secrets, loads the images, starts the platform and schedules
+  the nightly backup.
+- It prints the address, the administrator password, the **Installation ID** and the system status. Sign in at
+  `https://vm.example.com` as **admin**.
+- Send the Installation ID to your vendor: your license is issued for it. Install the license file you receive under
+  **Settings › License**, or with `sudo ./deploy/license.sh your-company.lic`. Until then Yaqiz is view only.
 - For an air-gapped server, copy the two downloaded files to it first. For a trial without a certificate, use
   `--tls self-signed`.
 
@@ -414,7 +416,7 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.20
+VERSION=1.1.21
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
@@ -452,10 +454,11 @@ To report a security issue, contact us.
 
 ## License
 
-Yaqiz is commercial software. Each installation runs with a license file that names your organization,
-the expiry date and the number of users and assets. The license is checked on your server, offline. After expiry and a
-grace period Yaqiz becomes read-only: nothing is deleted, and installing the renewed license restores full access at
-once. See [License](docs/administration/05-license.md).
+Yaqiz is commercial software. Each installation runs with a license file that names your organization, the
+installation it is for (its Installation ID), the expiry date and the number of users and assets. The license is
+checked on your server, offline. Without a valid license, and after expiry and a grace period, Yaqiz is view only:
+everything stays visible, nothing is deleted, and installing the renewed license restores full access at once. See
+[License](docs/administration/05-license.md).
 
 This repository publishes the Yaqiz release packages and their documentation. It does not contain the platform's
 source code.
