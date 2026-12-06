@@ -3,8 +3,8 @@
 [Documentation](README.md) › Upgrade notes
 
 What changes when you upgrade an existing installation, version by version, and what to do before or after. **Read
-the notes of every version after the one you run, up to the one you install.** Going from 1.1.15 to 1.1.18, for
-example, read 1.1.16, 1.1.17 and 1.1.18. The upgrade itself is described in the
+the notes of every version after the one you run, up to the one you install.** Going from 1.1.15 to 1.1.19, for
+example, read 1.1.16, 1.1.17, 1.1.18 and 1.1.19. The upgrade itself is described in the
 [installation guide](installation.md#upgrade), and the full list of changes of each version is in its release notes on the
 [Releases page](https://github.com/0peng/yaqiz-releases/releases).
 
@@ -12,6 +12,7 @@ example, read 1.1.16, 1.1.17 and 1.1.18. The upgrade itself is described in the
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.19](#upgrading-to-1119) | Nothing to do. A **Landing page** chosen earlier now takes effect; **Mandatory** note types are now enforced; API scripts that create findings send a description |
 | [1.1.18](#upgrading-to-1118) | Nothing to do. The Insights menu keeps its seven pages; superusers can now change it for everyone |
 | [1.1.17](#upgrading-to-1117) | Nothing to do. The starter dashboards are listed without **(template)** after their names |
 | [1.1.16](#upgrading-to-1116) | Nothing to do. The UAE, Saudi Arabia and Egypt regulations are added; your own regulations are kept |
@@ -35,6 +36,29 @@ example, read 1.1.16, 1.1.17 and 1.1.18. The upgrade itself is described in the
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.19
+
+No configuration change. Every form and field was tested in a browser for this release, and the fixes make some
+values required or limited that were not before. What works differently after the upgrade:
+
+* **Landing page.** **Settings › System Settings › General › Landing page** now takes effect after signing in. The
+  upgrade changes the old default, `/dashboard` (which was not a page), to Home (`/`), where everyone landed before. If
+  an administrator chose another page, users now land there.
+* **Note types.** **Single** and **Mandatory** now apply ([Data Model](administration/07-system-settings.md#data-model)).
+  With a note type marked **Mandatory**, a user who closes a finding, marks it a false positive or puts it out of scope
+  must add a note of that type first; imports, connectors and rules are not held back. Check **Settings › Data Model ›
+  Note Types** if you are not sure which types are marked.
+* **Required and limited values.** A new finding needs a description, also through the API, and scripts that create
+  universal parsers send a *description* mapping. Annual revenue is limited to 9,999,999,999,999.99 with two decimals.
+  A rule condition whose operator needs a value is refused without one when the rule is saved; existing rules run as
+  before.
+* **Shared folder connectors.** File patterns outside the imports folder (absolute, or with `..`) are refused when the
+  connector is saved. Such patterns never imported anything.
+
+Reload browser tabs that were open during the upgrade.
+
+[1.1.19 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.19)
 
 ## Upgrading to 1.1.18
 

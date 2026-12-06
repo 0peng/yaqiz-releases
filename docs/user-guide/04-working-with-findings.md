@@ -113,8 +113,10 @@ when the finding is a duplicate (with a link to the original) or under review.
 - **Duplicate & Similar Findings**: **Duplicate cluster** lists the original and all its duplicates; **Similar
   findings** lists findings with the same title, a shared vulnerability ID, or the same CWE and file path.
 - **Notes**: type a note and click **Add note**. Mention a colleague with @username to notify them; tick **Private**
-  to keep the note to yourself. Notes you enter when closing a finding appear here too.
+  to keep the note to yourself. Notes you enter when closing a finding appear here too. *(New in 1.1.19)* Choose a
+  **Note type** if your administrator set some up; the pencil and bin next to a note edit and delete it.
 - **Files**: attach evidence (up to 50 MB; common document, image, report and archive types) and click **Upload**.
+  *(New in 1.1.19)* The bin next to a file deletes it.
 - **History**: **Status changes** (from, to, when, who, and the source, such as import, reimport or bulk), **Field
   changes** and **Imports**.
 
@@ -290,8 +292,9 @@ Finding templates are reusable write-ups for manual findings from penetration te
 CWE, CVSS v3 vector, description, mitigation, impact, references, vulnerability IDs and tags.
 
 1. Open **Inventory › Findings › Templates** and use **Search templates** to find one.
-2. Click a template to read it. Copy its text into the **New Finding** form
-   ([chapter 3](03-bringing-in-findings.md#add-a-single-finding-by-hand)) when you record a finding.
+2. Click a template to read it. To use it, choose it under **Start from template** on the **New Finding** form
+   ([chapter 3](03-bringing-in-findings.md#add-a-single-finding-by-hand)) *(new in 1.1.19)*: the form is filled from
+   the template and you change what is specific to this finding.
 3. To add or change templates, you need the permission "Manage finding and report templates": click **New
    template**, or use a template's menu to **Edit** or **Delete** it. Deleting a template does not affect findings.
 
