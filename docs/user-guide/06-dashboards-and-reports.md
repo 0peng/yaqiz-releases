@@ -158,6 +158,13 @@ Click a bar to open those findings.
 
 ![Executive Insights charts Average age by severity, Average age by risk, Open findings by category and Open findings by age](images/06-insights-categories.png)
 
+**Your own Insights pages** *(new in 1.1.18)*. The Insights menu is the same for everyone, and superusers change it with
+the **⋮** button at the top right of any Insights page. **Add page** adds a page of widgets, empty or with the widgets of
+a dashboard; **Edit page** changes its widgets as on a dashboard, and the Insights filters of the page narrow every
+widget. **Rename page**, **Manage pages** (move, rename, remove, restore) and **Remove page** work on the built-in pages
+too, whose content stays as it is; a removed built-in page can be restored. Everyone else sees the pages the superusers
+chose. See [Changing the Insights menu](../reports/02-insights.md#changing-the-insights-menu).
+
 ## My Work
 
 **Overview › My Work** collects the findings assigned to you, the reviews you were asked for and the risk acceptances
