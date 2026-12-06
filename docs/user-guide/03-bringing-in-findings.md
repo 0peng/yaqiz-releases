@@ -640,6 +640,8 @@ the import and 202 when the import was queued.
 For a finding from a manual review, open any list under **Inventory › Findings** and click **New Finding** (you need
 permission to add findings). Choose the **Test** it belongs to, fill in **Title**, **Severity** and **Description
 (markdown)**, optionally the classification, location and **Assignee**, and click **Create finding**. Reusable
-write-ups are kept as [finding templates](04-working-with-findings.md#finding-templates).
+write-ups are kept as [finding templates](04-working-with-findings.md#finding-templates): *(new in 1.1.19)* choose one
+under **Start from template** to fill the form from it. Required **Custom fields**, if your administrator added any,
+must be filled in too.
 
 Next: [4. Working with findings](04-working-with-findings.md)

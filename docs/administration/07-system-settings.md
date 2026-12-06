@@ -30,6 +30,10 @@ notifications**.
 | **Banners** | **Announcement** and its style, **Login banner**, **Report disclaimer** |
 | **Users** | Default group, passwords, sign-out after inactivity, two-step verification, password sign-in |
 
+*(Since 1.1.19)* The **Team name** is shown under the product name in the sidebar and in the footer of HTML and PDF
+reports. The **Landing page** is where users go after signing in, for example `/` (Home) or `/findings`; a link
+someone followed to the sign-in page still wins.
+
 * **Read-only mode** (superusers only) blocks changes by everyone else, for example during maintenance. Signing in,
   viewing, exporting and revoking API tokens keep working, and a red banner explains the situation.
 * In **Notifications**, **Recipients for system emails** takes up to 50 addresses. The Slack and Teams URLs are stored
@@ -92,10 +96,12 @@ new CVEs, exploited vulnerabilities and vendor advisories. Changing it needs **E
   start off: **CISA cybersecurity advisories**, **Microsoft Security Update Guide**, **Cisco PSIRT** and **Fortinet
   PSIRT**; turn on those you use with the **Enabled** switch. **Add RSS feed** adds any other RSS or Atom feed.
 * **Polling.** Every enabled feed is polled every hour. **Last poll** shows the last success or error, and **Poll now**
-  polls a feed at once. Click a feed to set its **Feed URL**, an optional API key or token for higher rate limits, and
-  the **Minimum severity for watchlist alerts**.
+  polls a feed at once. Click a feed to set its **Feed URL** (up to 1,000 characters), an optional API key or token for
+  higher rate limits, and the **Minimum severity for watchlist alerts**. A stored key is kept when the box is left
+  blank; *(new in 1.1.19)* tick **Clear the stored key** to remove it.
 * **Watchlist.** List the products, vendors and keywords you run, for example `FortiOS` or `Windows Server 2016`, and
-  click **Add term**. **Suggestions from your assets** proposes terms from asset tags and common components.
+  click **Add term**. **Suggestions from your assets** proposes terms from asset tags and common components. Removing
+  a term asks for confirmation.
 * **Network.** The server must reach the feeds over HTTPS (`www.cisa.gov`, `services.nvd.nist.gov`, `api.github.com`
   and each RSS feed's host), or use internal mirrors.
 * **NVD and the software inventory** *(new in 1.1.15)*. The NVD feed's refresh also keeps the affected versions of the
@@ -125,6 +131,10 @@ The routing and the events are described in [Notifications](../connectors/04-not
 **Settings › Data Model** holds **Custom Fields** (typed fields on assets, findings or engagements), **Test Types**
 (needs **Manage test types**), **Environments** (needs **Manage environments**), **Asset Attributes**, **Regulations**
 and **Note Types**. The others need **Edit system settings**.
+
+*(Since 1.1.19)* **Note Types** are offered when someone adds a note to a finding. A type marked **Single** allows one
+note of that type per finding. A type marked **Mandatory** asks for a note of that type before someone closes a
+finding, marks it a false positive or puts it out of scope; imports, connectors and rules are not held back by it.
 
 *(New in 1.1.16)* **Regulations** comes with 40 built-in regulations, among them the main cybersecurity and data
 protection regulations of the United Arab Emirates, Saudi Arabia and Egypt, each with a jurisdiction, a short
