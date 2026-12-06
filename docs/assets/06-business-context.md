@@ -17,7 +17,7 @@ They are in the **Business context** card of the asset form ([Organizations and 
 |---|---|---|
 | **Business criticality** | **Very High** down to **Very Low**, or **None** | Raises or lowers it |
 | **User records** | The user records the asset stores or processes | Its share of the organization's total |
-| **Annual revenue (USD)** | The revenue that depends on the asset | Its share of the organization's total |
+| **Annual revenue (USD)** | The revenue that depends on the asset, up to 9,999,999,999,999.99 with two decimals | Its share of the organization's total |
 | **Internet accessible** | On when it can be reached from the internet | Raises it when on |
 | **External audience** | On when customers or partners use it | Raises it when on |
 | **Regulations** | For example PCI DSS, or UAE IAS | None: recorded only |

@@ -48,8 +48,9 @@ The other nodes, by palette group:
 
 A condition compares a field, such as `finding.severity`, `finding.known_exploited`, `finding.epss_score` or
 `asset.internet_accessible`, with a value, using operators such as **equals**, **is one of**, **is at least** or **is
-more than N days ago**. Texts accept tokens such as `{{count}}` and `{{rule.name}}`, and per-item texts finding fields
-such as `{{finding.title}}`.
+more than N days ago**. *(Since 1.1.19)* A condition whose operator needs a value is refused without one when the rule
+is saved, and changing the operator clears a value of another kind. Texts accept tokens such as `{{count}}` and
+`{{rule.name}}`, and per-item texts finding fields such as `{{finding.title}}`.
 
 ## Scope and asset scope
 
