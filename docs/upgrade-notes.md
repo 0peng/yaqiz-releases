@@ -12,6 +12,7 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.22](#upgrading-to-1122) | Nothing to do. The server now checks its own files at start-up and runs compiled code only; a normal upgrade is unaffected. Do not edit files inside the containers |
 | [1.1.21](#upgrading-to-1121) | Check that your license is valid: without one, Yaqiz is now strictly view only (API tokens and exports included). Ask for renewals with your **Installation ID** |
 | [1.1.20](#upgrading-to-1120) | Nothing to do. The starter dashboard **Ownership** is added; split charts add up groups that share a name |
 | [1.1.19](#upgrading-to-1119) | Nothing to do. A **Landing page** chosen earlier now takes effect; **Mandatory** note types are now enforced; API scripts that create findings send a description |
@@ -38,6 +39,25 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.22
+
+Nothing to do, and nothing changes on screen. The upgrade replaces the whole program as always. Two things are
+different under the hood, both to make the licensing harder to tamper with on the server:
+
+* **The backend ships as compiled code.** Customer images now contain compiled byte code instead of readable Python
+  source. The product works exactly as before; this only makes the program harder to read and edit on the server.
+* **The server checks its own files at start-up.** If a protected file (the license code, the view-only enforcement
+  or the vendor keys) has been changed, Yaqiz refuses to start and the log names the file. A normal upgrade replaces
+  the whole image and never trips this. The check never looks at your data, settings, certificates, backups, uploads
+  or the files you are meant to edit (`.env`, `deploy/`).
+
+So: do not edit files inside the running containers. If you ever see Yaqiz refuse to start naming a protected file and
+you did not change anything, reinstall from your vendor's package and contact your vendor
+([Tamper resistance](administration/05-license.md#tamper-resistance-new-in-1122),
+[Troubleshooting](support/05-troubleshooting.md)).
+
+[1.1.22 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.22)
 
 ## Upgrading to 1.1.21
 
