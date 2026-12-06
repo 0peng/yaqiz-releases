@@ -29,8 +29,9 @@ Licenses are checked on the server itself; no internet connection is needed.
 ## One license, one installation *(new in 1.1.21)*
 
 Every installation has an **Installation ID**, like `YQI-7KQ2-M9XD-4TPR-H3WF`. Your vendor issues each license for one
-Installation ID, and it works on that installation only. On another installation it is refused with *This license is
-for installation …, and this installation is …. Ask your vendor for a license for ….*
+Installation ID, and it works on that installation only. Installed on a different installation it is refused, with a
+message naming both IDs — for example *This license is for installation `YQI-7KQ2-M9XD-4TPR-H3WF`, and this
+installation is `YQI-2N8K-P4RD-9JQM-5XBT`. Ask your vendor for a license for this installation.*
 
 You find the Installation ID:
 
