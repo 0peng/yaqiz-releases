@@ -221,7 +221,8 @@ configuration or role that is in use.
 
 Objects of other organizations answer 404 exactly like objects that do not exist, so a 404 for an id that exists
 usually means the account lacks the view permission on its asset (check section 2). Three 403 answers carry a `code`:
-`license_read_only` (the license expired or is missing: Yaqiz is read-only, see **Settings › License**),
+`license_read_only` (the license expired, is missing or is for another installation: Yaqiz is view only, and every
+request with an API token is refused, see **Settings › License**),
 `read_only_mode` (a superuser switched on read-only mode for maintenance in **Settings › System Settings**) and
 `license_limit` (the license allows no more assets or users).
 
@@ -304,6 +305,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/auth/me/"
 `global_permissions` are the permissions held everywhere (through a global role, yours or a group's). Most people get
 their access from memberships on organizations and assets instead: `any_permissions` says whether you hold a permission
 on at least one asset. `auth_source` is `local`, `ldap` or `oidc`. `license` is `null` while the license is valid.
+*(1.1.21)* `short_menu` is `true` when every role of the user has **Short menu**, and `any_permissions` lists every
+data and special permission.
 
 ### Where an account's access comes from
 
@@ -4192,9 +4195,9 @@ permissions you hold
 
 | Field | Meaning |
 |---|---|
-| `username`, `email` | required for people; `email` receives the notifications |
-| `first_name`, `last_name`, `title`, `phone_number`, `timezone` | optional |
-| `password` | for local accounts (the password policy applies); leave it out for LDAP or single sign-on accounts and for service users |
+| `username` | required |
+| `first_name`, `last_name`, `email`, `password` | required for people *(1.1.21)*, optional for service users; the answer is 400 naming each one missing. `email` receives the notifications and must not be used by another account (letter case does not count). The password policy applies |
+| `title`, `phone_number`, `timezone` | optional |
 | `is_service_user` | `true` for a service user |
 | `global_role` | a role id, held everywhere (most people get roles on organizations or assets instead) |
 | `is_active`, `is_superuser` | `true` / `false` |
@@ -4337,7 +4340,8 @@ The built-in roles (Reader, API_Importer, Writer, Maintainer, Owner) and your ow
 
 `GET /roles/` · any signed-in user (not paged); `POST /roles/{id}/clone/` with an optional `name`, `PATCH /roles/{id}/`
 and `DELETE /roles/{id}/` · `config.roles` (Manage roles); configuration permissions and owner roles are set by
-superusers only; built-in roles cannot be deleted
+superusers only; built-in roles cannot be deleted. *(1.1.21)* `short_menu` (`true` / `false`) can be changed on custom
+roles; built-in roles refuse a change, and a clone copies it
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/roles/"
@@ -4458,11 +4462,14 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/license/"
 ```json
 {"enabled": true, "state": "valid", "read_only": false, "message": "Licensed to Example Corp until Dec 31, 2027.",
  "customer": "Example Corp", "license_id": "LIC-0001", "expires_at": "2027-12-31", "days_left": 396,
- "max_assets": 500, "max_users": 50, "usage": {"assets": 15, "users": 5}, "edition": "standard"}
+ "max_assets": 500, "max_users": 50, "usage": {"assets": 15, "users": 5}, "edition": "standard",
+ "installation_id": "YQI-7KQ2-M9XD-4TPR-H3WF", "bound": true}
 ```
 
-`state` is `valid`, `trial`, `expiring`, `grace`, `expired` or `unlicensed`; `read_only: true` means changes are
-refused (403 `license_read_only`).
+`state` is `valid`, `trial`, `expiring`, `grace`, `expired` or `unlicensed`; `read_only: true` means Yaqiz is view
+only (403 `license_read_only`). *(1.1.21)* Superusers also get `installation_id` (the ID licenses are issued for),
+`bound` (`true`: the license names this installation; `false`: issued before 1.1.21, for any installation) and, while
+the server clock is behind the latest date Yaqiz has seen, `clock_behind` with `clock` and `judged_by`.
 
 #### Install a license (**changes data**)
 
@@ -4479,7 +4486,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/license/"
 {"enabled": true, "state": "valid", "read_only": false, "customer": "Example Corp", "expires_at": "2027-12-31"}
 ```
 
-A file that is not a license answers 400 (`This is not a Yaqiz license (the text is incomplete or damaged).`).
+A file that is not a license answers 400 (`This is not a Yaqiz license (the text is incomplete or damaged).`). A
+license for another installation answers 400 too and says which installation it is for *(1.1.21)*.
 
 ### System settings (reading)
 

@@ -31,7 +31,8 @@ permission. Users who may configure assets (`asset.configure`) but hold no confi
 
 1. **Settings › System Status**: fix every red and amber check, then send a test email. Under **Backups**, check that
    the nightly backup ran and that it is not kept only on the server's own disk.
-2. **Settings › License**: install the license file from your vendor (superusers only).
+2. **Settings › License**: send the **Installation ID** to your vendor and install the license file you receive
+   (superusers only). Until then Yaqiz is view only.
 3. **Settings › System Settings**: set the **Team name**; under **Notifications** turn on **Email** and set the
    recipients and the Slack or Teams URLs; under **Users** choose the **Default group**, decide on **Require
    two-step verification** and set **Sign out after inactivity** (30 minutes by default); add a **Login banner** if
@@ -90,9 +91,17 @@ manage owners (superusers only). A role that is still assigned cannot be deleted
 
 ![Roles page with a custom role selected](images/07-roles.png)
 
-**Users.** On **Settings › Users**, click **New user** and fill in **Username**, **Email**, the names, an optional
-**Password** and the **Global role**. **Active**, **Superuser** and **Service user** are checkboxes. Click **Create
-user**. Only superusers can grant superuser status, and other administrators can only assign roles whose
+**Short menu** *(1.1.21)*. Switch on **Short menu** on a custom role for people who only read, such as executives:
+when every role they hold has it, their menu shows only **Home**, **Dashboards**, **Insights**, **Reporting** and
+**Calendar** (and **Settings** if they hold a configuration permission). It changes the menu only; the role's
+permissions still decide what they see and do. Since 1.1.21 everyone sees only the buttons their roles allow, so
+people who only read get no **Edit**, **Delete** or **Import** buttons. See
+[Short menu](../administration/01-users-groups-roles.md#short-menu-new-in-1121), with an example for executives.
+
+**Users.** On **Settings › Users**, click **New user** and fill in **Username**, the names, **Email**, **Password** and
+the **Global role**. **Active**, **Superuser** and **Service user** are checkboxes. Click **Create user**. Since 1.1.21 a
+person needs the first and last name, an email address no other account uses, and a password; a service user needs
+only a username. Only superusers can grant superuser status, and other administrators can only assign roles whose
 permissions they hold themselves. A user's page shows **Effective permissions**, including access through groups and
 memberships, and offers **Reset MFA**, **Deactivate** and **Delete**. Prefer **Deactivate**: it keeps the user's
 history attributable.
@@ -118,7 +127,8 @@ the web interface and does not need two-step verification. Give it the **API_Imp
 imports into. To give a pipeline its token, open the service user under **Settings › Users** and click **Create
 token** on its **API token** card: the token is shown once, to you, so copy it into the CI system's secrets.
 **Replace token** stops the old one at once, and **Revoke** deletes it; a leaked token can be revoked even while the
-license has expired or read-only mode is on. Creating, replacing and revoking tokens is written to the audit log (with
+license has expired or read-only mode is on (since 1.1.21, without a valid license no API token works at all).
+Creating, replacing and revoking tokens is written to the audit log (with
 the token's first characters only). The pipeline sends it as `Authorization: Token <token>`. People create their own
 token in the user menu under **API token** ([chapter 1](01-first-steps.md#your-profile)); Yaqiz cannot show a token
 again after it was created.
@@ -228,12 +238,19 @@ The page also lists other modules, for example **Custom Fields**, **Dedupe Pools
 
 ## License
 
-**Settings › License** shows who the installation is licensed to, the **Edition**, the expiry date, the **Grace period
-after expiry** and the **Mode**, plus usage of **Assets** and **Users (active, excluding service users)** against the
-license limits. To install or renew, a superuser pastes the license text or clicks **Choose file**, then **Install**.
-A banner warns before expiry. After expiry and the grace period (14 days unless the license says otherwise), Yaqiz is
-read-only: viewing, exporting and installing a license still work, and nothing is deleted. Limits only block creating
-more assets or users than licensed.
+**Settings › License** shows the **Installation ID** with a **Copy** button *(1.1.21)*, who the installation is
+licensed to, the **Edition**, what it was **Issued for**, the expiry date, the **Grace period after expiry** and the
+**Mode**, plus usage of **Assets** and **Users (active, excluding service users)** against the license limits.
+
+![The Status card of Settings › License with the Installation ID](../images/license-installation-id.png)
+
+A license is issued for one installation: send the Installation ID to your vendor when you ask for a license or a
+renewal. To install it, a superuser pastes the license text or clicks **Choose file**, then **Install**; it takes effect
+at once. A banner warns before expiry. Without a valid license, and after expiry and the grace period (14 days unless
+the license says otherwise), Yaqiz is view only *(changed in 1.1.21)*: everyone can look at every page, change their
+own profile and install a license, but nothing can be changed, exported or reported, API tokens are refused and
+scheduled jobs wait. Nothing is deleted. Limits only block creating more assets or users than licensed. See
+[License](../administration/05-license.md).
 
 ## System Status
 
@@ -253,7 +270,7 @@ server; the installation guide explains them.
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted with a dedicated data key. |
 | **Email** | A mail server is configured, the sender address is real, and the last rule email did not fail. Amber when email is not configured but notifications or rules use it. |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed. |
-| **License** | Valid, in trial, expiring, in grace or expired. |
+| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen. |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded. Amber after 3 days without an update. |
 | **Sign-in** | Which sign-in methods are active, and whether LDAP or single sign-on settings are incomplete. |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address. |

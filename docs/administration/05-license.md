@@ -3,35 +3,69 @@
 [Documentation](../README.md) › [Administration](README.md)
 
 A Yaqiz installation runs with a license file from your vendor. The license names who the installation is licensed
-to, until when, and how many assets and users it allows. This page explains how to read the license status, install or
-renew a license, what happens near and after the expiry date, and what the limits block. Server-side license commands
-are in [Server commands](../support/01-server-commands.md).
+to, the installation it is for, until when, and how many assets and users it allows. This page explains how to read
+the license status, get and install a license, what happens near and after the expiry date, what view only means and
+what the limits block. Server-side license commands are in [Server commands](../support/01-server-commands.md).
 
 ## The License page
 
 **Settings › License** has three cards.
 
+![The Status card of Settings › License, with the Installation ID and its Copy button](../images/license-installation-id.png)
+
 * **Status**, with a badge (**Licensed**, **Trial**, **Expiring soon**, **Expired, grace period**, **Expired** or **No
-  license**) and a message, then: **Licensed to**, **License id**, **Edition**, **Expires** (or **Trial ends**), **Days
-  left**, **Grace period after expiry** and **Mode**: **Full access**, or **Read-only (viewing and exporting still
-  work)**.
+  license**) and a message, then:
+  * **Installation ID**, with a **Copy** button *(new in 1.1.21)*: the ID your license is issued for;
+  * **Licensed to**, **License id**, **Edition**;
+  * **Issued for** *(new in 1.1.21)*: **This installation**, or **Any installation (issued before licenses named
+    one)** for a license issued before 1.1.21;
+  * **Expires** (or **Trial ends**), **Days left**, **Grace period after expiry**;
+  * **Mode**: **Full access**, or **View only (no changes, exports, reports or API tokens)**.
 * **Usage**: **Assets** and **Users (active, excluding service users)**, each against the license limit.
 * **Install a license**: for superusers.
 
 Licenses are checked on the server itself; no internet connection is needed.
 
-## Install or renew a license
+## One license, one installation *(new in 1.1.21)*
+
+Every installation has an **Installation ID**, like `YQI-7KQ2-M9XD-4TPR-H3WF`. Your vendor issues each license for one
+Installation ID, and it works on that installation only. On another installation it is refused with *This license is
+for installation …, and this installation is …. Ask your vendor for a license for ….*
+
+You find the Installation ID:
+
+* under **Settings › License**, with a **Copy** button;
+* in the summary the installer prints;
+* on the server, with `sudo ./deploy/license.sh --id` (`sudo ./deploy/license.sh` shows it with the status).
+
+What keeps the ID, and the license with it:
+
+* **Upgrades** keep the ID.
+* **A backup restored onto a new server** keeps the ID, so the license keeps working after a move. Stop the old server:
+  the license is for one installation.
+* **A new installation without your data** (a test server, a reinstall from scratch) gets a new ID and needs its own
+  license.
+
+Licenses issued before 1.1.21 name no installation. They keep working until they expire; ask for the renewal with your
+Installation ID.
+
+## Get and install a license
 
 You need to be a superuser.
 
-1. Open **Settings › License**.
-2. Paste the license text into the box (it starts with `-----BEGIN YAQIZ LICENSE-----`), or click **Choose file** and
-   pick the `.lic` file from your vendor (at most 64 KB).
-3. Click **Install** if you pasted the text; a chosen file is installed at once.
-4. Check the **Status** card: the new expiry date and limits.
+1. Install Yaqiz. Without a license it runs [view only](#view-only), so you can already sign in and set it up.
+2. Copy the **Installation ID** from **Settings › License** and send it to your vendor.
+3. When the license file arrives, open **Settings › License**.
+4. Paste the license text into the box (it starts with `-----BEGIN YAQIZ LICENSE-----`), or click **Choose file** and
+   pick the `.lic` file (at most 64 KB).
+5. Click **Install** if you pasted the text; a chosen file is installed at once.
+6. Check the **Status** card: the new expiry date and limits, and **Issued for** **This installation**.
 
-The new license replaces the current one immediately. On the server, `./deploy/license.sh customer.lic` does the same,
-and `./deploy/license.sh` shows the status.
+The new license replaces the current one immediately, without a restart: buttons come back and scheduled jobs start
+again on their own. On the server, `sudo ./deploy/license.sh your-company.lic` does the same.
+
+For a **renewal**, or more users and assets, send your vendor the Installation ID again and install the new file the
+same way.
 
 ## Before and after the expiry date
 
@@ -39,12 +73,54 @@ and `./deploy/license.sh` shows the status.
   **Manage license** link, so you can renew in time.
 * **After the expiry date**, a grace period follows with full access: 14 days unless the license says otherwise. The
   status is **Expired, grace period**.
-* **After the grace period**, Yaqiz is **read-only**: everyone can still sign in, view, search and export, revoke API
-  tokens, and a superuser can install a license. Nothing is deleted. Changes and imports are refused until a valid
-  license is installed; the API answers 403 with the code `license_read_only`. A red banner tells every
-  user why.
-* **Without any license**, Yaqiz is read-only from the start. Trials are licenses your vendor issues, usually short and
+* **After the grace period**, Yaqiz is [view only](#view-only). Nothing is deleted, and installing the renewed license
+  restores full access at once.
+* **Without any license**, Yaqiz is view only from the start. Trials are licenses your vendor issues, usually short and
   without a grace period.
+
+## View only
+
+Without a valid license (none installed, a license for another installation, or after the grace period) people can
+look at every page and nothing more. A red banner tells every user why. *(Changed in 1.1.21: before, exports,
+reports, API tokens and scheduled jobs kept working.)*
+
+| | Without a valid license |
+|---|---|
+| Sign in, open every page, search and filter | Yes |
+| Your own profile, password and two-step sign-in | Yes |
+| Revoke API tokens | Yes |
+| Install a license (**Settings › License**, superusers) | Yes |
+| Add, change, delete, import, sync (administrators too) | No: the buttons are not shown, settings pages show their values without **Save** |
+| CSV and Excel exports, generated reports, report previews | No: refused, and the buttons are not shown |
+| Requests with an API token (scripts, CI pipelines), new tokens | No: refused |
+| Scheduled jobs: connector syncs, scheduled rules, report e-mails, issue-tracker sync, advisory feeds, enrichment, the daily checks | They wait, and start again on their own once a license is installed |
+
+The API answers 403 with the code `license_read_only`.
+
+## The server clock *(new in 1.1.21)*
+
+License dates are judged by the server clock. Turning the clock back does not bring an expired license back: Yaqiz also
+goes by the latest date it has seen and by its newest records (audit log, imports, sign-ins). While the clock is behind
+those, the **Status** message and **Settings › System Status** say so, and dates are judged by the latest date seen.
+
+If the clock was set too far ahead by mistake:
+
+1. Set the server clock right.
+2. On the server, make a reset request:
+
+   ```bash
+   cd /opt/yaqiz && sudo ./deploy/license.sh --reset-clock
+   ```
+
+3. Send the request it prints to your vendor. They send back a reset code (a file).
+4. Apply it:
+
+   ```bash
+   sudo ./deploy/license.sh --reset-clock reset.txt
+   ```
+
+A reset code works only on your installation, once, within 7 days, and only with the server clock showing the right
+date. A new request replaces the previous one. The request and the reset are recorded in the audit log.
 
 ## Limits
 
@@ -54,13 +130,20 @@ The API answers 403 with the code `license_limit`.
 
 To free a seat, deactivate users who no longer need access ([Users, groups and roles](01-users-groups-roles.md)).
 
+## What a license is and is not
+
+A license file is signed, not encrypted: anyone can read what it says (your organization, the installation, the dates
+and limits). Changing anything in it, such as a date or a limit, breaks the signature and the file is refused. Only your
+vendor can issue one.
+
 ## Remove a license
 
-A superuser can click **Remove** on the **Install a license** card. Yaqiz then becomes read-only for everyone until a
+A superuser can click **Remove** on the **Install a license** card. Yaqiz then becomes view only for everyone until a
 license is installed again; nothing is deleted. Remove a license only when your vendor asks you to.
 
 ## Related
 
+* [Installation › Licenses](../installation.md#licenses)
 * [System status and audit log](06-system-status-and-audit.md): the **License** check
 * [System settings](07-system-settings.md): read-only mode for maintenance
 * [Server commands](../support/01-server-commands.md)

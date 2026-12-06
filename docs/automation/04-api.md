@@ -55,7 +55,7 @@ findings in one file.
 |---|---|
 | 400 | A value is missing or not acceptable; the answer names the field |
 | 401 | No token, or the token is not valid: "Invalid token.", "Token expired." |
-| 403 | Signed in, but not allowed; read-only mode and an expired license answer 403 too |
+| 403 | Signed in, but not allowed; read-only mode answers 403 too, and without a valid license every request with an API token does *(1.1.21)* |
 | 404 | Not found, **or** you may not see it |
 | 429 | Too many requests; wait the seconds in the `Retry-After` header |
 

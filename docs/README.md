@@ -4,8 +4,8 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 1.1.20**. Features new in 1.1.20 are marked *(new in 1.1.20)*; those of 1.1.19, 1.1.18, 1.1.17,
-1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the server are described in
+Written for **Yaqiz 1.1.21**. Features new in 1.1.21 are marked *(new in 1.1.21)*; those of 1.1.20, 1.1.19, 1.1.18,
+1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the server are described in
 [Installation](installation.md) and in the installation guide in the release package; what changes in each version when
 you upgrade is in the [upgrade notes](upgrade-notes.md).
 
@@ -36,8 +36,8 @@ you upgrade is in the [upgrade notes](upgrade-notes.md).
       <a href="reports/README.md"><img src="images/icons/reports.svg" width="48" height="48" alt="Metrics &amp; Reports"></a>
       <h3><a href="reports/README.md">Metrics &amp; Reports</a></h3>
       Track your security posture with Home, Insights and dashboards, follow servers or endpoints on their own
-      <em>(new in 1.1.15)</em>, see what is open under each team and person <em>(new in 1.1.20)</em>, see how old the
-      backlog is, and send scheduled reports.
+      <em>(new in 1.1.15)</em>, see what is open under each team and person <em>(new in 1.1.20)</em>, show Insights
+      pages to chosen people <em>(new in 1.1.21)</em>, see how old the backlog is, and send scheduled reports.
     </td>
   </tr>
   <tr>
@@ -61,9 +61,10 @@ you upgrade is in the [upgrade notes](upgrade-notes.md).
     <td width="25%" valign="top">
       <a href="administration/README.md"><img src="images/icons/administration.svg" width="48" height="48" alt="Administration"></a>
       <h3><a href="administration/README.md">Administration</a></h3>
-      Users, roles and sign-in, SLAs and prioritization, the end-of-support list, the aging methodology, the
-      Software Check with NVD data for offline servers <em>(new in 1.1.15)</em>, also loaded on the command line
-      <em>(new in 1.1.16)</em>, license and system status.
+      Users, roles and sign-in, a short menu for people who only read <em>(new in 1.1.21)</em>, SLAs and
+      prioritization, the end-of-support list, the aging methodology, the Software Check with NVD data for offline
+      servers <em>(new in 1.1.15)</em>, also loaded on the command line <em>(new in 1.1.16)</em>, the license for your
+      installation <em>(new in 1.1.21)</em> and system status.
     </td>
   </tr>
 </table>
@@ -107,8 +108,9 @@ you upgrade is in the [upgrade notes](upgrade-notes.md).
 
 * Menu paths use **›**: **Connect › Import › Add Findings** is the **Import** entry in the **Connect** section of the
   sidebar, then **Add Findings**. Button and field names are in **bold**, exactly as on screen.
-* What you see depends on your role and on the modules your administrator enabled. When a page or button described
-  here is missing, check **Profile › Your permissions** or ask your administrator.
+* What you see depends on your role and on the modules your administrator enabled: buttons for actions your roles do
+  not allow are not shown *(new in 1.1.21)*. When a page or button described here is missing, check **Profile › Your
+  permissions** or ask your administrator.
 * Examples and screenshots use fictional sample data: the organizations, people, assets, software and findings in
   them are made up. IP addresses of example assets are from the ranges reserved for documentation (192.0.2.0/24,
   198.51.100.0/24 and 203.0.113.0/24).
