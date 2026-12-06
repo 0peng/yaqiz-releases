@@ -22,12 +22,15 @@ finding afterwards, see [Finding statuses and triage](02-statuses.md).
 
 1. Open any list under **Inventory › Findings** and click **New Finding**.
 2. Fill in the **Details** card:
+   * **Start from template** *(new in 1.1.19)*: shown when finding templates exist. Choosing one fills the form from
+     it ([Finding templates](#finding-templates)); change anything before you create the finding.
    * **Test** (required): where the finding goes.
    * **Title** (required): a short name, for example `Loyalty points can be transferred twice`.
    * **Severity** (required): Critical, High, Medium (the default), Low or Info.
-   * **Date discovered**: today by default; it cannot be in the future. The age, and usually the SLA clock, start
-     from it.
-   * **Description (markdown)**: what is wrong and how it was found. Markdown formatting is shown on the finding page.
+   * **Date discovered**: today by default, and today when left empty; it cannot be in the future. The age, and
+     usually the SLA clock, start from it.
+   * **Description (markdown)** (required): what is wrong and how it was found. Markdown formatting is shown on the
+     finding page. *(Since 1.1.19)* A finding without a description is refused, also through the API.
    * **Mitigation**, **Impact**, **Steps to reproduce** and **References**: optional texts, shown in the tabs of the
      same names on the finding page.
 3. Fill in what you know in the cards on the right:
@@ -35,6 +38,9 @@ finding afterwards, see [Finding statuses and triage](02-statuses.md).
      or `CWE-79`), **CVSS v3 vector** (for example `CVSS:3.1/AV:N/AC:L/…`) and **Tags**.
    * **Location**: **File path** and **Line**, or **Component** and **Version**.
    * **Ownership**: the **Assignee**.
+   * **Custom fields** *(new in 1.1.19)*: the finding fields your administrator added under **Settings › Data Model ›
+     Custom Fields**. A required one must be filled in: until it is, **Create finding** stays disabled and says which
+     field is missing.
 4. Click **Create finding**. The finding page opens.
 
 ## What Yaqiz does with it
@@ -60,8 +66,9 @@ vector, description, mitigation, impact, references, vulnerability IDs and tags.
 
 1. Open **Inventory › Findings › Templates** and type in **Search templates**.
 2. Click a template to read it. The **Last used** column shows when it was used.
-3. Copy its texts into the **New Finding** form, then add what is specific to this finding: the test, the location,
-   the steps to reproduce.
+3. On **New Finding**, choose it under **Start from template** *(new in 1.1.19)*. The form is filled from the
+   template; add what is specific to this finding (the test, the location, the steps to reproduce) and create it. The
+   template's **Last used** is updated.
 
 **Manage templates.** Creating, changing and deleting templates needs the permission "Manage finding and report
 templates" (`config.templates`). Others can read templates but not change them.
