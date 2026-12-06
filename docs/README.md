@@ -4,8 +4,8 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 1.1.19**. Features new in 1.1.19 are marked *(new in 1.1.19)*; those of 1.1.18, 1.1.17, 1.1.16,
-1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the server are described in
+Written for **Yaqiz 1.1.20**. Features new in 1.1.20 are marked *(new in 1.1.20)*; those of 1.1.19, 1.1.18, 1.1.17,
+1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the server are described in
 [Installation](installation.md) and in the installation guide in the release package; what changes in each version when
 you upgrade is in the [upgrade notes](upgrade-notes.md).
 
@@ -36,7 +36,8 @@ you upgrade is in the [upgrade notes](upgrade-notes.md).
       <a href="reports/README.md"><img src="images/icons/reports.svg" width="48" height="48" alt="Metrics &amp; Reports"></a>
       <h3><a href="reports/README.md">Metrics &amp; Reports</a></h3>
       Track your security posture with Home, Insights and dashboards, follow servers or endpoints on their own
-      <em>(new in 1.1.15)</em>, see how old the backlog is, and send scheduled reports.
+      <em>(new in 1.1.15)</em>, see what is open under each team and person <em>(new in 1.1.20)</em>, see how old the
+      backlog is, and send scheduled reports.
     </td>
   </tr>
   <tr>

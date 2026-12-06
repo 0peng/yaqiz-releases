@@ -3370,7 +3370,8 @@ posture score. The query is the widget's `query` object; its `filters` are the f
 [2. Filter queries](02-filter-queries.md)). Another key is refused: `{"filters": ["Unknown filter: severty."]}`.
 
 `POST /widget-data/{kind}/` · any signed-in user. `kind` is `count` (one number), `top_records` (a ranked table),
-`command_center`, `posture`, or `aggregate` for the chart widget types (bar, line, pie, …), which takes `group_by`
+`command_center`, `posture`, or `aggregate` for the chart widget types (bar, line, pie, …) and the **Table** widget
+(`pivot`, *new in 1.1.20*), which takes `group_by`
 (`GET /widget-data/catalog/` lists the `endpoint` of each widget type).
 
 | Field | Meaning |
@@ -3381,6 +3382,8 @@ posture score. The query is the widget's `query` object; its `filters` are the f
 | `aggregation` | *(new in 1.1.15)* `distinct_assets` for `count` and charts of findings: each asset counted once (**Count** › **Distinct assets**); refused for other models ("Counting distinct assets works for findings only."). Also `sum`, `avg`, `max`, `min` with a `metric` |
 | `limit`, `sort` | `top_records`: the number of rows (1 to 100, default 10) and `desc` (default) or `asc`; rows without a value come last. Charts: the number of groups (0 to 1,000; 0 or empty: all) |
 | `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type`, `category` (vulnerability category), `test_type_category` (tool category), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)*; *(new in 1.1.15)* for findings `asset_type`, `title`, `vulnerability_id`, for assets `department` |
+| `group_by` (1.1.20) | *(new in 1.1.20)* for findings `owner_group` and `owner`: a finding counts under every group or person that owns it (the rules of the **Group** and **Owner** filters); the answer says `"overlap": true`. Not as `series_by`, and only with a count or `distinct_assets` |
+| `totals` | *(new in 1.1.20)* `true` for charts: adds `totals`, counted on the records themselves (each once): `value` all of them, `series` one per series, `rows` one per group of a split chart. Anything but `true` or `false` is refused: "Must be true or false." |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/count/" -d '{"model": "finding", "filters": {"is_open": "true", "severity": "Critical", "organization": 2}}'
@@ -3444,6 +3447,30 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
  "series": [{"name": "value", "data": [5.0, 3.0, 3.0]}],
  "links": ["/findings?is_open=true&asset_type=endpoint&title_exact=Google+Chrome+%3C+120.0.6099.129+Multiple+Vulnerabilities", "…", "…"]}
 ```
+
+*(new in 1.1.20)* Open findings per owner group, a column per severity, with totals: what the **Table** widget
+**Open findings by owner group** of the starter dashboard **Ownership** shows. A split chart of findings also answers
+`cell_links`, the findings-list address of every cell: a list per series, an item per group. The two rows overlap
+(AppSec Team owns all 181 open findings of the sample data), so `totals.value` counts each finding once:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/aggregate/" -d '{"model": "finding", "group_by": "owner_group", "series_by": "severity", "filters": {"is_open": "true"}, "totals": true}'
+```
+
+```json
+{"labels": ["AppSec Team", "Platform Engineering"],
+ "series": [{"name": "Critical", "data": [42, 6]}, {"name": "High", "data": [68, 10]}, {"name": "Medium", "data": [53, 11]},
+            {"name": "Low", "data": [14, 1]}, {"name": "Info", "data": [4, 1]}],
+ "links": ["/findings?is_open=true&owned_by_group=1", "/findings?is_open=true&owned_by_group=2"],
+ "cell_links": [["/findings?is_open=true&owned_by_group=1&severity=Critical", "/findings?is_open=true&owned_by_group=2&severity=Critical"],
+                ["…", "…"], ["…", "…"], ["…", "…"], ["…", "…"]],
+ "overlap": true,
+ "totals": {"value": 181, "series": [42, 68, 53, 14, 4], "rows": [181, 29]}}
+```
+
+`"group_by": "owner"` gives a row per person. A split by owner is refused with HTTP 400 `{"series_by": ["Owner can only
+be the Group by field, not the split."]}`, and a sum or average by owner with `{"detail": "A chart by owner counts
+findings or distinct assets."}`.
 
 The endpoints not seen for the longest (`"sort": "asc"`; endpoints never seen come last), with their last seen day as
 `value`:

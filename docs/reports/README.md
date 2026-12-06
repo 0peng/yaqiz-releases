@@ -5,8 +5,11 @@
 Yaqiz shows the state of your vulnerability program in several places: the Command Center on Home with its Posture
 Score, six Insights pages that answer standard questions, dashboards you build from widgets, and reports that are
 generated on demand or sent by email on a schedule. Every number counts only the organizations and assets you may see,
-and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.18, in which superusers choose
-the pages of the Insights menu for everyone: pages of widgets added, pages renamed, moved or removed *(new in 1.1.18)*.
+and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.20, which adds the **Table**
+widget, the **Owner group** and **Owner** groupings of findings, and the starter dashboard **Ownership**: how many
+vulnerabilities are open under each group and each person, by severity *(new in 1.1.20)*. 1.1.19 changes nothing in this
+section. In 1.1.18, superusers choose the pages of the Insights menu for everyone: pages of widgets added, pages renamed,
+moved or removed *(new in 1.1.18)*.
 1.1.17 lists the starter dashboards by their names, without **(template)** after them *(new in 1.1.17)*; 1.1.16 changes
 nothing in this section, and what is new in 1.1.15 is marked *(new in 1.1.15)*. 1.1.15 adds the **Asset type** filter on
 every Insights page (**Insights › Endpoints** opens them for endpoints), the starter dashboard **Endpoints**, the
@@ -20,7 +23,7 @@ a tile and a chart on the end-of-life dashboard).
 |---|---|
 | [Home and the Posture Score](01-home-and-posture.md) | The Command Center, its tiles and the Posture Score |
 | [Insights](02-insights.md) | The six Insights pages, their filters, **Asset type** and **Insights › Endpoints** *(new in 1.1.15)*, the **Age** calendar, **On end-of-life servers**, changing the menu and pages of widgets *(new in 1.1.18)* |
-| [Dashboards](03-dashboards.md) | Widgets, data models, groupings, filters, **Top records**, starter dashboards, the **Endpoints** dashboard and **Distinct assets** *(new in 1.1.15)* |
+| [Dashboards](03-dashboards.md) | Widgets, data models, groupings, filters, **Top records**, starter dashboards, the **Endpoints** dashboard and **Distinct assets** *(new in 1.1.15)*, the **Table** widget, the **Owner group** and **Owner** groupings and the **Ownership** dashboard *(new in 1.1.20)* |
 | [End of life dashboard](04-end-of-life-dashboard.md) | The starter dashboard for EOS/EOL servers *(new in 1.1.13)* and their findings *(new in 1.1.14)* |
 | [Reports and schedules](05-reports-and-schedules.md) | Templates, blocks, runtime filters, schedules, exports, endpoint columns *(new in 1.1.15)* |
 | [Calendar](06-calendar.md) | Engagements and tests by month |

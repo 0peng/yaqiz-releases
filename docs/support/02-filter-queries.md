@@ -628,6 +628,7 @@ the page) after a change.
 |---|---|---|
 | **Count tile** | **Data model**, **Unit label**, **Color**, **Count** *(new in 1.1.15; findings only)*, **Filters (JSON, same keys as the list pages)** | One number; click it to open the list with the same filters |
 | **Pie**, **Donut**, **Bar**, **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar** | **Data model**, **Group by**, **Split series by**, **Time bucket (for date groupings)**, **Limit**, **Count** *(new in 1.1.15; findings only)*, **Filters (JSON, …)** | One value per group (and per series); click an element of a finding chart to open its findings, or of an asset chart to open its assets (1.1.13) |
+| **Table** *(new in 1.1.20)* | **Data model**, **Rows** (a **Group by** value), **Columns** (a **Split series by** value, or **— (one count column)**), **Time bucket** (date rows only), **Limit**, **Count** (findings only), **Filters (JSON, …)** | A table of counts with a **Total** column and an **All findings** row; click a cell or a row total to open its findings. Type `pivot` in the API |
 | **Top records** | **Data model** (`asset`, `finding` or `engagement`), **Rank by**, **Order** (**Highest first**, **Lowest first**), **Limit**, **Color**, **Large numbers** *(new in 1.1.13)*, **Filters (JSON, …)** | A ranked table: **Limit** rows, 1 to 100 (10 by default) |
 | **Text** | **Text** | Your text; no filters |
 
@@ -659,7 +660,7 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | finding | `test_type_category` (**Tool category**) | The category of the test's tool (SAST, Container, …) | `test_type_category=…` |
 | finding | `asset` | Asset name | `asset=<id>` |
 | finding | `organization` | Organization name | `organization=<id>` |
-| finding | `engagement` | Engagement name (engagements with the same name share a bar) | `engagement=<ids>` |
+| finding | `engagement` | Engagement name (engagements with the same name share a bar; with **Split series by** too since 1.1.20) | `engagement=<ids>` |
 | finding | `cwe` | CWE-… | `cwe=…` |
 | finding | `component` | Component name ("None" for findings without one) | `component_name_exact=…` |
 | finding | `assignee` | User name ("None" for unassigned) | `assignee=<id>` or `assignee=none` |
@@ -674,6 +675,8 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | finding | `asset_type` (**Asset type**) *(new in 1.1.15)* | The type of the finding's asset: Server, Endpoint, Application …, a custom type as it is stored | `asset_type=…` |
 | finding | `title` (**Title**) *(new in 1.1.15)* | The finding title, exactly | `title_exact=…` |
 | finding | `vulnerability_id` (**Vulnerability ID (CVE)**) *(new in 1.1.15)* | Each CVE or other id of the findings (a finding with two ids counts in both); "None" for findings without one | `vulnerability_id_exact=…`; "None" has no link |
+| finding | `owner_group` (**Owner group**) *(new in 1.1.20)* | Each group that owns the findings, as the **Group** filter of Insights decides: its **Owner team** findings, those assigned to its members, those on assets or organizations it is a member of. A finding owned by two groups counts in both; "No group" for findings nobody owns, last | `owned_by_group=<id>`; "No group" has no link, and no row links when the widget's filters already have `owned_by_group` |
+| finding | `owner` (**Owner**) *(new in 1.1.20)* | Each person who owns the findings, as the **Owner** filter decides: assigned to them, or owned by one of their groups, or on assets or organizations they are a member of; "No owner" last | `owned_by=<id>`; "No owner" has no link, and no row links when the widget's filters already have `owned_by` |
 | asset | `organization`, `business_criticality`, `grade` (assets without a grade: "Not graded") | As named | The asset list: `/assets?organization=<ids>`, `business_criticality=…`, `grade=…` (since 1.1.13) |
 | asset | `asset_type` (**Asset type**) | Server, Endpoint, Application …, a custom type as it is stored | `/assets?asset_type=…` *(new in 1.1.15)* |
 | asset | `department` (**Department**) *(new in 1.1.15)* | The department of each asset, exactly; "None" for assets without one | `/assets?department_exact=…`; "None" has no link |
@@ -688,10 +691,16 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 risk and age range (fixed order) and date groups (oldest first). A click on an asset chart keeps the widget's filters,
 for example `/assets?end_of_life=true&organization=2`; it opens a link only without **Split series by**.
 
+*(new in 1.1.20)* `owner_group` and `owner` are the **Group by** only, never the **Split series by** ("series_by: Owner
+can only be the Group by field, not the split."), and they count findings or distinct assets: a sum or average by
+owner is refused with "A chart by owner counts findings or distinct assets." Because a finding can count under several
+owners, the groups can add up to more than the findings; the answer says `"overlap": true`.
+
 ### Split series by, Time bucket and Limit
 
-* **Split series by** splits each group by a second field: any **Group by** value of the same model except the dates.
-  Example: **Group by** `organization`, **Split series by** `severity`. Use a **Stacked bar** to show it.
+* **Split series by** splits each group by a second field: any **Group by** value of the same model except the dates,
+  `owner_group` and `owner`. Example: **Group by** `organization`, **Split series by** `severity`. Use a **Stacked
+  bar** or a **Table** *(new in 1.1.20)* to show it.
 * **Time bucket (for date groupings)**: **Default (day)**, `day`, `week` (weeks start on Monday) or `month`. It applies
   to `date`, `created`, `mitigated` and `target_start`, which are always shown in date order, one bar per day by
   default.
@@ -749,6 +758,23 @@ is in [7.14](#714-end-of-life-servers).
     "group_by": "organization",
     "series_by": "severity",
     "filters": {"is_open": "true", "severity": "Critical,High"}
+  }
+}
+```
+
+*(new in 1.1.20)* A **Table** is stored with the type `pivot`; its **Rows** are the `group_by` and its **Columns** the
+`series_by`, and `"totals": true` asks for the totals counted on the records (the editor sets it):
+
+```json
+{
+  "title": "Open findings by owner group",
+  "type": "pivot",
+  "query": {
+    "model": "finding",
+    "group_by": "owner_group",
+    "series_by": "severity",
+    "filters": {"is_open": "true"},
+    "totals": true
   }
 }
 ```
@@ -896,7 +922,8 @@ they were checked against the 1.1.13 code and have no sample result, as the samp
 The queries new in 1.1.14 (in [7.14](#714-end-of-life-servers) and [7.15](#715-vulnerability-aging)) were run on a
 1.1.14 test installation with fictional servers on 2 December 2026; their "Test result" is from there. The queries of
 [7.16](#716-endpoints-and-asset-types) are new in 1.1.15 and were run on a 1.1.15 test installation with seven fictional
-endpoints of Internal IT on 2 December 2026.
+endpoints of Internal IT on 2 December 2026. The tables of [7.17](#717-tables-by-owner-group-and-owner) are new in 1.1.20
+and were run on the sample data with 1.1.20 on 6 December 2026.
 
 Where a query says **Count tile**, it works unchanged as a chart (add a **Group by**), as a **Findings table** or
 **Finding details** filter, as runtime filters, and in the Findings address shown with it. Replace the ids with yours.
@@ -1693,6 +1720,47 @@ In the API: `{"type": "assets_table", "header": "Finance endpoints", "filters": 
 Findings address: `/findings?is_open=true&test_type=Yaqiz%20software%20check`. Test result: 20 with the setting
 switched on, and 0 once it was switched off again, which closes them. Add `"asset_type": "endpoint"` for those on
 endpoints.
+
+### 7.17 Tables by owner group and owner
+
+*(new in 1.1.20)* **Table** widgets ([5. Dashboard widgets](#5-dashboard-widgets)): **Rows** is the **Group by**,
+**Columns** the **Split series by**. The starter dashboard **Ownership** holds 87 to 89. A finding owned by several groups
+(or people) counts in each of their rows; the **All findings** row counts it once.
+
+**87. Open findings per owner group, by severity.** **Table**, **Rows** `owner_group`, **Columns** `severity`:
+
+```json
+{"is_open": "true"}
+```
+
+Sample result (Critical, High, Medium, Low, Info, Total): AppSec Team 42, 68, 53, 14, 4, 181; Platform Engineering 6,
+10, 11, 1, 1, 29; All findings 181. AppSec Team is a member of every sample organization, so it owns every open finding.
+The cell Platform Engineering × Critical opens `/findings?is_open=true&owned_by_group=2&severity=Critical`.
+
+**88. Open findings per person, by severity.** **Table**, **Rows** `owner`, **Columns** `severity`, **Limit** 25, the same
+filters. Sample result (Total): alice 181, bob 181, ci-bot 173; All findings 181.
+
+**89. Open findings past their SLA per owner group.** **Table**, **Rows** `owner_group`, **Columns** `severity`:
+
+```json
+{"is_open": "true", "outside_of_sla": "true"}
+```
+
+Sample result (Critical, High, Medium, Low, Total): AppSec Team 33, 31, 24, 4, 92; Platform Engineering 6, 10, 6, 0, 22;
+All findings 92.
+
+**90. Assets with open Critical or High findings, per owner group.** **Table**, **Rows** `owner_group`, **Columns** —
+(one count column), **Count** **Distinct assets**:
+
+```json
+{"is_open": "true", "severity": "Critical,High"}
+```
+
+Sample result: AppSec Team 16 assets, Platform Engineering 3. A click still opens the findings.
+
+**91. Open findings per organization, by severity.** **Table**, **Rows** `organization`, **Columns** `severity`,
+`{"is_open": "true"}`. Sample result (Total): Payments Platform 75, Customer Apps 64, Internal IT 23, Data Platform 19;
+All findings 181. Here each finding has one organization, so the rows add up to the total.
 
 ---
 
