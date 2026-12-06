@@ -366,6 +366,7 @@ settings and the NVD data: [Software Check](../administration/09-software-check.
 | 401 "Token expired." | | Create a new token, with a longer expiry if needed |
 | 403 | The token's user: **Profile › Your permissions** | The user lacks the permission or the role on that organization or asset |
 | Changes are refused with "No license is installed …" or read-only mode | `sudo ./deploy/license.sh` | Install the license: `sudo ./deploy/license.sh customer.lic` |
+| Every request with an API token answers 403 `license_read_only` *(1.1.21)* | `sudo ./deploy/license.sh` | Without a valid license Yaqiz is view only and API tokens are refused. Install the license; the scripts work again at once |
 | A script that reads error lists (`["…"]`) breaks after the upgrade to 1.1.12 | The answer body | A refusal without a field now answers `{"detail": "…"}`: read `detail`. Field errors (`{"severity": ["…"]}`) are unchanged |
 | A script that expects 200 from `POST /users/{id}/api_token/` reports a failure | The status code | Since 1.1.12 the call answers 201 Created; accept both |
 | The `file` link of an attachment or a report answers 404 | The version | Before 1.1.12 the link pointed to `/media/…`, which is not served: download with `/files/{id}/download/` or `/reports/{id}/download/`, or upgrade |
@@ -405,7 +406,9 @@ What changes in each version, and what to do before or after the upgrade, is in 
 |---|---|---|
 | Disk full | `df -h`; `sudo docker system df`; `sudo du -sh backups/` | Keep fewer backups: `sudo ./deploy/schedule-backups.sh --keep 7`; move backups to a share (`--backup-dir`) |
 | Slow pages | `sudo docker stats --no-stream`; long-running queries in [4. Database queries](04-database-queries.md) | More memory or CPU for the server; large imports run in the background |
-| "Read-only: no valid license" banner | `sudo ./deploy/license.sh` | Install the renewal: `sudo ./deploy/license.sh customer.lic` |
+| "View only" banner: no valid license | `sudo ./deploy/license.sh`: the status and the Installation ID | Send the Installation ID to your vendor and install the license or renewal: `sudo ./deploy/license.sh customer.lic` |
+| "This license is for installation …, and this installation is …" *(1.1.21)* | `sudo ./deploy/license.sh --id` | The license was issued for another installation (a test server, a reinstall without your data). Ask your vendor for a license for this Installation ID. To move a licensed installation to a new server, restore its backup there: the ID comes with it |
+| The license status says the server clock is behind the latest date seen *(1.1.21)* | `date` on the server; **Settings › System Status** | If the clock is wrong now, set it right. If it is right now and was set too far ahead before, run `sudo ./deploy/license.sh --reset-clock`, send the request to your vendor and apply their reset code with `sudo ./deploy/license.sh --reset-clock reset.txt` |
 
 When none of this explains the problem, send the support bundle to the vendor with a short description: what you did,
 what you expected, what happened, and when.

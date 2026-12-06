@@ -2,7 +2,7 @@
 
 [Documentation](README.md) › Installation
 
-How to install Yaqiz on your own server, upgrade it, run it day to day and renew its license. Yaqiz is installed on
+How to install Yaqiz on your own server, license it, upgrade it, run it day to day and renew its license. Yaqiz is installed on
 **your own Linux server or VM, inside your network**; the whole installation takes about 15 minutes.
 
 * [Before you start](#before-you-start)
@@ -18,7 +18,7 @@ How to install Yaqiz on your own server, upgrade it, run it day to day and renew
 | | |
 |---|---|
 | 🔗 **The releases page** | Where you download the installation package: the newest version is always under [Releases › Latest](https://github.com/0peng/yaqiz-releases/releases/latest) |
-| 🔑 **Your license file** | `your-company.lic`, sent to you separately. It names your organization, the expiry date and your limits |
+| 🔑 **Your license file** | `your-company.lic`, issued for your installation once you send its **Installation ID** (step 6). It names your organization, the installation, the expiry date and your limits |
 
 ### What you need
 
@@ -58,7 +58,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.16
+VERSION=1.1.21
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -74,8 +74,6 @@ curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaq
 **Air-gapped server** — download both files from the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)
 on a computer with internet access, then copy them to the server with your approved transfer method (USB drive, file
 share, SCP).
-
-Copy your license file to the server as well, for example to your home folder.
 
 ### 3. Verify and extract
 
@@ -100,16 +98,17 @@ For a trial without a certificate, skip this step and use `--tls self-signed` be
 CA (LDAPS, internal Jira or GitLab, a TLS-inspecting proxy), copy those CA certificates to
 `/opt/yaqiz/deploy/ca/*.crt`.
 
-### 5. Install with your license
+### 5. Install
 
 ```bash
-cd /opt/yaqiz && sudo ./deploy/install.sh --host vm.example.com --tls provided --offline yaqiz-$VERSION-images.tar.gz --license ~/your-company.lic \
+cd /opt/yaqiz && sudo ./deploy/install.sh --host vm.example.com --tls provided --offline yaqiz-$VERSION-images.tar.gz \
   --admin-email secops@example.com --smtp-host mail.example.com --smtp-user yaqiz --smtp-from yaqiz@example.com --smtp-test secops@example.com
 ```
 
 The installer checks every option first, generates random secrets, loads the container images, starts the platform,
-waits until it is healthy, installs the license, schedules the nightly backup, sends the test email and finally prints
-the address, the administrator password and the **system status**: what is configured and what still needs attention.
+waits until it is healthy, schedules the nightly backup, sends the test email and finally prints the address, the
+administrator password, the **Installation ID** and the **system status**: what is configured and what still needs
+attention.
 It asks for the mail server's password (it is never typed on the command line). A first installation takes a few
 minutes.
 
@@ -120,7 +119,7 @@ minutes.
 | `--https-port N` / `--http-port N` | Different ports (default 443 / 80) |
 | `--offline FILE` | Load the container images from the package (no internet needed) |
 | `--no-build` | Use the images already loaded: for running the installer again later to change options, as in [Operations](#operations) (the package contains no sources to build images from) |
-| `--license FILE` | Install your license as part of the installation |
+| `--license FILE` | Install a license in the same step: one issued for this installation's ID, for example when you install again over an existing installation |
 | `--admin-email ADDRESS` | Email address of the initial administrator |
 | `--smtp-host NAME` with `--smtp-from`, `--smtp-user`, `--smtp-port`, `--smtp-security` | Your mail server, for notifications and the triage rules' emails |
 | `--smtp-test ADDRESS` | Send a test email; the installation fails if your mail server refuses it |
@@ -133,7 +132,17 @@ minutes.
 1. Open `https://vm.example.com` and sign in as **admin** with the printed password (also `YQ_ADMIN_PASSWORD` in
    `/opt/yaqiz/.env`).
 2. **Profile › Change password**, then **Profile › Two-step verification**.
-3. **Settings › License** shows who the installation is licensed to, the expiry date and the usage.
+3. **Settings › License**: copy the **Installation ID** and send it to your vendor. Until the license is installed,
+   Yaqiz is [view only](administration/05-license.md#view-only): you can sign in, look around and set up your own
+   profile, but nothing can be added or changed. Install the license file you receive on the same page (paste it or
+   click **Choose file**), or on the server:
+
+   ```bash
+   cd /opt/yaqiz && sudo ./deploy/license.sh ~/your-company.lic
+   ```
+
+   Full access starts at once, without a restart. The page then shows who the installation is licensed to, the
+   expiry date and the usage.
 4. **Settings › System Status**: fix anything it lists, and send a test email.
 5. Connect **LDAP / Active Directory** or **single sign-on**, and create users, groups and roles. To give a team a
    role on many assets at once, tick them on **Inventory › Assets › All** and click **Assign owner…**.
@@ -170,7 +179,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=1.1.16
+   VERSION=1.1.21
    ```
 
    ```bash
@@ -202,9 +211,9 @@ Run these in `/opt/yaqiz`:
 | Encrypt the backups | `sudo ./deploy/backup.sh --new-key yaqiz-backup.key` creates a key pair (keep the key file off the server), then `sudo ./deploy/install.sh --host vm.example.com --no-build --backup-encrypt-to age1…` with the public key it prints (`--no-build`: use the images already loaded) |
 | Backups on a share, or copied to another server | `sudo ./deploy/install.sh --host vm.example.com --no-build --backup-dir /mnt/backup/yaqiz --backup-target share`, or `… --backup-offsite user@host:/path --backup-offsite-key FILE` (only encrypted backups leave the server: encrypt them first) |
 | Change or stop the nightly backup | `sudo ./deploy/schedule-backups.sh --time 01:00 --keep 30` / `--remove` |
-| Restore a backup | `sudo ./deploy/restore.sh backups/<timestamp>` (an encrypted backup: `--identity <key file>`; on another server, copy `YQ_DATA_KEYS` into its `.env` first) |
+| Restore a backup | `sudo ./deploy/restore.sh backups/<timestamp>` (an encrypted backup: `--identity <key file>`; on another server, copy `YQ_DATA_KEYS` into its `.env` first). The license comes with the backup |
 | Remove the two-step verification of the only administrator (lost phone) | `sudo docker compose exec api python manage.py reset_mfa <username>` (other accounts: **Reset MFA** on the user's page) |
-| License status / install a renewal | `sudo ./deploy/license.sh` / `sudo ./deploy/license.sh renewal.lic` (or **Settings › License**) |
+| License status and Installation ID / install a renewal | `sudo ./deploy/license.sh` (only the ID: `--id`) / `sudo ./deploy/license.sh renewal.lic` (or **Settings › License**) |
 | Support bundle for your vendor (passwords and secrets removed) | `sudo ./deploy/support-bundle.sh` |
 | Logs | `sudo docker compose logs -f api worker` |
 
@@ -217,18 +226,36 @@ than superusers. Everyone can still sign in, view and export, and a banner expla
 
 ## Licenses
 
-Licenses are checked on your server, offline. Administrators are reminded 30 days before expiry; after expiry and a
-grace period Yaqiz becomes read-only — nothing is ever deleted, everything stays visible and exportable, and installing
-the renewed license restores full access immediately.
+Licenses are checked on your server, offline. Each license is issued for **one installation**, named by its
+**Installation ID** (like `YQI-7KQ2-M9XD-4TPR-H3WF`): under **Settings › License** (with a **Copy** button), in the
+installer's summary, and on the server:
 
-**A renewed license, or more users and assets:** your vendor sends you a new license file. Install it under
-**Settings › License**, or on the server — it takes effect immediately, without a restart:
+```bash
+cd /opt/yaqiz && sudo ./deploy/license.sh --id
+```
+
+Without a valid license Yaqiz is **view only**: everyone can sign in and look at every page, but nothing can be added,
+changed, exported or reported, API tokens are refused and scheduled jobs wait. Administrators are reminded 30 days
+before expiry; after expiry and a grace period Yaqiz is view only again. Nothing is ever deleted, and installing the
+renewed license restores full access immediately.
+
+**A renewed license, or more users and assets:** send your vendor the Installation ID; they send you a new license
+file. Install it under **Settings › License**, or on the server. It takes effect immediately, without a restart:
 
 ```bash
 cd /opt/yaqiz && sudo ./deploy/license.sh ~/renewal.lic
 ```
 
-See [License](administration/05-license.md) for what the license page shows and what the limits block.
+**Moving to a new server:** restore a backup there (see [Operations](#operations)). The Installation ID is part of the
+restored data, so the license keeps working; stop the old server. A new installation without your data gets a new ID
+and needs its own license. A license for another installation is refused with *This license is for installation …*.
+
+**The server clock:** turning the clock back does not bring an expired license back. If the clock was set too far
+ahead by mistake, set it right, then run `sudo ./deploy/license.sh --reset-clock`, send the request it prints to your
+vendor and apply the reset code they send back with `sudo ./deploy/license.sh --reset-clock reset.txt`.
+
+See [License](administration/05-license.md) for what the license page shows, what view only allows and what the
+limits block.
 
 ## Related
 

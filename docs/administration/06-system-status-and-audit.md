@@ -27,7 +27,7 @@ fix.
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted and readable |
 | **Email** | A mail server is configured and the last rule email did not fail |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed |
-| **License** | Valid, in trial, expiring, in grace or expired |
+| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen *(1.1.21)*. The fix names the Installation ID |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded; amber after 3 days without an update |
 | **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; administrators without MFA |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address |
@@ -72,8 +72,8 @@ Some events reach administrators without any setup:
 * **An account locked by password guessing.** When 50 failed sign-ins from several addresses lock an account, every
   superuser gets an in-app alert with the command that lifts the lock
   ([Sign-in](02-sign-in.md#sign-in-protection)).
-* **The license.** Superusers see a banner while the license is in trial, expiring or in its grace period
-  ([License](05-license.md)).
+* **The license.** Superusers see a banner while the license is in trial, expiring or in its grace period. Without a
+  valid license every user sees a red banner: Yaqiz is view only ([License](05-license.md)).
 * **The admin banner** of System Status, above.
 
 Others are notification events that you route under **Settings › Notifications › System** (needs **Manage system
