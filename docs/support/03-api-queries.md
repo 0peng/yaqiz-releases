@@ -607,7 +607,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/6/"
 | Field | Meaning |
 |---|---|
 | `operating_system` | The operating system text (at most 255 characters): writable, see "Set an asset's operating system" below |
-| `operating_system_source` | Read-only: `scan` (set by an import), `manual` (set by hand, by a change plan or the API: scans leave it alone) or empty |
+| `operating_system_source` | Read-only: `scan` (set by an import), `manual` (set by hand, by **Bulk edit…** or the API: scans leave it alone), *(new in 1.1.23)* `upload` (set by a change plan or an endpoint upload; before 1.1.23 these set `manual`), `inventory` (set by an inventory connector such as ManageEngine Endpoint Central), or empty |
 | `operating_system_scan_type`, `operating_system_updated` | Read-only: the scan type that set it, and when it was last set |
 | `end_of_life` | Read-only: `true` when it matches an enabled end-of-support entry whose date has passed |
 | `end_of_support_date`, `end_of_support_entry`, `end_of_support_entry_name` | Read-only: the date, id and name of the matched entry, also when the date is still to come |

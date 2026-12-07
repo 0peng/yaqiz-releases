@@ -82,6 +82,7 @@ An endpoint carries what an endpoint inventory knows about the device:
 | **Device model** | For example `Acme Book 14` | `device_model` |
 | **Serial number** | For example `ACME-0042` | `serial_number` |
 | **Last seen** | When a scan, an import or a connector last reported the device ([below](#last-seen)) | `last_seen` |
+| **MAC address** *(new in 1.1.23)* | The MAC addresses an asset inventory connector reports; shown in the **Endpoint** card of the asset page when known, and not editable | — |
 
 The asset form shows these fields in its card **Endpoint** ("The device and the person using it") when **Asset type**
 is **Endpoint**, or when one of them is filled in on an asset of another type. **Last seen** counts too, so the form of a
@@ -96,7 +97,8 @@ endpoint or its findings ([Owners and members](04-owners-and-members.md)).
   date of the report (midnight, in the server's time zone) when that date is before today, and otherwise to the time
   of the import.
 * **Microsoft Defender for Endpoint** and **CrowdStrike Falcon Spotlight** give the time the tool itself last saw the
-  device, which is usually more precise.
+  device, which is usually more precise. So do *(new in 1.1.23)* **ManageEngine ServiceDesk Plus** and **ManageEngine
+  Endpoint Central**.
 * It **only moves forward**: an older report, or a tool that saw the device before another one did, leaves the later
   time. A time in the future counts as now.
 
@@ -312,6 +314,11 @@ upload needs `asset.edit`, as on **Software › Uploads**.
 * **From an endpoint security tool**: Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight create each
   device as an endpoint or a server and give its last seen time
   ([Scanner connectors](../connectors/02-scanner-connectors.md#what-a-sync-does)).
+* **From your asset inventory** *(new in 1.1.23)*: **ManageEngine ServiceDesk Plus** brings in computers as endpoints
+  and servers and virtual machines as servers, with the assigned user, department, model, serial number (or asset
+  tag), IP and MAC addresses and last seen. **ManageEngine Endpoint Central** brings in the computers it manages, with
+  their operating system, addresses, user, installed software and open vulnerabilities
+  ([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 
 The two connectors decide the type from what the tool says about the device:
 

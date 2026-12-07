@@ -384,12 +384,13 @@ records failed, **Error**, **Never run** or **Disabled**), its mapped records, i
 **Schedule**. A report-file connector shows the tool whose files it collects, for example "Trivy · Web server (URL)".
 
 Below, the **Tool catalog** lists every tool whose reports Yaqiz imports (143 tools), one card per report format, in
-groups: Vulnerability management, Endpoint security, Web application scanning, Code, Dependencies, Secrets,
+groups: Vulnerability management, Endpoint security, Asset inventory *(new in 1.1.23)*, Web application scanning,
+Code, Dependencies, Secrets,
 Infrastructure as code, Cloud and containers, Mobile, Pentests and bug bounty, Platforms and report feeds and Other.
 Choose a group in the list, or type in **Search tools or groups** (a tool's name, another name of its format, or a
 group). Each card shows the file types of the format and whether the tool is configured, and offers:
 
-* **Connect to the API** (cards marked **API**): add the tool's API connector (47 tools have one);
+* **Connect to the API** (cards marked **API**): add the tool's API connector (Yaqiz has 49);
 * **Collect report files**: add a report-file connector with the tool's report format already chosen.
 
 ![Tool catalog on the Upstream page: 143 tools, 47 API connectors and 7 ways to collect report files, with the group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to the API and Collect report files](images/03-upstream-catalog.png)
@@ -440,6 +441,8 @@ group). Each card shows the file types of the format and whether the tool is con
 | | Trivy Operator | Vulnerability, configuration audit and exposed secret reports of a Kubernetes cluster, from the Kubernetes API (namespace) |
 | Endpoint security | CrowdStrike Falcon Spotlight | Open vulnerabilities of Falcon hosts (host, or all hosts) |
 | | Microsoft Defender for Endpoint | Open software vulnerabilities of devices, from Defender Vulnerability Management (device, or the whole tenant) |
+| Asset inventory *(new in 1.1.23)* | ManageEngine ServiceDesk Plus | Computers and servers of the asset inventory (CMDB) as assets, with user, department, model, serial number and addresses; no findings (asset) |
+| | ManageEngine Endpoint Central | Managed computers as assets, with operating system, addresses and user, their installed software, and their open vulnerabilities (computer) |
 | Platforms and report feeds | CISO Assistant | Open findings and vulnerabilities (CISO Assistant asset); see [Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector) |
 | | Generic JSON Feed | Findings in the generic JSON format from any HTTP endpoint (one URL per record) |
 | | Report-file connectors | Report files in any format Yaqiz imports, from a web server, a shared folder, an S3 bucket, GitLab CI, GitHub Actions, Azure DevOps or Jenkins; see [Collect report files](#collect-report-files) |
@@ -458,16 +461,31 @@ group). Each card shows the file types of the format and whether the tool is con
 4. Set the **Sync schedule** (Manual only, Every hour, Every 6 hours, Every 12 hours, Daily or Weekly; Daily by
    default) and the **Minimum severity** (lower severities are skipped). Optionally choose a **Default organization**:
    with **Automatically map newly discovered records to assets** on (it is by default), each new record is then mapped
-   to the asset of the same name in that organization, or to a new asset created there. Click **Add connector**.
+   to the asset of the same name in that organization, or to a new asset created there.
+5. *(new in 1.1.23)* Click **Test connection**. Yaqiz signs in with these settings and says what the connector would
+   find, for example "Signed in. 12 records found. First 5: …", or exactly what failed: the server cannot be reached,
+   did not answer in time, has a certificate Yaqiz does not trust, refused the sign-in, is another product, or is an
+   address the outbound rules block. Nothing is saved
+   ([Test connection](../connectors/02-scanner-connectors.md#test-connection-new-in-1123)).
+6. Click **Add connector**.
+
+The connector's page also has **Test connection**, which tests the saved settings.
 
 **Discover, map and sync**
 
 1. On the connector page, click **Discover** to list the records the tool exposes.
 2. In the **Records** table, click **Map to asset** (an existing asset), **Create asset** (an asset named after the
-   record, in the organization you choose) or **Ignore** for each record. **Remap** points a mapped record at another
+   record, in the organization you choose; *new in 1.1.23*, an existing asset of that name in any letter case is
+   reused) or **Ignore** for each record. **Remap** points a mapped record at another
    asset; the findings it already imported stay where they are. Filter the table with **All**, **New**, **Mapped**,
    **Ignored** and **Missing** (no longer found upstream), or type in **Filter records**.
 3. Click **Sync** at the top to import every mapped record now, or **Sync** in a record's row for that record only.
+
+*(new in 1.1.23)* A discovery no longer creates duplicate assets. It looks for an existing asset by name in any letter
+case, then by serial number (asset inventory connectors), then by short host name (`pc-01` finds `PC-01.example.local`).
+When more than one asset fits, the record stays **New** and the run's log says why: map it by hand. When the license
+allows no more assets, the remaining records also stay **New** and the connector shows **Warning**; syncs carry on ([How
+existing assets are found](../connectors/02-scanner-connectors.md#how-existing-assets-are-found-new-in-1123)).
 
 The **Status** card shows the state and the schedule (for example **Healthy** and **Daily**), how many **Records**
 there are and how many are **Mapped**, the connection settings, the default organization and when the connector last
@@ -490,6 +508,11 @@ and log.
 * A record that the tool no longer lists gets the state **Missing upstream** and is not synced; its findings stay as
   they are. The CISO Assistant and ManageEngine connectors keep their records instead, so the next sync closes the
   findings of a CISO Assistant asset that was deleted, or of a computer whose vulnerabilities are all fixed.
+* *(new in 1.1.23)* The asset inventory connectors fill in the asset's details at every sync. ServiceDesk Plus brings
+  in no findings: it sets the assigned user, department, model, serial number, IP and MAC addresses and last seen.
+  Endpoint Central sets the operating system and addresses, fills in the user, serial number and model when they are
+  empty, puts the installed software into **Inventory › Software**, and imports the open vulnerabilities
+  ([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 * Enabled connectors with a schedule are checked every 30 minutes and run discovery and sync when due. Failing records
   raise a "Connector … had N failing records" alert, and the connector's state turns to **Warning**.
 * Keep **Verify TLS certificate** on; your administrator can make an internal CA trusted (see the installation guide).

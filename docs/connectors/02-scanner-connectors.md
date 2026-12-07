@@ -3,23 +3,32 @@
 [Documentation](../README.md) › [Connectors](README.md)
 
 Scanner connectors pull findings into Yaqiz on a schedule, from a tool's API or from the report files a tool writes.
-This page covers **Connect › Upstream**: the tool catalog, adding an API connector, collecting report files from web
-servers, shared folders, S3 buckets and CI systems, mapping records, schedules, and what each sync does, the first one
-included. For how connectors work in general, see [Introduction to connectors](01-introduction.md). Every connector
-and the settings it needs are listed in [API connectors](../tools/02-api-connectors.md).
+This page covers **Connect › Upstream**: the tool catalog, adding an API connector, testing the connection *(new in
+1.1.23)*, collecting report files from web servers, shared folders, S3 buckets and CI systems, the asset inventory
+connectors for ManageEngine *(new in 1.1.23)*, mapping records and how existing assets are found, schedules, and what
+each sync does, the first one included. For how connectors work in general, see [Introduction to
+connectors](01-introduction.md). Every connector and the settings it needs are listed in [API
+connectors](../tools/02-api-connectors.md).
 
 ## The Upstream page
 
-**Connect › Upstream** has two parts:
+**Connect › Upstream** ("Pull findings and assets straight from your tools' APIs instead of uploading files.") has two
+parts:
 
 * **Configured connectors**: your connectors with their **State**, **Records** (mapped of discovered), **Last
   discover**, **Last sync**, **Schedule** and an **Enabled** switch. A report-file connector shows the tool whose
   files it collects, for example "Trivy · Web server (URL)". The row menu offers **Discover records**, **Sync now**,
   **Edit** and **Delete**.
-* **Tool catalog**: one card per tool whose reports Yaqiz imports: 143 tools, 47 API connectors and 7 ways to collect
+* **Tool catalog**: one card per tool whose reports Yaqiz imports: 143 tools, 49 API connectors and 7 ways to collect
   report files. Choose a group in the list, or type a tool's name, another name of its format, or a group into
   **Search tools or groups**. A card shows the file types, the API connectors of the tool and how many connectors are
   configured for it. It offers **Connect to the API** (cards marked **API**) and **Collect report files**.
+  *(new in 1.1.23)* The group **Asset inventory** holds the cards **ManageEngine ServiceDesk Plus** and **ManageEngine
+  Endpoint Central** ([below](#asset-inventory-connectors-new-in-1123)).
+
+*(new in 1.1.23)* The **Upstream connectors** numbers of the Home **Snapshot** open this list narrowed to the enabled
+connectors, or to those whose last run failed. The list then says so, for example "Showing enabled connectors in state
+"error".", and **Show all** shows every connector again.
 
 ![Tool catalog on the Upstream page: 143 tools, 47 API connectors and 7 ways to collect report files, with the
 group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to
@@ -35,9 +44,47 @@ the API and Collect report files](../user-guide/images/03-upstream-catalog.png)
    hint that says where to find the value in the tool.
 4. Choose the **Sync schedule** and the **Minimum severity**: lower severities are skipped.
 5. Optionally choose a **Default organization**. With **Automatically map newly discovered records to assets** on (the
-   default), each new record is mapped to the asset of the same name in that organization, or to a new asset there.
-   You need the permission to add assets in that organization.
-6. Click **Add connector**. The connector's page opens.
+   default), each new record is mapped to an existing asset of that organization, or to a new asset there
+   ([How existing assets are found](#how-existing-assets-are-found-new-in-1123)). You need the permission to add
+   assets in that organization.
+6. *(new in 1.1.23)* Click **Test connection** at the bottom of the form. Yaqiz signs in with these settings and shows
+   what the connector would find, or what failed ([below](#test-connection-new-in-1123)). Nothing is saved. The button
+   stays greyed out until the required fields are filled in.
+7. Click **Add connector**. The connector's page opens.
+
+## Test connection *(new in 1.1.23)*
+
+Every upstream connector has a **Test connection** button:
+
+* at the bottom of the add and edit form: "Sign in with these settings and show what the connector would find.
+  Nothing is saved." In the edit form, secrets you leave empty are taken from the saved connector, unless you changed
+  the server address to another server.
+* at the top of the connector's page: "Sign in with the saved settings and show what the connector would find.
+  Nothing is changed."
+
+The test signs in and lists what the connector would find. It imports nothing, creates no records and no assets, and
+never shows what the server answered. The result appears in a box: green when it worked, amber when it worked with a
+warning, red when it failed.
+
+![The Add ManageEngine ServiceDesk Plus form after Test connection: the Bring in choices, Skip assets in these states
+Disposed, Retired, Verify TLS certificate Yes (recommended), and a green box: Signed in. 9 assets in ServiceDesk Plus:
+4 computers, 2 servers to bring in; 2 of other types (monitors, printers ...) and 1 disposed or in another skipped
+state skipped. First 5: pc-0101.example.local, pc-0102.example.local, pc-0103.example.local, lt-0202.example.local,
+fs02.example.local.](../images/connector-test-connection.png)
+
+| The box says | What it means |
+|---|---|
+| Signed in. 12 records found. First 5: … | The connector works and would discover these records |
+| Signed in to *host*: the API answered. | The sign-in worked; this connector does not count its records in a test |
+| Could not connect to *host*: check the server URL and port, that the server is running, and that no firewall or proxy stops Yaqiz from reaching it. | Nothing answered at that address |
+| *host* did not answer within 60 seconds: check the server URL and port, and that Yaqiz can reach it. | The server is too slow, or a firewall drops the traffic |
+| The TLS certificate of *host* is not trusted. Put the CA certificate into deploy/ca/ (recommended), or turn off certificate verification for this connector. | The server's certificate is signed by a CA that Yaqiz does not know ([Certificates](../support/05-troubleshooting.md#certificates)) |
+| Sign-in refused: *host* answered HTTP 401 Unauthorized. Check the credentials and that the account may use the API. | Wrong credentials (401), or the account may not use the API (403 Forbidden) |
+| *host* answered 404 Not Found for *path*: check the server URL, and that it is the product this connector is for (another product, or an older version, has no such API). | The address points to another product, or to a version without this API |
+| Yaqiz did not connect: Requests to 192.0.2.15 are not allowed: it is an internal address. A superuser can allow it under Settings › System Settings › Outbound connections. | The outbound rules block the address ([Outbound connections](../administration/07-system-settings.md#outbound-connections)) |
+
+More causes and fixes are in
+[Troubleshooting](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories).
 
 ## Collect report files
 
@@ -79,6 +126,61 @@ Tips:
 * **Report from URL**: enter the **Authorization header name** and **Header value** only if the web server needs a
   sign-in. The header is sent to that server only. A user name or password inside a URL is refused.
 
+## Asset inventory connectors *(new in 1.1.23)*
+
+The asset inventory connectors bring your computers and servers into Yaqiz as assets, with their user, model, serial
+number and addresses. They are in the group **Asset inventory** of the tool catalog. Their settings are listed in
+[API connectors](../tools/02-api-connectors.md#asset-inventory).
+
+Their field names were built from ManageEngine's API documentation and not yet checked against a live server. Click
+**Test connection** before you save, and tell your vendor if a field stays empty after a sync.
+
+### ManageEngine ServiceDesk Plus
+
+ServiceDesk Plus was only in **Connect › Downstream**, for tickets. Its asset inventory (CMDB) now comes in through
+Upstream, on premises or in the cloud. Tickets still go through Downstream: the card says "Tickets for findings in
+ServiceDesk Plus are set up in Downstream." with a link, **Open Downstream**.
+
+* **Bring in** chooses what becomes an asset: **Computers: workstations, laptops, desktops and tablets (as
+  endpoints)** and **Servers and virtual machines (as servers)**. Other assets, such as monitors and printers, are
+  skipped unless you name their product types in **Also bring in these product types**.
+* **Skip assets in these states** (by default `Disposed, Retired`): a computer that moves to one of these states
+  becomes a **Missing** record, and its Yaqiz asset is kept.
+* **Organization for servers**: new server assets go to this organization; empty means the default organization.
+* It imports no findings. Each sync fills in the asset's assigned user, department, model, serial number (or asset
+  tag), IP and MAC addresses, and when the asset was last seen. The values from ServiceDesk Plus replace those in
+  Yaqiz; the asset type is set only when the asset has none.
+
+Test connection counts what would come in, for example "Signed in. 9 assets in ServiceDesk Plus: 4 computers, 2 servers
+to bring in; 2 of other types (monitors, printers ...) and 1 disposed or in another skipped state skipped. First 5: …".
+"No asset would be brought in: check Bring in and the skipped states." means your choices leave nothing to bring in.
+
+### ManageEngine Endpoint Central
+
+Endpoint Central has its own card (search also finds it as Desktop Central or UEM). It signs in like ManageEngine
+Vulnerability Manager Plus. **Bring in** has three choices, all ticked by default:
+
+* **Computer details: operating system, addresses, user, last contact**: the operating system, IP and MAC addresses,
+  the user, serial number and model. The user, serial number and model are filled in only when the asset has none.
+* **Installed software (Inventory › Software)**: the computer's software goes into the software inventory of the
+  asset's organization, with the source **Connector**. Software that Endpoint Central no longer lists is removed from
+  the asset at the next sync; an empty list removes nothing
+  ([Software inventory](../assets/07-software-inventory.md)).
+* **Open vulnerabilities as findings (Vulnerability Manager Plus add-on, build 11.3.2430.01 or later)**: imported as
+  ManageEngine Vulnerability Manager Plus findings.
+
+Test connection counts the computers, for example "Signed in. 120 computers in Endpoint Central: 104 workstations and
+other computers, 16 servers. First 5: …", and says whether the installed software and the vulnerabilities can be
+read.
+
+### What these connectors change on an asset
+
+* The **Endpoint** card of the asset page shows the **MAC address** an inventory connector reports. It cannot be edited.
+* **The operating system.** A value set by hand always wins. An inventory connector replaces an operating system that
+  came from a scan or an upload; a scan does not overwrite one from an upload or an inventory connector ([Operating
+  system and end of life](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
+* **Last seen** only moves forward.
+
 ## Discover, map and sync
 
 1. On the connector's page, click **Discover** to list the records the tool exposes.
@@ -106,6 +208,41 @@ open findings in Yaqiz.
 ![Page of the Tenable Nessus connector Nessus (data center): the Status card, and the Records table with mapped, new
 and ignored records and their buttons Sync, Remap, Map to asset and Create
 asset](../user-guide/images/03-upstream-connector.png)
+
+### How existing assets are found *(new in 1.1.23)*
+
+Before a discovery creates an asset for a new record, it looks for an existing one in the target organization (the
+default organization, or **Organization for servers** for the servers of an inventory connector). The first rule that
+finds exactly one asset wins:
+
+1. The asset with exactly the record's name.
+2. The asset with the record's name in another letter case: `PC-01` and `pc-01` are one asset.
+3. For asset inventory connectors, the asset with the serial number the record states. Placeholders such as "To be
+   filled by O.E.M." and values shorter than 4 characters are ignored.
+4. For connectors whose records are computers (vulnerability management, endpoint security, asset inventory), the
+   short host name: `pc-01` finds `PC-01.example.local`, and the other way round. Two full names of different domains,
+   such as `pc-01.example.com` and `pc-01.example.local`, are different computers.
+
+Then come the address matching of hosts *(new in 1.1.14, above)* and, if nothing was found, a new asset.
+
+When a rule finds more than one asset, the record stays **New** for you to map by hand, and the run's log says why:
+"2 records stay New because more than one asset fits: map them by hand.", then for example "2 assets have its short
+host name pc-004 (…)". Records that are already mapped keep their asset.
+
+Creating an asset, automatically or with **Create asset**, never makes a second asset whose name differs only in
+letter case. The **Create asset** dialog says so: "An asset named … is created in the organization below (an existing
+asset of that name, in any letter case, is reused)." An asset of that name in another organization is refused, as an
+exact name always was: "An asset named '…' already exists in organization '…'. Map the record to it explicitly or
+rename it."
+
+### When the license's asset limit is reached *(new in 1.1.23)*
+
+A discovery stops creating assets when your license allows no more. Records that fit existing assets are still mapped;
+the others stay **New**. The discovery itself succeeds, the connector turns to **Warning**, and its page says: "Your
+license allows 500 assets and 500 are in use. Remove unused assets or ask your vendor for a larger license. 12 records
+were not turned into assets and stay New: map them to existing assets, or raise the asset limit and discover again."
+The **Operations log** adds "· 12 not created: asset limit reached (see the log)" to the run. Syncs of mapped records
+carry on ([License](../administration/05-license.md)).
 
 ## Schedules
 
@@ -152,9 +289,11 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
 
 ## State and failures
 
-The **Status** card and the list show the connector's state: **Healthy**, **Warning** (some records failed or a file
-was not imported), **Error** (discovery failed), **Never run** or **Disabled**. The **Operations log** keeps the last
-50 discover and sync runs; click a run for its counts and log. When records fail, the **Connector failure**
+The **Status** card and the list show the connector's state: **Healthy**, **Warning** (some records failed, a file was
+not imported or, *(new in 1.1.23)* the license's asset limit left records unmapped), **Error** (discovery failed),
+**Never run** or **Disabled**. The **Operations log** keeps the last 50 discover and sync runs; click a run for its
+counts and log. *(new in 1.1.23)* A discovery that left records **New** says how many: "· 3 left to map by hand (see the
+log)" or "· 12 not created: asset limit reached (see the log)". When records fail, the **Connector failure**
 notification "Connector … had N failing records" goes to those who subscribed to it
 ([Notifications](04-notifications.md)).
 

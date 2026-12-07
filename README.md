@@ -28,7 +28,7 @@
   <img alt="Linux x86_64 with Docker" height="34" src="https://img.shields.io/badge/runs%20on-Linux%20x86__64%20%2B%20Docker-2496ed?style=for-the-badge&logo=docker&logoColor=white">
   <br>
   <img alt="143 report formats" height="34" src="https://img.shields.io/badge/report%20formats-143-2f6fe4?style=for-the-badge">
-  <img alt="47 API connectors" height="34" src="https://img.shields.io/badge/API%20connectors-47-2f6fe4?style=for-the-badge">
+  <img alt="49 API connectors" height="34" src="https://img.shields.io/badge/API%20connectors-49-2f6fe4?style=for-the-badge">
   <img alt="Sign-in with MFA, LDAP and SSO" height="34" src="https://img.shields.io/badge/sign--in-MFA%20%7C%20LDAP%20%7C%20SSO-16a34a?style=for-the-badge">
 </p>
 
@@ -39,7 +39,7 @@
 
 **Yaqiz** (يقظ, *"vigilant"*) is the risk-based vulnerability management platform for security teams that are drowning in
 scanner output and cannot send their security data to the cloud. It turns the results of **143 report formats** and
-**47 tool APIs** into one source of truth: duplicates collapse into a single finding, every finding is ranked by how
+**49 tool APIs** into one source of truth: duplicates collapse into a single finding, every finding is ranked by how
 likely it is to be exploited and how much the affected system matters, and every fix is driven to closure with SLAs,
 tickets, automation and reporting from the engineer to the board.
 
@@ -56,7 +56,7 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
   <tr>
     <td width="33%" valign="top">
       <h3>🔌 Unify every tool</h3>
-      143 report formats and 47 API connectors: Tenable, Qualys, Rapid7, OpenVAS, Burp, ZAP, Nuclei, Snyk, Trivy,
+      143 report formats and 49 API connectors: Tenable, Qualys, Rapid7, OpenVAS, Burp, ZAP, Nuclei, Snyk, Trivy,
       SonarQube, Checkmarx, Fortify, Wiz, Microsoft Defender, CrowdStrike, AWS Security Hub and more. Excel, Word and
       CSV findings, and a no-code parser for anything else.
     </td>
@@ -126,7 +126,7 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
 
 ## Integrates with
 
-143 report formats and 47 API connectors bring in findings from the tools below, and tickets, notifications, pipelines
+143 report formats and 49 API connectors bring in findings from the tools below, and tickets, notifications, pipelines
 and sign-in connect Yaqiz to the rest of your stack. Hover over a logo to see the tools behind it.
 
 <table>
@@ -366,7 +366,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=1.1.22
+VERSION=1.1.23
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -416,7 +416,7 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.22
+VERSION=1.1.23
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```

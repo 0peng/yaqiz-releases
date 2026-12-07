@@ -22,7 +22,9 @@ The line under the field says where the value comes from:
 | Hint | Meaning |
 |---|---|
 | **From a scan (Tenable Scan)** | A scan set it; the next scan that states another operating system updates it |
-| **Set by hand** | Someone typed it, or set it with **Bulk edit…**, a change plan or the API; scans leave it alone |
+| **From an upload** *(new in 1.1.23)* | A change plan or an endpoint upload set it; scans leave it alone, an inventory connector may replace it |
+| **From ManageEngine Endpoint Central** *(new in 1.1.23)* | An inventory connector set it ("From an inventory connector"); its next sync updates it, scans leave it alone |
+| **Set by hand** | Someone typed it, or set it with **Bulk edit…** or the API; scans and connectors never change it. Values that a change plan set before 1.1.23 also stay **Set by hand** |
 | **Set by hand when saved: scans will not change it** | You changed the field; this applies once you save |
 | **Empty: scans may fill it in** | No operating system yet |
 
@@ -47,19 +49,38 @@ sets the asset's operating system only when the report gives one clear answer fo
 * a report that names only the family, such as `Windows` or `Linux`, sets nothing;
 * a re-import keeps the value current when the server was upgraded.
 
+**Inventory connectors** *(new in 1.1.23)*. ManageEngine Endpoint Central reads the operating system on each computer
+through its agent. Its value replaces one from a scan or an upload, never one set by hand
+([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
+
+**Uploads** *(new in 1.1.23)*. The `operating_system` column of a change plan, and an endpoint upload, set the value
+**From an upload**. A change plan always writes what it says, whatever the source of the value before.
+
 **By hand.** Typing it makes the value "set by hand".
 
 * **Asset form**: **Edit**, then **Classification** › **Operating system**, then **Save changes**.
 * **Many assets**: tick them on **Inventory › Assets › All**, click **Bulk edit…** and choose **Operating system** ›
   **Set to…** (or **Clear**).
 * **Spreadsheet**: the `operating_system` column of a change plan; `null` clears it
-  ([Change plans](02-hierarchy-and-change-plans.md#change-plans)).
+  ([Change plans](02-hierarchy-and-change-plans.md#change-plans)). Since 1.1.23 the value is **From an upload**
+  (above).
 * **API**: `PATCH /api/v2/assets/<id>/` with `{"operating_system": "Windows Server 2019 Standard"}`; an empty text
   clears it ([API](../automation/04-api.md)). The asset also returns, read-only, `operating_system_source` (`manual`,
-  `scan` or empty), `end_of_life`, `end_of_support_date`, `end_of_support_entry_name` and `end_of_life_state`.
+  `scan`, *(new in 1.1.23)* `upload`, `inventory`, or empty), `end_of_life`, `end_of_support_date`,
+  `end_of_support_entry_name` and `end_of_life_state`.
 
 **A scan never overwrites a value set by hand.** To let scans take over again, clear the field: an empty value is
 filled in by the next scan that states one.
+
+*(new in 1.1.23)* **Which value wins:**
+
+| The value now | A scan | An inventory connector | A person, **Bulk edit…** or the API | A change plan |
+|---|---|---|---|---|
+| Empty | Fills it in | Fills it in | Sets it | Sets it |
+| **From a scan** | Updates it | Replaces it | Replaces it | Replaces it |
+| **From an upload** | Leaves it | Replaces it | Replaces it | Replaces it |
+| **From** an inventory connector | Leaves it | Updates it | Replaces it | Replaces it |
+| **Set by hand** | Leaves it | Leaves it | Replaces it | Replaces it |
 
 ## How Yaqiz decides end of life
 
