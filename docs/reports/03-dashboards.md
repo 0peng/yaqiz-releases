@@ -2,13 +2,15 @@
 
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
-**Overview › Dashboards** shows dashboards built from widgets: count tiles, charts, tables and text. Yaqiz ships five
+**Overview › Dashboards** shows dashboards built from widgets: count tiles, charts, tables and text. Yaqiz ships eight
 starter dashboards, and you can build your own. This page explains how to choose and copy a dashboard, the
-**Endpoints** dashboard *(new in 1.1.15)*, the **Ownership** dashboard *(new in 1.1.20)*, how to add and configure
-widgets, the data models and groupings, the **Owner group** and **Owner** groupings *(new in 1.1.20)*, **Count** with
-**Distinct assets** *(new in 1.1.15)*, the **Filters (JSON)** box, the **Table** widget *(new in 1.1.20)*, the **Top
-records** widget with **Color** and **Large numbers** *(new in 1.1.13)*, the **Age range** grouping *(new in 1.1.14)*,
-and what a click on a widget opens.
+**Endpoints** dashboard *(new in 1.1.15)*, the **Ownership** dashboard *(new in 1.1.20)*, the **Servers**, **Software**
+and **Application vulnerabilities** dashboards *(new in 1.1.23)*, how to add and configure widgets, the data models and
+groupings, the `software` data model and the **Operating system family** grouping *(new in 1.1.23)*, the **Owner
+group** and **Owner** groupings *(new in 1.1.20)*, **Count** with **Distinct assets** *(new in 1.1.15)*, the **Filters
+(JSON)** box with its examples and keys *(new in 1.1.23)*, the **Table** widget *(new in 1.1.20)*, the **Top records**
+widget with **Color** and **Large numbers** *(new in 1.1.13)*, the **Age range** grouping *(new in 1.1.14)*, and what a
+click on a widget opens.
 The starter dashboard for end-of-life servers has its own page: [End of life dashboard](04-end-of-life-dashboard.md).
 
 ![The Default Dashboard with count tiles and charts](../user-guide/images/06-dashboard.png)
@@ -25,11 +27,15 @@ The starter dashboards are listed by their names *(new in 1.1.17; before, each h
 | **End of life (EOS/EOL)** | End-of-life servers and their findings *(new in 1.1.13; every finding on them, new in 1.1.14)* |
 | **Endpoints** | Vulnerabilities from the endpoint perspective *(new in 1.1.15)*: [below](#the-endpoints-dashboard) |
 | **Ownership** | Open findings under each group and each person, by severity *(new in 1.1.20)*: [below](#the-ownership-dashboard) |
+| **Servers** | Windows and Unix/Linux servers, their open findings, end of life and end of support, the most vulnerable servers *(new in 1.1.23)*: [below](#the-servers-dashboard) |
+| **Software** | The software inventory: what CVEs affect, the vendors and products with the most CVEs, the findings of the software check *(new in 1.1.23)*: [below](#the-software-dashboard) |
+| **Application vulnerabilities** | Findings on applications and from application-security tools *(new in 1.1.23)*: [below](#the-application-vulnerabilities-dashboard) |
 
-Everyone sees the starter dashboards. Only superusers can change them: they see **Customize**, everyone else sees
-**Customize a copy**, which creates "*name* (my copy)" and opens it in edit mode. A missing starter dashboard is
-created when Yaqiz starts; dashboards that you made are never changed by an upgrade. Dashboards that you create are
-yours: other users do not see them.
+*(new in 1.1.23)* **Default Dashboard** opens first; the other starter dashboards follow by name. Everyone sees the
+starter dashboards. Only superusers can change them: they see **Customize**, everyone else sees **Customize a copy**,
+which creates "*name* (my copy)" and opens it in edit mode. A missing starter dashboard is created when Yaqiz starts;
+dashboards that you made are never changed by an upgrade. Dashboards that you create are yours: other users do not see
+them.
 
 The dashboard menu (⋮) offers **New dashboard**, **Duplicate**, **Set as my default** and **Delete** (your own
 dashboards only). The round-arrow button refreshes every widget; widgets keep their data for a minute.
@@ -96,6 +102,84 @@ in total; and the All findings row, 181](../images/dashboard-ownership.png)
 Like the other starters, it is added at the first start after the upgrade and is not changed by later upgrades:
 **Customize a copy** to change it, for example to add `"organization": "2"` to the filters of every table.
 
+## The Servers dashboard
+
+*(new in 1.1.23)* **Servers**: "Windows and Unix/Linux servers: their open findings, end of life and end of support,
+and the most vulnerable servers." Every widget counts assets whose **Asset type** is **Server**, or the findings on
+them (`"asset_type": "server"`). A server whose type is empty is not counted: give it the type with **Bulk edit…**
+([End of life dashboard](04-end-of-life-dashboard.md#which-assets-count-as-servers-new-in-1123)).
+
+![The Servers dashboard: tiles Windows servers 3, Unix/Linux servers 4, Servers with an unknown operating system 1,
+Open findings on servers 45, End-of-life servers 3, Support ends in the next 90 days 1, Known exploited (KEV) on
+servers 4 and Past their SLA on servers 29; the donut of open findings on servers by severity; the open findings by
+operating system family, Windows and Unix/Linux, split by severity; and the most vulnerable Windows and Unix/Linux
+servers](../images/dashboard-servers.png)
+
+| Widget | Counts | A click opens |
+|---|---|---|
+| **Windows servers**, **Unix/Linux servers**, **Servers with an unknown operating system** | Servers by operating system family ([below](#charts-group-by-series-and-limits)) | Those servers |
+| **Open findings on servers** | Open findings on servers | Those findings |
+| **End-of-life servers** | Servers whose operating system is past its end of support | Those servers |
+| **Support ends in the next 90 days** | Servers whose end of support is still to come, within 90 days | Those servers |
+| **Known exploited (KEV) on servers**, **Past their SLA on servers** | Open findings on servers that are known exploited, or past their SLA due date | Those findings |
+| **Open findings on servers by severity** (donut) | Open findings by severity | The findings of a severity |
+| **Open findings by operating system family** (stacked bar) | Open findings per family (Windows, Unix/Linux, Other, Unknown), split by severity | The findings of a family and severity |
+| **Most vulnerable Windows servers (top 10)**, **Most vulnerable Unix/Linux servers (top 10)** (stacked bars) | Open findings per server, split by severity | The open findings of that server |
+| **Servers by operating system** | Servers per operating system, as written on the asset, top 15 | The servers of that operating system |
+| **Past their SLA by operating system family** (stacked bar) | Open findings past their SLA per family, split by severity | Those findings |
+| **Known exploited vulnerabilities on servers (servers affected)** | Per known exploited vulnerability, the servers that have it (**Count**: **Distinct assets**), top 10 | The findings with that title |
+| **End-of-life servers (longest unsupported first)** (top records) | Up to 25 end-of-life servers, oldest end of support first | The server |
+| **Servers whose support ends in the next 90 days** (top records) | Up to 25 servers, the soonest end of support first | The server |
+
+## The Software dashboard
+
+*(new in 1.1.23)* **Software**: "The software your organizations run: what CVEs affect, the vendors and products with
+the most CVEs, and the findings of the software check." Its widgets use the `software` data model
+([below](#data-models)) and show only the software that the **Software** pages show you
+([Software inventory](../assets/07-software-inventory.md)).
+
+| Widget | Counts | A click opens |
+|---|---|---|
+| **Software** | Software items in the inventory | The Software list |
+| **Affected by CVEs** | Software items that at least one CVE affects | Those items |
+| **Known exploited (KEV)** | Software items affected by a known exploited CVE | Those items |
+| **May be affected (version unknown)** | Software items whose version is not known, so a CVE may affect them | Those items |
+| **Installations**, **Installations of affected software** | On how many assets the software, or the affected software, is installed | The installed software items |
+| **CVEs affecting your software** | Each CVE that affects your software, once | **Software › Vulnerabilities** |
+| **Open findings from the software check** | Open findings that the software check created | Those findings |
+| **Affected software by worst severity** (donut) | Affected software items by the worst severity of their CVEs | The items of that severity |
+| **Affected software by organization** (stacked bar) | Affected software items per organization, split by severity | The items of that organization |
+| **Vendors with the most CVEs**, **Products with the most CVEs** | Distinct CVEs per vendor and per product, top 10 | The software of that vendor or product |
+| **Most vulnerable software (most CVEs)** (top records) | The 10 software items with the most CVEs | The software item |
+| **Most installed affected software** (top records) | The 10 affected software items installed on the most assets | The software item |
+| **Software check findings by severity** (donut), **Assets with the most software check findings (top 10)** (stacked bar) | Open findings of the software check, by severity and per asset | Those findings |
+
+The software check creates findings only when **Create findings from software matches** is on under **Settings › Risk
+& Matching › Software Check** ([Software check](../administration/09-software-check.md)). Until then, the widgets of
+software check findings stay at 0.
+
+## The Application vulnerabilities dashboard
+
+*(new in 1.1.23)* **Application vulnerabilities**: "Findings on applications and from application-security tools
+(code, dependencies, web, secrets, infrastructure as code, containers): by tool category, severity and application."
+A finding counts as an application finding when it is on an asset of type **Application**, or when it comes from an
+application-security tool: SAST, SCA, DAST, API, Secrets, IaC, Container or Mobile (`"application_security": "true"`).
+
+| Widget | Counts | A click opens |
+|---|---|---|
+| **Open application findings** | Open application findings | Those findings |
+| **Critical and High**, **Known exploited (KEV)**, **Past their SLA**, **Fix available** | Open application findings that are Critical or High, known exploited, past their SLA due date, or have a fix | Those findings |
+| **Secrets found**, **Vulnerable dependencies (SCA)** | Open application findings from Secrets tools and from SCA tools | Those findings |
+| **Open findings by severity**, **Open findings by vulnerability category** (donuts) | Open application findings by severity and by vulnerability category | The findings of that group |
+| **Open findings by tool category** (stacked bar) | Open application findings per tool category (SAST, SCA, DAST …), split by severity | The findings of that category |
+| **Most vulnerable applications (top 10)** (stacked bar) | Open application findings per asset, split by severity | The findings of that asset |
+| **Top CWEs**, **Open findings by tool** | Open application findings per CWE and per tool, top 10 | The findings of that CWE or tool |
+| **Most widespread vulnerabilities (applications affected)** | Per finding title, the assets that have it (**Count**: **Distinct assets**), top 10 | The findings with that title |
+| **Highest priority application findings** (top records) | The 10 open application findings with the highest priority | The finding |
+
+Like the other starters, these three are added at the first start after the upgrade and are not changed by later
+upgrades: **Customize a copy** to change one.
+
 ## Build a dashboard
 
 1. Open a dashboard and click **Customize a copy**, or choose **New dashboard** in the menu (⋮), enter a **Name** and
@@ -120,8 +204,12 @@ A dashboard holds at most 100 widgets. In edit mode, the widget menu (⋮) also 
 
 ## Data models
 
-The **Data model** decides what a widget counts and which filter keys it takes: `finding`, `asset`, `engagement` or
-`test`. **Top records** ranks `asset`, `finding` or `engagement`.
+The **Data model** decides what a widget counts and which filter keys it takes: `finding`, `asset`, `engagement`,
+`test` or *(new in 1.1.23)* `software`. **Top records** ranks `asset`, `finding`, `engagement` or `software`.
+
+*(new in 1.1.23)* `software` counts the items of the software inventory. Its widgets show only the software that the
+**Software** pages show the viewer. On an Insights page, the page's organization narrows them, and its asset filters
+narrow them to the software installed on those assets.
 
 ## Charts: Group by, series and limits
 
@@ -133,6 +221,7 @@ The **Data model** decides what a widget counts and which filter keys it takes: 
 | `asset` | **Organization**, **Business criticality**, **Grade**, **Platform**, **Lifecycle**, **Origin**, … |
 | `engagement` | **Status**, **Engagement type**, **Asset**, **Organization**, **Created**, **Target start** |
 | `test` | **Tool**, **Tool category**, **Asset**, **Environment**, **Created** |
+| `software` *(new in 1.1.23)* | **Vendor**, **Product**, **Organization**, **Worst severity** |
 
 * Findings also group by **Organization**, **Engagement**, **CWE**, **Component**, **Assignee**, **Reachability**,
   **Known exploited (KEV)**, **Exploit maturity**, **Environment**, **Tags**, **Business criticality**, **Date
@@ -160,6 +249,16 @@ The **Data model** decides what a widget counts and which filter keys it takes: 
     match no entry, or have no operating system, form the group "None".
   * **Operating system**: the exact text written on the asset, so each spelling is its own group.
   * **End of life**: "End of life" and "Not end of life".
+* *(new in 1.1.23)* Assets group by **Operating system family**, and findings by the **Operating system family** of
+  their asset. The groups are **Windows**, **Unix/Linux**, **Other** and **Unknown**, in that order:
+  * **Windows**: the operating system names Windows;
+  * **Unix/Linux**: a Linux distribution (Ubuntu, Debian, Red Hat, CentOS, SUSE …), a Unix (AIX, Solaris, HP-UX), a
+    BSD or macOS;
+  * **Other**: any other operating system, such as VMware ESXi or Cisco IOS;
+  * **Unknown**: no operating system, or one written as "unknown", "n/a" or "-".
+* *(new in 1.1.23)* Software groups by **Vendor** and **Product** (spellings of the same vendor or product make one
+  group, named after the most frequent spelling), **Organization** and **Worst severity**: the worst severity of the
+  CVEs that affect the item, or **None or not scored**.
 * **Split series by** splits each group by a second field, for example **Organization** split by **Severity** in a
   **Stacked bar**. *(Fixed in 1.1.20)* Groups that share a name, such as engagements named "Nov" on several assets, add
   up in a split chart too; before, it showed the counts of one of them.
@@ -170,6 +269,10 @@ The **Data model** decides what a widget counts and which filter keys it takes: 
   assets**, "each asset once, e.g. on how many endpoints a vulnerability is". A tile with **Distinct assets** counts
   the assets that have findings matching the filters. Another data model with **Distinct assets** is refused:
   "Counting distinct assets works for findings only."
+* **Count** *(new in 1.1.23)*, for software: **Software** (the default), **Installations** or **Distinct CVEs**.
+  "Installations: on how many assets the software is installed. Distinct CVEs: each CVE that affects the software
+  once." Another data model with these counts is refused: "Counting installations or distinct CVEs works for software
+  only."
 
 Pick **Group by** again after changing the **Data model**; a grouping of another model is refused.
 
@@ -183,8 +286,8 @@ alternatives:
 ```
 
 * The editor flags a key the data model does not filter by, and **Save widget** stays disabled: "Unknown filter:
-  severty. Use the filter keys of findings." A widget saved earlier with such a key shows the message instead of its
-  number (since 1.1.12).
+  severty. Did you mean severity?" *(the suggestion is new in 1.1.23)*. A widget saved earlier with such a key shows
+  the message instead of its number (since 1.1.12).
 * A wrong value of a known key, such as `"severity": "Critcal"`, is saved, and the widget shows the error in red.
 * Asset widgets take asset keys such as `{"end_of_life": "true"}` or `{"operating_system": "windows"}` *(new in
   1.1.13)*, and `{"on_end_of_life_server": "true"}` for the end-of-life servers with their applications *(new in
@@ -195,6 +298,36 @@ alternatives:
   common words such as `workstation` work too). Asset widgets also take `department`, `department_exact`,
   `assigned_user`, `not_seen_past_days`, `last_seen_past_days` and `open_findings_severity`, for example
   `{"asset_type": "endpoint", "not_seen_past_days": "30"}`.
+* *(new in 1.1.23)* Asset widgets take `os_family` (`windows`, `unix`, `other`, `unknown`), `never_scanned`,
+  `not_asset_type`, `last_scanned_after` and `last_scanned_before`. Finding widgets take `asset_os_family` and
+  `application_security`. Software widgets take the keys of the Software list, such as `has_cves`,
+  `known_exploited`, `possibly_affected`, `vendor_exact`, `product_exact` and `has_version`.
+
+### Examples and keys *(new in 1.1.23)*
+
+Under the box, the editor helps you build the filters:
+
+* **Examples:** ready-made filters for the data model, such as **Servers**, **End-of-life servers**, **Windows
+  servers** or **Never scanned** for assets, and **Open Critical and High**, **Known exploited (CISA KEV)** or
+  **Application security (SAST, SCA, DAST ...)** for findings. Click one and it replaces the filters. The first six
+  are shown; **More (n)** shows the rest and **Fewer** hides them again.
+* **Keys of assets:** (or of findings, software …): the keys the box accepts, as buttons. Click one to add it to the
+  filters, with the cursor on its value. **All n keys** shows every key. The keys are greyed out while the JSON is
+  not valid ("fix the JSON to add one").
+* A key you added without a value is named under the box: "No value yet: end_of_life. A filter without a value is
+  not applied."
+* A key that does not exist says what to use instead, with buttons that rename it and keep its value. On an asset
+  widget, for example: "Unknown filter: asset_end_of_life. Did you mean end_of_life or on_end_of_life_server?", or
+  "Unknown filter: is_open. Did you mean has_open_findings or open_findings_severity?". A key of another kind of record
+  says so: "Unknown filter: outside_of_sla (a filter of findings). Use the filter keys of assets."
+
+![The Filters (JSON) box of an asset widget with the filter asset_end_of_life: the message Unknown filter:
+asset_end_of_life. Did you mean end_of_life or on_end_of_life_server?, the buttons that replace the key, the examples
+Servers, End-of-life servers, Windows servers, Unix/Linux servers, Support ends in the next 90 days and Windows 10
+endpoints with More (11), and the keys of assets with All 37 keys](../images/widget-filter-examples.png)
+
+The same examples and keys appear under every **Filters (JSON)** box: in report template blocks, the report preview,
+**Generate report**, report schedules and rule scopes.
 
 Every key, with more than 60 ready-made queries, is in [Filter queries](../support/02-filter-queries.md).
 
@@ -247,6 +380,7 @@ A **Top records** widget ranks records:
 | `asset` | `numeric_grade`, `open_findings`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)* |
 | `finding` | `priority`, `risk_score`, `epss_score`, `cvssv3_score` |
 | `engagement` | `open` (open findings) |
+| `software` *(new in 1.1.23)* | `cve_count` (CVEs), `kev_count` (known exploited CVEs), `highest_cvss`, `installations` |
 
 * **Order**: **Highest first** or **Lowest first**. Records without a value come last in both orders.
 * **Limit**: the rows shown, 1 to 100 (10 by default).
@@ -274,7 +408,12 @@ instead of a value, so these two options matter for asset and engagement ranking
 * *(new in 1.1.20)* A cell of a **Table** of findings opens the findings of its row and column, a row total those of
   its row, and the grand total all the findings of the widget. A bar of an **Owner group** or **Owner** chart opens the
   findings that group or person owns (`owned_by_group=…` or `owned_by=…`).
-* A row of **Top records** opens the asset, finding or engagement.
+* *(new in 1.1.23)* A bar of an **Operating system family** chart opens the assets of that family (`os_family=…`), or
+  the findings on them (`asset_os_family=…`).
+* *(new in 1.1.23)* A count tile or chart of **software** opens what it counted: the Software list for software, the
+  installed software items for **Installations**, and **Software › Vulnerabilities** for **Distinct CVEs**. A bar of
+  **Vendor** or **Product** opens the software of exactly that vendor or product.
+* A row of **Top records** opens the asset, finding, engagement or *(new in 1.1.23)* software item.
 
 The widget menu (⋮) offers **Refresh**, and **Download CSV** for charts and tables.
 

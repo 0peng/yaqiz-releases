@@ -4,9 +4,9 @@
 
 *(new in 1.1.13)* The starter dashboard **End of life (EOS/EOL)** shows the servers whose operating system is past, or
 close to, its end of support, every open finding on them and on the applications they run *(new in 1.1.14)*, and the
-findings about end-of-life software. This page explains each of its widgets and
-what it counts, how to copy and adapt it, and how to build the same view with your own widgets. How Yaqiz decides
-that a server is end of life is explained in
+findings about end-of-life software. *(new in 1.1.23)* Its server widgets count only assets whose **Asset type** is
+**Server**. This page explains each of its widgets and what it counts, how to copy and adapt it, and how to build the
+same view with your own widgets. How Yaqiz decides that a server is end of life is explained in
 [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md); dashboards in general in
 [Dashboards](03-dashboards.md).
 
@@ -23,6 +23,11 @@ end-of-life software**, and lays the dashboard out anew. It does so only where t
 1.1.13 created it. A starter a superuser changed (a widget renamed, moved, resized, added or removed) and your copies
 are left as they are: add the two widgets yourself ([below](#build-the-same-view)).
 
+*(new in 1.1.23)* The upgrade to 1.1.23 adds the asset type to the filters of the server widgets
+([Which assets count as servers](#which-assets-count-as-servers-new-in-1123)). It changes a widget only where it is
+still exactly as shipped, and keeps its title and place. A widget a superuser changed, and your copies, are left as
+they are: add `"asset_type": "server"` to their filters yourself, as in the table below.
+
 ![End of life (EOS/EOL) dashboard: the tiles End-of-life servers 3, Open findings on end-of-life servers 19,
 Reaching end of support in 180 days 1, Open findings about end-of-life software 4 and Risk-accepted end-of-life
 findings 0; the chart Open findings per end-of-life server by severity, with the servers srv01, srv05 and srv02 and
@@ -32,28 +37,48 @@ the two tables of servers with their end-of-support dates](../images/dashboard-e
 In the example, three servers are end of life and 19 findings are open on them and on the applications of
 srv01.example.com, while only 4 of those are about end-of-life software.
 
-## The widgets
+## Which assets count as servers *(new in 1.1.23)*
 
-"Servers" here means every asset with an operating system, whatever its asset type.
+"Servers" here means assets whose **Asset type** is **Server**. An end-of-life Windows 10 PC is an endpoint, not an
+end-of-life server, so it is not counted (the **Endpoints** dashboard shows it). The two findings widgets about
+end-of-life servers count the findings of the servers and of the applications that run on them.
+
+Before 1.1.23, "servers" meant every asset with an operating system, whatever its asset type. A server whose asset
+type is empty is now left out. To find such servers and give them the type **Server**:
+
+1. Open **Inventory › Assets › All**.
+2. Click **Add filter** › **Asset type is not** and choose **Server**, **Endpoint** and **Application**.
+3. Click **Add filter** › **Operating system** and type `Windows Server` (or **Operating system family** ›
+   **Unix/Linux** for Unix and Linux servers; macOS also counts as Unix/Linux, so untick any Mac).
+4. Tick the servers, click **Bulk edit…**, set **Asset type** to **Server** and click **Apply**.
+
+The tiles **Open findings about end-of-life software** and **Risk-accepted end-of-life findings** count findings on
+any asset, as before.
+
+## The widgets
 
 | Widget | Type and data model | Filters (JSON) |
 |---|---|---|
-| **End-of-life servers** | Count tile, assets | `{"end_of_life": "true"}` |
-| **Open findings on end-of-life servers** *(new in 1.1.14)* | Count tile, findings | `{"is_open": "true", "asset_end_of_life": "true"}` |
-| **Reaching end of support in 180 days** | Count tile, assets | `{"end_of_support_next_days": 180}` |
+| **End-of-life servers** | Count tile, assets | `{"asset_type": "server", "end_of_life": "true"}` |
+| **Open findings on end-of-life servers** *(new in 1.1.14)* | Count tile, findings | `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}` |
+| **Reaching end of support in 180 days** | Count tile, assets | `{"asset_type": "server", "end_of_support_next_days": 180}` |
 | **Open findings about end-of-life software** | Count tile, findings | `{"is_open": "true", "end_of_life": "true"}` |
 | **Risk-accepted end-of-life findings** | Count tile, findings | `{"end_of_life": "true", "risk_accepted": "true"}` |
-| **Open findings per end-of-life server** *(new in 1.1.14)* | Stacked bar, findings, **Group by** **Asset**, **Split series by** **Severity**, **Limit** 25 | `{"is_open": "true", "asset_end_of_life": "true"}` |
-| **End-of-life servers by operating system** | Horizontal bar, assets | `{"end_of_life": "true"}` |
-| **End-of-life servers by organization** | Horizontal bar, assets | `{"end_of_life": "true"}` |
-| **End-of-life servers (longest unsupported first)** | Top records, assets | `{"end_of_life": "true"}` |
-| **Servers reaching end of support in the next 180 days** | Top records, assets | `{"end_of_support_next_days": 180}` |
+| **Open findings per end-of-life server** *(new in 1.1.14)* | Stacked bar, findings, **Group by** **Asset**, **Split series by** **Severity**, **Limit** 25 | `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}` |
+| **End-of-life servers by operating system** | Horizontal bar, assets | `{"asset_type": "server", "end_of_life": "true"}` |
+| **End-of-life servers by organization** | Horizontal bar, assets | `{"asset_type": "server", "end_of_life": "true"}` |
+| **End-of-life servers (longest unsupported first)** | Top records, assets | `{"asset_type": "server", "end_of_life": "true"}` |
+| **Servers reaching end of support in the next 180 days** | Top records, assets | `{"asset_type": "server", "end_of_support_next_days": 180}` |
 
-* **End-of-life servers** counts the assets that are end of life today.
+*(new in 1.1.23)* The `asset_type` filters are new in 1.1.23. Before, the same widgets had the filters without
+`asset_type`.
+
+* **End-of-life servers** counts the servers that are end of life today. It opens
+  `/assets?asset_type=server&end_of_life=true`.
 * **Open findings on end-of-life servers** *(new in 1.1.14)* counts every open finding of the end-of-life servers,
   whatever it is about (missing patches, Java, browsers, databases …), and of the applications running on them
   ([Findings on end-of-life servers](../assets/05-operating-system-and-end-of-life.md#findings-on-end-of-life-servers)).
-  It opens `/findings?is_open=true&asset_end_of_life=true`.
+  It opens `/findings?is_open=true&asset_end_of_life=true&asset_type=server,application` *(new in 1.1.23)*.
 * **Open findings about end-of-life software** (called **Open findings on end-of-life software** in 1.1.13) counts
   every open finding flagged **End of life (EOS/EOL)**, on any asset:
   the "Unsupported operating system" finding of each end-of-life server, and scanner findings about end-of-life
@@ -61,8 +86,9 @@ srv01.example.com, while only 4 of those are about end-of-life software.
   its duplicate, so each server counts once. Findings on end-of-life servers that are not about end of life, such as
   a missing patch, are not counted here but in **Open findings on end-of-life servers**
   ([Insights](02-insights.md#end-of-life-findings-and-end-of-life-servers)).
-* **Reaching end of support in 180 days** counts assets that are not end of life yet: their date is still to come.
-  These are the assets with an amber badge in the asset list.
+* **Reaching end of support in 180 days** counts servers that are not end of life yet: their date is still to come.
+  These are the servers with an amber badge in the asset list. It opens
+  `/assets?asset_type=server&end_of_support_next_days=180`.
 * **Risk-accepted end-of-life findings** counts the end-of-life findings whose risk is accepted, for example for
   servers covered by paid extended security updates.
 * **Open findings per end-of-life server** *(new in 1.1.14)* shows, for up to 25 end-of-life servers and
@@ -98,9 +124,12 @@ Examples:
   "organization": "4"}` for Internal IT. Asset and finding widgets both take `organization`.
 * **Tagged servers only**: add `"tags": "pci"` to the asset widgets.
 * **How old the exposure is**: a **Stacked bar** of findings, **Group by** **Age range**, **Split series by**
-  **Severity**, filters `{"is_open": "true", "asset_end_of_life": "true"}` *(new in 1.1.14)*.
+  **Severity**, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}`
+  *(new in 1.1.14)*.
 * **A new widget**: **Horizontal bar**, **Data model** `asset`, **Group by** **Business criticality**, filters
-  `{"end_of_life": "true"}`, to see how critical the end-of-life servers are.
+  `{"asset_type": "server", "end_of_life": "true"}`, to see how critical the end-of-life servers are.
+* **Endpoints as well** *(new in 1.1.23)*: remove `"asset_type": "server"` from a widget to count every end-of-life
+  asset, as before 1.1.23. The **Endpoints** dashboard already shows the end-of-life endpoints.
 
 ## Build the same view
 
@@ -118,10 +147,13 @@ Any dashboard can hold the same widgets. Add them with **Add widget** ([Dashboar
 | End-of-life servers or not | **Donut** | `asset` | **Group by** **End of life**, no filters |
 
 Use the filters of the table above. The asset list offers the same filters, so a count can be checked on
-**Inventory › Assets › All** with **Add filter** › **End of life (EOS/EOL)** or **End of support within N days**.
+**Inventory › Assets › All** with **Add filter** › **Asset type** › **Server**, then **End of life (EOS/EOL)** or **End
+of support within N days**. *(new in 1.1.23)* The **Filters (JSON)** field of the widget editor offers the example
+**End-of-life servers**: click it to fill in `{"asset_type": "server", "end_of_life": "true"}`
+([Filters (JSON)](03-dashboards.md#filters-json)).
 
 For a document, use a report template with an **Assets table** whose **Columns** include **Operating system**, **End
-of life** and **End of support date**, and the asset filters `{"end_of_life": "true"}`
+of life** and **End of support date**, and the asset filters `{"asset_type": "server", "end_of_life": "true"}`
 ([Reports and schedules](05-reports-and-schedules.md)).
 
 ## Related

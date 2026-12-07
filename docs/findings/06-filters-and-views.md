@@ -43,12 +43,15 @@ findings tables of asset, engagement and test pages.
   component version**, **File path contains**, **Location contains**, **Tags (any)**, **Tags on finding or asset**,
   **Without tags**.
 * **Source**: **Tool (of the test)**, **Found by tool (any)**, **Tool category**, **Asset name contains**,
-  **Organization contains**, **Service**.
+  **Organization contains**, **Service**, **Application security (applications and app-sec tools)** *(new in 1.1.23)*:
+  findings on assets of type **Application**, or found by a SAST, SCA, DAST, API, Secrets, IaC, Container or Mobile
+  tool.
 * **Exploitability**: **EPSS score ≥ (0-1)**, **EPSS percentile ≥ (0-1)**, **Known exploited (KEV)**, **Highly
   exploitable (EPSS ≥ 20% or KEV)**, **Used in ransomware**, **Priority ≥**, **Priority <**, **Reachability**, **Fix
   available**.
 * **Asset context**: **Asset type (endpoint, server …)** *(new in 1.1.15)*, **Asset internet accessible**, **Asset
-  criticality**.
+  criticality**, **Asset operating system (Windows, Unix/Linux …)** *(new in 1.1.23)*: the operating system family of
+  the finding's asset, **Windows**, **Unix/Linux**, **Other** or **Unknown**.
 * **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has ticket**.
 * **Context**: **Organization ID**, **Asset ID**, **Engagement ID**, **Test ID**, **Location ID**, **Status at the
   location**, **Environment ID**, **Finding group ID**, **Owner team ID**, **Owned by user ID (or me)**, **Owned by

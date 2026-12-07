@@ -29,6 +29,9 @@ works in three steps:
    repositories, and lists each one as a *record*.
 2. **Map**: you map each record to a Yaqiz asset, create an asset for it, or ignore it. With automatic mapping, new
    records are mapped to the asset of the same name in the connector's default organization, or to a new asset there.
+   *(new in 1.1.23)* The name is compared in any letter case, then by serial number and short host name, so `PC-01`
+   and `pc-01.example.local` are not made two assets; when more than one asset fits, the record stays **New** for you
+   to map ([How existing assets are found](02-scanner-connectors.md#how-existing-assets-are-found-new-in-1123)).
    A record of one host that has no asset of its name there is first matched by its IP address and host name, as
    **Many assets** does *(new in 1.1.14)*
    ([Discover, map and sync](02-scanner-connectors.md#discover-map-and-sync)).
@@ -43,10 +46,17 @@ longer reports and reopens those that came back, as a re-import does
 Connectors of two kinds pull findings:
 
 * **API connectors** sign in to a tool's API, for example Tenable Nessus, Qualys VMDR or Microsoft Defender for
-  Endpoint. Yaqiz has 47 of them ([API connectors](../tools/02-api-connectors.md)).
+  Endpoint. Yaqiz has 49 of them ([API connectors](../tools/02-api-connectors.md)). *(new in 1.1.23)* Two of them,
+  **ManageEngine ServiceDesk Plus** and **ManageEngine Endpoint Central**, bring in your asset inventory: computers
+  and servers with their user, model, serial number and addresses
+  ([Asset inventory connectors](02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 * **Report-file connectors** collect the report files that a tool writes, from a web server, a shared folder on the
   Yaqiz server, an S3 bucket or a CI system, and read them with the parser of any format Yaqiz imports
   ([Collect report files](02-scanner-connectors.md#collect-report-files)).
+
+*(new in 1.1.23)* Before you save a connector, click **Test connection**: Yaqiz signs in with the settings of the form
+and says what the connector would find, or exactly what failed (the address, the certificate, the credentials, the
+outbound rules). Nothing is saved or imported ([Test connection](02-scanner-connectors.md#test-connection-new-in-1123)).
 
 ## Records
 

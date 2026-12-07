@@ -17,12 +17,14 @@ In this chapter:
 
 ## Home: the Command Center
 
-**Overview › Home** shows how findings flow from your tools to remediation;
-[chapter 1](01-first-steps.md#home-the-command-center) introduces the page. Choose the time window at the top right:
-**7d**, **30d**, **90d** or **1y**. Every number and bar opens the findings or assets it counted, over the same window:
-**Processed**, **Unique after dedupe**, **Resolved**, **Top sources**, **Needs attention** (known exploited findings
-included), **In progress** (ticketed findings included), **Vulnerable assets** and **Assets scanned** as much as the
-severity counts.
+**Overview › Home** shows how findings flow from your tools to remediation; [chapter
+1](01-first-steps.md#home-the-command-center) introduces the page. Choose the time window at the top right: **7d**,
+**30d**, **90d** or **1y**, or *(new in 1.1.23)* **Custom** to pick any period on a calendar: click the first and the
+last day, then **Apply**. Each number is compared with a period of the same length just before, and the **Flow** card
+names both ([Time window](../reports/01-home-and-posture.md#time-window)). Every number and bar opens the findings or
+assets it counted, over the same window: **Processed**, **Unique after dedupe**, **Resolved**, **Top sources**, **Needs
+attention** (known exploited findings included), **In progress** (ticketed findings included), **Vulnerable assets** and
+**Assets scanned** as much as the severity counts.
 
 * **Posture Score**: a score out of 1000. The bands are **Strong** (800 and above), **Needs attention** (600 to 799)
   and **At risk** (below 600). The score adds five parts: **Open severity burden** (up to 300 points), **SLA posture**
@@ -45,15 +47,36 @@ severity counts.
   and **Weakest posture area**. The last tile names the part of the Posture Score whose improvement raises the score
   most.
 
+* **Snapshot** *(new in 1.1.23)*: the whole installation at a glance, as it is now. **Assets** by type, end-of-life
+  servers and endpoints, never scanned and not seen for 30 days; **Open findings** by severity, known exploited, past
+  SLA and Critical or High with no assignee; **Software** and the CVEs that affect it; **Remediation** (tickets, risk
+  acceptances, resolved in the period); **Upstream connectors** enabled and in error; and **Advisories**. Every number
+  opens the list of exactly what it counted ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
+
 When Yaqiz holds no findings yet, a **Get started** card suggests ways to bring in data.
 
 ## Dashboards
 
 **Overview › Dashboards** shows one dashboard at a time. Pick another one from the drop-down list in the page title.
-Yaqiz ships five starter dashboards, **Default Dashboard**, **Risk & Exploitability**, **End of life (EOS/EOL)**,
-**Endpoints** and, since 1.1.20, **Ownership**, listed by their names (since 1.1.17 without *(template)* after them).
-Everyone sees them, but only superusers can change them. Dashboards that you create are yours: other users do not see
-them.
+Yaqiz ships eight starter dashboards, **Default Dashboard**, **Risk & Exploitability**, **End of life (EOS/EOL)**,
+**Endpoints**, **Ownership** (since 1.1.20) and, since 1.1.23, **Servers**, **Software** and **Application
+vulnerabilities**, listed by their names (since 1.1.17 without *(template)* after them). **Default Dashboard** opens
+first. Everyone sees them, but only superusers can change them. Dashboards that you create are yours: other users do
+not see them.
+
+*(new in 1.1.23)* Three more starters, each number opening the list of exactly what it counted
+([Dashboards](../reports/03-dashboards.md#the-servers-dashboard)):
+
+* **Servers**: Windows, Unix/Linux and unknown-OS servers, their open findings, end-of-life servers and support ending
+  in the next 90 days, known exploited and past-SLA findings, and the most vulnerable Windows and Unix/Linux servers.
+* **Software**: the software inventory, what CVEs affect, installations, the vendors and products with the most CVEs,
+  and the findings of the software check.
+* **Application vulnerabilities**: findings on applications and from application-security tools (SAST, SCA, DAST,
+  secrets …), by severity, tool category, application and CWE.
+
+The **End of life (EOS/EOL)** and **Servers** dashboards count only assets whose **Asset type** is **Server**
+*(new in 1.1.23)*. Give your servers that type with **Bulk edit…**
+([End of life dashboard](../reports/04-end-of-life-dashboard.md#which-assets-count-as-servers-new-in-1123)).
 
 *(1.1.20)* **Ownership** shows how many vulnerabilities are open under each group and each person, by severity: your
 own open findings, the open Critical and High findings nobody is assigned to, those past their SLA, and tables with a
@@ -69,16 +92,21 @@ To build your own dashboard:
    **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**. A **Table** has
    **Rows** and **Columns**, for example **Owner group** × **Severity**, with a **Total** column and an **All findings**
    row ([Table](../reports/03-dashboards.md#table)).
-4. Choose the **Data model** (`finding`, `asset`, `engagement` or `test`). For charts, choose **Group by** and
-   optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For findings, **Category** groups
-   by vulnerability category (Windows OS, Web, Application, …), **Tool category** by the category of the tool (SAST,
-   Infrastructure, …), and **Owner group** and **Owner** *(1.1.20)* by the groups and people that own the findings.
+4. Choose the **Data model** (`finding`, `asset`, `engagement`, `test` or, new in 1.1.23, `software`). For charts,
+   choose **Group by** and optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For
+   findings, **Category** groups by vulnerability category (Windows OS, Web, Application, …), **Tool category** by the
+   category of the tool (SAST, Infrastructure, …), and **Owner group** and **Owner** *(1.1.20)* by the groups and
+   people that own the findings. *(1.1.23)* Assets group by **Operating system family** (Windows, Unix/Linux, Other,
+   Unknown), and findings by the family of their asset. Software groups by **Vendor**, **Product**, **Organization**
+   or **Worst severity**, and its **Count** is **Software**, **Installations** or **Distinct CVEs**.
    For **Top records**, choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count
    tile**, set a **Unit label** and **Color**.
 5. In **Filters (JSON, same keys as the list pages)**, narrow the data, for example
-   `{"is_open": "true", "severity": "Critical,High"}`. A key the data model does not filter by is flagged as you type
-   and refused when you save ("Unknown filter: severty."). Every key, with more than 60 ready-made queries for widgets
-   and report blocks, is in the support guide: [Filter queries](../support/02-filter-queries.md).
+   `{"is_open": "true", "severity": "Critical,High"}`. *(1.1.23)* Under the box, click one of the **Examples** (such as
+   **Open Critical and High** or **End-of-life servers**) to fill it in, or click the keys listed under it to add
+   them. A key the data model does not filter by is flagged as you type and refused when you save, with what to use
+   instead: "Unknown filter: severty. Did you mean severity?" Every key, with more than 60 ready-made queries for
+   widgets and report blocks, is in the support guide: [Filter queries](../support/02-filter-queries.md).
 6. Click **Save widget**. Drag widgets by their title and resize them from the corner, then click **Save**.
 
 The widget menu (⋮) offers **Refresh** and **Download CSV**, and in edit mode **Configure** and **Remove**. Click a
@@ -93,9 +121,11 @@ most 100 widgets.
 
 **Overview › Insights** has six pages that answer standard questions about your program (the sixth, **Aging**, is new in
 1.1.14). All pages share a filter bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 days by
-default), **Organization**, **Asset**, **Asset type** (new in 1.1.15: **All asset types**, **Servers**, **Endpoints**
-…), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**, **Tool**, **Tool category** and **Tags**. Click
-**Apply** to use the filters and **Clear** to reset them. The filters stay in place when you switch between the pages.
+default; *new in 1.1.23*, any range of days picked on a calendar, kept in the page's address so that a link or bookmark
+opens the same range), **Organization**, **Asset**, **Asset type** (new in 1.1.15: **All asset types**, **Servers**,
+**Endpoints** …), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**, **Tool**, **Tool category** and **Tags**.
+Click **Apply** to use the filters and **Clear** to reset them. The filters stay in place when you switch between the
+pages.
 
 * **Owner** and **Group** show the work of one person or one team. **Owner** keeps the findings assigned to the person
   or whose **Owner team** is one of their groups, and the findings on assets where the person or one of their groups

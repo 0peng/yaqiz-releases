@@ -4,20 +4,22 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 1.1.12**; the passages that later releases changed say so, up to 1.1.21 (vulnerability aging, the
+Written for **Yaqiz 1.1.12**; the passages that later releases changed say so, up to 1.1.23 (vulnerability aging, the
 **Age** calendar of Insights, findings on end-of-life servers, background checks of large reports, the inventory columns
 of change plans, the asset types and endpoints, the **Asset type** filter of Insights, the software inventory, and in
 1.1.16 the endpoint uploads and vulnerabilities, the regulations of the UAE, Saudi Arabia and Egypt, and the **Asset
 type** of a rule's asset scope, in 1.1.17 the starter dashboards listed without *(template)*, in 1.1.18 the Insights
-pages that superusers add, rename, move and remove, in 1.1.19 **Start from template** on New Finding, note types,
-and editing and deleting notes and files, in 1.1.20 the **Table** widget and the **Ownership** dashboard, and in
-1.1.21 the **Short menu** of a role, Insights pages for chosen people, the Installation ID and view only without a
-license). Installing, upgrading and operating the server (TLS, directory
-sign-in, single sign-on, email, backups) is covered by the installation guide, `docs/on-prem-installation.md`, in the
-release package, and summarized in [Installation](../installation.md). The [documentation home](../README.md) covers the
-same ground by topic, one subject per page. The [support guide](../support/README.md) holds the server commands, every
-**Filters (JSON)** key of dashboards and reports with ready-made queries, the API calls, read-only database queries and
-troubleshooting.
+pages that superusers add, rename, move and remove, in 1.1.19 **Start from template** on New Finding, note types, and
+editing and deleting notes and files, in 1.1.20 the **Table** widget and the **Ownership** dashboard, in 1.1.21 the
+**Short menu** of a role, Insights pages for chosen people, the Installation ID and view only without a license, and in
+1.1.23 the new logo, the **Custom** period and the **Snapshot** on Home, the **Timeframe** calendar of Insights, the
+**Servers**, **Software** and **Application vulnerabilities** dashboards, the filter examples, the ManageEngine asset
+inventory connectors, **Test connection** and the copy buttons). Installing, upgrading and operating the server (TLS,
+directory sign-in, single sign-on, email, backups) is covered by the installation guide, `docs/on-prem-installation.md`,
+in the release package, and summarized in [Installation](../installation.md). The [documentation home](../README.md)
+covers the same ground by topic, one subject per page. The [support guide](../support/README.md) holds the server
+commands, every **Filters (JSON)** key of dashboards and reports with ready-made queries, the API calls, read-only
+database queries and troubleshooting.
 
 ![The Yaqiz Command Center](images/01-home.png)
 

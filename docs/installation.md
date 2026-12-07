@@ -58,7 +58,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.22
+VERSION=1.1.23
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -147,7 +147,7 @@ minutes.
 5. Connect **LDAP / Active Directory** or **single sign-on**, and create users, groups and roles. To give a team a
    role on many assets at once, tick them on **Inventory › Assets › All** and click **Assign owner…**.
 6. Bring in findings:
-   - connect your tools under **Connect › Upstream**: the tool catalog lists all 143 tools, with 47 API connectors,
+   - connect your tools under **Connect › Upstream**: the tool catalog lists all 143 tools, with 49 API connectors,
      from Qualys, Rapid7 and Tenable to Microsoft Defender, Wiz and AWS Security Hub, and report-file collection from
      a web server, a shared folder, S3 or your CI pipelines;
    - upload scanner reports under **Connect › Import › Add Findings**. For a report that covers many servers, or a
@@ -179,7 +179,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=1.1.22
+   VERSION=1.1.23
    ```
 
    ```bash

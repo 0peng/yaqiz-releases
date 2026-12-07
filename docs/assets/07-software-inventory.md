@@ -13,6 +13,14 @@ can create. Where the NVD data comes from, and the settings, are in [Software Ch
 Medium 0, May be affected 1 and Highest CVSS 9.8, and the list with Apache Software Foundation HTTP Server 2.4.57 (5
 CVEs, matched by name), Google Chrome 120.0.6099.109 (3 CVEs, 1 KEV, CPE) and six more](../images/software-list.png)
 
+*(new in 1.1.23)* Software also comes in from a connector: **ManageEngine Endpoint Central**, with **Installed
+software** ticked under **Bring in**, reads each mapped computer's installed software at every sync and adds it as an
+upload would. A new item has the source **Connector**; an item of the same vendor, product and version that an upload
+created is reused, not doubled. Installations that Endpoint Central no longer lists are removed (an empty list removes
+nothing); installations from uploads or by hand are never touched ([Asset inventory
+connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)). The **Software** dashboard
+follows the inventory on one page ([Dashboards](../reports/03-dashboards.md#the-software-dashboard)).
+
 ## Who can see and change software
 
 Software belongs to one organization and is installed on assets of that organization.
@@ -34,11 +42,12 @@ Software belongs to one organization and is installed on assets of that organiza
   number of distinct CVEs), **Known exploited** (software with a CVE in the CISA KEV catalogue), **Critical**, **High**
   and **Medium** (software by the highest severity of its CVEs), **May be affected** (version unknown) and **Highest
   CVSS** (with how many affected items are matched by name). The tiles count what the filters keep.
-* **Add filter** offers three groups. **Software**: **Vendor**, **Product**, **Version**, **Added by** (**Upload** or
-  **Hand**). **Where**: **Organization**, **Installed on asset**, **Installed on an asset**. **Vulnerabilities**: **Has
-  CVEs**, **Known exploited (KEV)**, **Highest severity** (**Critical**, **High**, **Medium**, **Low** or **None or not
-  scored**), **May be affected (version unknown)**, **Checked against NVD data** and **Matched by** (**CPE** or **Name
-  (to confirm)**). The search box finds a vendor, product, version or CPE name.
+* **Add filter** offers three groups. **Software**: **Vendor**, **Product**, **Version**, **Added by** (**Upload**,
+  **Hand** or, *new in 1.1.23*, **Connector**) and *(new in 1.1.23)* **Vendor (exactly)**, **Product (exactly)** and
+  **Version known**. **Where**: **Organization**, **Installed on asset**, **Installed on an asset**.
+  **Vulnerabilities**: **Has CVEs**, **Known exploited (KEV)**, **Highest severity** (**Critical**, **High**,
+  **Medium**, **Low** or **None or not scored**), **May be affected (version unknown)**, **Checked against NVD data**
+  and **Matched by** (**CPE** or **Name (to confirm)**). The search box finds a vendor, product, version or CPE name.
 * **Columns**: **Software** (vendor and product, marked **CPE** when it has a CPE name), **Version** (**Unknown** when
   empty), **Organization**, **Installed on**, **CVEs**, **By severity** (C, H, M, L), **KEV**, **Highest CVSS** and
   **Matched by** (**CPE** in green, **By name** in amber). **Columns** adds **Owner** and **Checked**.
