@@ -118,7 +118,7 @@ minutes.
 | `--tls provided` / `self-signed` | Use your certificate from step 4, or generate a self-signed one |
 | `--https-port N` / `--http-port N` | Different ports (default 443 / 80) |
 | `--offline FILE` | Load the container images from the package (no internet needed) |
-| `--no-build` | Use the images already loaded: for running the installer again later to change options, as in [Operations](#operations) (the package contains no sources to build images from) |
+| `--no-build` | Use images already loaded or pulled from your own registry (`YQ_IMAGE_REGISTRY`). Not needed to run the installer of a release package again: it runs the images it loaded |
 | `--license FILE` | Install a license in the same step: one issued for this installation's ID, for example when you install again over an existing installation |
 | `--admin-email ADDRESS` | Email address of the initial administrator |
 | `--smtp-host NAME` with `--smtp-from`, `--smtp-user`, `--smtp-port`, `--smtp-security` | Your mail server, for notifications and the triage rules' emails |
@@ -131,7 +131,8 @@ minutes.
 
 1. Open `https://vm.example.com` and sign in as **admin** with the printed password (also `YQ_ADMIN_PASSWORD` in
    `/opt/yaqiz/.env`).
-2. **Profile › Change password**, then **Profile › Two-step verification**.
+2. The first sign-in asks you to set up two-step verification with an authenticator app: a new installation requires
+   it for administrators. Then change the password under **Profile › Change password**.
 3. **Settings › License**: copy the **Installation ID** and send it to your vendor. Until the license is installed,
    Yaqiz is [view only](administration/05-license.md#view-only): you can sign in, look around and set up your own
    profile, but nothing can be added or changed. Install the license file you receive on the same page (paste it or
@@ -192,9 +193,9 @@ the upgrade takes a backup first.
 
 4. **Reload** the browser tabs that were open during the upgrade, and check **Settings › System Status**.
 
-*(1.1.25)* The upgrade stops before changing anything when the installed license names no installation (**Settings ›
-License** shows **Issued for: Any installation**): install a license for this installation first, give it with
-`--license your-company.lic`, or add `--license-later` (view only until the license is installed). See
+*(New in 1.1.25)* The upgrade stops before changing anything when the installed license names no installation
+(**Settings › License** shows **Issued for: Any installation**): install a license for this installation first, give
+it with `--license your-company.lic`, or add `--license-later` (view only until the license is installed). See
 [Upgrading to 1.1.25](upgrade-notes.md#upgrading-to-1125).
 
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
@@ -213,8 +214,8 @@ Run these in `/opt/yaqiz`:
 | Every command for operating and troubleshooting | `sudo ./deploy/help.sh` (one topic: `sudo ./deploy/help.sh backup`, or `database`, `queue`, `tls`, …), explained in **`docs/cli-reference.md`** in the package and in the [support guide](support/01-server-commands.md). Every script answers `--help` without changing anything |
 | Backup (database, files, settings, certificates), checked after writing | Nightly by default; now: `sudo ./deploy/backup.sh --keep 14` |
 | Check the backup settings / check a backup | `sudo ./deploy/backup.sh --check` / `sudo ./deploy/backup.sh --verify` (add `--identity <key file>` to also read the content of an encrypted backup) |
-| Encrypt the backups | `sudo ./deploy/backup.sh --new-key yaqiz-backup.key` creates a key pair (keep the key file off the server), then `sudo ./deploy/install.sh --host vm.example.com --no-build --backup-encrypt-to age1…` with the public key it prints (`--no-build`: use the images already loaded) |
-| Backups on a share, or copied to another server | `sudo ./deploy/install.sh --host vm.example.com --no-build --backup-dir /mnt/backup/yaqiz --backup-target share`, or `… --backup-offsite user@host:/path --backup-offsite-key FILE` (only encrypted backups leave the server: encrypt them first) |
+| Encrypt the backups | `sudo ./deploy/backup.sh --new-key yaqiz-backup.key` creates a key pair (keep the key file off the server), then `sudo ./deploy/install.sh --host vm.example.com --backup-encrypt-to age1…` with the public key it prints |
+| Backups on a share, or copied to another server | `sudo ./deploy/install.sh --host vm.example.com --backup-dir /mnt/backup/yaqiz --backup-target share`, or `… --backup-offsite user@host:/path --backup-offsite-key FILE` (only encrypted backups leave the server: encrypt them first) |
 | Change or stop the nightly backup | `sudo ./deploy/schedule-backups.sh --time 01:00 --keep 30` / `--remove` |
 | Restore a backup | `sudo ./deploy/restore.sh backups/<timestamp>` (an encrypted backup: `--identity <key file>`; on another server, copy `YQ_DATA_KEYS` into its `.env` first). The license comes with the backup |
 | Remove the two-step verification of the only administrator (lost phone) | `sudo docker compose exec api python manage.py reset_mfa <username>` (other accounts: **Reset MFA** on the user's page) |
@@ -222,9 +223,10 @@ Run these in `/opt/yaqiz`:
 | Support bundle for your vendor (passwords and secrets removed) | `sudo ./deploy/support-bundle.sh` |
 | Logs | `sudo docker compose logs -f api worker` |
 
-**Running `install.sh` again** to change an option keeps your data, certificate and every setting you do not give
-again, except four: give the same `--host` as before, and `--tls`, `--http-port` and `--https-port` if you installed
-with them; left out, they return to their defaults (a self-signed certificate if none is installed, ports 80 and 443).
+**Running `install.sh` again** to change an option keeps your data, secrets, certificate and every setting you do not
+give again, the site address (`--host`), `--tls` and the ports included: for example
+`sudo ./deploy/install.sh --smtp-host mail.example.com --smtp-from yaqiz@example.com` only sets up email. In a release
+package it runs the images it loaded, without `--offline` or `--no-build`.
 
 **Maintenance windows.** **Settings › System Settings › General › Read-only mode** pauses all changes by users other
 than superusers. Everyone can still sign in, view and export, and a banner explains why changes are paused.
@@ -254,7 +256,7 @@ cd /opt/yaqiz && sudo ./deploy/license.sh ~/renewal.lic
 **Moving to a new server:** restore a backup there (see [Operations](#operations)). The Installation ID is part of the
 restored data, so the license keeps working; stop the old server. A new installation without your data gets a new ID
 and needs its own license. A license for another installation is refused with *This license is for installation …*,
-and *(1.1.25)* a license that names no installation with *This license is not issued for one installation …*.
+and *(new in 1.1.25)* a license that names no installation with *This license is not issued for one installation …*.
 
 **The server clock:** turning the clock back does not bring an expired license back. If the clock was set too far
 ahead by mistake, set it right, then run `sudo ./deploy/license.sh --reset-clock`, send the request it prints to your

@@ -34,10 +34,9 @@ permission. Users who may configure assets (`asset.configure`) but hold no confi
 2. **Settings › License**: send the **Installation ID** to your vendor and install the license file you receive
    (superusers only). Until then Yaqiz is view only.
 3. **Settings › System Settings**: set the **Team name** and, if people should not start on Home, the **Landing
-   page**; under **Notifications** turn on **Email** and set the
-   recipients and the Slack or Teams URLs; under **Users** choose the **Default group**, decide on **Require
-   two-step verification** and set **Sign out after inactivity** (30 minutes by default); add a **Login banner** if
-   your policy needs one. Click **Save settings**.
+   page**; under **Notifications** turn on **Email** and set the recipients and the Slack or Teams URLs; under
+   **Users** choose the **Default group**, decide on **Require two-step verification** and set **Sign out after
+   inactivity** (30 minutes by default); add a **Login banner** if your policy needs one. Click **Save settings**.
 4. **Settings › Roles** and **Settings › Groups**: create one group per team and decide which roles they get.
 5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in. Create a
    service user for each CI/CD pipeline.
@@ -94,10 +93,10 @@ manage owners (superusers only). A role that is still assigned cannot be deleted
 
 ![Roles page with a custom role selected](images/07-roles.png)
 
-**Short menu** *(new in 1.1.21)*. Switch on **Short menu** on a custom role for people who only read, such as executives:
-when every role they hold has it, their menu shows only **Home**, **Dashboards**, **Insights**, **Reporting** and
-**Calendar** (and **Settings** if they hold a configuration permission). It changes the menu only; the role's
-permissions still decide what they see and do. Since 1.1.21 everyone sees only the buttons their roles allow, so
+**Short menu** *(new in 1.1.21)*. Switch on **Short menu** on a custom role for people who only read, such as
+executives: when every role they hold has it, their menu shows only **Home**, **Dashboards**, **Insights**,
+**Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). It changes the menu only; the
+role's permissions still decide what they see and do. Since 1.1.21 everyone sees only the buttons their roles allow, so
 people who only read get no **Edit**, **Delete** or **Import** buttons. See
 [Short menu](../administration/01-users-groups-roles.md#short-menu-new-in-1121), with an example for executives.
 
@@ -176,7 +175,7 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 
 | Section | Key options |
 |---|---|
-| **General** | **Team name** (*new in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML reports), **Landing page** (*new in 1.1.19*: where people land after signing in; `/`, Home, by default), **Finding groups**, **Read-only mode** (superusers only: blocks changes by everyone else) |
+| **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Finding groups**, **Read-only mode** (superusers only: blocks changes by everyone else) |
 | **Deduplication** | **Deduplicate findings**, **Delete excess duplicates**, **Maximum duplicates**, **False positive history** |
 | **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading**, grade thresholds A to D |
 | **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** (superusers included since 1.1.14) |
@@ -211,8 +210,9 @@ report-file connectors and the advisory feeds reach a server on your internal ne
 172.16.x.x–172.31.x.x and 192.168.x.x) only once a superuser lists it under **Settings › System Settings › Outbound
 connections**:
 
-1. In **Allowed internal destinations**, enter one entry per line: a host name (`jira.corp.example`), an IP address
-   (`10.1.2.3`) or a network (`10.20.0.0/16`, no broader than /8; IPv6 /32). Every port of a listed host is allowed.
+1. In **Allowed internal destinations**, enter one entry per line: a host name (`jira.example.com`), an IP address
+   (`192.0.2.10`) or a network (`198.51.100.0/24`, no broader than /8; IPv6 /32). Every port of a listed host is
+   allowed.
 2. Click **Save settings**. The change is recorded in the audit log.
 
 ![The Outbound connections card in System Settings with the list of allowed internal destinations](images/07-outbound-connections.png)
@@ -221,7 +221,7 @@ connections**:
   services are always refused, even when listed.
 * Every destination is checked when it is saved and again when the connection is made, so a name that later resolves
   to a different address is caught.
-* A refused destination says how to allow it, for example: *Requests to jira.corp.example are not allowed: it is an
+* A refused destination says how to allow it, for example: *Requests to jira.example.com are not allowed: it is an
   internal address. A superuser can allow it under Settings › System Settings › Outbound connections.*
 * The server administrator can also list destinations in `.env` (`YQ_OUTBOUND_ALLOW`); the card shows them under
   **From the server configuration**, and names an entry there that is broader than allowed (it is ignored).
@@ -251,11 +251,11 @@ excluding service users)** against the license limits.
 
 A license is issued for one installation: send the Installation ID to your vendor when you ask for a license or a
 renewal. A license that names no installation is refused *(changed in 1.1.25)*. To install it, a superuser pastes the
-license text or clicks **Choose file**, then **Install**; it takes effect at once. A banner warns before expiry. Without a valid license, and after expiry and the grace period (14 days unless
-the license says otherwise), Yaqiz is view only *(changed in 1.1.21)*: everyone can look at every page, change their
-own profile and install a license, but nothing can be changed, exported or reported, API tokens are refused and
-scheduled jobs wait. Nothing is deleted. Limits only block creating more assets or users than licensed. See
-[License](../administration/05-license.md).
+license text or clicks **Choose file**, then **Install**; it takes effect at once. A banner warns before expiry. Without
+a valid license, and after expiry and the grace period (14 days unless the license says otherwise), Yaqiz is view only
+*(changed in 1.1.21)*: everyone can look at every page, change their own profile and install a license, but nothing can
+be changed, exported or reported, API tokens are refused and scheduled jobs wait. Nothing is deleted. Limits only block
+creating more assets or users than licensed. See [License](../administration/05-license.md).
 
 ## System Status
 
@@ -309,6 +309,11 @@ These pages are under **Settings › Risk & Matching**.
   to 2. **Risk bands** set the score thresholds (0 to 100) between Low, Medium, Needs Action and Urgent. **Actively
   exploited floor**, **Reachable floor** and **Unreachable ceiling** bound the band. Use **Try it** to score a
   hypothetical finding, **Save**, then **Recalculate** to rescore the findings of the engine's assets.
+* **End of Support (EOS/EOL)** (`config.settings`, new in 1.1.13): operating systems and the day their vendor stops
+  supporting them. An asset whose operating system matches an enabled entry is end of life from that day on and gets
+  one "Unsupported operating system" finding. Add entries for firmware and appliances, change a date or a severity, or
+  test a text with **Check an operating system**; see
+  [End-of-support list](../administration/04-end-of-support-list.md).
 * **Vulnerability Aging** (`config.settings`, new in 1.1.14): how the age of a finding is counted: **Age starts at**
   (**Discovered date** by default), **Include risk-accepted findings in aging**, the **Age ranges** and **Aged after
   (days)** per severity. Every age, age filter and age chart follows it; see
@@ -396,7 +401,7 @@ These pages are under **Settings › Data Model**.
 | **Environments** | Where tested code runs, with a **Production mapping**. Needs `config.environments`. |
 | **Asset Attributes** | Option lists for an asset's platform, lifecycle and origin: **Label**, **Value**, **Icon**, **Order**. |
 | **Regulations** | Compliance frameworks for assets (PCI DSS, GDPR, ISO 27001, NIS2 and others are built in). Since 1.1.16, 40 are built in, among them the cybersecurity and data protection regulations of the UAE, Saudi Arabia and Egypt, each with a **Jurisdiction**, a description and a link. Filter the list by **Jurisdiction** (a country includes its emirates and free zones) and **Category**; the asset form groups the regulations by country ([Regulations](../assets/06-business-context.md#regulations)). |
-| **Note Types** | Categories for finding notes. **Single** allows one note of the type per finding; **Mandatory** requires one. |
+| **Note Types** | Categories for finding notes. **Single** allows one note of the type per finding; **Mandatory** requires one. *(Changed in 1.1.19)* The rules now apply: a second note of a **Single** type is refused, and someone who closes a finding, marks it a false positive or puts it out of scope must first add a note of each **Mandatory** type. Imports and connectors are not held back. |
 
 Pages without another permission named here need **Edit system settings**.
 

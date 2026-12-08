@@ -4701,11 +4701,11 @@ lists the hosts, IP addresses and networks a superuser allowed, `outbound_env_al
 `PATCH /system-settings/` with `outbound_allow` (the complete list) · superusers only (**changes data**)
 
 ```bash
-curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/system-settings/" -d '{"outbound_allow": ["jira.corp.example.com", "10.20.0.0/16"]}'
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/system-settings/" -d '{"outbound_allow": ["jira.example.com", "198.51.100.0/24"]}'
 ```
 
 ```json
-{"outbound_allow": ["jira.corp.example.com", "10.20.0.0/16"], "outbound_env_allow": [], "outbound_block_private": true}
+{"outbound_allow": ["jira.example.com", "198.51.100.0/24"], "outbound_env_allow": [], "outbound_block_private": true}
 ```
 
 To check one address without sending anything, see [1. Server commands](01-server-commands.md), section 7

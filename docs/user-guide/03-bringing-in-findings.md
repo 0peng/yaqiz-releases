@@ -121,9 +121,9 @@ preview shows which evidence decided:
 |---|---|
 | **IP address** | whose name is the host's IP address, or contains it (for example in brackets after a name) |
 | **Existing location** | that already has the host among its locations from earlier imports, by IP address, host name or short host name |
-| **Host name** | whose name is the host's full host name, for example `storefront.retail.example` |
+| **Host name** | whose name is the host's full host name, for example `storefront.example.com` |
 | **IP address in description** | whose **Description** contains the host's IP address (asset inventories imported from a CMDB keep it there) |
-| **Short host name** | whose name has the same first part as the host name, up to the first dot: the asset **Storefront** for the host `storefront.retail.example` |
+| **Short host name** | whose name has the same first part as the host name, up to the first dot: the asset **Storefront** for the host `storefront.example.com` |
 | **IP address (asset inventory)**, **Host name (asset inventory)**, **Short host name (asset inventory)** *(new in 1.1.14)* | that has the host's IP address or host name among the addresses and host names recorded with a change plan (`ip_addresses`, `hostnames`) |
 | **IP address of an application**, **Host name of an application** *(new in 1.1.14)* | that is the server of an application whose host name or URL names the host |
 | **Asset column** | whose name is exactly the name in the row's **Asset** column (Generic Findings Import spreadsheets) |
@@ -196,8 +196,9 @@ that organization. The new assets have only a name: give a team a role on them w
 
 **From a script.** `POST /api/v2/import-scan/split/` takes the usual import fields
 ([Send results from CI/CD](#send-results-from-cicd)) plus `engagement_name`, `organizations` (organization IDs, comma
-separated), `unmatched` (`skip` or `create`), `unmatched_organization`, `unmatched_asset_type` (`server` or
-`endpoint`, since 1.1.15) and `dry_run`. With `dry_run=true` it only checks the matches. The **Automate from CI/CD** card on **Add Findings** shows the command for the options you chose.
+separated), `unmatched` (`skip` or `create`), `unmatched_organization`, `unmatched_asset_type` (`server` or `endpoint`,
+since 1.1.15) and `dry_run`. With `dry_run=true` it only checks the matches. The **Automate from CI/CD** card on **Add
+Findings** shows the command for the options you chose.
 
 ## Supported scanners
 
@@ -499,7 +500,7 @@ The connector's page also has **Test connection**, which tests the saved setting
 3. Click **Sync** at the top to import every mapped record now, or **Sync** in a record's row for that record only.
 
 *(new in 1.1.23)* A discovery no longer creates duplicate assets. It looks for an existing asset by name in any letter
-case, then by serial number (asset inventory connectors), then by short host name (`pc-01` finds `PC-01.example.local`).
+case, then by serial number (asset inventory connectors), then by short host name (`pc-01` finds `PC-01.example.com`).
 When more than one asset fits, the record stays **New** and the run's log says why: map it by hand. When the license
 allows no more assets, the remaining records also stay **New** and the connector shows **Warning**; syncs carry on ([How
 existing assets are found](../connectors/02-scanner-connectors.md#how-existing-assets-are-found-new-in-1123)).
