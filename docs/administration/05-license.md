@@ -17,8 +17,8 @@ what the limits block. Server-side license commands are in [Server commands](../
   license**) and a message, then:
   * **Installation ID**, with a **Copy** button *(new in 1.1.21)*: the ID your license is issued for;
   * **Licensed to**, **License id**, **Edition**;
-  * **Issued for** *(new in 1.1.21)*: **This installation**, or **Any installation (issued before licenses named
-    one)** for a license issued before 1.1.21;
+  * **Issued for** *(new in 1.1.21)*: **This installation**. Before 1.1.25 it could also say **Any installation
+    (issued before licenses named one)**; such a license is now refused *(changed in 1.1.25)*;
   * **Expires** (or **Trial ends**), **Days left**, **Grace period after expiry**;
   * **Mode**: **Full access**, or **View only (no changes, exports, reports or API tokens)**.
 * **Usage**: **Assets** and **Users (active, excluding service users)**, each against the license limit.
@@ -46,8 +46,13 @@ What keeps the ID, and the license with it:
 * **A new installation without your data** (a test server, a reinstall from scratch) gets a new ID and needs its own
   license.
 
-Licenses issued before 1.1.21 name no installation. They keep working until they expire; ask for the renewal with your
-Installation ID.
+*(Changed in 1.1.25)* **A license that names no installation is refused.** Such a license (issued before 1.1.21, shown
+as **Issued for: Any installation**) used to work on any server. Now it is not installed (*This license is not issued
+for one installation, and a license works only on the installation it names. Ask your vendor for a license for
+YQI-….*), and if one is still installed, Yaqiz is [view only](#view-only) until a license for this installation is
+installed. Nothing is deleted. Ask your vendor for a license for your Installation ID before you upgrade to 1.1.25: the
+upgrade stops before changing anything while such a license is installed
+([Upgrading to 1.1.25](../upgrade-notes.md#upgrading-to-1125)).
 
 ## Get and install a license
 

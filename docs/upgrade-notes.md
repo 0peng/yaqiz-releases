@@ -12,6 +12,7 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.25](#upgrading-to-1125) | **Before** the upgrade, check **Settings › License**. If **Issued for** says **Any installation**, ask your vendor for a license for your **Installation ID** and install it first, or give it to the upgrade with `--license`: Yaqiz 1.1.25 refuses a license that names no installation. Otherwise nothing to do |
 | [1.1.24](#upgrading-to-1124) | Create the group **Database team** (or choose another team), give owners access with **Assign owner…**, set the **Server owner** and **Application owner** of your assets, then open **Vulnerability routing** and click **Apply**. Add `software` to saved filters on `"category": "application"` |
 | [1.1.23](#upgrading-to-1123) | Give servers whose **Asset type** is empty the type **Server**: the End of life dashboard and the new Servers dashboard count servers only. Run **Test connection** first when you add a ManageEngine connector |
 | [1.1.22](#upgrading-to-1122) | Nothing to do. The server now checks its own files at start-up and runs compiled code only; a normal upgrade is unaffected. Do not edit files inside the containers |
@@ -41,6 +42,38 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.25
+
+**A license now works only on the installation it is issued for.** A license that names no installation was accepted
+on every server it was installed on; on 1.1.21 to 1.1.24, **Settings › License** shows it as **Issued for: Any
+installation (issued before licenses named one)**. Yaqiz 1.1.25 refuses such a license: it cannot be installed, and an
+installed one leaves Yaqiz view only until a license for this installation is installed. Nothing is deleted
+([One license, one installation](administration/05-license.md#one-license-one-installation-new-in-1121)).
+
+**Action needed before the upgrade: check Settings › License.**
+
+1. If **Issued for** says **This installation**, nothing changes: upgrade as usual
+   ([installation guide](installation.md#upgrade)).
+2. If it says **Any installation (issued before licenses named one)**, copy the **Installation ID** from the same page
+   and ask your vendor for a license for it, with the same terms. Install it before the upgrade, under **Settings ›
+   License** or with `sudo ./deploy/license.sh your-company.lic`, and check that **Issued for** now says **This
+   installation**. Or give it to the upgrade itself:
+
+   ```bash
+   cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-1.1.25-images.tar.gz --license ~/your-company.lic
+   ```
+
+3. An installation older than 1.1.21 has no Installation ID yet: it gets one with the upgrade. Upgrade with
+   `--license-later` (below), then send the ID that `sudo ./deploy/license.sh --id` shows to your vendor. Yaqiz is view
+   only until you install the license you receive.
+
+**The upgrade checks the license first.** Before it changes anything, the upgrade stops when the installed license names
+no installation, and prints this installation's ID and what to do. It also stops when the file given with `--license` is
+for another installation or for none. Add `--license-later` to upgrade anyway, for example when the new license is not
+there yet: Yaqiz is then view only until a license for this installation is installed.
+
+No configuration or database change.
 
 ## Upgrading to 1.1.24
 

@@ -105,8 +105,11 @@ Gets the new images first (nothing running changes), takes a backup, lets backgr
 ./deploy/upgrade.sh --no-build [--version <version>]       # images already loaded, or from YQ_IMAGE_REGISTRY
 ```
 
-Add `--license customer.lic` to install a new license in the same step, and `--use-database previous|current` only
-when the upgrade asks for it.
+Add `--license customer.lic` to install a new license in the same step (it must be issued for this installation's
+ID), and `--use-database previous|current` only when the upgrade asks for it. *(1.1.25)* The upgrade stops before
+changing anything when the installed license names no installation, or when the `--license` file is for another
+installation or none. `--license-later` upgrades anyway; Yaqiz is then view only until a license for this installation
+is installed.
 
 ### `status.sh`: status at a glance
 
@@ -169,7 +172,8 @@ Uses a systemd timer named `yaqiz-backup` (for `/opt/yaqiz`), or `/etc/cron.d` w
 ```
 
 *(New in 1.1.21)* A license is issued for one installation: its **Installation ID** (`YQI-…`, also under Settings ›
-License). A license for another installation is refused. License dates are judged by the latest date Yaqiz has seen
+License). A license for another installation is refused, and *(1.1.25)* so is a license that names no installation.
+License dates are judged by the latest date Yaqiz has seen
 and by its newest records, so turning the clock back does not revive an expired license. After a clock was set too far
 ahead by mistake, set it right and run `--reset-clock`: it prints a request to send to your vendor, who answers with a
 reset code (a file) that works once, on this installation, within 7 days.
