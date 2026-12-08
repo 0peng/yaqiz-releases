@@ -201,24 +201,25 @@ If a rule changed nothing, check these points in order:
 
 **Act › Triage Engine › Deliveries** lists every message that your rules produced: Slack, Microsoft Teams, Email,
 Webhook, In-app alert and Ticket. Superusers see the deliveries of all rules. Filter by **Channel** or **Status**,
-and click a row to see its **Payload** and **Response body**. For URL destinations only the host is shown, because
-webhook URLs contain credentials.
+and click a row to see its **Payload** and **Result**. For URL destinations only the host is shown, because
+webhook URLs contain credentials. The **Result** is the HTTP status, the mail server's reply code, or why the message
+was not delivered; what the receiver sends back is not stored.
 
 | Status | Meaning |
 |---|---|
-| **Sent** | The receiver accepted the message. For email, the response reads "SMTP 250 (accepted by the mail server)". |
-| **Failed** | The message was not delivered. The **Response body** says why. |
+| **Sent** | The receiver accepted the message. For email, the result reads "SMTP 250 (accepted by the mail server)". |
+| **Failed** | The message was not delivered. The **Result** says why. |
 | **Dry run** | Recorded by a dry run. Nothing was sent. |
 
 Common reasons for **Failed**:
 
-* **Email is not configured**: the response body starts with "Email is not configured, so nothing was sent". Since 1.1.5
+* **Email is not configured**: the result starts with "Email is not configured, so nothing was sent". Since 1.1.5
   Yaqiz records such an email as not delivered instead of reporting it as sent. Ask an administrator to set up the mail
   server and send a test email under **Settings › System Status** (see
   [chapter 7](07-administration.md#system-status)). The **Send an Email** node shows the same warning under
   **Recipients**.
-* **The mail server refused the message**: the response body quotes the server, for example a refused recipient.
-* **Webhook, Slack or Teams**: the response shows the HTTP status, for example `HTTP 404`, or a connection error that
+* **The mail server refused the message**: the result quotes the server's error, for example a refused recipient.
+* **Webhook, Slack or Teams**: the result shows the HTTP status, for example `HTTP 404`, or a connection error that
   names the host. Check the URL and the secret.
 * **Ticket**: "No issue tracker mapping for this finding's asset or organization", or "Finding severity is below the
   mapping minimum". Fix the mapping under **Connect › Downstream**.

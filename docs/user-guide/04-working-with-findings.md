@@ -293,7 +293,7 @@ by **State**, **Expiring within N days**, **Asset** or **Owner**.
 3. Choose the **Recommendation** and the **Decision**: **Accept**, **Avoid**, **Mitigate**, **Fix** or **Transfer**.
    Explain them under **Recommendation details** and **Decision details** (compensating controls, justification,
    ticket references).
-4. Enter **Accepted by** (name or role, for example CISO) and an **Owner** (you, if left empty).
+4. Enter **Accepted by** (name or role, for example CISO). You become the **Owner** of the risk acceptance.
 5. Check the **Expiration date** (proposed 90 days ahead; leave it empty for no expiry) and the toggles **Reactivate
    findings on expiry** and **Restart SLA on expiry**.
 6. Under **Accepted findings**, tick the open findings of the asset this decision covers (at most 5,000), then click

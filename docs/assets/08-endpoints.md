@@ -12,11 +12,10 @@ them, from a spreadsheet). This page explains the asset types, the endpoint deta
 list and page, the endpoint vulnerabilities, the endpoint uploads, how endpoints get into Yaqiz, and where endpoints can
 be followed in Insights, dashboards and the findings list.
 
-![Inventory › Endpoints › All: seven endpoints with their assigned user, department, organization, grade, open, Critical
-and High findings, last seen, end of life and operating system; Oct 25 and Oct 12, 2026 in amber (not seen for more
-than 30 days), Never for laptop-071.example.com, and two Windows 10 desktops marked End of life; buttons Open
-findings, Insights, Dashboard and New endpoint, as in 1.1.15 (1.1.16 adds Vulnerabilities and
-Uploads)](../images/endpoints-list.png)
+![Inventory › Endpoints: seven endpoints with their assigned user, department, organization, grade, open, Critical and
+High findings, last seen, end of life and operating system; Oct 25 and Oct 12, 2026 in amber (not seen for more than
+30 days), Never for laptop-071.example.com, and two Windows 10 desktops marked End of life; buttons Open findings,
+Vulnerabilities, Insights, Dashboard, Uploads and New endpoint](../images/endpoints-list.png)
 
 ## Asset types
 

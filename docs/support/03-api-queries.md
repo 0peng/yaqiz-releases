@@ -3615,7 +3615,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 *(new in 1.1.20)* Open findings per owner group, a column per severity, with totals: what the **Table** widget
 **Open findings by owner group** of the starter dashboard **Ownership** shows. A split chart of findings also answers
 `cell_links`, the findings-list address of every cell: a list per series, an item per group. The two rows overlap
-(AppSec Team owns all 181 open findings of the sample data), so `totals.value` counts each finding once:
+(AppSec Team owns all 199 open findings of the sample data), so `totals.value` counts each finding once:
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/aggregate/" -d '{"model": "finding", "group_by": "owner_group", "series_by": "severity", "filters": {"is_open": "true"}, "totals": true}'
@@ -3623,13 +3623,13 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ```json
 {"labels": ["AppSec Team", "Platform Engineering"],
- "series": [{"name": "Critical", "data": [42, 6]}, {"name": "High", "data": [68, 10]}, {"name": "Medium", "data": [53, 11]},
-            {"name": "Low", "data": [14, 1]}, {"name": "Info", "data": [4, 1]}],
+ "series": [{"name": "Critical", "data": [42, 4]}, {"name": "High", "data": [80, 23]}, {"name": "Medium", "data": [58, 16]},
+            {"name": "Low", "data": [15, 2]}, {"name": "Info", "data": [4, 1]}],
  "links": ["/findings?is_open=true&owned_by_group=1", "/findings?is_open=true&owned_by_group=2"],
  "cell_links": [["/findings?is_open=true&owned_by_group=1&severity=Critical", "/findings?is_open=true&owned_by_group=2&severity=Critical"],
                 ["…", "…"], ["…", "…"], ["…", "…"], ["…", "…"]],
  "overlap": true,
- "totals": {"value": 181, "series": [42, 68, 53, 14, 4], "rows": [181, 29]}}
+ "totals": {"value": 199, "series": [42, 80, 58, 15, 4], "rows": [199, 46]}}
 ```
 
 `"group_by": "owner"` gives a row per person. A split by owner is refused with HTTP 400 `{"series_by": ["Owner can only

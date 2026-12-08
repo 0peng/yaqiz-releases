@@ -35,7 +35,7 @@ license is installed: you can view this configuration, but nobody can change it.
 Settings › License." The **Enabled** switches are greyed out, and the row menus, the buttons of the catalog cards and
 the buttons of the connector's page are not shown ([View only](../administration/05-license.md#view-only)).
 
-![Tool catalog on the Upstream page: 143 tools, 47 API connectors and 7 ways to collect report files, with the
+![Tool catalog on the Upstream page: 143 tools, 49 API connectors and 7 ways to collect report files, with the
 group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to
 the API and Collect report files](../user-guide/images/03-upstream-catalog.png)
 
@@ -215,9 +215,9 @@ Filter the records with **All**, **New**, **Mapped**, **Ignored** and **Missing*
 **Findings** column shows how many findings the last report of the record had; **open** next to it opens the record's
 open findings in Yaqiz.
 
-![Page of the Tenable Nessus connector Nessus (data center): the Status card, and the Records table with mapped, new
-and ignored records and their buttons Sync, Remap, Map to asset and Create
-asset](../user-guide/images/03-upstream-connector.png)
+![Page of the Tenable Nessus connector Nessus (data center) with the buttons Test connection, Discover, Sync and Edit:
+the Status card, the Records table with mapped, new and ignored records and their buttons Sync, Remap, Map to asset
+and Create asset, and the Operations log](../user-guide/images/03-upstream-connector.png)
 
 ### How existing assets are found *(new in 1.1.23)*
 
