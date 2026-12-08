@@ -73,7 +73,10 @@ change it.
 *(new in 1.1.20)* **Ownership**: "Open findings under each group and each person, by severity: who owns what is
 open." It answers how many vulnerabilities are open under each team and each person, with a row per group or person
 and a column per severity. A group or person owns a finding as the **Group** and **Owner** filters of the Insights pages
-decide ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
+decide ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(Changed in 1.1.24)*
+A finding with an owner team or an assignee is in their rows only; a finding with neither is in the rows of the members
+of its asset. Vulnerability routing gives new findings their owner team or assignee by category
+([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 | Widget | Counts | A click opens |
 |---|---|---|
@@ -93,7 +96,9 @@ in total; and the All findings row, 181](../images/dashboard-ownership.png)
 
 * A finding owned by two groups counts in both rows, so the rows can add up to more than the **All findings** row. In
   the sample data, AppSec Team is a member of every organization and owns all 181 open findings, and Platform
-  Engineering owns 29 of them: the rows add up to 210, the total is 181. The table says so under it.
+  Engineering owns 29 of them: the rows add up to 210, the total is 181. The table says so under it. *(Changed in
+  1.1.24)* The sample was taken before 1.1.24: now AppSec Team no longer owns the findings that have another owner team
+  or an assignee outside the team.
 * Open findings nobody owns are in a last row, **No group** or **No owner**. That row has no link: the findings list
   has no filter for "owned by nobody".
 * Every user sees the dashboard with only the findings they may see, and **My open findings** counts the findings of
@@ -227,7 +232,8 @@ narrow them to the software installed on those assets.
   **Known exploited (KEV)**, **Exploit maturity**, **Environment**, **Tags**, **Business criticality**, **Date
   discovered**, **Created** and **Mitigated**.
 * **Category** groups findings by vulnerability category (Windows OS, Web, Application, …); **Tool category** groups
-  them by the category of the tool (SAST, Infrastructure, …). Both since 1.1.12.
+  them by the category of the tool (SAST, Infrastructure, …). Both since 1.1.12. *(New in 1.1.24)* Installed programs
+  form the group **Software**, and **Application** keeps your own code and its libraries.
 * **Age range** *(new in 1.1.14)* groups findings by the age ranges of the aging methodology, in range order (by
   default 0–30 days to Over 365 days). It covers the findings the filters select, so add `{"is_open": "true"}` for the
   open backlog. As **Split series by** it stacks another grouping by age range
@@ -236,9 +242,11 @@ narrow them to the software installed on those assets.
   (CVE)**: with **Count** **Distinct assets**, **Title** answers "on how many endpoints is each vulnerability?".
 * *(new in 1.1.20)* Findings also group by **Owner group** and **Owner**, with the rules of the **Group** and **Owner**
   filters of the Insights pages ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)):
-  * a group owns the findings whose **Owner team** it is, those assigned to one of its members, and those on assets
-    where it is a member, on the asset or on its organization;
-  * a person owns the findings assigned to them and everything their groups own.
+  * a group owns the findings whose **Owner team** it is, those assigned to one of its members, and *(since 1.1.24)*
+    the findings without an owner team or assignee on assets where it is a member, on the asset or on its
+    organization;
+  * a person owns the findings assigned to them, those without an owner on assets where they are a member, and
+    everything their groups own.
 
   A finding owned by two groups counts under both, so the groups can add up to more than the findings. Findings nobody
   owns form the last group, **No group** or **No owner**. These two can only be the **Group by** (the rows of a

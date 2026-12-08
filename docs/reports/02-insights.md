@@ -43,8 +43,8 @@ place when you switch between the pages, and a banner below the bar repeats them
 | **Timeframe** | Last 7, 14, 30, 90 or 180 days, or **Last 12 months** (90 days by default), or *(new in 1.1.23)* any days picked on a calendar ([below](#timeframe)) |
 | **Organization**, **Asset** | Findings of these |
 | **Asset type** *(new in 1.1.15)* | **All asset types**, or the findings of **Servers**, **Endpoints**, **Applications**, **Network devices**, **Cloud resources**, **Containers** or **Repositories** ([below](#asset-type-and-insights--endpoints)) |
-| **Owner**, **Group** | The work of a person or a team ([Owners and members](../assets/04-owners-and-members.md)) |
-| **Category** | What the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Database**, … |
+| **Owner**, **Group** | The work of a person or a team ([Owners and members](../assets/04-owners-and-members.md)). *(Changed in 1.1.24)* A finding with an owner team or an assignee counts only for them; one with neither counts for the members of its asset ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)) |
+| **Category** | What the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Application**, **Software** *(new in 1.1.24)*, **Database**, … ([Categories](../findings/01-introduction.md#categories)) |
 | **EOS / EOL** | **All findings**, **On end-of-life servers** *(new in 1.1.14)*, **End-of-life software** or **Without end-of-life software** ([below](#end-of-life-findings-and-end-of-life-servers)) |
 | **Age** | A quick range of ages, or the days the findings were found, on a calendar ([below](#age)) |
 | **Tool**, **Tool category** | Findings of these tools, or tool categories such as SAST or Infrastructure |

@@ -13,7 +13,10 @@ desktops of Internal IT) and fictional software; ids differ from the earlier exa
 1.1.16 (marked *(new in 1.1.16)*: endpoint uploads, the `kind` of change plans, `assets_active` and the `source` of NVD
 feed files) were run against a 1.1.16 test installation with other fictional endpoints (laptop-101.example.com,
 laptop-142.example.com to laptop-146.example.com, desktop-201.example.com and desktop-202.example.com) and fictional
-CVEs (CVE-2099-1001 to CVE-2099-1007).
+CVEs (CVE-2099-1001 to CVE-2099-1007). The calls new or changed in 1.1.24 (marked *(new in 1.1.24)*: vulnerability
+routing, the owner roles of assets, the owner team and end of life of findings) were run against a 1.1.24 test
+installation with the fictional assets srv01.example.com, Payroll API, db01.example.com and srv02.example.com, the
+groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2).
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -847,7 +850,7 @@ engine changes)
 | Field | Meaning |
 |---|---|
 | `ids` | asset ids, at most 1,000 |
-| `changes` | any of `business_criticality`, `internet_accessible`, `external_audience`, `user_records`, `revenue`, `sla_configuration`, `prioritization_engine`, `organization`, `parent`, `lifecycle`, `platform`, `origin`, `operating_system` *(new in 1.1.13)*, `asset_type` and `department` *(new in 1.1.15)*, plus `tags_add` (a list) |
+| `changes` | any of `business_criticality`, `internet_accessible`, `external_audience`, `user_records`, `revenue`, `sla_configuration`, `prioritization_engine`, `organization`, `parent`, `lifecycle`, `platform`, `origin`, `operating_system` *(new in 1.1.13)*, `asset_type` and `department` *(new in 1.1.15)*, `server_owner_group`, `server_owner_user`, `application_owner_group` and `application_owner_user` *(new in 1.1.24)*, plus `tags_add` (a list) |
 | `dry_run` | `true` to review first |
 
 ```bash
@@ -916,6 +919,71 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
   "summary": {"ops": 2, "errors": 0, "ops_with_changes": 1, "ops_without_changes": 1, "fields_changed": 1}
 }
 ```
+
+*(new in 1.1.24)* **Bulk edit…** › **Server owner** and **Application owner** set the owner roles
+([Owner roles of an asset](#owner-roles-of-an-asset-new-in-1124)). A change of the roles only needs `member.manage` on
+every asset. The dry run shows the role and refuses a team or a person without access:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/bulk_update/" -d '{"ids": [4], "changes": {"server_owner_group": 2}, "dry_run": true}'
+```
+
+```json
+{
+  "changes": [
+    {"op": 0, "asset_id": 4, "asset_name": "srv02.example.com", "field": "server_owner", "from": null, "to": "group:2",
+     "from_label": "—", "to_label": "Database team (team)"}
+  ],
+  "errors": [
+    {"op": 0, "op_type": "set_fields", "code": "no_access",
+     "message": "Database team has no access to srv02.example.com. Give them access first with Assign owner…",
+     "field": "server_owner", "asset_id": 4, "asset_name": "srv02.example.com"}
+  ],
+  "summary": {"ops": 1, "errors": 1, "ops_with_changes": 1, "fields_changed": 1}
+}
+```
+
+Without `"dry_run": true` the same request answers 400 and changes no asset: `{"server_owner_group": ["Nothing was
+changed: Database team has no access to srv02.example.com. Give them access first with Assign owner…"]}`. Without
+`member.manage` on one of the assets: 403, "Nothing was changed: you may not change the owner roles of …".
+
+### Owner roles of an asset *(new in 1.1.24)*
+
+The **Server owner** and the **Application owner** of an asset: who gets its vulnerabilities by category
+([Vulnerability routing](#vulnerability-routing-new-in-1124)). `GET /assets/{id}/` answers each role as it applies,
+with `inherited_from` naming the server when an application uses the server's role, and the four fields that set
+the asset's own roles:
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/2/"
+```
+
+```json
+{"id": 2, "name": "Payroll API", "parent": 1, "parent_name": "srv01.example.com", "asset_type": "application",
+ "server_owner_group": null, "server_owner_user": null, "application_owner_group": null, "application_owner_user": 2,
+ "server_owner": {"kind": "team", "id": 1, "name": "Server team",
+                  "inherited_from": {"id": 1, "name": "srv01.example.com"}},
+ "application_owner": {"kind": "person", "id": 2, "name": "app.owner", "inherited_from": null}}
+```
+
+`PATCH /assets/{id}/` with `server_owner_group` or `server_owner_user` (and the same for `application_owner_`) ·
+`member.manage` on the asset (**changes data**). Giving a team clears the person of the same role and the other way
+round; `null` clears it, and both at once are refused ("Choose a team or a person, not both."). The team or the person
+must have access to the asset; otherwise 400:
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/4/" -d '{"server_owner_group": 2}'
+```
+
+```json
+{"server_owner_group": ["Database team has no access to srv02.example.com. Give them access first with Assign owner…"]}
+```
+
+Without `member.manage` the change answers 403: "Giving the server owner or application owner role needs the
+member.manage permission." A role that changes routes the open vulnerabilities of the asset, and of the applications
+that use its roles, again. The asset list takes the filters `has_server_owner`, `server_owner_group`,
+`server_owner_user` (user ids or `me`) and the same for `application_owner`; a change plan takes the columns
+`server_owner` and `application_owner` ([Change plans](#change-plans)).
 
 ### Members of an asset
 
@@ -1116,7 +1184,7 @@ organization); each operation is checked against your permissions
 |---|---|
 | `set_parent` | `{"op": "set_parent", "asset": 7, "parent": 5}` (`"parent": null` removes the parent) |
 | `set_organization` | `{"op": "set_organization", "asset": 12, "organization": {"match": {"name": "Retail"}}, "move_children": true}` |
-| `set_fields` | `{"op": "set_fields", "asset": 7, "fields": {"business_criticality": "high", "tags_add": ["pci"]}}`; *(new in 1.1.13)* also `{"operating_system": "Ubuntu 18.04.6 LTS"}` (`null` clears it); *(new in 1.1.14)* also `ip_addresses`, `hostnames`, `ports`, `urls`, `owner`, `owner_group` and their `…_remove` forms (below); *(new in 1.1.15)* also `asset_type`, `assigned_user`, `department`, `device_model`, `serial_number`, `last_seen` |
+| `set_fields` | `{"op": "set_fields", "asset": 7, "fields": {"business_criticality": "high", "tags_add": ["pci"]}}`; *(new in 1.1.13)* also `{"operating_system": "Ubuntu 18.04.6 LTS"}` (`null` clears it); *(new in 1.1.14)* also `ip_addresses`, `hostnames`, `ports`, `urls`, `owner`, `owner_group` and their `…_remove` forms (below); *(new in 1.1.15)* also `asset_type`, `assigned_user`, `department`, `device_model`, `serial_number`, `last_seen`; *(new in 1.1.24)* also `server_owner` and `application_owner`: a group name or a user name, `group:<name>` or `user:<name>` when a name is both, `{"group": <id>}` or `{"user": <id>}`, or `null` to clear |
 | `create_asset` | `{"op": "create_asset", "name": "payments-api", "organization": "Payments Platform", "parent": null}` |
 | `create_organization` | `{"op": "create_organization", "name": "Payments", "org_type": "team"}` |
 | `delete_asset` | `{"op": "delete_asset", "asset": 41}` (with its engagements, tests and findings) |
@@ -2446,11 +2514,12 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/305/hist
 | Field | Meaning |
 |---|---|
 | `assignee` | user id (`null` to unassign); the person must be able to see the finding |
-| `owner_group` | group id |
+| `owner_group` | group id (`null` to clear); *(new in 1.1.24)* the team must be able to see the finding: otherwise 400, "The team Database team has no access to this finding. Give it access to the asset first." |
 | `planned_remediation_date`, `planned_remediation_version` | the fix plan |
 | `severity`, `title`, `description`, `mitigation`, `impact`, `references`, `cwe`, `cvssv3` | the finding's text and scores |
 | `priority_override`, `risk_override` | set the priority or risk by hand |
 | `category` | one of the categories above, or `auto` to go back to the automatic one |
+| `end_of_life` *(new in 1.1.24)* | `yes` or `no` sets the end-of-life flag by hand (kept on later imports); `auto` works it out from the title again |
 | `tags` | the complete list of tags |
 
 ```bash
@@ -2460,6 +2529,20 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ```json
 {"id": 305, "title": "SQL Injection", "assignee": 3, "assignee_detail": {"id": 3, "username": "carol"},
  "planned_remediation_date": "2026-12-15", "display_status": "Active"}
+```
+
+*(new in 1.1.24)* An assignee or an owner team set this way is set by hand: the finding's `owner_source` becomes
+`manual`, and vulnerability routing never changes it. Clearing both makes it `""` again. A finding answers
+`owner_source` (`routing`, `manual` or `""`), `owner_source_label` (the **Owner set** row, such as "Routed: Server
+owner of srv01.example.com" or "Set by hand") and `end_of_life_manual`:
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/findings/7/" -d '{"end_of_life": "no"}'
+```
+
+```json
+{"id": 7, "title": "OpenSSH Server Weak Key Exchange Algorithms Enabled", "end_of_life": false,
+ "end_of_life_manual": true, "owner_group": null, "owner_source": "", "owner_source_label": null}
 ```
 
 ### Change a finding's status (**changes data**)
@@ -2662,7 +2745,8 @@ are skipped and listed with the reason.
 | `ids` or `filters` | finding ids, or an object such as `{"asset": 6, "is_open": "true"}` |
 | `status` | `mitigated`, `false_positive`, `out_of_scope`, `risk_accepted`, `active`, `inactive`, `verified`, `unverified`, `under_defect_review` |
 | `note` | added to each finding (with a closing status, as the reason) |
-| `assignee`, `owner_group`, `severity`, `category`, `mitigation_policy` | set on each finding (`null` clears `assignee` / `owner_group`) |
+| `assignee`, `owner_group`, `severity`, `category`, `mitigation_policy` | set on each finding (`null` clears `assignee` / `owner_group`). *(New in 1.1.24)* The owner team is checked like the assignee: closed findings and findings the team may not see are skipped. Both are set by hand (`owner_source` `manual`) |
+| `end_of_life` *(new in 1.1.24)* | `yes`, `no` (set by hand) or `auto` |
 | `tags`, `tags_mode` | a list of tags; `append` (default), `replace` or `remove` |
 | `planned_remediation_date`, `planned_remediation_version` | the fix plan |
 | `risk_accept` | `accept` or `unaccept` (simple risk acceptance) |
@@ -2686,6 +2770,20 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```json
 {"updated": 1, "skipped": []}
 ```
+
+*(new in 1.1.24)* **Assign…** with an owner team. The team Database team may see the SQL Server finding of db01 but
+not the findings of srv01:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/findings/bulk/" -d '{"ids": [1, 6], "owner_group": 2}'
+```
+
+```json
+{"updated": 1, "skipped": [{"id": 1, "reason": "the team Database team has no access to this finding"}]}
+```
+
+The other reasons are "closed findings cannot be assigned", "the assignee has no access to this finding" and "closed
+findings cannot be given an owner team".
 
 A filter key that does not exist is refused (`{"filters": {"sevrity": ["Unknown filter."]}}`), so a typo never selects
 every finding. `POST /findings/merge/` with `{"ids": [...], "keeper": <id>}` merges active findings of one asset into
@@ -4720,6 +4818,88 @@ A wrong value answers 400 and names the field: `{"age_ranges": ["The ranges must
 `{"aged_after": {"Critcal": ["Unknown severity. Use: Critical, High, Medium, Low, Info."]}}`, or for an unknown field
 `{"agestart": ["Unknown field. Use: age_start, include_risk_accepted, age_ranges, aged_after."]}`. Without
 `config.settings`: 403.
+
+### Vulnerability routing *(new in 1.1.24)*
+
+Who owns a new vulnerability, by its category (**Settings › Risk & Matching › Vulnerability routing**). Each category
+goes to the asset's `server_owner`, its `application_owner`, a `team`, or `none` (leave as is)
+([Vulnerability routing](../administration/10-vulnerability-routing.md)).
+
+`GET /owner-routing/` · any signed-in user (the teams only with `config.settings`); `PUT` or `PATCH /owner-routing/` ·
+`config.settings` (**changes data**)
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/owner-routing/"
+```
+
+```json
+{
+  "enabled": true,
+  "routes": [
+    {"category": "windows_os", "label": "Windows OS", "target": "server_owner", "group": null, "group_name": null,
+     "team": null, "needs_team": false},
+    {"category": "application", "label": "Application", "target": "application_owner", "group": null,
+     "group_name": null, "team": null, "needs_team": false},
+    {"category": "database", "label": "Database", "target": "team", "group": null, "group_name": null,
+     "team": {"id": 2, "name": "Database team"}, "needs_team": false}
+  ],
+  "targets": [{"value": "server_owner", "label": "Server owner"},
+              {"value": "application_owner", "label": "Application owner"},
+              {"value": "team", "label": "A team"}, {"value": "none", "label": "Nobody (leave as is)"}],
+  "default_team_names": {"database": "Database team"},
+  "updated": null, "can_edit": true
+}
+```
+
+The answer has a route for each of the nine categories (trimmed here). `group` is the team chosen for a `team` route;
+`team` is the team it goes to now: the chosen one, or for `database` the group called Database team while none is
+chosen. `needs_team` is `true` for a `team` route that has neither, whose vulnerabilities are left as they are.
+
+Send `enabled` and the `routes` to change. The categories sent change; the others are kept. A team is given by its id:
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/owner-routing/" -d '{"routes": [{"category": "database", "target": "team", "group": 2}]}'
+```
+
+```json
+{"enabled": true, "routes": [
+  {"category": "database", "label": "Database", "target": "team", "group": 2, "group_name": "Database team",
+   "team": {"id": 2, "name": "Database team"}, "needs_team": false}],
+ "updated": "2026-12-08T08:12:13.962672Z", "can_edit": true}
+```
+
+A wrong value answers 400 and names the category: `{"routes": {"databases": ["Unknown category. Use: windows_os,
+unix_os, application, software, web, database, network, tls_config, other."]}}`, `{"routes": {"database": ["Unknown
+target. Use: server_owner, application_owner, team, none."]}}`, `{"routes": {"database": ["There is no group with id
+99."]}}` or, for a team given by its name, `{"routes": {"database": ["Choose the team by its id."]}}`. Without
+`config.settings`: 403, "Changing vulnerability routing requires the config.settings permission." Every change is in
+the audit log.
+
+Saving changes where new vulnerabilities go. To give the open vulnerabilities their owners, count first, then apply:
+
+`GET /owner-routing/preview/` · `config.settings`
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/owner-routing/preview/"
+```
+
+```json
+{"enabled": true, "count": 6}
+```
+
+`POST /owner-routing/apply/` · `config.settings` (**changes data**)
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/owner-routing/apply/"
+```
+
+```json
+{"updated": 6}
+```
+
+Apply routes the open vulnerabilities that were routed before or have no owner; it never changes an owner set by hand,
+and it is recorded in the audit log. Run again, it answers `{"updated": 0}`. While routing is off: 400,
+`{"enabled": ["Routing is off. Turn it on first."]}`.
 
 ### Feature flags
 

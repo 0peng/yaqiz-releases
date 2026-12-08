@@ -94,9 +94,10 @@ To build your own dashboard:
    row ([Table](../reports/03-dashboards.md#table)).
 4. Choose the **Data model** (`finding`, `asset`, `engagement`, `test` or, new in 1.1.23, `software`). For charts,
    choose **Group by** and optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For
-   findings, **Category** groups by vulnerability category (Windows OS, Web, Application, …), **Tool category** by the
-   category of the tool (SAST, Infrastructure, …), and **Owner group** and **Owner** *(1.1.20)* by the groups and
-   people that own the findings. *(1.1.23)* Assets group by **Operating system family** (Windows, Unix/Linux, Other,
+   findings, **Category** groups by vulnerability category (Windows OS, Web, Application, Software, …), **Tool
+   category** by the category of the tool (SAST, Infrastructure, …), and **Owner group** and **Owner** *(1.1.20)* by
+   the groups and people that own the findings (since 1.1.24 a finding with an owner team or an assignee is in their
+   rows only). *(1.1.23)* Assets group by **Operating system family** (Windows, Unix/Linux, Other,
    Unknown), and findings by the family of their asset. Software groups by **Vendor**, **Product**, **Organization**
    or **Worst severity**, and its **Count** is **Software**, **Installations** or **Distinct CVEs**.
    For **Top records**, choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count
@@ -131,12 +132,15 @@ pages.
   or whose **Owner team** is one of their groups, and the findings on assets where the person or one of their groups
   is a member (on the asset or on its organization). **Group** keeps the findings whose **Owner team** is the group or
   that are assigned to one of its members, and the findings on assets where the group is a member (again on the asset
-  or on its organization).
-* **Category** is what the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Application**, **Web
-  (servers, CMS, web apps)**, **Database**, **Network / hardware**, **TLS & configuration** or **Other**. Yaqiz works it
-  out for every finding from its title, its component, the scanner's own category, the host's operating system and the
-  kind of tool; where it is wrong, change it on the finding
-  ([chapter 4](04-working-with-findings.md#categories-and-end-of-life-software)).
+  or on its organization). *(Changed in 1.1.24)* The findings on the assets count only when they have no owner team
+  and no assignee: a finding that has them is the work of them only. So the numbers of a person or a group can be
+  lower than in 1.1.23 ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+* **Category** is what the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Application**, **Software**
+  *(new in 1.1.24)*, **Web (servers, CMS, web apps)**, **Database**, **Network / hardware**, **TLS & configuration** or
+  **Other**. Yaqiz works it out for every finding from its title, its component, the scanner's own category, the
+  host's operating system and the kind of tool; where it is wrong, change it on the finding
+  ([chapter 4](04-working-with-findings.md#categories-and-end-of-life-software)). Since 1.1.24 installed programs
+  (browsers, Java, Office, Adobe …) are **Software**, so **Application** shows fewer findings than before.
 * **EOS / EOL** shows **On end-of-life servers** (every finding on a server whose operating system is past its end
   of support, and on the applications running on it; new in 1.1.14), **End-of-life software** (the findings about
   software past its end of life or end of support) or the findings **Without end-of-life software**. In 1.1.13 and
@@ -219,7 +223,8 @@ matter most:
 
 * **Waiting on others** (counter and section) lists the reviews that you requested and that are still open.
 * **My team's queue** counts the open findings owned by your groups. Click **Open team queue** to see them in the
-  findings list.
+  findings list. *(Changed in 1.1.24)* It counts as the **Group** filter does: a finding with an owner team or an
+  assignee belongs to them only ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
 * **Shortcuts** include **Unassigned urgent findings**, the open Urgent findings that nobody owns yet.
 
 ## Reporting

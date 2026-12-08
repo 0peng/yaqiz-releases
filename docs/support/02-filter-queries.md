@@ -211,7 +211,7 @@ the JSON boxes and the API, but the **Add filter** menu does not offer them and 
 | `under_review` | **Under review** | `true` / `false` | `{"under_review": "true"}` |
 | `in_progress` | **In progress (under review or ticketed)** | `true`: under review, or linked to a ticket; `false`: neither | `{"is_open": "true", "in_progress": "true"}` |
 | `needs_attention` | **Needs attention (open: past-SLA Critical/High or KEV)** | `true`: open, and Critical or High with an SLA date in the past, or known exploited | `{"needs_attention": "true"}` |
-| `category` | **Category** | `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config`, `other` (the keys, not the labels) | `{"category": "windows_os,unix_os"}` |
+| `category` | **Category** | `windows_os`, `unix_os`, `application`, `software` *(new in 1.1.24)*, `web`, `database`, `network`, `tls_config`, `other` (the keys, not the labels) | `{"category": "windows_os,unix_os"}` |
 | `end_of_life` | **End-of-life software (EOS/EOL)** (**End of life (EOS/EOL)** in 1.1.13) | `true` / `false`: the finding is about software past its end of life or end of support | `{"end_of_life": "true"}` |
 | `asset_end_of_life` | **On end-of-life server (EOS/EOL)** *(new in 1.1.14)* | `true`: the finding's asset is an end-of-life server, or its parent is (an application on an end-of-life server), whatever the finding is about. `false`: every other finding | `{"is_open": "true", "asset_end_of_life": "true"}` |
 | `duplicate` | **Duplicate** | `true` / `false` | `{"duplicate": "false"}` |
@@ -231,8 +231,12 @@ work):
 | `False Positive`, `Out Of Scope`, `Risk Accepted`, `Duplicate`, `Under Review`, `Under Defect Review` | In that state |
 
 The **Category** labels are **Windows OS** (`windows_os`), **Unix / Linux OS** (`unix_os`), **Application**
-(`application`), **Web (servers, CMS, web apps)** (`web`), **Database** (`database`), **Network / hardware**
-(`network`), **TLS & configuration** (`tls_config`) and **Other** (`other`). A label such as `"Windows OS"` is refused.
+(`application`), **Software** (`software`, *new in 1.1.24*), **Web (servers, CMS, web apps)** (`web`), **Database**
+(`database`), **Network / hardware** (`network`), **TLS & configuration** (`tls_config`) and **Other** (`other`). A
+label such as `"Windows OS"` is refused. Since 1.1.24 `application` is your own code and the libraries it uses, and
+`software` is installed programs (browsers, Java, Office, Adobe …), which were `application` before: a filter that
+should keep both reads `{"category": "application,software"}`
+([Categories](../findings/01-introduction.md#categories)).
 
 ### SLA
 
@@ -351,6 +355,17 @@ A value outside the scale (`"epss_score_gte": "20"`) is refused with "Must be at
 | `has_tickets` | **Has ticket** | `true` / `false`: linked to an issue-tracker ticket | `{"has_tickets": "true"}` |
 | `has_notes` | *(no chip)* | `true` / `false` | `{"has_notes": "false"}` |
 | `reporter` | *(no chip)* | User ids of the person (or API account) that created the finding | `{"reporter": "5"}` |
+| `owner_source` *(new in 1.1.24)* | **Owner set** | `routing` (**Routed by category**), `manual` (**Set by hand**), `none` (**No owner**: no owner team and no assignee); a list keeps any | `{"is_open": "true", "owner_source": "none"}` |
+
+#### Owner set *(new in 1.1.24)*
+
+`owner_source` says how a finding got its owner team or assignee. `routing`: Yaqiz routed it by its category
+(**Settings › Risk & Matching › Vulnerability routing**). `manual`: a person set it on the finding page or with bulk
+**Assign…**, or a triage rule set it with **Assign** or **Set Owner Team**; routing never changes these. `none`: the
+finding has no owner team and no assignee. The upgrade to 1.1.24 marks the findings that already had an owner as
+`manual`. The examples under **Filters (JSON)** offer "Routed by category", "Owner set by hand" and "Without an owner".
+A widget or a report block given `routing` as a key says "Unknown filter: routing. Did you mean owner_source?"
+([Vulnerability routing](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its-owner)).
 
 ### Context
 
@@ -408,9 +423,13 @@ findings carrying a tag, `tag_contains` matches part of a tag name (`pci` also f
 **Assignee, owner team and ownership.** `assignee` is the one person a finding is assigned to. `owner_group` (**Owner
 team ID**) is the group set as the finding's **Owner team**. `owned_by` and `owned_by_group` are wider, as the **Owner**
 and **Group** filters of Insights: a person owns the findings assigned to them, those whose owner team is one of their
-groups, and every finding on an asset where they or one of their groups is a member (on the asset or on its
-organization). A group owns the findings whose owner team it is, those assigned to its members, and those on assets
-where the group is a member. A member of a group with access to every organization therefore owns every finding.
+groups, and the findings *without an owner* on an asset where they or one of their groups is a member (on the asset or
+on its organization). A group owns the findings whose owner team it is, those assigned to its members, and the findings
+without an owner on assets where the group is a member. *(Changed in 1.1.24)* A finding with an owner team or an
+assignee is owned by exactly them. Before 1.1.24 the members of its asset owned it as well, so a member of a group with
+access to every organization owned every finding; now they own the findings without an owner, and those of their own
+and of their groups
+([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
 
 **Contains or exact.** `vulnerability_id` matches part of an id: `CVE-2021-4422` also finds `CVE-2021-44228`.
 `vulnerability_id_exact` matches whole ids only. Likewise `component_name` (part, any case) and `component_name_exact`
@@ -526,6 +545,12 @@ The rules of [the JSON](#rules-for-the-json) are the same.
 | `never_scanned` *(new in 1.1.23)* | **Never scanned** | `true`: no scan or import has reached the asset. `false`: scanned at least once | `{"never_scanned": "true"}` |
 | `last_scanned_after` *(new in 1.1.23)* | **Last scanned on or after** | `YYYY-MM-DD`: last scanned on that day or later | `{"last_scanned_after": "2026-10-01"}` |
 | `last_scanned_before` *(new in 1.1.23)* | **Last scanned on or before** | `YYYY-MM-DD`: last scanned on that day or earlier | `{"last_scanned_before": "2026-10-31"}` |
+| `has_server_owner` *(new in 1.1.24)* | **Has a server owner** | `true` / `false`: a team or a person holds the asset's **Server owner** role, its own or, for an application, its server's | `{"asset_type": "server", "has_server_owner": "false"}` |
+| `server_owner_group` *(new in 1.1.24)* | **Server owner (team)** | Group ids: the server owner is one of these teams | `{"server_owner_group": "3"}` |
+| `server_owner_user` *(new in 1.1.24)* | **Server owner (person)** | User ids or `me`: the server owner is one of these people (not their groups) | `{"server_owner_user": "me"}` |
+| `has_application_owner` *(new in 1.1.24)* | **Has an application owner** | `true` / `false`, as `has_server_owner` for the **Application owner** role | `{"asset_type": "application", "has_application_owner": "false"}` |
+| `application_owner_group` *(new in 1.1.24)* | **Application owner (team)** | Group ids | `{"application_owner_group": "3"}` |
+| `application_owner_user` *(new in 1.1.24)* | **Application owner (person)** | User ids or `me` | `{"application_owner_user": "me"}` |
 | `os_family` *(new in 1.1.23)* | **Operating system family** | `windows`, `unix` (**Unix/Linux**), `other`, `unknown`; a list keeps any. Read from the **Operating system** in any letter case: `windows` when it names Windows; `unix` for a Linux distribution (Ubuntu, Debian, Red Hat, CentOS, SUSE …), a Unix (AIX, Solaris, HP-UX), a BSD or macOS; `other` for any other operating system (VMware ESXi, Cisco IOS …); `unknown` when it is empty or says it is not known (`unknown`, `n/a`, `none`, `-`) | `{"asset_type": "server", "os_family": "unix"}` |
 
 *(new in 1.1.13)* The seven keys from `end_of_life` to `end_of_support_next_days` come from the asset's **Operating
@@ -545,6 +570,14 @@ of the end-of-support list opens (`/assets?end_of_support_entry=4`), or in `GET 
 `asset`, in an **Assets table** and in a report **Chart** of assets. **Last seen** is set by every scan, import and
 connector that reports the asset; an asset never reported has none, and `not_seen_past_days` keeps it ("or never"),
 while `last_seen_past_days` does not. Example: `/assets/endpoints?department_exact=Finance&not_seen_past_days=30`.
+
+*(new in 1.1.24)* The six owner role keys work in the asset list (**Add filter** › **Ownership**), in widgets whose
+**Data model** is `asset`, in an **Assets table** and in a report **Chart** of assets. An application without a role of
+its own matches with its server's role. There is no key `server_owner`: the asset list refuses it with "Unknown filter.
+Use the filter keys of assets.", and a widget says "Unknown filter: server_owner. Did you mean server_owner_group or
+server_owner_user or has_server_owner?". The examples under **Filters (JSON)** offer "Servers without a server
+owner", "Applications without an application owner" and "Where I am the server owner" ([Server owner and Application
+owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
 
 The Assets list sorts with `o`: `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`,
 `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, `id`, and *(new in 1.1.15)*
@@ -675,7 +708,7 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | finding | `risk` | Urgent, Needs Action, Medium, Low, Unscored, in that order | `risk=…` |
 | finding | `status` | The one status a finding shows: Duplicate, False Positive, Out Of Scope, Risk Accepted, Mitigated, Under Review, Active or Inactive (first that applies) | The matching yes/no keys |
 | finding | `test_type` | The tool of the test | `test_type=…` |
-| finding | `category` (**Category**) | The vulnerability category: Windows OS, Unix / Linux OS, Application, Web, Database, Network / hardware, TLS & configuration, Other | `category=…` |
+| finding | `category` (**Category**) | The vulnerability category: Windows OS, Unix / Linux OS, Application, Software *(new in 1.1.24)*, Web, Database, Network / hardware, TLS & configuration, Other | `category=…` |
 | finding | `test_type_category` (**Tool category**) | The category of the test's tool (SAST, Container, …) | `test_type_category=…` |
 | finding | `asset` | Asset name | `asset=<id>` |
 | finding | `organization` | Organization name | `organization=<id>` |
@@ -694,8 +727,8 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | finding | `asset_type` (**Asset type**) *(new in 1.1.15)* | The type of the finding's asset: Server, Endpoint, Application …, a custom type as it is stored | `asset_type=…` |
 | finding | `title` (**Title**) *(new in 1.1.15)* | The finding title, exactly | `title_exact=…` |
 | finding | `vulnerability_id` (**Vulnerability ID (CVE)**) *(new in 1.1.15)* | Each CVE or other id of the findings (a finding with two ids counts in both); "None" for findings without one | `vulnerability_id_exact=…`; "None" has no link |
-| finding | `owner_group` (**Owner group**) *(new in 1.1.20)* | Each group that owns the findings, as the **Group** filter of Insights decides: its **Owner team** findings, those assigned to its members, those on assets or organizations it is a member of. A finding owned by two groups counts in both; "No group" for findings nobody owns, last | `owned_by_group=<id>`; "No group" has no link, and no row links when the widget's filters already have `owned_by_group` |
-| finding | `owner` (**Owner**) *(new in 1.1.20)* | Each person who owns the findings, as the **Owner** filter decides: assigned to them, or owned by one of their groups, or on assets or organizations they are a member of; "No owner" last | `owned_by=<id>`; "No owner" has no link, and no row links when the widget's filters already have `owned_by` |
+| finding | `owner_group` (**Owner group**) *(new in 1.1.20)* | Each group that owns the findings, as the **Group** filter of Insights decides: its **Owner team** findings, those assigned to its members, and *(since 1.1.24)* only the findings without an owner on assets or organizations it is a member of. A finding owned by two groups counts in both; "No group" for findings nobody owns, last | `owned_by_group=<id>`; "No group" has no link, and no row links when the widget's filters already have `owned_by_group` |
+| finding | `owner` (**Owner**) *(new in 1.1.20)* | Each person who owns the findings, as the **Owner** filter decides: assigned to them, or owned by one of their groups, or *(since 1.1.24)* without an owner on assets or organizations they are a member of; "No owner" last | `owned_by=<id>`; "No owner" has no link, and no row links when the widget's filters already have `owned_by` |
 | asset | `organization`, `business_criticality`, `grade` (assets without a grade: "Not graded") | As named | The asset list: `/assets?organization=<ids>`, `business_criticality=…`, `grade=…` (since 1.1.13) |
 | asset | `asset_type` (**Asset type**) | Server, Endpoint, Application …, a custom type as it is stored | `/assets?asset_type=…` *(new in 1.1.15)* |
 | asset | `department` (**Department**) *(new in 1.1.15)* | The department of each asset, exactly; "None" for assets without one | `/assets?department_exact=…`; "None" has no link |
@@ -942,7 +975,9 @@ The queries new in 1.1.14 (in [7.14](#714-end-of-life-servers) and [7.15](#715-v
 1.1.14 test installation with fictional servers on 2 December 2026; their "Test result" is from there. The queries of
 [7.16](#716-endpoints-and-asset-types) are new in 1.1.15 and were run on a 1.1.15 test installation with seven fictional
 endpoints of Internal IT on 2 December 2026. The tables of [7.17](#717-tables-by-owner-group-and-owner) are new in 1.1.20
-and were run on the sample data with 1.1.20 on 6 December 2026.
+and were run on the sample data with 1.1.20 on 6 December 2026. The queries of
+[7.18](#718-owners-routing-and-software) are new in 1.1.24 and were checked on a 1.1.24 test installation with fictional
+assets.
 
 Where a query says **Count tile**, it works unchanged as a chart (add a **Group by**), as a **Findings table** or
 **Finding details** filter, as runtime filters, and in the Findings address shown with it. Replace the ids with yours.
@@ -1094,8 +1129,9 @@ Findings address: `/findings?is_open=true&end_of_life=true`. Sample result: 2. S
 "Unsupported operating system" finding of each end-of-life server; for the servers themselves, see
 [7.14](#714-end-of-life-servers).
 
-**17. Open findings of one category: Windows OS.** **Count tile**. Use `unix_os`, `application`, `web`, `database`,
-`network`, `tls_config` or `other` for the other categories, or a list (`"windows_os,unix_os"`).
+**17. Open findings of one category: Windows OS.** **Count tile**. Use `unix_os`, `application`, `software` *(new in
+1.1.24)*, `web`, `database`, `network`, `tls_config` or `other` for the other categories, or a list
+(`"windows_os,unix_os"`).
 
 ```json
 {"is_open": "true", "category": "windows_os"}
@@ -1103,7 +1139,8 @@ Findings address: `/findings?is_open=true&end_of_life=true`. Sample result: 2. S
 
 Sample result: Windows OS 3, Web 39, Application 122. For one bar per category, use a chart with **Group by**
 **Category** (`category`) and `{"is_open": "true"}`: Application 122, Web 39, Unix / Linux OS 8, Windows OS 3, TLS &
-configuration 2.
+configuration 2. These sample results were counted before 1.1.24: since then installed programs (browsers, Java,
+Office, Adobe …) count as **Software**, not **Application** (query [92](#718-owners-routing-and-software)).
 
 ### 7.5 People and ownership
 
@@ -1146,6 +1183,10 @@ Findings address: `/findings?is_open=true&assignee=none`. Sample result: 128.
 ```
 
 Sample result: 3.
+
+The sample results of 18 and 19 were counted before 1.1.24. Since then a finding with an owner team or an assignee is
+owned only by them, so `owned_by` and `owned_by_group` can give less for members of an organization
+([Subtle differences](#subtle-differences)).
 
 ### 7.6 Tools
 
@@ -1744,7 +1785,9 @@ endpoints.
 
 *(new in 1.1.20)* **Table** widgets ([5. Dashboard widgets](#5-dashboard-widgets)): **Rows** is the **Group by**,
 **Columns** the **Split series by**. The starter dashboard **Ownership** holds 87 to 89. A finding owned by several groups
-(or people) counts in each of their rows; the **All findings** row counts it once.
+(or people) counts in each of their rows; the **All findings** row counts it once. The sample results below were
+counted before 1.1.24: since then a finding with an owner team or an assignee counts only in the rows of that team and
+person, so a group that is a member of every organization no longer owns every finding.
 
 **87. Open findings per owner group, by severity.** **Table**, **Rows** `owner_group`, **Columns** `severity`:
 
@@ -1780,6 +1823,60 @@ Sample result: AppSec Team 16 assets, Platform Engineering 3. A click still open
 **91. Open findings per organization, by severity.** **Table**, **Rows** `organization`, **Columns** `severity`,
 `{"is_open": "true"}`. Sample result (Total): Payments Platform 75, Customer Apps 64, Internal IT 23, Data Platform 19;
 All findings 181. Here each finding has one organization, so the rows add up to the total.
+
+### 7.18 Owners, routing and software
+
+*(new in 1.1.24)* These queries were run on a 1.1.24 test installation with the fictional assets and eight open
+findings of [Who owns which
+vulnerability](../assets/04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124), after
+**Apply**. There, Server team has the group id 1, Database team the id 2, and app.owner the user id 2.
+
+**92. Open findings about installed programs.** **Count tile**, or the example "Installed software (browsers, Java,
+Office ...)" under **Filters (JSON)**:
+
+```json
+{"is_open": "true", "category": "software"}
+```
+
+Findings address: `/findings?is_open=true&category=software`. Test result: 2 (Google Chrome and Oracle Java SE on
+srv01). For everything **Application** covered before 1.1.24, use `"category": "application,software"`.
+
+**93. Open findings without an owner.** No owner team and no assignee: what routing has not given an owner yet, or
+left without one.
+
+```json
+{"is_open": "true", "owner_source": "none"}
+```
+
+Findings address: `/findings?is_open=true&owner_source=none`. Test result: 1 (OpenSSH on srv02, whose roles are not
+set). Use `routing` for the open findings that routing gave an owner (6), and `manual` for those whose owner a person
+or a triage rule set (1: Oracle Java SE, assigned by hand).
+
+**94. Open findings routed to the Database team.** The **Owner team** came from routing:
+
+```json
+{"is_open": "true", "owner_source": "routing", "owner_group": "2"}
+```
+
+Test result: 1 (SQL Server on db01).
+
+**95. Servers without a server owner.** **Data model** `asset`, or the asset list
+(`/assets?asset_type=server&has_server_owner=false`), or the example of the same name:
+
+```json
+{"asset_type": "server", "has_server_owner": "false"}
+```
+
+Test result: 1 (srv02.example.com). Their new vulnerabilities get no owner until a server owner is set.
+
+**96. Assets where I am the application owner.** **Data model** `asset`; `me` is whoever views it:
+
+```json
+{"application_owner_user": "me"}
+```
+
+Test result signed in as app.owner (or with `"2"`): 1 (Payroll API). An application that uses its server's role
+matches the server's owner: `{"server_owner_group": "1"}` finds srv01.example.com, db01.example.com and Payroll API.
 
 ---
 
@@ -1879,6 +1976,18 @@ Applications on servers are recognized as before. With **Create findings from so
 finding counts rise by the software check's findings (tool **Yaqiz software check**, tool category **Infrastructure**),
 unless a scanner already reports the same CVE on the same asset: count them with query 86. Nothing changes while the
 setting is off, as it is after the upgrade.
+
+**Numbers changed after upgrading to 1.1.24.**
+
+* `owned_by` and `owned_by_group`, the **Owner** and **Group** filters of Insights, the **Owner** and **Owner group**
+  groupings and **My Work** can count fewer findings for the members of an asset or an organization. A finding with an
+  owner team or an assignee now belongs only to them; only a finding with neither belongs to the members of its asset
+  ([Subtle differences](#subtle-differences)).
+* `"category": "application"` counts fewer findings: installed programs moved to `software`. Add `software` to keep
+  them: `{"category": "application,software"}`. A chart grouped by **Category** shows a **Software** bar.
+* `end_of_life` follows a value set by hand: a finding set to **No** by hand leaves it, one set to **Yes** joins it.
+* Vulnerability routing does not change counts by itself, but **Apply** gives open findings an owner team or an
+  assignee, and so moves them between the rows of the owner tables.
 
 **A chart grouped by Age range shows "Starts in the future".** Some findings have a start date after today: a discovered
 date in the future (a wrong scan date), or, with **Age starts at** set to another date, that date. Correct the

@@ -24,10 +24,12 @@ Every finding belongs to a test, and every test to an engagement of an asset:
 1. compares it with the findings already there, so that an issue reported twice is tracked once
    ([Duplicates and deduplication](03-duplicates.md));
 2. adds exploit data for its CVEs: the EPSS probability and whether CISA lists it as known exploited (KEV);
-3. works out its category, such as **Windows OS** or **Web (servers, CMS, web apps)**, and whether it concerns
-   software past its end of life;
+3. works out its category, such as **Windows OS** or **Web (servers, CMS, web apps)** ([Categories](#categories)),
+   and whether it concerns software past its end of life;
 4. computes its priority and risk from the severity, the exploit data and the business context of the asset, and sets
-   its SLA due date.
+   its SLA due date;
+5. *(new in 1.1.24)* gives it an owner by its category: the server owner or the application owner of its asset, or a
+   team ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Triage rules run after that and win.
 
 ## The parts of a finding page
 
@@ -75,7 +77,21 @@ Before the first enrichment run it says "No enrichment data yet".
 it). **End of life (EOS/EOL)** reads "Yes: end-of-life / end-of-support software" for findings about software past its
 vendor support. A finding on an end-of-life server that is about something else is not marked; the filter **On
 end-of-life server (EOS/EOL)** finds those *(new in 1.1.14)*
-([Filters and saved views](06-filters-and-views.md#end-of-life-and-category)).
+([Filters and saved views](06-filters-and-views.md#end-of-life-and-category)). *(New in 1.1.24)* **Edit › End of life
+(EOS/EOL)** sets it by hand: **Automatic** (with the value worked out now), **Yes** or **No**. As the field's hint
+says, "Yes or No stays on later imports; Automatic works it out from the title." A value set by hand is marked **set by
+hand**, and the **End of life** filter, the EOL badge and the dashboards follow it.
+
+**Assignee and owner team.** **Assignee** is the person who works on the finding; **Owner team** is the group
+responsible for it. Change them with **Edit**. *(New in 1.1.24)* **Owner set** says how the owner was set: "Routed:
+Server owner of srv01.example.com" when Yaqiz routed it by its category, or "Set by hand". An owner set by hand, on
+this page, with **Bulk actions › Assign…** or by a triage rule, is never changed by routing. The assignee and the owner
+team must be able to see the finding, and a closed finding cannot get a new one: otherwise **Save** is refused, for
+example with "The team Database team has no access to this finding. Give it access to the asset first."
+([Vulnerability routing](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its-owner)).
+
+![The Details card of a finding: Assignee Not specified, Owner team Server team, Owner set Routed: Server owner of
+srv01.example.com](../images/finding-owner-set.png)
 
 **Age.** The **Age** of a finding, in days, is counted as your administrator set it under **Settings › Risk & Matching
 › Vulnerability Aging** *(new in 1.1.14)*: by default from the discovered date to today, or to its closing date for a
@@ -102,6 +118,28 @@ duplicates, **Similar findings** lists findings that look alike. See [Duplicates
 The other tabs hold the **Description**, **Mitigation**, **Mitigation Policy** (your organization's standard guidance),
 **Impact**, **References** and **Steps to Reproduce**, plus **Request / Response** when the tool recorded HTTP traffic.
 Cards on the right show the **Risk acceptance** and the issue tracker **Tickets** of the finding, when it has them.
+
+## Categories
+
+Every finding gets one category, worked out from its title, its component, the scanner's own category, the operating
+system of its host and the kind of tool. **Edit › Category** sets it by hand; **Automatic** works it out again.
+
+| Category | Covers |
+|---|---|
+| **Windows OS**, **Unix / Linux OS** | The operating system: Windows updates, Remote Desktop, the Linux kernel, OpenSSH, Samba … |
+| **Application** | Your own applications: the findings of code and package tools (SAST, SCA, secrets, IaC, container scans), and libraries and frameworks such as Log4j, Spring, Struts, ASP.NET, npm, PyPI, Maven and NuGet |
+| **Software** *(new in 1.1.24)* | Installed programs: browsers, Java runtimes, .NET, Office, Adobe, archivers, remote-access and collaboration tools |
+| **Web (servers, CMS, web apps)** | Web servers such as Apache, nginx, IIS and Tomcat, content management systems, and web flaws such as XSS and SQL injection |
+| **Database** | Database servers such as SQL Server, MySQL, PostgreSQL, Oracle Database, MongoDB and Redis |
+| **Network / hardware** | Network devices and their firmware, management boards, printers |
+| **TLS & configuration** | Certificates, ciphers and protocols, and service settings such as SMB signing, SNMP and default passwords |
+| **Other** | Everything else |
+
+*(New in 1.1.24)* **Software** was split out of **Application**. For an **Application** finding, the kind of tool wins:
+an OpenJDK finding of a container scan is **Application**, while Java installed on a server is **Software**. The upgrade
+moves existing **Application** findings that are installed programs to **Software**; a category set by hand is kept.
+The category decides who owns a new finding
+([Vulnerability routing](../administration/10-vulnerability-routing.md#the-defaults)).
 
 ## The findings lists
 
@@ -131,7 +169,9 @@ see [Home and posture](../reports/01-home-and-posture.md).
 * **New urgent findings first.** Open **Inventory › Findings › Open**: it is already sorted by priority. Add the
   filter **Risk** set to **Urgent**, assign the findings or open tickets for them.
 * **By deadline.** Filter by **Outside of SLA**, or **SLA days remaining ≤** `7`, to fix what is overdue or due soon.
-* **By team.** Use **Owned by group ID**, or the team queue on **My Work**, so each team sees its own work.
+* **By team.** Use **Owned by group ID**, or the team queue on **My Work**, so each team sees its own work. *(New in
+  1.1.24)* A finding with an owner team or an assignee is owned by them only
+  ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
 * **By vulnerability.** Start from the [Vulnerability Explorer](07-vulnerability-explorer.md) or **Act › Root Causes**:
   one upgrade can close many findings.
 * **By new threats.** Check [Advisories](08-advisories.md) for new exploited vulnerabilities that affect you.

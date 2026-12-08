@@ -236,7 +236,9 @@ these steps.
    acceptance**) to open it, or **Start triage** to open all your open assigned findings in the findings list.
 4. On the right, **My team's queue** counts open findings owned by your groups (**Open team queue**), and
    **Shortcuts** link to **My open findings**, **Findings I review**, **Unassigned urgent findings** and
-   **Risk acceptances**.
+   **Risk acceptances**. *(Changed in 1.1.24)* The team queue now counts what the **Group** filter of Insights counts:
+   the findings whose owner team is one of your groups or that are assigned to their members, and the findings
+   without an owner on your groups' assets.
 
 When nothing is waiting, the page says **You're all caught up**.
 

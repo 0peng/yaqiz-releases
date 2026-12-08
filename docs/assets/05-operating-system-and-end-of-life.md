@@ -116,6 +116,8 @@ Every end-of-life asset gets one finding, for example:
 * It is a finding like any other: it gets a priority and an SLA date, starts triage rules, sends notifications and
   opens tickets where a mapping does that automatically. The findings filter **End of life (EOS/EOL)**, Insights,
   dashboards, reports and SLAs count it.
+* *(new in 1.1.24)* Like any new vulnerability, it gets an owner by its category: by default the server owner of the
+  asset ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 Yaqiz keeps the finding in line with the asset:
 

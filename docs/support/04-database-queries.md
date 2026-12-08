@@ -1215,9 +1215,10 @@ ORDER BY f.category, f.end_of_life;
 
 The categories are `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config` and `other`
 (**Windows OS**, **Unix / Linux OS**, **Application**, **Web (servers, CMS, web apps)**, **Database**,
-**Network / hardware**, **TLS & configuration**, **Other**). Yaqiz works the category out from the title, component,
-description and tool on every save, unless it was set by hand (`category_set_by_hand`); `end_of_life` is always worked
-out from the title.
+**Network / hardware**, **TLS & configuration**, **Other**), and since 1.1.24 `software` (**Software**: installed
+programs, which were `application` before). Yaqiz works the category out from the title, component, description and
+tool on every save, unless it was set by hand (`category_set_by_hand`). Up to 1.1.23 `end_of_life` is always worked
+out from the title; since 1.1.24 it can be set by hand too, and the column `end_of_life_manual` is then true.
 
 ### 3.10 Open findings on end-of-life servers
 

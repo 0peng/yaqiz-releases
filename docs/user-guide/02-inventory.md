@@ -2,8 +2,8 @@
 
 Every finding in Yaqiz belongs to an asset, and every asset to an organization. This chapter explains that model with
 a running example, then shows how to create and maintain organizations and assets, reorganize them in bulk with
-change plans, how memberships and roles decide who sees which part of the inventory, and how to give a team a role on
-many assets at once.
+change plans, how memberships and roles decide who sees which part of the inventory, how to give a team a role on
+many assets at once, and *(new in 1.1.24)* who receives an asset's vulnerabilities.
 
 In this chapter:
 
@@ -18,6 +18,7 @@ In this chapter:
 * [Locations and Components](#locations-and-components)
 * [Members and roles: who can see what](#members-and-roles-who-can-see-what)
 * [Assign an owner to many assets](#assign-an-owner-to-many-assets)
+* [Server owner and application owner](#server-owner-and-application-owner) *(new in 1.1.24)*
 
 ## The data model
 
@@ -102,10 +103,16 @@ To create an asset you need `asset.add` in its organization, through a role on t
 4. Under **Classification**, choose **Platform**, **Lifecycle** and **Origin**. Administrators maintain these lists
    under **Settings › Data Model › Asset Attributes**.
 5. Under **People**, pick the **Technical contact**, **Team manager** and **Asset manager**.
-6. Under **Risk & SLA**, choose the **SLA configuration** and **Prioritization engine** (empty means the default;
+6. *(New in 1.1.24)* Under **Owners**, choose the **Server owner** and the **Application owner**: **Nobody**, **A
+   team** or **A person**. They receive the asset's new vulnerabilities by category: the server owner the operating
+   system, the hardware and the installed software, the application owner your own code and the web
+   ([Server owner and Application
+   owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)). Only a team or a person
+   with access to the asset can hold a role, and setting one needs `member.manage`.
+7. Under **Risk & SLA**, choose the **SLA configuration** and **Prioritization engine** (empty means the default;
    choosing others needs `asset.configure`), and set **Allow simple risk acceptance**, **Allow full risk acceptance**
    and **Disable SLA breach notifications**.
-7. Click **Create asset**.
+8. Click **Create asset**.
 
 ![Asset page of Web shop on the Overview tab](images/02-asset-detail.png)
 
@@ -121,10 +128,12 @@ asset deletes its engagements, tests and findings; its child assets are kept and
 
 To change many assets at once, tick them in the list, click **Bulk edit…**, set **Business criticality**, **Internet
 accessible**, **External audience** or **Add tags**, and click **Apply** (up to 1,000 assets; assets you may not edit
-are skipped). **Assign owner…**, next to it, gives one person or one group a role on the ticked assets (see
-[Assign an owner to many assets](#assign-an-owner-to-many-assets)). To move an asset to another organization, change
-its **Organization** in the edit form; its child assets move along, so you need `asset.add` in the target organization
-and `asset.edit` on every child.
+are skipped). *(New in 1.1.24)* The same dialog sets the **Server owner** and **Application owner** of the ticked
+assets: **A team**, **A person** or **Nobody**. If one asset is refused, for example because the team has no access to
+it, nothing is changed and the message names the asset. **Assign owner…**, next to it, gives one person or one group
+a role on the ticked assets (see [Assign an owner to many assets](#assign-an-owner-to-many-assets)). To move an asset
+to another organization, change its **Organization** in the edit form; its child assets move along, so you need
+`asset.add` in the target organization and `asset.edit` on every child.
 
 **Servers in one report.** A vulnerability report that covers many servers can be imported with one upload
 (**Connect › Import › Add Findings**, choose **Many assets**), and Yaqiz puts each server's findings on that server's
@@ -180,8 +189,11 @@ the page points to **Inventory › Endpoints › Uploads**, which has a template
    addresses of a server and the applications on it
    ([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)),
    and since 1.1.15 `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`, the details of an
-   endpoint ([Endpoints](../assets/08-endpoints.md#endpoint-details)). Each row needs `asset_id` or `asset_name`;
-   other columns are optional.
+   endpoint ([Endpoints](../assets/08-endpoints.md#endpoint-details)). *(New in 1.1.24)* `server_owner` and
+   `application_owner` set the owner roles: a group name, or a user name or e-mail address (`group:` or `user:` in
+   front when a name is both), or `null` to clear ([Server owner and application owner
+   columns](../assets/02-hierarchy-and-change-plans.md#server-owner-and-application-owner-columns-new-in-1124)). Each
+   row needs `asset_id` or `asset_name`; other columns are optional.
    * An empty cell changes nothing; `null` clears a value (`null` in `parent_id` or `parent_name` makes the asset
      top-level).
    * Contacts are usernames, engines and SLA configurations are names, tags are comma-separated, yes/no columns take
@@ -338,10 +350,40 @@ What happens:
 Memberships also decide who owns which findings. A person owns the findings assigned to them or to one of their groups
 (as **Owner team**), and the findings on assets where they are members, directly or through a group, on the asset or on
 its organization. A group owns the findings whose **Owner team** it is or that are assigned to one of its members, and
-the findings on assets where the group is a member, on the asset or on its organization. The **Owner** and **Group**
-filters of the Insights pages ([chapter 6](06-dashboards-and-reports.md#insights)) and the **Owned by user ID (or me)**
-and **Owned by group ID** filters of the findings list
+the findings on assets where the group is a member, on the asset or on its organization. *(Changed in 1.1.24)* The
+memberships count only for findings without an owner: a finding with an owner team or an assignee belongs to them
+alone. The **Owner** and **Group** filters of the Insights pages ([chapter 6](06-dashboards-and-reports.md#insights))
+and the **Owned by user ID (or me)** and **Owned by group ID** filters of the findings list
 ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)) work this way, so once a team is assigned, its
 work shows up there.
+
+## Server owner and application owner
+
+*(new in 1.1.24)* Access says who may see an asset. The two owner roles say who receives its vulnerabilities:
+
+* the **Server owner** gets the operating system, the hardware and the installed software (Windows OS, Unix / Linux
+  OS, Software, Network / hardware, TLS & configuration, Other);
+* the **Application owner** gets your own code and its libraries, and the web (Application, Web);
+* database vulnerabilities go to the **Database team**.
+
+That is the default of **Settings › Risk & Matching › Vulnerability routing**, which an administrator can change
+([Vulnerability routing](../administration/10-vulnerability-routing.md)). A team becomes the finding's **Owner team**,
+a person its **Assignee**. An application on a server uses the server's roles unless it has its own.
+
+To set them up:
+
+1. Give the team or the person access first: **Assign owner…** (above), or the asset's **Members** tab. A role is
+   refused for someone without access: "Database team has no access to srv02.example.com. Give them access first with
+   Assign owner…".
+2. Set the roles: **Edit** › **Owners** on one asset, **Bulk edit…** › **Server owner** and **Application owner** on
+   many, or the `server_owner` and `application_owner` columns of a change plan.
+
+The open vulnerabilities of the asset that have no owner, or were routed before, get the new owner at once. An owner
+that someone set by hand, on the finding or with a rule, is never changed. A worked example with srv01.example.com and
+its application Payroll API is in [Who owns which
+vulnerability](../assets/04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124).
+
+![The Owners card of the asset form of Payroll API: Server owner Same as the server, Server team (team), the server
+owner of srv01.example.com; Application owner A person, Alex Morgan (app.owner)](../images/asset-owner-roles.png)
 
 Next: [3. Bringing in findings](03-bringing-in-findings.md)

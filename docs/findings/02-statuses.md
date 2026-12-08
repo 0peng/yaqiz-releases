@@ -87,9 +87,39 @@ positive**, **Out of scope** or **Mitigated**), adds a **Note** and clicks **Cle
 If some findings could not be changed, a dialog "N findings were skipped" lists them with the reason, for example that
 you may not make this change on that finding's asset. The other findings were changed.
 
-The same menu offers **Edit severity / plan…** (severity, category, planned remediation date and version), **Tags…**,
-**Assign…**, **Request review…**, **Accept risk (simple)**, **Unaccept risk**, **Push to issue tracker** and
-**Delete…**. **Under defect review** marks findings for a defect review without changing the status they show.
+The same menu offers **Bulk edit (severity, category, EOL)…**, **Tags…**, **Assign…**, **Request review…**,
+**Accept risk (simple)**, **Unaccept risk**, **Push to issue tracker** and **Delete…**. **Under defect review** marks
+findings for a defect review without changing the status they show.
+
+### Bulk edit (severity, category, EOL)
+
+**Bulk edit (severity, category, EOL)…** was called **Edit severity / plan…** before 1.1.24. It opens **Bulk edit**,
+where each field left on **Unchanged** stays as it is:
+
+* **Severity**;
+* **Category**, or **Automatic** to work it out again ([Categories](01-introduction.md#categories));
+* *(new in 1.1.24)* **End of life (EOS/EOL)**: **Yes**, **No** or **Automatic**. "Yes or No stays on later imports;
+  Automatic works it out again.";
+* **Planned remediation date** and **Planned remediation version**.
+
+### Assign: assignee and owner team
+
+*(New in 1.1.24)* **Assign…** opens **Assign findings**. It sets the assignee, the owner team, or both:
+
+* **Assignee**: **Unchanged**, **Assign to…** a person, or **Unassign**;
+* **Owner team**: **Unchanged**, **Set team…**, or **Remove team**.
+
+![The Assign findings dialog: Assignee Unchanged, Owner team Set team… with Server team, and the note that closed
+findings are skipped, and so are findings the person or team may not see](../images/findings-assign-owner-team.png)
+
+"Closed findings are skipped, and so are findings the person or team may not see. An owner set here stays when
+vulnerabilities are routed by category." The dialog "N findings were skipped" gives each reason: "closed findings cannot
+be assigned", "the assignee has no access to this finding", "closed findings cannot be given an owner team" or "the
+team Database team has no access to this finding". To give a team access, add it as a member of the asset or its
+organization ([Owners and members](../assets/04-owners-and-members.md#assign-owner-a-role-on-many-assets-at-once)).
+
+An owner set with **Assign…** counts as set by hand: routing by category never changes it
+([Vulnerability routing](../administration/10-vulnerability-routing.md#an-owner-set-by-hand-is-never-changed)).
 
 ## Reopening
 
