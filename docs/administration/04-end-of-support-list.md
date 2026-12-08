@@ -117,7 +117,8 @@ An asset is matched only when it has an operating system: from a scan that repor
 
 The findings of your own entries get a category like every finding, worked out from their title: **Windows OS** for
 a Windows name, usually **Unix / Linux OS** for any other. For network firmware, choose **Network / hardware** with
-**Edit** on the finding (or **Bulk actions › Edit severity / plan…**); a category chosen by hand is kept.
+**Edit** on the finding (or **Bulk actions › Bulk edit (severity, category, EOL)…**, called **Edit severity /
+plan…** before 1.1.24); a category chosen by hand is kept.
 
 ## Change a date or the severity
 

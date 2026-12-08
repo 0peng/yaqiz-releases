@@ -42,7 +42,9 @@ permission. Users who may configure assets (`asset.configure`) but hold no confi
    service user for each CI/CD pipeline.
 6. Grant access where people work: on an organization or asset, open the **Members** tab and add users or groups.
 7. **Settings › Risk & Matching**: choose the default **Service Level Agreements** configuration and
-   **Prioritization Engine**, and check that **Finding Enrichment** loads EPSS and KEV data.
+   **Prioritization Engine**, and check that **Finding Enrichment** loads EPSS and KEV data. *(New in 1.1.24)* Check
+   the routes of **Vulnerability routing**, and set the server owner and application owner of your assets
+   ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
 8. **Settings › Risk & Matching › Advisory Feeds**: turn on the vendor feeds you use, put the products and vendors you
    run on the watchlist, and check under **Last poll** that the enabled feeds poll without errors.
 9. **Settings › Notifications › System**: choose which events go to Slack, Teams, email and webhooks, among them the
@@ -326,6 +328,12 @@ These pages are under **Settings › Risk & Matching**.
   whether products are looked up in NVD, and the NVD feed files of servers without internet access. Since 1.1.16 the
   files loaded on the server with `import_nvd_files` are listed too, with **By** **Command line**, and counted in **NVD
   feed files loaded**; see [Software Check](../administration/09-software-check.md).
+* **Vulnerability routing** (`config.settings`, new in 1.1.24): who owns a new finding, by its category: the asset's
+  **Server owner**, its **Application owner**, a team or nobody. **Route vulnerabilities by category** turns it on or
+  off; it is on after the upgrade. The **Open vulnerabilities** card shows how many open findings would get a new
+  owner, and **Apply** gives it to them. An owner set by hand never changes. Database findings go to a group called
+  **Database team**: create it with **Create Database team** (also needs `config.groups`) and give it access to the
+  database assets. See [Vulnerability routing](../administration/10-vulnerability-routing.md).
 
 ![The Default prioritization engine with its multipliers for vulnerability, exposure and business context](images/07-prioritization-engine.png)
 

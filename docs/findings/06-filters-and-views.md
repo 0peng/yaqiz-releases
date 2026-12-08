@@ -52,7 +52,7 @@ findings tables of asset, engagement and test pages.
 * **Asset context**: **Asset type (endpoint, server …)** *(new in 1.1.15)*, **Asset internet accessible**, **Asset
   criticality**, **Asset operating system (Windows, Unix/Linux …)** *(new in 1.1.23)*: the operating system family of
   the finding's asset, **Windows**, **Unix/Linux**, **Other** or **Unknown**.
-* **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has ticket**.
+* **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has ticket**, **Owner set** *(new in 1.1.24)*.
 * **Context**: **Organization ID**, **Asset ID**, **Engagement ID**, **Test ID**, **Location ID**, **Status at the
   location**, **Environment ID**, **Finding group ID**, **Owner team ID**, **Owned by user ID (or me)**, **Owned by
   group ID**, **Import ID** and **Import action**.
@@ -103,9 +103,15 @@ Since Yaqiz 1.1.12, **No** always selects the opposite of **Yes**. In 1.1.11 and
   *(New in 1.1.13:)* it also lists the "Unsupported operating system" findings that Yaqiz creates for servers whose
   operating system is past its end of support, see
   [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md).
-* **Category** keeps one or more categories: **Windows OS**, **Unix / Linux OS**, **Application**, **Web (servers, CMS,
-  web apps)**, **Database**, **Network / hardware**, **TLS & configuration**, **Other**. The **Category** column shows
-  an **EOL** mark on end-of-life findings.
+* **Category** keeps one or more categories: **Windows OS**, **Unix / Linux OS**, **Application**, **Software** *(new
+  in 1.1.24)*, **Web (servers, CMS, web apps)**, **Database**, **Network / hardware**, **TLS & configuration**,
+  **Other**. The **Category** column shows an **EOL** mark on end-of-life findings. **Application** is your own code
+  and the libraries it uses; **Software** is installed programs such as browsers, Java, Office and Adobe. Before
+  1.1.24 installed programs were **Application**: add **Software** to a view that should still show them
+  ([Categories](01-introduction.md#categories)).
+* *(New in 1.1.24)* **End-of-life software (EOS/EOL)** and the EOL mark follow a value set by hand with **Edit › End
+  of life (EOS/EOL)** or **Bulk edit (severity, category, EOL)…**: **Yes** set by hand counts, **No** set by hand does
+  not.
 
 For example, **End-of-life software (EOS/EOL)** = **Yes** with **Category** = **Windows OS** and **Open (actionable)**
 = **Yes** lists the open end-of-life findings of your Windows servers.
@@ -123,10 +129,16 @@ support?", **On end-of-life server** is "what stays exposed on the servers that 
 
 * **Assignee (id or 'me')**: `me` for your own findings, a user id, or `none` for unassigned findings.
 * **Reviewer (id or 'me')**: the findings whose review was requested from that person.
-* **Owned by user ID (or me)** and **Owned by group ID**: the findings a person or a group owns. They own a finding when
-  it is assigned to them or when they are members of its asset (on the asset or on its organization); a person also
-  owns what their groups own. A number on an Insights page filtered by owner opens the list with this filter set.
-* **Owner team ID**: the findings whose **Owner team** is that group, for example as set by a rule.
+* **Owned by user ID (or me)** and **Owned by group ID**: the findings a person or a group owns. A person also owns
+  what their groups own. A number on an Insights page filtered by owner opens the list with this filter set.
+  *(Changed in 1.1.24)* A finding with an assignee or an owner team is owned by them only. Only a finding with neither
+  is owned by the members of its asset (on the asset or on its organization)
+  ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
+* **Owner team ID**: the findings whose **Owner team** is that group, for example as set by a rule or by routing.
+* **Owner set** *(new in 1.1.24)*: how the finding got its owner. **Routed by category** (Yaqiz routed it by its
+  category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **No owner** (no owner team
+  and no assignee) ([Vulnerability routing](../administration/10-vulnerability-routing.md)). For example, **Owner set**
+  = **No owner** with **Open (actionable)** = **Yes** lists the open findings nobody owns yet.
 
 User ids are the numbers in the address of a user's page (**Settings › Users**); group ids those of
 **Settings › Groups**. See [Owners and members](../assets/04-owners-and-members.md).

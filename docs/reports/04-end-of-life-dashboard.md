@@ -85,7 +85,9 @@ any asset, as before.
   software, also applications. When a scanner reports the same end-of-life operating system, the generated finding is
   its duplicate, so each server counts once. Findings on end-of-life servers that are not about end of life, such as
   a missing patch, are not counted here but in **Open findings on end-of-life servers**
-  ([Insights](02-insights.md#end-of-life-findings-and-end-of-life-servers)).
+  ([Insights](02-insights.md#end-of-life-findings-and-end-of-life-servers)). *(New in 1.1.24)* A finding whose flag
+  someone set by hand counts as they set it: **Yes** counts, **No** does not
+  ([End of life by hand](../findings/01-introduction.md#the-parts-of-a-finding-page)).
 * **Reaching end of support in 180 days** counts servers that are not end of life yet: their date is still to come.
   These are the servers with an amber badge in the asset list. It opens
   `/assets?asset_type=server&end_of_support_next_days=180`.
