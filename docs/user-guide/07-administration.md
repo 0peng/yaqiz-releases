@@ -247,7 +247,7 @@ licensed to, the **Edition**, what it was **Issued for**, the expiry date, the *
 ![The Status card of Settings › License with the Installation ID](../images/license-installation-id.png)
 
 A license is issued for one installation: send the Installation ID to your vendor when you ask for a license or a
-renewal. To install it, a superuser pastes the license text or clicks **Choose file**, then **Install**; it takes effect
+renewal. A license that names no installation is refused *(changed in 1.1.25)*. To install it, a superuser pastes the license text or clicks **Choose file**, then **Install**; it takes effect
 at once. A banner warns before expiry. Without a valid license, and after expiry and the grace period (14 days unless
 the license says otherwise), Yaqiz is view only *(changed in 1.1.21)*: everyone can look at every page, change their
 own profile and install a license, but nothing can be changed, exported or reported, API tokens are refused and
