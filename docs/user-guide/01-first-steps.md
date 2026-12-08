@@ -124,7 +124,10 @@ Open **Profile** from the menu under your initials. Besides the password and two
   **Phone number** and **Time zone**. Click **Save** after a change.
 * **API token**: a personal token for scripts and CI/CD pipelines, with an example `curl` command for importing a scan.
   Click **Create token** and choose when it expires (after 30, 90, 180 or 365 days, or never). The token is shown
-  **once**, when it is created: copy it into your script's or CI system's secrets. Yaqiz keeps only a fingerprint, so
+  **once**, when it is created: copy it into your script's or CI system's secrets. *(new in 1.1.23)* Click the copy
+  button next to it: it says **Copied** only when the token really was copied. If the browser blocks copying, Yaqiz
+  selects the token and says "The browser blocked copying. The text is selected: press Ctrl+C to copy it." (Cmd+C on a
+  Mac). One click on the token also selects all of it. Yaqiz keeps only a fingerprint, so
   afterwards the card shows only the token's first characters and when it was created, last used and expires. If a
   token is lost, click **Replace token** (the old one stops working at once); **Revoke** deletes it. Treat a token like
   a password: it has all of your permissions. A token cannot create a new token or change two-step verification:
@@ -141,6 +144,9 @@ Open **Profile** from the menu under your initials. Besides the password and two
 
 **Sidebar.** The menu on the left is grouped into sections. Click an entry with an arrow to expand it. Use the **«**
 button next to the logo to collapse the sidebar to icons and **»** to expand it again; Yaqiz remembers your choice.
+*(new in 1.1.23)* The logo is the posture ring of the Home page: a ring of five parts in the colors of the five parts
+of the Posture Score. It replaces the blue square with a "Y" in the sidebar, on the sign-in page and in the browser
+tab. The screenshots in this guide may still show the old logo.
 
 * **Overview**: **Home**, **Dashboards**, **Insights** (Executive, Priority, Program, Remediation, Tool), **My Work**,
   **Reporting** (Generated, Templates, Schedules) and **Calendar**.
@@ -188,7 +194,9 @@ shows the Yaqiz version, which is useful when you contact support.
 **Overview › Home** greets you and summarizes how findings flow from your tools to remediation. Every number counts
 only the organizations and assets you may see, and every tile is a link to the matching list.
 
-1. Pick the time window at the top right: **7d**, **30d**, **90d** or **1y** (remembered in this browser).
+1. Pick the time window at the top right: **7d**, **30d**, **90d** or **1y** (remembered in this browser). *(new in
+   1.1.23)* For any other period, click **Custom**, pick the first and the last day on the calendar, and click
+   **Apply**. Each number is compared with a period of the same length just before.
 2. Read the **Posture Score** (out of 1000: **Strong** from 800, **Needs attention** from 600, otherwise **At
    risk**) and its parts: **Open severity burden**, **SLA posture**, **Coverage confidence**, **Exploit pressure**
    and **Automation health**. The tile **Weakest posture area** names the part that would raise the score most. As
@@ -199,6 +207,10 @@ only the organizations and assets you may see, and every tile is a link to the m
 4. Use the tiles below to jump to work: **Needs attention** (past-SLA Critical/High or known exploited findings),
    **Active findings**, **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk** and
    **Mitigated with controls**.
+5. *(new in 1.1.23)* Look at the **Snapshot** card for the whole installation as it is now: your assets by type,
+   end-of-life and never-scanned assets, open findings, software and its CVEs, remediation, upstream connectors and
+   advisories. Every number opens the list behind it
+   ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
 While you can see no assets and no findings, Home shows a **Get started** card with **Add findings** (if you may
 import scans), **Set up a connector** (if you manage connectors) and **Add an organization**. Chapters 2 and 3 cover

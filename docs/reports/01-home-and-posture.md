@@ -3,8 +3,9 @@
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
 **Overview › Home**, the Command Center, is the first page after sign-in. It shows how findings flow from your tools
-to remediation, a Posture Score out of 1000, and tiles that open the work behind each number. This page explains the
-time window, the score and its five parts, the flow card and the tiles. For standard questions over a longer period,
+to remediation, a Posture Score out of 1000, tiles that open the work behind each number and, *(new in 1.1.23)* a
+**Snapshot** of the whole installation. This page explains the time window, the score and its five parts, the flow
+card, the tiles and the Snapshot. For standard questions over a longer period,
 use [Insights](02-insights.md); to build your own view, use [Dashboards](03-dashboards.md).
 
 ![Home with the sidebar, the top bar and the Command Center](../user-guide/images/01-home.png)
@@ -15,6 +16,19 @@ Choose the window at the top right: **7d**, **30d**, **90d** or **1y**. Your cho
 window applies to what happened in it: findings processed and resolved, assets scanned, top sources and the
 **Automation health** part of the score. Counts of open findings show the state of today. Every number counts the
 organizations and assets you may see, and every number and bar opens the findings or assets it counted.
+
+*(new in 1.1.23)* For any other period, click **Custom** next to the buttons. A calendar opens:
+
+1. Click the first day of the period, then the last day. Days in the future cannot be picked.
+2. Click **Apply**. To look at a single day, pick it and click **Apply** at once.
+
+The button then shows the dates of the period, and Home counts those days, both included. Your choice is kept in this
+browser, like the buttons. **Clear** in the calendar starts the choice again; click **7d**, **30d**, **90d** or **1y**
+to go back to a button.
+
+Each number is compared with a period of the same length just before. The **Flow** card names both, for example "Last
+30 days, compared with 8 Oct 2026 – 7 Nov 2026". With a custom period, the **Assets scanned** tile counts the assets
+"last scanned in this period". Every number still opens exactly the findings or assets it counted.
 
 ## Posture Score
 
@@ -53,7 +67,8 @@ The **Flow** card follows the findings of the window:
 * **Unique after dedupe**: the processed findings that are not duplicates, and how many matched existing findings
   ([Duplicates](../findings/03-duplicates.md)).
 * **Ready to work**: open findings rated Urgent or Needs Action.
-* **Resolved**: findings closed as fixed in the window, with the median days to remediate.
+* **Resolved**: findings closed as fixed in the window, with the median days to remediate and *(new in 1.1.23)* the
+  change from the window before.
 
 Below are **Top sources** (findings per tool) and **Open by risk**.
 
@@ -72,6 +87,34 @@ Below are **Top sources** (findings per tool) and **Open by risk**.
 
 End-of-life findings *(new in 1.1.13)* count in these tiles like any other finding. To see end-of-life servers, open
 the [End of life dashboard](04-end-of-life-dashboard.md).
+
+## Snapshot
+
+*(new in 1.1.23)* The **Snapshot** card shows the whole installation at a glance: "Everything you can see, as it is
+now. Every number opens the list behind it." It counts only what you may see, and each number is a link to the list of
+exactly the records it counted. Only **Resolved in the period** follows the time window; the other numbers show the
+state of today.
+
+![The Snapshot card on Home, with six groups: Assets 22 (8 servers, 5 endpoints, 9 applications, 0 other assets,
+3 end-of-life servers, 2 end-of-life endpoints, 8 never scanned, 2 endpoints not seen for 30 days); Open findings 178
+by severity, with 15 known exploited, 85 past SLA and 98 Critical or High unassigned; Software 8; Remediation;
+Upstream connectors 3, one in error; and Advisories](../images/home-snapshot.png)
+
+| Group | Numbers |
+|---|---|
+| **Assets** | **Servers**, **Endpoints**, **Applications**, **Other assets** (any other type, or none), **End-of-life servers**, **End-of-life endpoints**, **Never scanned**, **Endpoints not seen for 30 days** |
+| **Open findings** | Open findings by severity (Critical to Info), **Known exploited (KEV)**, **Past SLA**, **Critical / High, unassigned** |
+| **Software** | **Software items**, **Affected by CVEs**, **With known exploited CVEs**, **Installed on assets** (installations on how many assets), **CVEs affecting it** (opens **Software › Vulnerabilities**) |
+| **Remediation** | **Open tickets** in issue trackers, **Active risk acceptances**, **Expiring within 30 days**, **Resolved in the period** |
+| **Upstream connectors** | **Enabled** (of all connectors), **In error** (last run failed). Shown only to people who may see the connectors |
+| **Advisories** | **Affecting your findings**, **Of those, not reviewed**, **Watchlist matches not reviewed** |
+
+The title of a group opens its page. The links use filters that the lists now offer too:
+
+* Assets: **Never scanned**, **Asset type is not** (for **Other assets**), and **Last scanned on or after** and **Last
+  scanned on or before**.
+* **Connect › Upstream**: **In error** opens the enabled connectors whose last run failed. The list says which filter is
+  on ("Showing enabled connectors in state "error".") and **Show all** removes it.
 
 ## When there is no data
 
