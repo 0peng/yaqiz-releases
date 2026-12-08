@@ -27,7 +27,9 @@ the page opens the feed settings.
 
 1. **Tiles.** **New this week** (with the total below), **Exploited this week** (added to CISA KEV), **Watchlist
    matches this week**, **Affecting your findings** (advisories with a CVE of an open finding you can see) and **Not
-   reviewed**. Click a tile to open the matching list.
+   reviewed**. Click a tile to open the matching list. *(New in 1.1.23)* The **Advisories** numbers of the
+   **Snapshot** card on Home open this page too: **Affecting your findings**, **Of those, not reviewed** and
+   **Watchlist matches not reviewed** ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
 2. **Tabs.**
    * **All**: every advisory, newest first.
    * **Exploited (KEV)**: the CISA KEV entries, and advisories of other feeds for a CVE in the KEV catalog.
@@ -88,7 +90,8 @@ these events to Slack, Teams, email and webhooks; see [Notifications](../connect
 
 **No advisories yet** means no feed has delivered anything so far. The feeds are polled every hour, and the server must
 be able to reach them. Ask your administrator to check **Last poll** under **Settings › Risk & Matching › Advisory
-Feeds**.
+Feeds**. *(Since 1.1.21)* Without a valid license Yaqiz is view only and the feeds are not polled; they start again on
+their own once a license is installed ([License](../administration/05-license.md#view-only)).
 
 ## Related
 

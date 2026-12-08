@@ -59,8 +59,10 @@ can grant them.
 | Manage finding and report templates | `config.templates` |
 
 **Edit system settings** covers System Settings, System Status, Matching Configuration, Dedupe Pools, Mitigation
-Policies, Finding Enrichment, Advisory Feeds, Custom Fields, Asset Attributes, Regulations, Note Types and *(new in
-1.1.13)* the [End-of-support list](04-end-of-support-list.md). Users who hold any configuration permission see the
+Policies, Finding Enrichment, Advisory Feeds, Custom Fields, Asset Attributes, Regulations, Note Types, *(new in
+1.1.13)* the [End-of-support list](04-end-of-support-list.md), *(new in 1.1.14)*
+[Vulnerability Aging](08-vulnerability-aging.md), *(new in 1.1.15)* [Software Check](09-software-check.md) and *(new
+in 1.1.24)* [Vulnerability routing](10-vulnerability-routing.md). Users who hold any configuration permission see the
 **Settings** section; on pages they may not change, they read "You can view this configuration, but changing it
 requires … permission". Users who may configure assets but hold no configuration permission see only
 **Settings › Risk & Matching › Dedupe Pools**.
@@ -93,7 +95,7 @@ offers the same pages. Use it for people who only read, such as executives who f
 
 <img src="../images/short-menu.png" width="256" alt="The short menu of an executive: Home, Dashboards, Insights with its pages, Reporting and Calendar">
 
-### Example: a read-only view for executives
+### Example: a read-only view for executives *(new in 1.1.21)*
 
 1. **Settings › Roles › New custom role**. Name it, for example "Executive viewer", and start from **Reader**. Tick
    **Generate reports**, switch on **Short menu**, and click **Save**.
@@ -146,7 +148,11 @@ it imports into, then click **Create token** on its **API token** card. See
 3. Give the group a role on organizations or assets through their **Members** tab, so all its members get it.
 
 One group per team is a good start: rules can make a group the **Owner team** of findings, and the findings filter
-**Owned by group ID** lists what a team owns. Under **Settings › System Settings**, section **Users**, the **Default
+**Owned by group ID** lists what a team owns. *(New in 1.1.24)* A group can also be the **Server owner** or
+**Application owner** of assets ([Server owner and Application
+owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)), and
+[Vulnerability routing](10-vulnerability-routing.md) can give a category to a team, such as the **Database team**.
+Under **Settings › System Settings**, section **Users**, the **Default
 group** and **Role in the default group** are given to every new user, including directory and single sign-on users at
 their first sign-in.
 

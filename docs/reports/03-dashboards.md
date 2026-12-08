@@ -37,8 +37,13 @@ which creates "*name* (my copy)" and opens it in edit mode. A missing starter da
 dashboards that you made are never changed by an upgrade. Dashboards that you create are yours: other users do not see
 them.
 
-The dashboard menu (⋮) offers **New dashboard**, **Duplicate**, **Set as my default** and **Delete** (your own
-dashboards only). The round-arrow button refreshes every widget; widgets keep their data for a minute.
+The dashboard menu (⋮) offers **New dashboard** and **Duplicate** and, on your own dashboards only, **Set as my
+default** *(only there since 1.1.19)* and **Delete**. The round-arrow button refreshes every widget; widgets keep their
+data for a minute.
+
+*(Changed in 1.1.21)* While Yaqiz is view only, for want of a valid license, **Customize**, **Customize a copy** and
+the menu (⋮) are not shown, and widgets offer no **Download CSV**
+([View only](../administration/05-license.md#view-only)).
 
 ## The Endpoints dashboard
 
@@ -296,7 +301,10 @@ alternatives:
 * The editor flags a key the data model does not filter by, and **Save widget** stays disabled: "Unknown filter:
   severty. Did you mean severity?" *(the suggestion is new in 1.1.23)*. A widget saved earlier with such a key shows
   the message instead of its number (since 1.1.12).
-* A wrong value of a known key, such as `"severity": "Critcal"`, is saved, and the widget shows the error in red.
+* *(Changed in 1.1.19)* A wrong value of a known key, such as `"severity": "Critcal"`, is refused when you click
+  **Save widget**, with the message under the box: "severity: Unknown value 'Critcal'. Use one of: Critical, High,
+  Medium, Low, Info." Before, it was saved and the widget showed the error in red; widgets saved that way still do,
+  and their dashboards can still be opened and changed.
 * Asset widgets take asset keys such as `{"end_of_life": "true"}` or `{"operating_system": "windows"}` *(new in
   1.1.13)*, and `{"on_end_of_life_server": "true"}` for the end-of-life servers with their applications *(new in
   1.1.14)*.
@@ -310,6 +318,12 @@ alternatives:
   `not_asset_type`, `last_scanned_after` and `last_scanned_before`. Finding widgets take `asset_os_family` and
   `application_security`. Software widgets take the keys of the Software list, such as `has_cves`,
   `known_exploited`, `possibly_affected`, `vendor_exact`, `product_exact` and `has_version`.
+* *(new in 1.1.24)* Asset widgets take `has_server_owner`, `has_application_owner`, `server_owner_group`,
+  `server_owner_user`, `application_owner_group` and `application_owner_user`, which match the role an application
+  takes from its server; `"me"` means whoever looks at the widget, as in `{"server_owner_user": "me"}`
+  ([Server owner and Application owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
+  Finding widgets take `owner_source` (`routing`, `manual` or `none`: how the owner was set) and `{"category":
+  "software"}` for installed programs.
 
 ### Examples and keys *(new in 1.1.23)*
 
@@ -318,7 +332,10 @@ Under the box, the editor helps you build the filters:
 * **Examples:** ready-made filters for the data model, such as **Servers**, **End-of-life servers**, **Windows
   servers** or **Never scanned** for assets, and **Open Critical and High**, **Known exploited (CISA KEV)** or
   **Application security (SAST, SCA, DAST ...)** for findings. Click one and it replaces the filters. The first six
-  are shown; **More (n)** shows the rest and **Fewer** hides them again.
+  are shown; **More (n)** shows the rest and **Fewer** hides them again. *(new in 1.1.24)* Findings also have
+  **Installed software (browsers, Java, Office ...)**, **End-of-life software (EOS/EOL)**, **Routed by category**,
+  **Owner set by hand** and **Without an owner**; assets have **Servers without a server owner**, **Applications
+  without an application owner** and **Where I am the server owner**.
 * **Keys of assets:** (or of findings, software …): the keys the box accepts, as buttons. Click one to add it to the
   filters, with the cursor on its value. **All n keys** shows every key. The keys are greyed out while the JSON is
   not valid ("fix the JSON to add one").
@@ -390,6 +407,9 @@ A **Top records** widget ranks records:
 | `engagement` | `open` (open findings) |
 | `software` *(new in 1.1.23)* | `cve_count` (CVEs), `kev_count` (known exploited CVEs), `highest_cvss`, `installations` |
 
+* *(Fixed in 1.1.19)* Choosing **Top records** as the **Widget type** starts with **Data model** `asset`, **Rank by**
+  `numeric_grade`, **Lowest first** and **Limit** 10, and empties the filters of a widget of another data model, so the
+  widget can be saved.
 * **Order**: **Highest first** or **Lowest first**. Records without a value come last in both orders.
 * **Limit**: the rows shown, 1 to 100 (10 by default).
 * Asset rows show the organization and, when known, the operating system. Ranked by `end_of_support_date`, the value

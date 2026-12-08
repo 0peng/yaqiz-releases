@@ -29,6 +29,11 @@ What a new finding is compared with:
   decision you made applies to the new report too.
 * Findings with the same **Service**, when an asset is shared by several services.
 
+*(New in 1.1.23)* Connectors no longer create a second asset for a host that is already there in another letter case
+or under its short host name, such as `pc-01` and `PC-01.example.com`. The findings of one host are on one asset and
+are compared with each other
+([How existing assets are found](../connectors/02-scanner-connectors.md#how-existing-assets-are-found-new-in-1123)).
+
 Findings that you add by hand are not checked for duplicates; mark them yourself if needed.
 
 ## The duplicate cluster

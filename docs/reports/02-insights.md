@@ -125,6 +125,10 @@ On every chart, the menu (⋮) offers **View as table** and **Download CSV**; so
 Tables have a **CSV** button. **Export as PDF** opens your browser's print dialog with a print layout; choose to save
 as PDF there.
 
+*(Changed in 1.1.21)* While Yaqiz is view only, for want of a valid license, the **CSV** and **Export as PDF** buttons
+are not shown, **Download CSV** is refused, and superusers get no ⋮ button to change the menu
+([View only](../administration/05-license.md#view-only)).
+
 ## End-of-life findings and end-of-life servers
 
 **EOS / EOL** offers four choices:
@@ -183,6 +187,9 @@ page shows only the organizations and assets they may see.
 ![Manage Insights pages: the seven built-in pages, each shown to Everyone, and Board view, a page of widgets shown to 1
 person; each with arrows, a pencil, a lock and a bin](../images/insights-manage-pages.png)
 
+*(Fixed in 1.1.19)* No two pages of the menu can have the same name, whatever the letter case: "The Insights menu
+already has a page with this name." A description takes up to 500 characters.
+
 ### Who sees a page
 
 *(new in 1.1.21)* **Add page** and **Page settings** have **Visible to**:
@@ -204,8 +211,9 @@ this gives executives a simple menu with the pages meant for them.
 **Executive**, **Priority**, **Program**, **Remediation**, **Aging**, **Tool** and **Endpoints** keep their content.
 A superuser can rename them, give them a description of your own (shown under the title instead of the built-in one;
 empty keeps it), move them and remove them. A removed page is kept for **Restore**, and an upgrade does not bring it
-back. Someone who opens the address of a removed page, from a bookmark for example, sees that it was removed from
-Insights.
+back. *(Fixed in 1.1.19)* When another page of the menu has its name by then, **Restore** asks you to rename that page
+first: "The Insights menu already has a page named “Aging”. Rename that page first, then restore this one." Someone
+who opens the address of a removed page, from a bookmark for example, sees that it was removed from Insights.
 
 ### Pages of widgets
 

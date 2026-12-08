@@ -48,7 +48,7 @@ Each scan type has a re-import rule: the fields that identify a finding, or the 
 | matches an open finding | Stays open (**Untouched**). |
 | matches a mitigated finding | Reopened (**Reactivated**), or left closed with **Do not reactivate**. |
 | matches a False Positive, Out Of Scope, Risk Accepted or Duplicate finding | Left as it is (**Untouched**). |
-| matches no finding | Created (**Created**), then checked for duplicates on the asset. |
+| matches no finding | Created (**Created**), given an owner by its category *(new in 1.1.24)*, then checked for duplicates on the asset. |
 
 A finding of the test that the report no longer lists is closed as Mitigated (**Closed**) when **Close old findings**
 is on. Your triage decisions survive re-imports: false positives, risk acceptances and duplicates stay as you set them.

@@ -64,19 +64,22 @@ sort; rows without a value sort last in both orders.
 
 **Add filter** offers filters in five groups:
 
-* **Ownership**: **Asset type** *(new in 1.1.15)*, **Organization**, **Is a child asset**, **Tags (any)**. **Asset type**
-  accepts the common words too: `workstation` finds the endpoints ([Endpoints](08-endpoints.md#asset-types)).
+* **Ownership**: **Asset type** *(new in 1.1.15)*, **Asset type is not** *(new in 1.1.23)*, **Organization**, **Is a
+  child asset**, **Tags (any)**. **Asset type** accepts the common words too: `workstation` finds the endpoints
+  ([Endpoints](08-endpoints.md#asset-types)).
   *(New in 1.1.24)* **Has a server owner**, **Server owner (team)**, **Server owner (person)** (with **Me**), **Has an
   application owner**, **Application owner (team)** and **Application owner (person)**. They match the role an
   application takes from its server ([Server owner and Application
   owner](04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
-* **Posture**: **Grade**, **Scanned in last N days**, **Not scanned in last N days**, **Has open findings**, **Has open
+* **Posture**: **Grade**, **Scanned in last N days**, **Not scanned in last N days**, *(new in 1.1.23)* **Never
+  scanned**, **Last scanned on or after** and **Last scanned on or before** (a day), **Has open findings**, **Has open
   findings of severity** *(new in 1.1.15)*.
 * **Business context**: **Business criticality**, **Internet accessible**, **External audience**, **Missing priority
   data**.
 * **Operating system** *(new in 1.1.13)*: **End of life (EOS/EOL)**, **On an end-of-life server (the server or its
   applications)** *(new in 1.1.14)*, **Operating system**, **End of support within N days**, **Operating system
-  (exactly)**, **End-of-support entry**
+  (exactly)**, **Operating system family** (**Windows**, **Unix/Linux**, **Other** or **Unknown**) *(new in 1.1.23)*,
+  **End-of-support entry**
   ([Operating system and end of life](05-operating-system-and-end-of-life.md#find-end-of-life-servers)).
 * **Endpoint** *(new in 1.1.15)*: **Department contains**, **Department (exactly)**, **Assigned user contains (name or
   e-mail)**, **Not seen in last N days (or never)**, **Seen in last N days**.
@@ -87,7 +90,8 @@ assets of type **Endpoint**, with the endpoint columns and filters first
 serial number.
 
 The same keys work in the page address and in dashboard filters; see
-[Filter queries](../support/02-filter-queries.md#41-asset-keys).
+[Filter queries](../support/02-filter-queries.md#41-asset-keys). *(Fixed in 1.1.19)* A value that a filter refuses is
+reported with the filter's name as you see it, not its key, for example "Scanned in last N days: Enter a whole number."
 
 ## The asset page
 

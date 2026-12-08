@@ -2,12 +2,19 @@
 
 Every key that the **Filters (JSON)** boxes understand, what it does and which values it takes, with a cookbook of
 ready-to-paste queries. The same keys filter the Findings page (in its address), dashboard widgets, report blocks,
-report previews and schedules, and the API. Written for **Yaqiz 1.1.16**, which adds no key; it adds the page
-**Inventory › Endpoints › Vulnerabilities** (marked *(new in 1.1.16)*). Every key and every example on this page was
-run against 1.1.12; the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code,
-those new in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation with fictional data, and
-those new in 1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software lists) against a 1.1.15 test
-installation with fictional endpoints and software.
+report previews and schedules, and the API. Written for **Yaqiz 1.1.25**; what each release added is marked with its
+version, such as *(new in 1.1.24)*. 1.1.16 adds no key; it adds the page **Inventory › Endpoints › Vulnerabilities**
+(marked *(new in 1.1.16)*). The keys of later releases: the **Table** widget and the **Owner group** and **Owner**
+groupings *(new in 1.1.20)*; the asset keys `not_asset_type`, `never_scanned`, `last_scanned_after`,
+`last_scanned_before` and `os_family`, the finding keys `application_security` and `asset_os_family`, the widget data
+model `software` and its keys, and the example filters under each **Filters (JSON)** box *(new in 1.1.23)*; the
+category `software`, the finding key `owner_source` and the owner role keys of assets *(new in 1.1.24)*. 1.1.17 to
+1.1.19, 1.1.21, 1.1.22 and 1.1.25 add no key. Every key and every example on this page was run against 1.1.12; the keys
+and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code, those new in 1.1.14 (marked
+*(new in 1.1.14)*) were run against a 1.1.14 test installation with fictional data, and those new in 1.1.15 (marked
+*(new in 1.1.15)*: asset types, endpoints, the software lists) against a 1.1.15 test installation with fictional
+endpoints and software. Where the cookbook's newer queries were run is said at the start of
+[7. Cookbook](#7-cookbook).
 
 The examples use the fictional sample organizations **Payments Platform** (id 1), **Retail** (id 2), **Data Platform**
 (id 3) and **Internal IT** (id 4), the host `vm.example.com`, and the people alice (user id 2) and bob (user id 3). Your
@@ -79,7 +86,7 @@ time (AND); the values of one key are alternatives (OR).
 | Mistake | Findings page and API | Dashboard widget | Report block and runtime filters |
 |---|---|---|---|
 | **Unknown key**, for example the typo `"severty"` | **Refused** (since 1.1.13): HTTP 400 that names the key, `{"severty": ["Unknown filter. Use the filter keys of findings."]}`. The Findings page shows "severty: Unknown filter. Use the filter keys of findings." instead of the list. | Refused: the editor says "Unknown filter: severty. Use the filter keys of findings." and **Save widget** stays disabled. A widget saved before 1.1.12 shows "Unknown filter: severty." instead of its number. | Refused: saving the template says "Block 1: Unknown filter: severty."; **Preview**, **Generate report** and schedules say "Unknown filter: severty.". A block saved before 1.1.12 shows the message in its place; a schedule saved before 1.1.12 fails with it. |
-| **Bad value of a known key**, for example `"severity": "Critcal"` | HTTP 400 that names the key: `severity: Unknown value 'Critcal'. Use one of: Critical, High, Medium, Low, Info.` | Saved; the widget shows the same message in red instead of its number or chart. | **Preview** shows the message. A generated or scheduled report ends **failed** with it. A **Chart** block prints "Chart unavailable: …" in the report. |
+| **Bad value of a known key**, for example `"severity": "Critcal"` | HTTP 400 that names the key: `severity: Unknown value 'Critcal'. Use one of: Critical, High, Medium, Low, Info.` | *(Changed in 1.1.19)* Refused when it is saved, with a message that names the widget by its title and the filter, for example `Widget “Open criticals”: query 'filters': severity: Unknown value 'Critcal'. …`. A widget saved before 1.1.19 shows the message in red instead of its number or chart. | *(Changed in 1.1.19)* A block with such a value is refused when the template is saved ("Block 1: severity: Unknown value 'Critcal'. …"). **Preview** shows the message. A block saved before 1.1.19 makes a generated or scheduled report end **failed** with it; a **Chart** block prints "Chart unavailable: …" in the report. |
 | **Not a JSON object**, for example `is_open=true` | — | The editor says "Filters must be a JSON object, e.g. {"is_open": "true"}" and **Save widget** stays disabled. | The editor says "Must be a JSON object, e.g. {"is_open": "true"}". |
 
 Every place refuses a key it does not know: widgets, report blocks, runtime filters, schedules, a bulk change by
@@ -1891,7 +1898,8 @@ values](#group-by-values).
 **A widget, a preview or a report shows "severity: Unknown value 'Critcal'. Use one of: …"** (or "Enter a whole
 number.", "Must be true or false.", "Enter a valid date as YYYY-MM-DD."). The message names the key whose value is
 wrong; fix the value in the **Filters (JSON)** box. In a report, a **Chart** block prints "Chart unavailable: …" with
-the same message, and a generated report ends **failed**: check the runtime filters too.
+the same message, and a generated report ends **failed**: check the runtime filters too. *(1.1.19)* Such a value can no
+longer be saved in a widget or a report block; widgets and blocks saved before 1.1.19 can still show the message.
 
 **A widget or a report block shows "Unknown filter: severty."** (a chart: "Chart unavailable: Unknown filter: …"). It
 was saved before 1.1.12 with a key that its **Data model** does not know: a typo, or a finding key on an `asset`,

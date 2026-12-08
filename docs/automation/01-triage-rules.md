@@ -20,6 +20,10 @@ A rule acts with the permissions of its **owner**, the user who created it: it c
 the owner may edit. Other rule administrators can open your rules, but only you or a superuser can change, run or
 delete them.
 
+*(Since 1.1.21)* Without a valid license Yaqiz is view only: rules can be opened, but not changed, run (also as a dry
+run), imported or exported. Rules **On a Schedule** wait, and webhook receivers refuse what they are sent. Everything
+starts again once a license is installed ([License](../administration/05-license.md#view-only)).
+
 ## How a rule works
 
 A rule is a small flow chart. Items, findings or assets, enter at the **trigger** and travel along the connections.
@@ -90,7 +94,8 @@ keeps its own filter **Asset type (endpoint, server …)**.
 
 *(new in 1.1.23)* Under **Raw JSON**, **Examples:** and the keys of the scope are listed as buttons: click an example
 to fill in the scope, or a key to add it. A key that does not exist says what to use instead, for example "Unknown
-filter: severty. Did you mean severity?" ([Filters (JSON)](../reports/03-dashboards.md#examples-and-keys-new-in-1123)).
+filter: severty. Did you mean severity?" ([Filters (JSON)](../reports/03-dashboards.md#examples-and-keys-new-in-1123)),
+and adds "A rule skips keys it does not know.": the rule can still be saved, but such a key does not narrow its scope.
 The finding scope also offers **Asset operating system (Windows, Unix/Linux …)** and **Application security
 (applications and app-sec tools)**. In **Raw JSON**, an asset scope also takes `os_family` (`windows`, `unix`, `other`,
 `unknown`) and `never_scanned`.
@@ -119,6 +124,10 @@ This rule gives every new end-of-life finding on a Windows server to the Windows
 6. Click **Create a Ticket** and keep **Skip findings that already have a ticket** on.
 7. Click an empty part of the canvas: the **Rule overview** panel should show no warnings. Click **Save** (or press
    Ctrl+S).
+
+*(Since 1.1.19)* When a save is refused, "The rule was not saved:" lists each problem once, for example a condition
+without a value, or a user, group or risk acceptance that does not exist. Following a link of the app with unsaved
+changes asks "This rule has unsaved changes. Leave and discard them?" first.
 
 The "Unsupported operating system" findings that Yaqiz creates for end-of-life servers *(new in 1.1.13)* start
 **On Finding Event** like imported findings, so this rule picks them up too.
