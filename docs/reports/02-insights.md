@@ -5,7 +5,8 @@
 **Overview › Insights** has six pages that answer standard questions about your vulnerability program: how the
 posture is overall, where risk concentrates, how productive the program is, whether remediation keeps up, how old the
 backlog is *(new in 1.1.14)*, and what each tool contributes. This page explains the pages, the filter bar they share,
-with the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar *(new in 1.1.14)*, what the **EOS / EOL**
+with the **Timeframe** calendar *(new in 1.1.23)*, the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar
+*(new in 1.1.14)*, what the **EOS / EOL**
 filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every number opens the findings behind it.
 Superusers choose the pages of the menu for everyone: they add pages of widgets, rename and move pages, and remove the
 ones you do not use *(new in 1.1.18, [below](#changing-the-insights-menu))*, and can show a page to chosen people only
@@ -39,7 +40,7 @@ place when you switch between the pages, and a banner below the bar repeats them
 
 | Filter | Keeps |
 |---|---|
-| **Timeframe** | Last 7, 14, 30, 90 or 180 days, or **Last 12 months** (90 days by default) |
+| **Timeframe** | Last 7, 14, 30, 90 or 180 days, or **Last 12 months** (90 days by default), or *(new in 1.1.23)* any days picked on a calendar ([below](#timeframe)) |
 | **Organization**, **Asset** | Findings of these |
 | **Asset type** *(new in 1.1.15)* | **All asset types**, or the findings of **Servers**, **Endpoints**, **Applications**, **Network devices**, **Cloud resources**, **Containers** or **Repositories** ([below](#asset-type-and-insights--endpoints)) |
 | **Owner**, **Group** | The work of a person or a team ([Owners and members](../assets/04-owners-and-members.md)) |
@@ -52,6 +53,25 @@ place when you switch between the pages, and a banner below the bar repeats them
 **Tests performed** and **Assets tested** follow the **Organization**, **Asset**, **Owner**, **Group**, **Tool** and
 **Tool category** filters only, and **EOS / EOL › On end-of-life servers** *(new in 1.1.14)* and **Asset type** *(new in
 1.1.15)*.
+
+## Timeframe
+
+*(new in 1.1.23)* **Timeframe** opens a calendar. On the left are the quick ranges: **Last 7 days**, **Last 14 days**,
+**Last 30 days**, **Last 90 days**, **Last 180 days** and **Last 12 months**. On the right, the calendar to pick any
+range of days, for example one quarter:
+
+1. Click **Timeframe**. Click a quick range, or pick the first and then the last day on the calendar; one day and
+   **Apply** keeps that day only. Days after today cannot be picked.
+2. Click **Apply**: the page updates at once. **Clear** in the calendar goes back to the last 90 days.
+
+* A picked range is a **Custom range**, both days included. The banner says so, for example "Custom range: **1 Jul
+  2026 – 30 Sep 2026**".
+* The range is kept in the address of the page, so a link or a bookmark opens the same range. The links out of every
+  page keep it too: a number opens the findings of exactly those days.
+* Counts for a range that ends before today stop at its last day.
+* Links and bookmarks made before 1.1.23, with a quick range, still work.
+* **Clear** next to **Apply** in the filter bar resets every filter, and the timeframe goes back to the last 90 days.
+* Pages of widgets have no **Timeframe**: each widget sets its own dates ([below](#pages-of-widgets)).
 
 ## Asset type and Insights › Endpoints
 

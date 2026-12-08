@@ -12,6 +12,7 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.23](#upgrading-to-1123) | Give servers whose **Asset type** is empty the type **Server**: the End of life dashboard and the new Servers dashboard count servers only. Run **Test connection** first when you add a ManageEngine connector |
 | [1.1.22](#upgrading-to-1122) | Nothing to do. The server now checks its own files at start-up and runs compiled code only; a normal upgrade is unaffected. Do not edit files inside the containers |
 | [1.1.21](#upgrading-to-1121) | Check that your license is valid: without one, Yaqiz is now strictly view only (API tokens and exports included). Ask for renewals with your **Installation ID** |
 | [1.1.20](#upgrading-to-1120) | Nothing to do. The starter dashboard **Ownership** is added; split charts add up groups that share a name |
@@ -39,6 +40,60 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.23
+
+No configuration change. The upgrade applies its database changes by itself and adds three starter dashboards. One
+thing needs your attention: the asset type of your servers.
+
+**Action needed: check your server types.** The **End of life (EOS/EOL)** dashboard now counts only assets whose
+**Asset type** is **Server**, and so does the new **Servers** dashboard. An end-of-life Windows 10 PC is no longer
+counted as an end-of-life server. A server whose asset type is empty is not counted either, so it drops out of both
+dashboards. Give those servers their type after the upgrade:
+
+1. Open **Inventory › Assets › All**.
+2. Click **Add filter** › **Asset type is not** and choose **Server**, **Endpoint** and **Application**. The list now
+   shows only assets with no type (or a type of your own).
+3. Click **Add filter** › **Operating system** and type `Windows Server`.
+4. Tick the servers (the box in the header ticks the whole page) and click **Bulk edit…**.
+5. Set **Asset type** to **Server** and click **Apply**. A message says how many assets were updated.
+6. Do the same for your Unix and Linux servers: remove the **Operating system** filter and add **Operating system
+   family** › **Unix/Linux** instead. Untick any computer that is not a server: macOS also counts as Unix/Linux.
+
+Then open the End of life (EOS/EOL) dashboard and check that **End-of-life servers** shows the number you expect
+([End of life dashboard](reports/04-end-of-life-dashboard.md#which-assets-count-as-servers-new-in-1123)).
+
+What else is new or works differently after the upgrade:
+
+* **End of life (EOS/EOL) dashboard.** The upgrade updates the starter widget by widget, and only where a widget is
+  still exactly as shipped: it keeps its title and place, and its filters add the asset type. A widget a superuser
+  changed, and copies of the dashboard, are left as they are; add the filters yourself if you want the same counts
+  ([The widgets](reports/04-end-of-life-dashboard.md#the-widgets)).
+* **Three new starter dashboards.** **Servers**, **Software** and **Application vulnerabilities** appear in the
+  Dashboards list for everyone. **Default Dashboard** still opens first. Your own dashboards are not changed
+  ([Dashboards](reports/03-dashboards.md#choose-a-dashboard)).
+* **ManageEngine connectors.** **ManageEngine ServiceDesk Plus** (asset inventory) and **ManageEngine Endpoint
+  Central** are new under **Connect › Upstream**. Their field names were built from ManageEngine's API documentation and
+  not yet checked against a live server: click **Test connection** before you save, and tell your vendor if a field
+  stays empty. Tickets in ServiceDesk Plus still go through **Connect › Downstream**, as before
+  ([Asset inventory connectors](connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
+* **Connectors no longer create duplicate assets.** A discovery now finds an existing asset by name in any letter
+  case, by serial number and by short host name. Records that are already mapped keep their asset. When more than one
+  asset fits, the record stays **New** for you to map, and the connector's log says why. When the license's asset limit
+  is reached, a discovery leaves the remaining records **New**, finishes, and shows **Warning**; syncs carry on
+  ([How existing assets are found](connectors/02-scanner-connectors.md#how-existing-assets-are-found-new-in-1123)).
+* **Operating system sources.** A change plan or an endpoint upload now marks the operating system it sets as **From
+  an upload**, which an inventory connector may replace. Values that uploads set before 1.1.23 stay **Set by hand**,
+  which scans and connectors never replace
+  ([Operating system and end of life](assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
+* **Insights date ranges.** The **Timeframe** of the Insights pages is now a calendar. Counts for a range that ends
+  before today stop at its last day. Links and bookmarks with the old quick ranges still work
+  ([Timeframe](reports/02-insights.md#timeframe)).
+
+Reload browser tabs that were open during the upgrade: the new logo, the Home **Snapshot** card and the calendars
+appear after the reload.
+
+[1.1.23 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.23)
 
 ## Upgrading to 1.1.22
 

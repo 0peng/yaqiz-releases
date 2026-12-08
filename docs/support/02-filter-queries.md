@@ -88,6 +88,13 @@ filters through the API (`POST /api/v2/findings/bulk/` with `filters`, which ans
 `asset` widget, an **Assets table** or `/api/v2/assets/` is refused. In 1.1.12 and earlier the Findings page and the
 list API skipped an unknown key without a message, so a typo in an address widened the result.
 
+*(new in 1.1.23)* The widget editor, report blocks, **Preview**, **Generate report**, schedules and rule scopes say
+what to use instead of an unknown key: "Unknown filter: severty. Did you mean severity?", or on an asset widget
+"Unknown filter: asset_end_of_life. Did you mean end_of_life or on_end_of_life_server?", with buttons that rename the
+key and keep its value. A key of another data model says so: "Unknown filter: outside_of_sla (a filter of findings).
+Use the filter keys of assets." Under each of these fields, **Examples:** and the keys of the data model are buttons
+that fill in the filters ([Dashboards](../reports/03-dashboards.md#examples-and-keys-new-in-1123)).
+
 **Lists that refuse an unknown key** *(new in 1.1.13)*: the findings list (`/api/v2/findings/`), its counts
 (`/findings/counts/`) and its export (`/findings/export/`), the Vulnerability Explorer (`/vulnerability-explorer/`) and
 **Components** (`/components/`), which take the finding keys, and the asset, engagement and test lists (`/assets/`,
@@ -299,6 +306,7 @@ status change.
 | `asset_name` | **Asset name contains** | Text | `{"asset_name": "pay"}` |
 | `organization_name` | **Organization contains** | Text | `{"organization_name": "retail"}` |
 | `service` | **Service** | Part of the service name | `{"service": "https"}` |
+| `application_security` *(new in 1.1.23)* | **Application security (applications and app-sec tools)** | `true`: findings on assets of type `application`, or found by a tool of the category SAST, SCA, DAST, API, Secrets, IaC, Container or Mobile. `false`: all others | `{"is_open": "true", "application_security": "true"}` |
 | `scan_type` | *(no chip)* | The test's scan type, exact (usually the tool name) | `{"scan_type": "Trivy Scan"}` |
 | `engagement_status` | *(no chip)* | `Not Started`, `Blocked`, `Cancelled`, `Completed`, `In Progress`, `On Hold`, `Scheduled`, `Waiting for Resource` | `{"engagement_status": "In Progress"}` |
 
@@ -332,6 +340,7 @@ A value outside the scale (`"epss_score_gte": "20"`) is refused with "Must be at
 | `asset_tags` | *(no chip)* | Tag names on the asset only, exact | `{"asset_tags": "customer"}` |
 | `asset_type` *(new in 1.1.15)* | **Asset type (endpoint, server …)** | The type of the finding's asset: `server`, `endpoint`, `application`, `network_device`, `cloud_resource`, `container`, `repository`, or a custom type; any case; a list keeps any. Words are read as they are stored: `workstation`, `laptop` or `pc` find the endpoints, `host` or `vm` the servers | `{"asset_type": "endpoint"}` |
 | `include_child_assets` | *(no chip)* | `true`: with `asset` (or `product`), also the child assets | `{"asset": "6", "include_child_assets": "true"}` |
+| `asset_os_family` *(new in 1.1.23)* | **Asset operating system (Windows, Unix/Linux …)** | The operating system family of the finding's asset: `windows`, `unix` (Unix/Linux), `other`, `unknown` ([families](#41-asset-keys)); a list keeps any | `{"asset_type": "server", "asset_os_family": "windows"}` |
 
 ### People
 
@@ -513,6 +522,11 @@ The rules of [the JSON](#rules-for-the-json) are the same.
 | `assigned_user` *(new in 1.1.15)* | **Assigned user contains (name or e-mail)** | Text the assigned user contains, any case | `{"assigned_user": "alex.morgan"}` |
 | `last_seen_past_days` *(new in 1.1.15)* | **Seen in last N days** | Days: last seen within N days | `{"last_seen_past_days": "7"}` |
 | `not_seen_past_days` *(new in 1.1.15)* | **Not seen in last N days (or never)** | Days: last seen more than N days ago, or never | `{"not_seen_past_days": "30"}` |
+| `not_asset_type` *(new in 1.1.23)* | **Asset type is not** | The types to leave out, as for `asset_type`: keeps every other type, a custom type, and assets with no type | `{"not_asset_type": "server,endpoint,application"}` |
+| `never_scanned` *(new in 1.1.23)* | **Never scanned** | `true`: no scan or import has reached the asset. `false`: scanned at least once | `{"never_scanned": "true"}` |
+| `last_scanned_after` *(new in 1.1.23)* | **Last scanned on or after** | `YYYY-MM-DD`: last scanned on that day or later | `{"last_scanned_after": "2026-10-01"}` |
+| `last_scanned_before` *(new in 1.1.23)* | **Last scanned on or before** | `YYYY-MM-DD`: last scanned on that day or earlier | `{"last_scanned_before": "2026-10-31"}` |
+| `os_family` *(new in 1.1.23)* | **Operating system family** | `windows`, `unix` (**Unix/Linux**), `other`, `unknown`; a list keeps any. Read from the **Operating system** in any letter case: `windows` when it names Windows; `unix` for a Linux distribution (Ubuntu, Debian, Red Hat, CentOS, SUSE …), a Unix (AIX, Solaris, HP-UX), a BSD or macOS; `other` for any other operating system (VMware ESXi, Cisco IOS …); `unknown` when it is empty or says it is not known (`unknown`, `n/a`, `none`, `-`) | `{"asset_type": "server", "os_family": "unix"}` |
 
 *(new in 1.1.13)* The seven keys from `end_of_life` to `end_of_support_next_days` come from the asset's **Operating
 system** and the end-of-support list (**Settings › Risk & Matching › End of Support (EOS/EOL)**). They work in the asset
@@ -574,7 +588,8 @@ in any case.
 
 *(new in 1.1.15)* **Inventory › Software › All** and `GET /api/v2/software/` (also `/software/summary/` and
 `/software/export/`) take these keys ([Software inventory and CVE matching](../assets/07-software-inventory.md)). They
-are not widget, report or rule keys: no **Data model** counts software. An unknown key is refused with 400, "Unknown
+are not report or rule keys. *(new in 1.1.23)* They are the keys of the widget **Data model** `software`
+([Data models](#data-models)). An unknown key is refused with 400, "Unknown
 filter. Use the filter keys of software.", and the rules of [the JSON](#rules-for-the-json) are the same.
 
 | Key | Label on screen | Values | Example |
@@ -592,7 +607,10 @@ filter. Use the filter keys of software.", and the rules of [the JSON](#rules-fo
 | `possibly_affected` | **May be affected (version unknown)** | `true` / `false`: CVEs that may affect it because the version is unknown | `possibly_affected=true` |
 | `has_nvd_data` | **Checked against NVD data** | `true`: NVD knows the product. `false`: not checked yet, or no NVD data (the CVEs are unknown, not none) | `has_nvd_data=false` |
 | `match_basis` | **Matched by** | `cpe` (**CPE**) or `name` (**Name (to confirm)**) | `match_basis=name` |
-| `source` | **Added by** | `upload` (**Upload**) or `manual` (**Hand**) | `source=manual` |
+| `vendor_exact` *(new in 1.1.23)* | **Vendor (exactly)** | The whole vendor name, in any letter case and spacing (what a dashboard's **Vendor** group opens) | `vendor_exact=microsoft` |
+| `product_exact` *(new in 1.1.23)* | **Product (exactly)** | The whole product name, in any letter case and spacing | `product_exact=chrome` |
+| `has_version` *(new in 1.1.23)* | **Version known** | `true`: the version has a digit. `false`: empty, or a word such as "latest" | `has_version=false` |
+| `source` | **Added by** | `upload` (**Upload**), `manual` (**Hand**) or *(new in 1.1.23)* `connector` (**Connector**: an Endpoint Central sync) | `source=manual` |
 | `owner`, `owner_group` | *(no chip)* | User ids, group ids | `owner=2` |
 | `id` | *(no chip)* | Software item ids | `id=1,5` |
 | `q` (or `search`) | **Search vendor, product, version, CPE** box | Text in the vendor, product, version, CPE name or notes | `q=openssl` |
@@ -640,6 +658,7 @@ the page) after a change.
 | `asset` | Assets | [Asset keys](#41-asset-keys) |
 | `engagement` | Engagements | [Engagement keys](#42-engagement-keys) |
 | `test` | Tests (scans) | [Test keys](#43-test-keys) |
+| `software` *(new in 1.1.23)* | Software items, their installations (**Count** **Installations**) or the CVEs that affect them (**Count** **Distinct CVEs**) | [Software keys](#44-software-keys) |
 
 Through the API, a widget query can also use `product` (the same as `asset`) and `risk_acceptance` (risk acceptances,
 grouped by `workflow_state`, `asset` or `created`; it takes no filters, and refuses any key).

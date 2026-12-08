@@ -56,6 +56,12 @@ HTML reports show every block; CSV, Excel and JSON contain the table blocks only
 A filter key the block does not know is flagged and refused when you save ("Block 1: Unknown filter: …"). Deleting a
 template also deletes its schedules; reports already generated are kept.
 
+*(new in 1.1.23)* Every filters (JSON) field of a block, of **Preview**, of **Generate report** and of a schedule shows
+**Examples:** under it, such as **Open Critical and High** or **Past SLA**: click one to fill it in. The keys the field
+takes are listed as buttons ("Keys of findings: …"); click one to add it. A key that does not exist says what to use
+instead ("Unknown filter: severty. Did you mean severity?"), with a button that renames it
+([Filters (JSON)](03-dashboards.md#examples-and-keys-new-in-1123)).
+
 ![Report template editor with blocks and the Add block panel](../user-guide/images/06-report-template.png)
 
 ### Findings table columns

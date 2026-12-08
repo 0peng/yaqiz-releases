@@ -2,7 +2,8 @@
 
 [Documentation](../README.md) › [Supported Tools](README.md)
 
-Yaqiz has 47 API connectors that sign in to a tool and pull its findings on a schedule, and 7 report-file
+Yaqiz has 49 API connectors that sign in to a tool and pull its findings, or *(new in 1.1.23)* its asset inventory,
+on a schedule, and 7 report-file
 connectors that collect the files any supported tool writes. This page lists every one of them with what it pulls,
 what Yaqiz calls a record for it, and what it needs: the server address, the credentials and the options. To add one,
 see [Scanner connectors](../connectors/02-scanner-connectors.md). For the report files Yaqiz reads, see
@@ -14,7 +15,9 @@ All connectors start from the **Tool catalog** on **Connect › Upstream**: 143 
 in groups such as **Vulnerability management** or **Cloud and containers**. 51 cards are marked
 **API**: they have an API connector, and some connectors serve several cards, such as GitHub Advanced Security for code
 scanning and Dependabot alerts. **Connect to the API** opens the connector's form; **Collect report files** opens a
-report-file connector with the card's format already chosen. Only the Generic JSON Feed has a card of its own.
+report-file connector with the card's format already chosen. Three connectors have a card of their own: the Generic
+JSON Feed and, *(new in 1.1.23)* in the group **Asset inventory**, **ManageEngine ServiceDesk Plus** and **ManageEngine
+Endpoint Central**. Searching for Desktop Central or UEM also finds Endpoint Central.
 
 ## How to read the entries
 
@@ -30,12 +33,15 @@ report-file connector with the card's format already chosen. Only the Generic JS
 * Secrets are stored encrypted and never shown again. Cloud tools need the Yaqiz server to reach their API over HTTPS;
   servers on your network must be allowed under **Settings › System Settings › Outbound connections**.
 
-This list is generated from the connector registry of Yaqiz 1.1.13, unchanged in 1.1.14.
+This list is generated from the connector registry of Yaqiz 1.1.13, unchanged in 1.1.14. *(new in 1.1.23)* The group
+**Asset inventory** is added. Every connector has **Test connection** in its form
+([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)).
 
 | Group | API connectors |
 |---|---|
 | [Vulnerability management](#vulnerability-management) | 7 |
 | [Endpoint security](#endpoint-security) | 3 |
+| [Asset inventory](#asset-inventory) *(new in 1.1.23)* | 2 |
 | [Web application scanning (DAST)](#web-application-scanning-dast) | 7 |
 | [Code and dependencies (SAST / SCA)](#code-and-dependencies-sast--sca) | 16 |
 | [Cloud and containers](#cloud-and-containers) | 11 |
@@ -144,6 +150,51 @@ Vulnerabilities detected by Wazuh on its agents: from the Wazuh indexer (Wazuh 4
   **Password**.
 * **Optional**: **Read from**, **CA certificate (PEM)**.
 * **Imported as**: Wazuh (catalog card **Wazuh**).
+
+## Asset inventory
+
+*(new in 1.1.23)* These connectors bring your computers and servers into Yaqiz as assets, with their user, model,
+serial number and addresses. They have cards of their own in the group **Asset inventory**. Their field names were
+built from ManageEngine's API documentation and not yet checked against a live server: click **Test connection**
+before you save, and tell your vendor if a field stays empty
+([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
+
+### ManageEngine ServiceDesk Plus
+
+Computers and servers of the ServiceDesk Plus asset inventory (CMDB), on premises or in the cloud: assigned user,
+department, model, serial number, addresses. One record per asset. It imports no findings. Tickets for findings in
+ServiceDesk Plus are set up in **Connect › Downstream**; the card links there (**Open Downstream**).
+
+* **Needs**: **Server URL** (default `https://sdp.example.local:8080`; in the cloud, the portal URL such as
+  `https://sdpondemand.manageengine.com/app/itdesk`).
+* **Sign-in**: on premises, a **Technician API key (on premises)** (ServiceDesk Plus › your profile › **Generate API
+  Key**; the technician needs to view assets). In the cloud, choose the **Edition** of your data centre (**Cloud, United
+  States (accounts.zoho.com)**, **Cloud, Europe (accounts.zoho.eu)** …) and fill in **OAuth client id (cloud)**, **OAuth
+  client secret (cloud)** and **OAuth refresh token (cloud)**, generated for the scope `SDPOnDemand.assets.READ` with a
+  Self Client in the Zoho API console of your data centre.
+* **Optional**: **Edition** (default **On premises (technician API key)**), **Bring in** (**Computers: workstations,
+  laptops, desktops and tablets (as endpoints)** and **Servers and virtual machines (as servers)**, both ticked),
+  **Also bring in these product types** (for example `Router, Firewall`; monitors, printers and other assets that are
+  not computers are skipped unless named here), **Skip assets in these states** (default `Disposed, Retired`),
+  **Organization for servers** (empty: the default organization), **Verify TLS certificate**.
+* **Imported as**: no findings; assets only.
+
+### ManageEngine Endpoint Central
+
+The computers that Endpoint Central manages, as Yaqiz assets, with their operating system, addresses and user, their
+installed software and their open vulnerabilities. One record per computer.
+
+* **Needs**: **Server URL** (default `https://ec.example.local:8383`; in the cloud,
+  `https://endpointcentral.manageengine.com` or the domain of your data centre).
+* **Sign-in**: as for ManageEngine Vulnerability Manager Plus, an **API auth token**, or a technician user name and
+  **Password** with the **Sign-in type** (local or Active Directory account).
+* **Optional**: **API auth token**, **Or: technician username**, **Password**, **Sign-in type**, **AD domain (Active
+  Directory sign-in)**, **Bring in** (all three ticked by default: **Computer details: operating system, addresses,
+  user, last contact**, **Installed software (Inventory › Software)** and **Open vulnerabilities as findings
+  (Vulnerability Manager Plus add-on, build 11.3.2430.01 or later)**), **Organization for servers**, **Verify TLS
+  certificate**.
+* **Imported as**: ManageEngine Vulnerability Manager Plus, for the open vulnerabilities. The installed software goes
+  into **Inventory › Software**.
 
 ## Web application scanning (DAST)
 

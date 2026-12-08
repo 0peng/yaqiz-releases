@@ -29,9 +29,21 @@ do when one leaks. How to use a token in a call is shown in [API overview](04-ap
    "Copy it now: it is not shown again."
 4. Click **Done**.
 
-The card then shows the token's first characters, when it was **Created**, **Last used** and when it **Expires**. An
-amber badge warns when it expires within 14 days; an expired token is marked **Expired** and refused. The card also
-shows an example `curl` command that imports a scan with the token.
+*(new in 1.1.23)* Copying the token:
+
+* The copy button says **Copied** ("Copied to clipboard") only when the token really was copied. Yaqiz reached over
+  plain HTTP or a self-signed address, where browsers often refuse the clipboard, copies through a fallback.
+* If the browser blocks copying altogether, Yaqiz selects the token for you and says "The browser blocked copying. The
+  text is selected: press Ctrl+C to copy it." (Cmd+C on a Mac). Press the keys, then paste the token where you store
+  it.
+* One click on the token selects all of it ("Click to select the whole token"), ready to copy by hand.
+
+The token is still shown only once. If you closed the dialog without storing it, click **Replace token** and copy the
+new one.
+
+After **Done**, the card shows the token's first characters, when it was **Created**, **Last used** and when it
+**Expires**. An amber badge warns when it expires within 14 days; an expired token is marked **Expired** and refused.
+The card also shows an example `curl` command that imports a scan with the token.
 
 ![The API token card with the token's first characters and its dates](../user-guide/images/01-api-token.png)
 
