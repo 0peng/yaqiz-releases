@@ -268,7 +268,10 @@ reports count them:
 * a risk-accepted, false positive or out-of-scope finding is never changed;
 * when a scanner reports the same CVE on the same asset, the software check's finding is a duplicate of the scanner's,
   so nothing is counted twice;
-* "may be affected (version unknown)" never makes a finding.
+* "may be affected (version unknown)" never makes a finding;
+* *(new in 1.1.24)* like any new vulnerability, each finding gets an owner by its category. Installed programs such as
+  browsers, Java and Office are in the category **Software**, which goes to the asset's server owner by default
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 The findings of an asset are brought up to date after every check, after its software changes and after every import
 into the asset. See [Software Check](../administration/09-software-check.md#findings-from-software).

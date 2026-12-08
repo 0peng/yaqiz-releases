@@ -144,9 +144,10 @@ plans."]}`.
 ## New in 1.1.21
 
 * **View only without a valid license**: every request with `Authorization: Token …` answers 403 with the code
-  `license_read_only`, except under `/api/v2/auth/` and `/api/v2/license/`. So do `POST /api/v2/auth/api-token/`, the
-  exports and downloads, `POST /api/v2/reports/` and report-template previews. Flags such as `can_edit` and a finding's
-  `user_permissions` are false or empty ([License](../administration/05-license.md#view-only)).
+  `license_read_only`, except under `/api/v2/auth/` and `/api/v2/license/`. `POST /api/v2/auth/api-token/` (a new
+  token), the exports and downloads, `POST /api/v2/reports/` and report-template previews answer the same, also in a
+  signed-in browser. Flags such as `can_edit` and a finding's `user_permissions` are false or empty
+  ([License](../administration/05-license.md#view-only)).
 * **Your account**: `GET /api/v2/auth/me/` has `short_menu`, and `any_permissions` lists every data and special
   permission. Roles have `short_menu`; built-in roles refuse a change
   ([Your account and permissions](../support/03-api-queries.md#your-account-and-permissions)).

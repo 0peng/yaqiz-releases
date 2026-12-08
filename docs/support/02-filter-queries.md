@@ -4,7 +4,7 @@ Every key that the **Filters (JSON)** boxes understand, what it does and which v
 ready-to-paste queries. The same keys filter the Findings page (in its address), dashboard widgets, report blocks,
 report previews and schedules, and the API. Written for **Yaqiz 1.1.25**; what each release added is marked with its
 version, such as *(new in 1.1.24)*. 1.1.16 adds no key; it adds the page **Inventory › Endpoints › Vulnerabilities**
-(marked *(new in 1.1.16)*). The keys of later releases: the **Table** widget and the **Owner group** and **Owner**
+(marked *(new in 1.1.16)*). Later releases add the **Table** widget and the **Owner group** and **Owner**
 groupings *(new in 1.1.20)*; the asset keys `not_asset_type`, `never_scanned`, `last_scanned_after`,
 `last_scanned_before` and `os_family`, the finding keys `application_security` and `asset_os_family`, the widget data
 model `software` and its keys, and the example filters under each **Filters (JSON)** box *(new in 1.1.23)*; the

@@ -43,8 +43,9 @@ under **Settings › Roles**. Your own global permissions are listed under **Pro
 
 ![Members tab of Retail with the Add member dialog](../user-guide/images/02-organization-members.png)
 
-Managing members needs `member.manage` there (**Maintainer** or **Owner**). You can only grant or remove a role whose
-permissions you hold there, and only owners can grant the **Owner** role. A team that looks after a whole business
+Managing members needs `member.manage` there (**Maintainer** or **Owner**). *(Changed in 1.1.21)* Without it, the
+**Members** tab shows no **Add member** and no trash icons. You can only grant or remove a role whose permissions you
+hold there, and only owners can grant the **Owner** role. A team that looks after a whole business
 unit is best added once on the organization: its **Members** tab covers all of its assets.
 
 ## Assign owner…: a role on many assets at once

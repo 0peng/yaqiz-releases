@@ -40,7 +40,8 @@ To create an organization you need the global permission `organization.add` (glo
 
 The organization page shows its details, finding tiles and the tabs **Assets**, **Findings** and **Members**. **Add
 asset** creates an asset in it and **Edit** changes it. The trash icon deletes the organization with all of its
-assets, engagements, tests and findings.
+assets, engagements, tests and findings. *(Changed in 1.1.21)* These three are shown only to people whose roles allow
+them.
 
 ## The asset list
 
@@ -103,7 +104,8 @@ tags. The red **End of life** badge opens all the open findings of the
 asset *(new in 1.1.14)*; an application whose server is end of life shows a **Server end of life** badge that opens the
 server. **Import scan** imports a report straight into this asset, and
 **Edit** opens the form. The **…** menu offers **New engagement**, **New risk acceptance**, **Add child asset**,
-**Copy asset ID** and **Delete asset**.
+**Copy asset ID** and **Delete asset**. *(Changed in 1.1.21)* Each of them except **Copy asset ID** is shown only to
+people whose roles allow it.
 
 The tabs are **Overview**, **Findings**, **Engagements**, **Tests**, **Locations**, **Components**, **Software**
 *(new in 1.1.15)*, **Members** and **Risk Acceptances**. **Software** lists the software installed on the asset with its
@@ -141,12 +143,18 @@ Deleting an asset deletes its engagements, tests and findings. Its child assets 
 
 ## Add an asset
 
-You need `asset.add` in the organization, through a role on it or a global role.
+You need `asset.add` in the organization, through a role on it or a global role. *(Changed in 1.1.21)* Without it
+anywhere, **New asset** is not shown, and the address of the form says "You need the `asset.add` permission to create
+assets." instead of showing the form.
 
 1. Click **New asset**, or **Add asset** on an organization page, or **New endpoint** on **Inventory › Endpoints ›
    All** *(new in 1.1.15)*.
 2. Fill in the cards of the form, described below. Only **Name** and **Organization** are required.
 3. Click **Create asset**. Yaqiz opens the new asset.
+
+When your license limits the number of assets and the limit is reached, a new asset is refused, for example: "Your
+license allows 500 assets and 500 are in use. Remove unused assets or ask your vendor for a larger license."
+([Limits](../administration/05-license.md#limits)).
 
 The form has six cards, and a seventh for endpoints:
 
@@ -216,6 +224,10 @@ the roles needs `member.manage` on the assets, not the right to edit them.
 ([Owners and members](04-owners-and-members.md)), and **Delete…** opens a change plan that lists what would be deleted
 before anything is ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#delete-assets)).
 
+*(Changed in 1.1.21)* The list offers only the bulk actions your roles allow: **Bulk edit…** needs `asset.edit`, or
+`member.manage` for the owner roles alone; **Assign owner…** needs `member.manage`; **Delete…** needs `asset.delete`.
+Without any of them, the list has no tick boxes.
+
 ## Export assets
 
 **CSV (page)** downloads the rows on the current page of the list, with the columns `id`, `name`, `organization`,
@@ -229,6 +241,10 @@ asset's owners, inventory addresses and host names, and the identifiers of each 
 endpoint columns. *(new in 1.1.16)* **Download current endpoints** on **Inventory › Endpoints › Uploads** exports every
 endpoint you may export in the columns of the endpoint upload
 ([Endpoint uploads](08-endpoints.md#inventory--endpoints--uploads)).
+
+*(Changed in 1.1.21)* **CSV (page)** is shown only with `asset.export`. While Yaqiz is view only, for want of a valid
+license, nobody can export or change assets, and the buttons for it are not shown
+([View only](../administration/05-license.md#view-only)).
 
 ## Related
 

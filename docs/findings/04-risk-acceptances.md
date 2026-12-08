@@ -20,9 +20,9 @@ example for servers covered by paid extended security updates. For the other sta
 
 Both asset options are in the **Risk & SLA** card of the asset form and are on by default. A simple acceptance needs
 the permission "Change finding status", a full one the permission to add risk acceptances; the Writer, Maintainer and
-Owner roles have both. *(Since 1.1.21)* Without it, **New risk acceptance** is not shown. Only open findings can be
-accepted. Accepting a finding removes its assignee, and it no longer
-counts as open or outside its SLA.
+Owner roles have both. *(Since 1.1.21)* Without the permission to add risk acceptances, **New risk acceptance** is not
+shown. Only open findings can be accepted. Accepting a finding removes its assignee, and it no longer counts as open or
+outside its SLA.
 
 ## Simple risk acceptance
 
