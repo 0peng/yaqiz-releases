@@ -1,7 +1,7 @@
 # 5. Troubleshooting
 
 Symptoms that administrators and support meet most often, each with the check that finds the cause and the fix. The
-examples use the address `vm.example.com` and the IP address `10.0.0.10`: put in your own. Commands run on the server in
+examples use the address `vm.example.com` and the IP address `192.0.2.10`: put in your own. Commands run on the server in
 the installation folder (`cd /opt/yaqiz`), with `sudo` when you are not `root`; they are explained in
 [1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.25**; what each release added is marked with its
 version, such as *(1.1.24)*.
@@ -59,11 +59,11 @@ sudo sed -i '/^YQ_ALLOWED_HOSTS=/d;/^YQ_CSRF_TRUSTED_ORIGINS=/d' .env
 ```
 
 ```bash
-echo 'YQ_ALLOWED_HOSTS=vm.example.com,vm,10.0.0.10,localhost,127.0.0.1,api' | sudo tee -a .env
+echo 'YQ_ALLOWED_HOSTS=vm.example.com,vm,192.0.2.10,localhost,127.0.0.1,api' | sudo tee -a .env
 ```
 
 ```bash
-echo 'YQ_CSRF_TRUSTED_ORIGINS=https://vm.example.com,https://vm,https://10.0.0.10' | sudo tee -a .env
+echo 'YQ_CSRF_TRUSTED_ORIGINS=https://vm.example.com,https://vm,https://192.0.2.10' | sudo tee -a .env
 ```
 
 ```bash
@@ -91,7 +91,7 @@ openssl x509 -in deploy/certs/tls.crt -noout -subject -enddate -ext subjectAltNa
 ```
 
 ```bash
-echo | openssl s_client -connect 10.0.0.10:443 -servername vm.example.com 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName
+echo | openssl s_client -connect 192.0.2.10:443 -servername vm.example.com 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName
 ```
 
 ### Install a certificate from your CA
@@ -100,7 +100,7 @@ echo | openssl s_client -connect 10.0.0.10:443 -servername vm.example.com 2>/dev
    the server:
 
    ```bash
-   sudo openssl req -new -newkey rsa:3072 -nodes -keyout deploy/certs/new.key -out deploy/certs/new.csr -subj "/CN=vm.example.com" -addext "subjectAltName=DNS:vm.example.com,DNS:vm,IP:10.0.0.10"
+   sudo openssl req -new -newkey rsa:3072 -nodes -keyout deploy/certs/new.key -out deploy/certs/new.csr -subj "/CN=vm.example.com" -addext "subjectAltName=DNS:vm.example.com,DNS:vm,IP:192.0.2.10"
    ```
 
 2. **Check the request before you send it.** It must list every name:

@@ -73,7 +73,9 @@ no installation, and prints this installation's ID and what to do. It also stops
 for another installation or for none. Add `--license-later` to upgrade anyway, for example when the new license is not
 there yet: Yaqiz is then view only until a license for this installation is installed.
 
-No configuration or database change.
+No configuration or database change. Reload browser tabs that were open during the upgrade.
+
+[1.1.25 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.25)
 
 ## Upgrading to 1.1.24
 
@@ -211,8 +213,8 @@ different under the hood, both to make the licensing harder to tamper with on th
 
 * **The backend ships as compiled code.** Customer images now contain compiled byte code instead of readable Python
   source. The product works exactly as before; this only makes the program harder to read and edit on the server.
-* **The server checks its own files at start-up.** If a protected file (the license code, the view-only enforcement
-  or the vendor keys) has been changed, Yaqiz refuses to start and the log names the file. A normal upgrade replaces
+* **The server checks its own files at start-up.** If a protected file (for example the license code or the view-only
+  enforcement) has been changed, Yaqiz refuses to start and the log names the file. A normal upgrade replaces
   the whole image and never trips this. The check never looks at your data, settings, certificates, backups, uploads
   or the files you are meant to edit (`.env`, `deploy/`).
 
@@ -236,9 +238,10 @@ works differently after the upgrade:
   e-mails, feeds) wait. Everything starts again at once when a license is installed
   ([License › View only](administration/05-license.md#view-only)).
 * **Installation ID.** The upgrade gives your installation an **Installation ID**, shown under **Settings › License**
-  and by `sudo ./deploy/license.sh`. Your current license names no installation and keeps working until it expires.
-  Send the Installation ID to your vendor when you ask for the renewal: new licenses work only on the installation
-  they name. A backup restored onto a new server keeps the ID.
+  and by `sudo ./deploy/license.sh`. Your current license names no installation and keeps working until it expires
+  (on 1.1.21 to 1.1.24 only: 1.1.25 refuses it, see [Upgrading to 1.1.25](#upgrading-to-1125)). Send the
+  Installation ID to your vendor when you ask for the renewal: new licenses work only on the installation they name. A
+  backup restored onto a new server keeps the ID.
 * **The server clock.** Turning the clock back no longer brings an expired license back. If the server clock was set
   too far ahead by mistake, **Settings › License** and **System Status** say so; see
   [The server clock](administration/05-license.md#the-server-clock-new-in-1121).

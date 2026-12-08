@@ -70,7 +70,7 @@ connectors and advisory feeds reach a server on your internal network (such as 1
 192.168.x.x) only once a superuser allows it:
 
 1. In **System Settings**, section **Outbound connections**, enter one entry per line under **Allowed internal
-   destinations**: a host name (`jira.corp.example`), an IP address (`10.1.2.3`) or a network (`10.20.0.0/16`, no
+   destinations**: a host name (`jira.example.com`), an IP address (`192.0.2.10`) or a network (`198.51.100.0/24`, no
    broader than /8). Every port of a listed host is allowed.
 2. Click **Save settings**. The change is recorded in the audit log.
 

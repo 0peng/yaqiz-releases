@@ -151,9 +151,9 @@ The license check is part of the program, and from 1.1.22 the program is harder 
 
 * **The backend runs as compiled code.** Customer images contain compiled byte code, not readable source. Nothing you
   can see or do changes; the code is simply harder to read and edit.
-* **The server checks its own files when it starts.** If a protected file — the license code, the view-only
-  enforcement or the vendor keys — has been changed, Yaqiz refuses to start and the log names the file. Other,
-  non-critical changes are written to the log but do not stop the server.
+* **The server checks its own files when it starts.** If a protected file, such as the license code or the
+  view-only enforcement, has been changed, Yaqiz refuses to start and the log names the file. Other, non-critical
+  changes are written to the log but do not stop the server.
 
 A normal upgrade replaces the whole program, so it never trips this check. The check never looks at your data,
 settings, certificates, backups, uploads or the files you are meant to edit (`.env`, `deploy/`).

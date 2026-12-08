@@ -95,11 +95,11 @@ send the link to a colleague (who sees only what their own permissions allow). *
 shortcuts such as "My open findings" and "Unassigned urgent findings".
 
 The default columns are **Severity**, **Risk**, **Finding** (title plus component or file), **Vulnerability IDs**,
-**Asset**, **Status**, **Category** (with an **EOL** mark on end-of-life findings), **Age**, **SLA**, **EPSS**,
-**Found By** and **Tags**. You can add **Priority**, **Asset type** (since 1.1.15), **Organization**, **KEV**, **CWE**,
-**Assignee**, **Engagement**, **Unique ID From Tool**, **Discovered** and **Created**. The **Category** column came with Yaqiz 1.1.8: if you opened
-the findings list in this browser before the upgrade, the browser keeps your earlier columns, so tick **Category**
-under **Columns** to show it.
+**Asset**, **Status**, **Category** (with an **EOL** mark on end-of-life findings), **Age**, **SLA**, **EPSS**, **Found
+By** and **Tags**. You can add **Priority**, **Asset type** (since 1.1.15), **Organization**, **KEV**, **CWE**,
+**Assignee**, **Engagement**, **Unique ID From Tool**, **Discovered** and **Created**. The **Category** column came with
+Yaqiz 1.1.8: if you opened the findings list in this browser before the upgrade, the browser keeps your earlier columns,
+so tick **Category** under **Columns** to show it.
 
 ![Open findings list with severity counts, the filters Open (actionable) and Outside of SLA, two selected rows and the Category column](images/04-findings-list.png)
 
@@ -306,9 +306,9 @@ approver clicks **Approve** (or **Reject**, with a reason). Approving needs the 
 acceptances" (the Maintainer and Owner roles have it). By default you cannot approve your own request.
 
 **Expiry.** An alert is sent some days before the expiration date (10 by default). On the date, the risk acceptance
-becomes **Expired** and, if **Reactivate findings on expiry** is on, its findings are active again and their SLA
-clock resumes (or starts again from that day, with **Restart SLA on expiry**). On the risk acceptance page you can
-also **Expire now** an active one, **Reinstate** an expired one with a **New expiration date**, **Edit** it, use **⋯ › Add
+becomes **Expired** and, if **Reactivate findings on expiry** is on, its findings are active again and their SLA clock
+resumes (or starts again from that day, with **Restart SLA on expiry**). On the risk acceptance page you can also
+**Expire now** an active one, **Reinstate** an expired one with a **New expiration date**, **Edit** it, use **⋯ › Add
 findings…**, remove a finding with its trash icon, or **Delete** it (its findings stop being risk accepted).
 
 ![New risk acceptance dialog with findings selected](images/04-risk-acceptance-new.png)

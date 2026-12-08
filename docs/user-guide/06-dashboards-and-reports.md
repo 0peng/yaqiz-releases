@@ -78,9 +78,9 @@ The **End of life (EOS/EOL)** and **Servers** dashboards count only assets whose
 *(new in 1.1.23)*. Give your servers that type with **Bulk edit…**
 ([End of life dashboard](../reports/04-end-of-life-dashboard.md#which-assets-count-as-servers-new-in-1123)).
 
-*(new in 1.1.20)* **Ownership** shows how many vulnerabilities are open under each group and each person, by severity: your
-own open findings, the open Critical and High findings nobody is assigned to, those past their SLA, and tables with a
-row per owner group or owner and a column per severity. A finding owned by two groups counts in both rows; the totals
+*(new in 1.1.20)* **Ownership** shows how many vulnerabilities are open under each group and each person, by severity:
+your own open findings, the open Critical and High findings nobody is assigned to, those past their SLA, and tables with
+a row per owner group or owner and a column per severity. A finding owned by two groups counts in both rows; the totals
 count it once ([The Ownership dashboard](../reports/03-dashboards.md#the-ownership-dashboard)).
 
 To build your own dashboard:
@@ -88,10 +88,10 @@ To build your own dashboard:
 1. Open a starter dashboard and click **Customize a copy**, or open the menu (⋮) and choose **New dashboard**, enter a
    **Name** and click **Create**.
 2. Click **Customize** if the dashboard is not already in edit mode, then click **Add widget**.
-3. Enter a **Title** and choose the **Widget type**: **Count tile**, **Table** *(new in 1.1.20)*, **Pie**, **Donut**, **Bar**,
-   **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**. A **Table** has
-   **Rows** and **Columns**, for example **Owner group** × **Severity**, with a **Total** column and an **All findings**
-   row ([Table](../reports/03-dashboards.md#table)).
+3. Enter a **Title** and choose the **Widget type**: **Count tile**, **Table** *(new in 1.1.20)*, **Pie**, **Donut**,
+   **Bar**, **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**. A **Table**
+   has **Rows** and **Columns**, for example **Owner group** × **Severity**, with a **Total** column and an **All
+   findings** row ([Table](../reports/03-dashboards.md#table)).
 4. Choose the **Data model** (`finding`, `asset`, `engagement`, `test` or, new in 1.1.23, `software`). For charts,
    choose **Group by** and optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For
    findings, **Category** groups by vulnerability category (Windows OS, Web, Application, Software, …), **Tool
@@ -103,9 +103,9 @@ To build your own dashboard:
    For **Top records**, choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count
    tile**, set a **Unit label** and **Color**.
 5. In **Filters (JSON, same keys as the list pages)**, narrow the data, for example
-   `{"is_open": "true", "severity": "Critical,High"}`. *(new in 1.1.23)* Under the box, click one of the **Examples** (such as
-   **Open Critical and High** or **End-of-life servers**) to fill it in, or click the keys listed under it to add
-   them. A key the data model does not filter by is flagged as you type and refused when you save, with what to use
+   `{"is_open": "true", "severity": "Critical,High"}`. *(new in 1.1.23)* Under the box, click one of the **Examples**
+   (such as **Open Critical and High** or **End-of-life servers**) to fill it in, or click the keys listed under it to
+   add them. A key the data model does not filter by is flagged as you type and refused when you save, with what to use
    instead: "Unknown filter: severty. Did you mean severity?" Every key, with more than 60 ready-made queries for
    widgets and report blocks, is in the support guide: [Filter queries](../support/02-filter-queries.md).
 6. Click **Save widget**. Drag widgets by their title and resize them from the corner, then click **Save**.
@@ -121,13 +121,13 @@ dashboard menu also has **Duplicate** and, on your own dashboards only *(changed
 ## Insights
 
 **Overview › Insights** has seven built-in pages that answer standard questions about your program (**Aging** is new in
-1.1.14 and **Endpoints** in 1.1.15); since 1.1.18 superusers can rename, move and remove them and add pages of their
-own (see **Your own Insights pages** below). All pages share a filter bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 days by
-default; *new in 1.1.23*, any range of days picked on a calendar, kept in the page's address so that a link or bookmark
-opens the same range), **Organization**, **Asset**, **Asset type** (new in 1.1.15: **All asset types**, **Servers**,
-**Endpoints** …), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**, **Tool**, **Tool category** and **Tags**.
-Click **Apply** to use the filters and **Clear** to reset them. The filters stay in place when you switch between the
-pages.
+1.1.14 and **Endpoints** in 1.1.15); since 1.1.18 superusers can rename, move and remove them and add pages of their own
+(see **Your own Insights pages** below). All pages share a filter bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or
+the last 12 months; 90 days by default; *new in 1.1.23*, any range of days picked on a calendar, kept in the page's
+address so that a link or bookmark opens the same range), **Organization**, **Asset**, **Asset type** (new in 1.1.15:
+**All asset types**, **Servers**, **Endpoints** …), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**,
+**Tool**, **Tool category** and **Tags**. Click **Apply** to use the filters and **Clear** to reset them. The filters
+stay in place when you switch between the pages.
 
 * **Owner** and **Group** show the work of one person or one team. **Owner** keeps the findings assigned to the person
   or whose **Owner team** is one of their groups, and the findings on assets where the person or one of their groups
@@ -214,8 +214,8 @@ of widgets has no **Timeframe**: each widget sets its own dates. Every change to
 Everyone else sees the pages the superusers chose. See
 [Changing the Insights menu](../reports/02-insights.md#changing-the-insights-menu).
 
-**A page for chosen people** *(new in 1.1.21)*. In **Add page** or **Page settings**, **Visible to** › **Only chosen people and
-groups** puts the page only in the menu of the people and groups you tick, for example a board view for the
+**A page for chosen people** *(new in 1.1.21)*. In **Add page** or **Page settings**, **Visible to** › **Only chosen
+people and groups** puts the page only in the menu of the people and groups you tick, for example a board view for the
 executives. Superusers see every page, and the page still shows each person only what they may see.
 
 ![Page settings with Visible to set to Only chosen people and groups](../images/insights-page-visible-to.png)
