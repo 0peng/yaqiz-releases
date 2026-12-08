@@ -99,8 +99,8 @@ the command line (they would show in the shell history and the process list).
 vendor issues licenses for it; ./deploy/license.sh shows the license status)`. Your vendor issues the license for that
 ID. A `--license` file must be issued for this installation; *(1.1.25)* one that names no installation is refused too.
 When the license is not installed, the script ends with "Yaqiz is installed, but the license was not installed (see
-the message above). …": Yaqiz runs, view only, until you install the license with `./deploy/license.sh <file.lic>` or
-under Settings › License.
+the message above). …": Yaqiz runs, and you install the license afterwards with `./deploy/license.sh <file.lic>` or
+under Settings › License (without a valid license Yaqiz is view only).
 
 ### `upgrade.sh`: upgrade to a new version
 

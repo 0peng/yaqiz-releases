@@ -37,6 +37,9 @@ filter the tree, and use **Expand all** and **Collapse all**.
 Yaqiz first shows every effect for review, and an applied plan can be undone. You can create plans if you may edit,
 configure or add assets somewhere, or create organizations; each row is still checked against your permissions on
 its own asset. The list shows the plans you created or applied (superusers and global Owners see all).
+*(Changed in 1.1.21)* Without such a permission, **Import CSV / Excel** is not shown and the page says "You need the
+`asset.edit`, `asset.configure` or `asset.add` permission to create change plans. Plans you created or ran are listed
+below."
 
 *(new in 1.1.16)* **Adding endpoints?** Use **Inventory › Endpoints › Uploads**, which has a template made for
 endpoints ([Endpoint uploads](08-endpoints.md#inventory--endpoints--uploads)); the page says so above its steps.
@@ -67,9 +70,11 @@ The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_n
   `true` or `false`.
 * Changing `organization` moves the asset and its children. A row without `asset_id` whose `asset_name` does not exist
   yet, with an `organization`, becomes a new asset.
-* `operating_system` sets the operating system by hand, so scans no longer change it; `null` clears it and lets scans
-  fill it in again. The end-of-life state is worked out when the plan runs
-  ([Operating system and end of life](05-operating-system-and-end-of-life.md)).
+* `operating_system` sets the operating system, so scans no longer change it; `null` clears it and lets scans fill it
+  in again. *(Changed in 1.1.23)* The value is **From an upload**, no longer set by hand: an inventory connector may
+  replace it ([Where the operating system comes
+  from](05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)). The end-of-life state is worked
+  out when the plan runs ([Operating system and end of life](05-operating-system-and-end-of-life.md)).
 * `asset_type` *(new in 1.1.15)* takes `server`, `endpoint`, `application`, `network_device`, `cloud_resource`,
   `container`, `repository` or a custom type. Common words are stored as the standard type: `Workstation` becomes
   `endpoint`, `host` becomes `server` ([Endpoints](08-endpoints.md#asset-types)).

@@ -16,6 +16,12 @@ mappings needs "Manage upstream and downstream connectors" (`config.connectors`)
 must be allowed under **Settings › System Settings › Outbound connections**
 ([System settings](../administration/07-system-settings.md)).
 
+*(new in 1.1.21)* Without that permission, the page says "You can view this configuration, but changing it requires
+`config.connectors` permission.", and **Add tracker**, **Add mapping**, **Test connection** and the menus to edit and
+delete are not shown. While Yaqiz is view only for lack of a valid license, nobody sees them, and the run every 30
+minutes that creates the tickets of **Automatic for all matching findings** mappings and reads the status of tickets
+waits until a license is installed ([View only](../administration/05-license.md#view-only)).
+
 ## Supported trackers
 
 | Type | Sign-in | Project in a mapping |
@@ -117,7 +123,9 @@ tracker itself.
 
 ## ManageEngine ServiceDesk Plus
 
-Yaqiz opens a ServiceDesk Plus request for each finding, on premises or in ServiceDesk Plus Cloud.
+Yaqiz opens a ServiceDesk Plus request for each finding, on premises or in ServiceDesk Plus Cloud. *(new in 1.1.23)*
+To bring the computers and servers of its asset inventory into Yaqiz, add the ServiceDesk Plus connector under
+**Connect › Upstream** ([Asset inventory connectors](02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 
 * **URL**: the address of your server, for example `https://servicedesk.example.com:8080`, or of your cloud portal.
 * **On premises**: leave **Username** empty and enter a technician's API key (in ServiceDesk Plus: Admin ›

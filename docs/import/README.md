@@ -19,8 +19,8 @@ change endpoints themselves from a spreadsheet, see
 | [Re-imports and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
 | [Import History](06-import-history.md) | The list of tests, the import timeline, what each count opens |
 
-New in 1.1.24: every new finding of an import, a re-import or a connector sync gets an owner by its category, such as
-the asset's **Server owner** or **Application owner**
+New in 1.1.24: vulnerability routing, on by default, gives every new finding of an import, a re-import or a connector
+sync an owner by its category, such as the asset's **Server owner** or **Application owner**
 ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)). Installed programs, such as
 browsers and Java runtimes, get the new category **Software** ([Categories](../findings/01-introduction.md#categories)).
 

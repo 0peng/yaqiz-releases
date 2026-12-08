@@ -59,7 +59,9 @@ findings that each of them creates.
 ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)), and the ownership filters
 **Owned by user ID (or me)** and **Owned by group ID** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)).
 In a rule's scope, enter a user ID: `me` matches nobody there. *(New in 1.1.24)* **Owner set** keeps the findings by
-how they got their owner: **Routed by category**, **Set by hand** or **No owner**.
+how they got their owner: **Routed by category**, **Set by hand** or **No owner**. *(New in 1.1.23)* Under **Raw
+JSON**, ready-made examples are listed below the box: click one to use it. The keys the scope accepts are listed as
+buttons too; click one to add it, then type its value.
 
 The **Asset scope** of **On Asset Event**, and of **On a Schedule** and **Manual Run** when **Entity** is **Assets**,
 uses the asset filters, such as **Name contains**, **Business criticality** and **Not scanned in last N days**. Since
@@ -85,7 +87,9 @@ The other nodes are grouped in the palette:
 
 A condition compares a field, such as `finding.severity`, `finding.known_exploited`, `finding.epss_score` or
 `asset.internet_accessible`, with a value. Operators include **equals**, **is one of**, **is at least** and **is more
-than N days ago**. Texts accept tokens such as `{{count}}` and `{{rule.name}}`. Notes, field values and messages sent
+than N days ago**. *(Changed in 1.1.19)* A condition whose operator needs a value is refused without one when you save
+the rule, and changing the operator clears a value of another kind; rules saved earlier run as before until they are
+saved again. Texts accept tokens such as `{{count}}` and `{{rule.name}}`. Notes, field values and messages sent
 with **One message per item** also accept finding fields, for example `{{finding.title}}`.
 
 ## Build your first rule
@@ -296,7 +300,9 @@ default "Done"), **Sync error** says why and the ticket stays as it was.
 ## ManageEngine ServiceDesk Plus
 
 Yaqiz opens a ServiceDesk Plus request for a finding, on premises or in ServiceDesk Plus Cloud, and keeps the request
-in step with the finding.
+in step with the finding. *(New in 1.1.23)* ServiceDesk Plus can also bring in your asset inventory, as an upstream
+connector under **Connect › Upstream** ([chapter 3](03-bringing-in-findings.md#upstream-connectors)); tickets still go
+through **Connect › Downstream**, as described here.
 
 **Add the tracker**
 

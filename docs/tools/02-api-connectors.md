@@ -29,12 +29,13 @@ Endpoint Central**. Searching for Desktop Central or UEM also finds Endpoint Cen
 * **Imported as** is the scan type of the findings, the same as for a file upload of that format.
 * Every connector also has the common settings **Name**, **Sync schedule**, **Minimum severity**, **Default
   organization** and automatic mapping
-  ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)).
+  ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)). *(new in 1.1.23)* ManageEngine
+  ServiceDesk Plus, which imports no findings, has no **Minimum severity**.
 * Secrets are stored encrypted and never shown again. Cloud tools need the Yaqiz server to reach their API over HTTPS;
   servers on your network must be allowed under **Settings › System Settings › Outbound connections**.
 
-This list is generated from the connector registry of Yaqiz 1.1.13, unchanged in 1.1.14. *(new in 1.1.23)* The group
-**Asset inventory** is added. Every connector has **Test connection** in its form
+This list is generated from the connector registry of Yaqiz 1.1.13. Up to 1.1.25, only 1.1.23 adds connectors: *(new
+in 1.1.23)* the group **Asset inventory** is added, and every connector has **Test connection** in its form
 ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)).
 
 | Group | API connectors |
@@ -575,6 +576,9 @@ One record per file pattern; each sync imports the newest matching file.
   `nightly/**/openvas-*.xml`; **Report format**.
 * The folder is read-only for Yaqiz, which never changes or deletes a file in it. A file changed in the last 10
   seconds waits for the next sync.
+* *(new in 1.1.19)* A pattern outside the folder, absolute or with `..`, is refused when the connector is saved, not
+  only when it runs: "File pattern 1 is not relative: write it relative to the imports folder, e.g. `trivy/*.json`."
+  or "File pattern 1 contains .. or a control character: only files inside the imports folder can be imported."
 
 ### S3 bucket
 

@@ -51,7 +51,9 @@ Each scan type has a re-import rule: the fields that identify a finding, or the 
 | matches no finding | Created (**Created**), given an owner by its category *(new in 1.1.24)*, then checked for duplicates on the asset. |
 
 A finding of the test that the report no longer lists is closed as Mitigated (**Closed**) when **Close old findings**
-is on. Your triage decisions survive re-imports: false positives, risk acceptances and duplicates stay as you set them.
+is on. *(new in 1.1.19)* A note type marked **Mandatory** does not hold this back
+([Change the status of one finding](../findings/02-statuses.md#change-the-status-of-one-finding)). Your triage decisions
+survive re-imports: false positives, risk acceptances and duplicates stay as you set them.
 
 On a matched finding, Yaqiz also:
 

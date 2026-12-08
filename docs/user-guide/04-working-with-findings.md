@@ -64,6 +64,11 @@ To filter by what a finding is about, how old it is and who owns it:
   the owner by its category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **No
   owner** (no owner team and no assignee). **Owner set** = **No owner** with **Open (actionable)** = **Yes** lists the
   open findings nobody owns yet.
+* **Asset type (endpoint, server …)** (group Asset context, since 1.1.15): the findings on assets of the types you
+  choose. *(new in 1.1.23)* **Asset operating system (Windows, Unix/Linux …)** (group Asset context): the findings on
+  assets of an operating-system family, **Windows**, **Unix/Linux**, **Other** or **Unknown**. **Application security
+  (applications and app-sec tools)** (group Source, new in 1.1.23): the findings on applications or from
+  application-security tools (SAST, SCA, DAST, API, secrets, IaC, container and mobile scanners).
 
 **Opened from a number.** A number or a chart element on Home, a dashboard, an Insights page, an asset, location,
 component, vulnerability or advisory page, or a link in an SLA notification opens this list with exactly the findings it
@@ -91,8 +96,8 @@ shortcuts such as "My open findings" and "Unassigned urgent findings".
 
 The default columns are **Severity**, **Risk**, **Finding** (title plus component or file), **Vulnerability IDs**,
 **Asset**, **Status**, **Category** (with an **EOL** mark on end-of-life findings), **Age**, **SLA**, **EPSS**,
-**Found By** and **Tags**. You can add **Priority**, **Organization**, **KEV**, **CWE**, **Assignee**, **Engagement**,
-**Unique ID From Tool**, **Discovered** and **Created**. The **Category** column came with Yaqiz 1.1.8: if you opened
+**Found By** and **Tags**. You can add **Priority**, **Asset type** (since 1.1.15), **Organization**, **KEV**, **CWE**,
+**Assignee**, **Engagement**, **Unique ID From Tool**, **Discovered** and **Created**. The **Category** column came with Yaqiz 1.1.8: if you opened
 the findings list in this browser before the upgrade, the browser keeps your earlier columns, so tick **Category**
 under **Columns** to show it.
 
@@ -113,6 +118,8 @@ when the finding is a duplicate (with a link to the original) or under review.
   by**, **Assignee**, **Owner team**, **Owner set** *(new in 1.1.24)*, **Planned remediation**, **CWE**,
   **Vulnerability IDs**, **CVSS v3**, **EPSS score / percentile**, **Known exploited**, **Service**, **Finding
   group**, and after closing **Mitigated** and **Within SLA**.
+- **Custom fields** *(new in 1.1.19)*: the values of the custom fields your administrator added for findings, shown
+  when one is set. **Edit** changes them; a required one must be filled in.
 - **Threat Intelligence**: the EPSS probability of exploitation in the next 30 days and its percentile, whether the
   CVE is listed in CISA KEV (with the federal due date), exploit maturity and reachability.
 - **Locations**: every affected URL, host, file or component with its status (for example Active or Mitigated).
@@ -216,7 +223,12 @@ you may not use are not shown. Open the finding and use the header buttons or th
 The ⋯ menu also offers **Request review**, **Push to issue tracker** (see
 [chapter 5](05-automation.md#downstream-issue-trackers)), **Copy finding** and **Delete**. Use **Edit** to change the
 finding's text, severity, CWE, CVSS v3 vector, component, **Category**, **End of life (EOS/EOL)** *(new in 1.1.24)*,
-tags, **Planned remediation date** and **Effort for fixing**.
+tags, **Planned remediation date**, **Effort for fixing** and *(new in 1.1.19)* the **Custom fields**.
+
+*(New in 1.1.19)* If your administrator made a note type **Mandatory**, closing a finding, marking it a false positive
+or putting it out of scope needs a note of that type first: add it on the **Notes** tab, choosing the **Note type**.
+Otherwise Yaqiz refuses with, for example, "Add a Remediation evidence note before closing this finding." Imports and
+connectors close findings without it.
 
 A finding shows one status at a time: **Active**, **Inactive**, **Under Review**, **Mitigated**, **Risk Accepted**,
 **Out Of Scope**, **False Positive** or **Duplicate**. Duplicates cannot be reopened; reset the duplicate status
@@ -263,7 +275,9 @@ positive**, **Out of scope** or **Mitigated**), adds a **Note** and clicks **Cle
 3. Confirm the dialog (**Apply** for most actions). If some findings could not be changed, a dialog lists them with
    the reason, for example "closed findings cannot be assigned" or that you may not change that finding's asset.
 
-Check boxes appear only if you may edit findings; status changes and **Delete…** need the matching permissions.
+*(Changed in 1.1.21)* Check boxes appear only if you may edit or delete findings, and the menu shows only the actions
+you may use: **Change status…**, **Request review…** and the risk actions need "Change finding status" as well,
+**Delete…** the permission to delete findings.
 
 ## Risk acceptances
 
@@ -294,7 +308,7 @@ acceptances" (the Maintainer and Owner roles have it). By default you cannot app
 **Expiry.** An alert is sent some days before the expiration date (10 by default). On the date, the risk acceptance
 becomes **Expired** and, if **Reactivate findings on expiry** is on, its findings are active again and their SLA
 clock resumes (or starts again from that day, with **Restart SLA on expiry**). On the risk acceptance page you can
-also **Expire now**, **Reinstate** an expired one with a **New expiration date**, **Edit** it, use **⋯ › Add
+also **Expire now** an active one, **Reinstate** an expired one with a **New expiration date**, **Edit** it, use **⋯ › Add
 findings…**, remove a finding with its trash icon, or **Delete** it (its findings stop being risk accepted).
 
 ![New risk acceptance dialog with findings selected](images/04-risk-acceptance-new.png)

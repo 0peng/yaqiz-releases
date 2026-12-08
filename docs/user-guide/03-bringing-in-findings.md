@@ -30,7 +30,9 @@ Findings live in a hierarchy: **Organization › Asset › Engagement › Test �
 updates one *test* ([chapter 2](02-inventory.md#the-data-model)). You need the permission "Import and reimport scan
 reports" on the asset (the roles Writer, Maintainer, Owner and API_Importer have it), plus the matching "add"
 permissions to create a missing organization, asset or engagement during an import. Ask your administrator if an
-import is refused ([who can see what](02-inventory.md#members-and-roles-who-can-see-what)).
+import is refused ([who can see what](02-inventory.md#members-and-roles-who-can-see-what)). *(Changed in 1.1.21)*
+Without the import permission, **Connect › Import › Add Findings** is not in your menu, and the page itself says
+"You need the `import.scan` permission to import scan reports."
 
 ## Import a scan report
 
@@ -86,7 +88,8 @@ asset owner sees exactly their findings. Nothing is split by hand.
 4. Optionally add organizations under **Only these organizations**: only their assets are matched. Leave it empty to
    match assets in every organization you can import into.
 5. Under **Hosts that match no asset**, keep **Leave them out (listed in the preview)**, or choose **Create an asset
-   for each one in organization** and pick the organization.
+   for each one in organization**, pick the organization and, since 1.1.15, whether the new assets are **Servers**
+   (the default) or **Endpoints**.
 6. Under **3. Options**, set what you need, as for any import. **Close old findings** works asset by asset (see
    **Monthly uploads** below). **Across the whole asset**, **Group findings by** and **Service** are not offered here,
    so the section to expand is called **Build and environment**.
@@ -110,7 +113,9 @@ not imported.
 **How each host is matched.** The candidates are the assets you may import into (in the chosen organizations), so the
 preview never names an asset you cannot see. For each host, Yaqiz tries the strongest evidence first: its IP address,
 then its full host name, then an IP address written in an asset's description, then its short host name. Case does
-not matter. The **Matched by** column of the preview shows which evidence decided:
+not matter. Since 1.1.14 the IP addresses and host names recorded on an asset with a change plan count as evidence
+too ([chapter 2](02-inventory.md#change-plans-bulk-changes-from-a-spreadsheet)). The **Matched by** column of the
+preview shows which evidence decided:
 
 | Matched by | The host goes to the asset… |
 |---|---|
@@ -119,14 +124,25 @@ not matter. The **Matched by** column of the preview shows which evidence decide
 | **Host name** | whose name is the host's full host name, for example `storefront.retail.example` |
 | **IP address in description** | whose **Description** contains the host's IP address (asset inventories imported from a CMDB keep it there) |
 | **Short host name** | whose name has the same first part as the host name, up to the first dot: the asset **Storefront** for the host `storefront.retail.example` |
+| **IP address (asset inventory)**, **Host name (asset inventory)**, **Short host name (asset inventory)** *(new in 1.1.14)* | that has the host's IP address or host name among the addresses and host names recorded with a change plan (`ip_addresses`, `hostnames`) |
+| **IP address of an application**, **Host name of an application** *(new in 1.1.14)* | that is the server of an application whose host name or URL names the host |
 | **Asset column** | whose name is exactly the name in the row's **Asset** column (Generic Findings Import spreadsheets) |
 | **New asset** | that the import creates, because the host matched no asset and you chose **Create an asset for each one** |
 
 Evidence that fits several assets, for example two assets with the same short name, decides nothing, and Yaqiz tries
 the next kind. When the evidence of a host still points at more than one asset, the host is listed under **More than
-one possible asset** and none of its findings is imported. So that your servers are found, name each server's asset
-after its host name or IP address, or write the IP address in its **Description**
-([chapter 2](02-inventory.md#assets)).
+one possible asset** and none of its findings is imported. So that your servers are found, record their IP addresses
+and host names with a change plan, name each server's asset after its host name or IP address, or write the IP
+address in its **Description** ([chapter 2](02-inventory.md#assets)).
+
+**Applications on a server** *(new in 1.1.14)*. A server can have applications of its own: assets of type
+`application` whose parent is the server, told apart by a port, a host name or a URL, recorded with a change plan
+([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
+Once a host is matched to the server, each finding goes to the application whose port, host name or URL it was found
+on; the preview shows it under **Matched by**, for example "Application port 8443" on the server's name. Findings
+without a service, such as missing patches, the operating system and installed software, stay on the server. When an
+address belongs to two assets, or two applications of one server cannot be told apart, the preview warns under
+**Warnings**.
 
 **The preview.** The first line sums up what will happen, for example "7 findings will go to 4 assets · 1 finding on 1
 host matches no asset". The table lists each asset with its **Organization**, **Hosts**, **Findings** (with the count
@@ -159,8 +175,9 @@ new report no longer lists. A server missing from the report keeps its findings:
 hosts with findings, so a missing server does not prove that its findings were fixed.
 
 **New assets for unmatched hosts.** With **Create an asset for each one in organization**, each host that matches no
-asset gets a new asset in that organization, named after its host name, or its IP address when it has none. You need
-the permission to add assets in that organization. The new assets have only a name: give a team a role on them with
+asset gets a new asset in that organization, named after its host name, or its IP address when it has none. Since
+1.1.15 the new assets are of the type you chose, **Server** or **Endpoint**. You need the permission to add assets in
+that organization. The new assets have only a name: give a team a role on them with
 **Assign owner…** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)) and fill in their business context
 (until then they are listed under **Inventory › Assets › Needs Attention**, see
 [chapter 2](02-inventory.md#business-context-and-needs-attention)).
@@ -179,8 +196,8 @@ the permission to add assets in that organization. The new assets have only a na
 
 **From a script.** `POST /api/v2/import-scan/split/` takes the usual import fields
 ([Send results from CI/CD](#send-results-from-cicd)) plus `engagement_name`, `organizations` (organization IDs, comma
-separated), `unmatched` (`skip` or `create`), `unmatched_organization` and `dry_run`. With `dry_run=true` it only checks
-the matches. The **Automate from CI/CD** card on **Add Findings** shows the command for the options you chose.
+separated), `unmatched` (`skip` or `create`), `unmatched_organization`, `unmatched_asset_type` (`server` or
+`endpoint`, since 1.1.15) and `dry_run`. With `dry_run=true` it only checks the matches. The **Automate from CI/CD** card on **Add Findings** shows the command for the options you chose.
 
 ## Supported scanners
 
@@ -384,9 +401,9 @@ records failed, **Error**, **Never run** or **Disabled**), its mapped records, i
 **Schedule**. A report-file connector shows the tool whose files it collects, for example "Trivy · Web server (URL)".
 
 Below, the **Tool catalog** lists every tool whose reports Yaqiz imports (143 tools), one card per report format, in
-groups: Vulnerability management, Endpoint security, Asset inventory *(new in 1.1.23)*, Web application scanning,
-Code, Dependencies, Secrets,
-Infrastructure as code, Cloud and containers, Mobile, Pentests and bug bounty, Platforms and report feeds and Other.
+groups: Vulnerability management, Endpoint security, Asset inventory *(new in 1.1.23)*, Web application scanning
+(DAST), Code (SAST), Dependencies (SCA), Code and dependencies (SAST / SCA), Secrets, Infrastructure as code, Cloud
+and containers, Mobile, Pentests and bug bounty, and Platforms and report feeds.
 Choose a group in the list, or type in **Search tools or groups** (a tool's name, another name of its format, or a
 group). Each card shows the file types of the format and whether the tool is configured, and offers:
 
@@ -527,8 +544,8 @@ progress) and the open vulnerabilities (potential or exploitable) of each CISO A
 
 1. In CISO Assistant, create a personal access token (your profile › Personal access tokens). The token sees what its
    user sees; create a new one when it expires.
-2. On **Connect › Upstream**, find **CISO Assistant** under **Platforms and report feeds** and click **Add
-   configuration**.
+2. On **Connect › Upstream**, find **CISO Assistant** under **Platforms and report feeds** and click **Connect to the
+   API**.
 3. Enter a **Name**, the **Server URL** (the address of CISO Assistant's web interface; Yaqiz reads its API at
    `<server>/api`) and the **Personal access token**.
 4. Optionally fill in:
@@ -652,7 +669,9 @@ Other fields mirror the page: `engagement`, `test_title`, `scan_date`, `minimum_
 `environment`, `background_import`. Success returns HTTP 201 with the test id and the created, closed, reactivated and
 untouched counts; 202 means it was queued (reports over 8 MB, `background_import=true`, or the field left out while
 **Background imports from the API** is on in the system settings). Refusals return 400 (a field problem), 403 (not
-allowed) or 404 (target not found). The book icon in the top bar opens the full API reference.
+allowed) or 404 (target not found). *(New in 1.1.21)* While Yaqiz has no valid license, every request with an API
+token answers 403 (`license_read_only`): pipelines stop until a license is installed. The book icon in the top bar
+opens the full API reference.
 
 For a report that covers many servers, `POST /api/v2/import-scan/split/` puts each server's findings on its own asset
 ([One upload for many assets](#one-upload-for-many-assets)). It returns 200 for a check (`dry_run=true`), 201 after

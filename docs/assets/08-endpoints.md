@@ -127,6 +127,9 @@ The buttons at the top:
 * **New endpoint**: the asset form titled **New endpoint**, with **Asset type** set to **Endpoint** and the card
   **Endpoint** open.
 
+*(Changed in 1.1.21)* **Uploads** is shown only to people who may create change plans, and **New endpoint** only to
+those who may add assets (`asset.add`).
+
 | Column | Shows |
 |---|---|
 | **Asset** | The endpoint's name, with the **internet** and **incomplete** marks |
@@ -332,6 +335,14 @@ The two connectors decide the type from what the tool says about the device:
 
 The type is filled in only when the asset has none: a type set by hand, or by anything else, is never changed. Devices
 mapped before 1.1.15 get their type at their next sync.
+
+*(new in 1.1.23)* A connector does not create a second asset for a device Yaqiz already has. Before it creates one, it
+looks in the organization it creates assets in for the asset of that name in any letter case, then, for asset
+inventory connectors, for the asset with that serial number, then for the asset with that short host name: `pc-01`
+finds `PC-01.example.com`. When more than one asset fits, the record stays **New** for you to map. When your license
+allows no more assets, the records left stay **New**, the connector shows **Warning**, and syncs of mapped records
+carry on ([How existing assets are found](../connectors/02-scanner-connectors.md#how-existing-assets-are-found-new-in-1123),
+[When the license's asset limit is reached](../connectors/02-scanner-connectors.md#when-the-licenses-asset-limit-is-reached-new-in-1123)).
 
 To mark existing assets as endpoints, filter **Inventory › Assets › All** (for example by **Operating system**
 `Windows 11`), tick them and use **Bulk edit… › Asset type › Endpoint**.

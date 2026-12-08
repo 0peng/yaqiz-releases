@@ -95,7 +95,7 @@ offers the same pages. Use it for people who only read, such as executives who f
 
 <img src="../images/short-menu.png" width="256" alt="The short menu of an executive: Home, Dashboards, Insights with its pages, Reporting and Calendar">
 
-### Example: a read-only view for executives *(new in 1.1.21)*
+### Example: a read-only view for executives
 
 1. **Settings › Roles › New custom role**. Name it, for example "Executive viewer", and start from **Reader**. Tick
    **Generate reports**, switch on **Short menu**, and click **Save**.
