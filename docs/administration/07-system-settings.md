@@ -77,6 +77,9 @@ connectors and advisory feeds reach a server on your internal network (such as 1
 Loopback, link-local and cloud metadata addresses, and Yaqiz's own services, are always refused. A refused destination
 says how to allow it. Entries in `.env` (`YQ_OUTBOUND_ALLOW`) are shown under **From the server configuration**.
 
+*(New in 1.1.23)* **Test connection** on an upstream connector shows the same message before the connector is saved,
+so you can allow the address first ([Test connection](../connectors/02-scanner-connectors.md#test-connection-new-in-1123)).
+
 ![The Outbound connections card](../user-guide/images/07-outbound-connections.png)
 
 ## Finding enrichment

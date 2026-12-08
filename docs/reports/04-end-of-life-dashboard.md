@@ -120,10 +120,10 @@ Starter dashboards are shared, so adapt a copy:
 
 Examples:
 
-* **A longer horizon**: set the filters of both "reaching" widgets to `{"end_of_support_next_days": 365}` and change
-  their titles.
-* **One organization**: add the organization's id to every widget, for example `{"end_of_life": "true",
-  "organization": "4"}` for Internal IT. Asset and finding widgets both take `organization`.
+* **A longer horizon**: set the filters of both "reaching" widgets to `{"asset_type": "server",
+  "end_of_support_next_days": 365}` and change their titles.
+* **One organization**: add the organization's id to every widget, for example `{"asset_type": "server",
+  "end_of_life": "true", "organization": "4"}` for Internal IT. Asset and finding widgets both take `organization`.
 * **Tagged servers only**: add `"tags": "pci"` to the asset widgets.
 * **How old the exposure is**: a **Stacked bar** of findings, **Group by** **Age range**, **Split series by**
   **Severity**, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}`
@@ -140,9 +140,9 @@ Any dashboard can hold the same widgets. Add them with **Add widget** ([Dashboar
 | Widget | **Widget type** | **Data model** | Settings |
 |---|---|---|---|
 | End-of-life servers | **Count tile** | `asset` | **Unit label** `Assets`, **Color** `red` |
-| Open findings on end-of-life servers | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `critical`, filters `{"is_open": "true", "asset_end_of_life": "true"}` |
+| Open findings on end-of-life servers | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `critical`, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}` |
 | Open end-of-life findings | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `high` |
-| Open findings per end-of-life server | **Stacked bar** | `finding` | **Group by** **Asset**, **Split series by** **Severity**, **Limit** 25, filters `{"is_open": "true", "asset_end_of_life": "true"}` |
+| Open findings per end-of-life server | **Stacked bar** | `finding` | **Group by** **Asset**, **Split series by** **Severity**, **Limit** 25, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}` |
 | End-of-life servers by OS | **Horizontal bar** | `asset` | **Group by** **Operating system version**, **Limit** 15 |
 | End-of-life servers by organization | **Horizontal bar** | `asset` | **Group by** **Organization**, **Limit** 15 |
 | End-of-life servers | **Top records** | `asset` | **Rank by** `end_of_support_date`, **Lowest first**, **Limit** 25 |

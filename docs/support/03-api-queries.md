@@ -1,7 +1,8 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.16, for administrators who script against Yaqiz and for the
-vendor's support engineers. Each call shows what it is for, the method and path, the permission it needs, its main
+The REST API calls behind every function of Yaqiz 1.1.25, for administrators who script against Yaqiz and for the
+vendor's support engineers. Written for **Yaqiz 1.1.25**; what each release added or changed is marked with its version,
+such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the permission it needs, its main
 parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11 server, and
 the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked *(new in
 1.1.13)*) were checked against the 1.1.13 code; their example answers show the fields that code returns. The calls new
@@ -16,7 +17,11 @@ laptop-142.example.com to laptop-146.example.com, desktop-201.example.com and de
 CVEs (CVE-2099-1001 to CVE-2099-1007). The calls new or changed in 1.1.24 (marked *(new in 1.1.24)*: vulnerability
 routing, the owner roles of assets, the owner team and end of life of findings) were run against a 1.1.24 test
 installation with the fictional assets srv01.example.com, Payroll API, db01.example.com and srv02.example.com, the
-groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2).
+groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2). The other calls and fields new or
+changed from 1.1.18 to 1.1.25 (the Insights menu, finding descriptions, the default SLA configuration and engine,
+widget tables and owner groupings, short menus, people accounts, view only and the Installation ID, the Home period and
+Snapshot, a license that names no installation) were checked against the code of those versions; their example
+answers show the fields that code returns.
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -2701,7 +2706,8 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/files/1
 | Field | Meaning |
 |---|---|
 | `test`, `title`, `severity` | required; `test` is a test id (create one with `POST /tests/`, section 4) |
-| `description`, `mitigation`, `impact`, `references`, `steps_to_reproduce` | text (Markdown) |
+| `description` | required *(1.1.19)*: text (Markdown). Without it, or empty, the answer is 400 `{"description": ["Enter a description: say what the finding is and where it was found."]}`; a change cannot clear it either |
+| `mitigation`, `impact`, `references`, `steps_to_reproduce` | text (Markdown) |
 | `date` | discovery date (default today) |
 | `cwe`, `cvssv3`, `vulnerability_ids` | CWE number, CVSS vector, list of CVE or other ids |
 | `component_name`, `component_version`, `file_path`, `line` | where it is |
@@ -3347,6 +3353,59 @@ The Executive chart `open_by_age` follows the methodology too, with a `links` li
 
 An unknown page answers 400
 (`Unknown insights page. Use one of: executive, priority, program, remediation, aging, tool.`).
+
+### The Insights menu *(new in 1.1.18)*
+
+The pages of **Overview › Insights** in their order. A built-in page (`kind` `builtin`) shows the figures of
+`GET /insights/{page}/` with its `params`: **Endpoints** is `executive` with `asset_type=endpoint`. A page of widgets
+(`kind` `widgets`) holds `widgets` and `layout` as a dashboard does; its widgets get their numbers from
+`POST /widget-data/{kind}/` (section 10) with the page's filters in `scope`, an object of the filters above
+(`{"organization": "2"}`). The list is not paged.
+
+`GET /insights-pages/` · any signed-in user; `POST`, `PATCH` and `DELETE` on `/insights-pages/`,
+`POST /insights-pages/{id}/restore/` and `POST /insights-pages/reorder/` · superusers only (403 "Only superusers can
+add, change, move, remove or restore Insights pages.")
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights-pages/"
+```
+
+```json
+[
+  {"id": 1, "builtin": "executive", "kind": "builtin", "page": "executive", "params": {}, "name": "Executive",
+   "default_name": "Executive", "description": "", "position": 0, "removed": false, "layout": {}, "widgets": {},
+   "visible_users": [], "visible_groups": [], "visible_to": {"users": [], "groups": []}, "can_edit": true},
+  {"id": 8, "builtin": "", "kind": "widgets", "page": null, "params": {}, "name": "Board view",
+   "default_name": null, "description": "For the board", "position": 7, "removed": false,
+   "layout": {"w1": {"x": 0, "y": 0, "w": 3, "h": 2}}, "widgets": {"w1": {"id": "w1", "title": "Open criticals", "type": "stat", "query": {"model": "finding", "filters": {"is_open": "true", "severity": "Critical"}}, "options": {}}},
+   "visible_users": [5], "visible_groups": [], "visible_to": {"users": [{"id": 5, "username": "cfo", "display_name": "CFO (cfo)"}], "groups": []},
+   "can_edit": true}
+]
+```
+
+| Call | What it does |
+|---|---|
+| `POST /insights-pages/` | Adds a page of widgets at the end of the menu: `name` (unique in the menu, in any letter case), `description` (up to 500 characters), `widgets`, `layout`. At most 50 pages, removed built-in pages included |
+| `PATCH /insights-pages/{id}/` | Renames a page, changes its description, or the widgets of a page of widgets. The content of a built-in page cannot be changed |
+| `DELETE /insights-pages/{id}/` | Deletes a page of widgets; removes a built-in page (`removed` becomes `true`, and an upgrade does not bring it back) |
+| `POST /insights-pages/{id}/restore/` | Puts a removed built-in page back at the end of the menu |
+| `POST /insights-pages/reorder/` | `{"order": [1, 2, 8, 3, 4, 5, 6, 7]}`: every page of the menu once, removed pages left out |
+
+Superusers also get the removed built-in pages. *(1.1.21)* `visible_users` and `visible_groups` (ids, at most 500 each)
+limit a page to chosen people and groups, the **Visible to** of **Page settings**; both empty means everyone. Only
+superusers set and see them, and `visible_to` names them. Everyone else gets only the pages they may see, without these
+fields; another page answers 404.
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/insights-pages/8/" -d '{"visible_users": [5], "visible_groups": [3]}'
+```
+
+Refusals (400): "The Insights menu already has a page with this name.", "The Insights menu holds at most 50 pages,
+removed built-in pages included. Delete a page first.", "The content of a built-in Insights page cannot be changed:
+rename, move or remove it, or add a page of widgets.", "Only a removed built-in page can be restored.", "The Insights
+menu already has a page named “…”. Rename that page first, then restore this one.", "Each page may be listed once.",
+"List every page of the Insights menu once (removed pages excluded)." *(1.1.21)* Without a valid license `can_edit` is
+`false` and changes are refused (403 `license_read_only`).
 
 ### Home: the Command Center
 

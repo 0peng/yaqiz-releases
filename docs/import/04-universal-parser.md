@@ -17,6 +17,13 @@ as the report format of a report-file connector, like any other scan type.
 Creating and editing parsers needs the permission "Manage universal parsers" (`config.parsers`). Everyone who may
 import can use an active parser.
 
+*(new in 1.1.21)* **Universal Parser** is in the menu of those who may import or manage parsers. Without
+`config.parsers`, the list says "You can view this configuration, but changing it requires `config.parsers`
+permission." and offers no **New parser** and no row menu, and the editor, opened by its address, says "You need the
+`config.parsers` permission to create or change universal parsers." **Import** and **Import a report with it** are
+shown only to those who may import. While Yaqiz is view only for lack of a valid license, nobody can create or change
+a parser ([View only](../administration/05-license.md#view-only)).
+
 ## Create a parser
 
 1. Go to **Connect › Import › Universal Parser** and click **New parser**.
@@ -28,7 +35,8 @@ import can use an active parser.
    with its type and an example. When a JSON file holds several lists, Yaqiz asks which list holds the findings.
 5. Optionally turn on **Static** or **Dynamic** (the kind of tool), and keep **Active** on. Click **Map fields**.
 6. Step **Field mapping**: under **Finding fields**, choose the **Source path** for each field. **Title**,
-   **Severity** and **Description** are required. **Value in first item** shows what the sample holds.
+   **Severity** and **Description** are required, *(new in 1.1.19)* through the API too. **Value in first item** shows
+   what the sample holds.
 7. Under **Severity values**, map each value the tool uses to a Yaqiz severity, or keep **Automatic**. Set the
    **Default severity** for items without one. Click **Preview**.
 8. Step **Preview & save**: check the parsed findings, then click **Create parser**.
@@ -36,7 +44,8 @@ import can use an active parser.
 
 Where Yaqiz finds the findings, and how you name a field, depends on the file type:
 
-* **CSV**: every row is a finding, so there is no items path. A field is a column name.
+* **CSV**: every row is a finding, so there is no items path. A field is a column name. *(new in 1.1.19)* Choosing a
+  CSV sample, or the **File type** CSV, clears an **Items path** or **Item element** left from another sample.
 * **JSON**: the findings are the list at the **Items path**, a dot path such as `results.findings` (empty for a list
   at the root). A field is a dot path such as `rule.id`; a number picks one element of a list.
 * **XML**: every element named as the **Item element**, such as `ReportItem`, is a finding. A field is a child

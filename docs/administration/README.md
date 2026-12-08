@@ -8,22 +8,26 @@ the software inventory is checked against NVD, who owns a new vulnerability *(ne
 of the installation and the system-wide settings. Most pages are under **Settings** in the sidebar, which appears
 only for superusers and for users who hold at least one configuration permission. Server tasks such as TLS, the mail
 server, backups and upgrades are done on the server: see the [support guide](../support/README.md) for the server
-commands. Written for Yaqiz 1.1.16; what is new in this release is marked *(new in 1.1.16)*.
+commands. Written for Yaqiz 1.1.25; what each release added is marked with its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |
 |---|---|
-| [Users, groups and roles](01-users-groups-roles.md) | Roles, permissions, the short menu, users, service users, groups |
+| [Users, groups and roles](01-users-groups-roles.md) | Roles, permissions, people see only what their roles allow *(new in 1.1.21)*, the short menu and a read-only view for executives *(new in 1.1.21)*, users (a person needs a name, an email address and a password, *changed in 1.1.21*), service users, groups, also as server or application owner *(new in 1.1.24)* |
 | [Sign-in](02-sign-in.md) | Local accounts, two-step verification, LDAP, single sign-on, sign-out, sign-in protection |
 | [SLAs and prioritization](03-slas-and-prioritization.md) | SLA configurations, prioritization engines, policies |
-| [End-of-support list](04-end-of-support-list.md) | *(New in 1.1.13)* Operating systems and their support dates |
-| [License](05-license.md) | The Installation ID, installing and renewing the license, view only without a license, the server clock, usage |
-| [System status and audit log](06-system-status-and-audit.md) | Health checks, test email, audit log, admin alerts |
-| [System settings](07-system-settings.md) | Settings, feature flags, connections, feeds, webhooks, regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week |
+| [End-of-support list](04-end-of-support-list.md) | *(New in 1.1.13)* Operating systems and their support dates, who owns an end-of-life finding *(1.1.24)* |
+| [License](05-license.md) | The Installation ID and one license per installation *(new in 1.1.21)*, a license must name this installation *(changed in 1.1.25)*, installing and renewing the license, view only without a valid license *(changed in 1.1.21)*, the server clock *(new in 1.1.21)*, limits, tamper resistance *(new in 1.1.22)*, usage |
+| [System status and audit log](06-system-status-and-audit.md) | Health checks (the license check also covers the server clock, *1.1.21*, and a license that names no installation, *1.1.25*), test email, audit log (also changes to the Insights menu, *1.1.18*, and to vulnerability routing, *1.1.24*), admin alerts |
+| [System settings](07-system-settings.md) | Settings (where the **Team name** and **Landing page** show, *1.1.19*), feature flags, connections (**Test connection** of upstream connectors, *1.1.23*), feeds (**Clear the stored key**, *new in 1.1.19*), webhooks, note types (*1.1.19*), regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week (also vulnerability routing, *1.1.24*) |
 | [Vulnerability aging methodology](08-vulnerability-aging.md) | *(New in 1.1.14)* Where age starts, risk-accepted findings, age ranges, aged after |
 | [Software Check](09-software-check.md) | *(New in 1.1.15)* Findings from software, NVD lookups, NVD feed files for servers without internet access, also those loaded with the command *(new in 1.1.16)* |
-| [Vulnerability routing](10-vulnerability-routing.md) | *(New in 1.1.24)* Who owns a new vulnerability by its category: the server owner, the application owner or a team; the Database team, Apply, owners set by hand |
+| [Vulnerability routing](10-vulnerability-routing.md) | *(New in 1.1.24)* Who owns a new vulnerability by its category: the server owner, the application owner or a team; the Database team, Apply, owners set by hand, how a vulnerability got its owner |
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
+
+New in 1.1.25: a license works only on the installation it names. **Settings › License** refuses a license that names
+no installation, and Yaqiz is view only while such a license is installed; the upgrade to 1.1.25 checks this before it
+changes anything ([One license, one installation](05-license.md#one-license-one-installation-new-in-1121)).
 
 New in 1.1.16: NVD feed files loaded with `manage.py import_nvd_files` are listed in **Settings › Risk & Matching ›
 Software Check** with **By** **Command line**, and counted in **NVD feed files loaded**. Versions ending in "v", such as

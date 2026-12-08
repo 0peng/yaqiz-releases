@@ -118,6 +118,9 @@ duplicates, **Similar findings** lists findings that look alike. See [Duplicates
 The other tabs hold the **Description**, **Mitigation**, **Mitigation Policy** (your organization's standard guidance),
 **Impact**, **References** and **Steps to Reproduce**, plus **Request / Response** when the tool recorded HTTP traffic.
 Cards on the right show the **Risk acceptance** and the issue tracker **Tickets** of the finding, when it has them.
+*(New in 1.1.19)* The **Custom fields** card shows the fields your administrator set up under **Settings › Data Model ›
+Custom Fields**, when one of them is filled in; change them with **Edit**
+([Data Model](../administration/07-system-settings.md#data-model)).
 
 ## Categories
 
@@ -162,7 +165,9 @@ search**, **Add filter**, **Columns** and **Export** (CSV, XLSX or JSON, up to 5
 ![Open findings list with severity buttons, filter chips and selected rows](../user-guide/images/04-findings-list.png)
 
 A number or chart on Home, on an Insights page or on a dashboard opens this list with exactly the findings it counted;
-see [Home and posture](../reports/01-home-and-posture.md).
+see [Home and posture](../reports/01-home-and-posture.md). *(New in 1.1.23)* So do the numbers under **Open findings**
+in the **Snapshot** card on Home, for example **Critical / High, unassigned**
+([Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
 ## Common ways to work with findings
 
