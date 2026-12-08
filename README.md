@@ -37,7 +37,7 @@
   <br><em>The Command Center in light and dark mode. All screenshots show fictional sample data.</em>
 </p>
 
-**Yaqiz** (يقظ, *"vigilant"*) is the risk-based vulnerability management platform for security teams that are drowning in
+**Yaqiz** (يقظ, *"vigilant"*) is the risk-based vulnerability platform for security teams that are drowning in
 scanner output and cannot send their security data to the cloud. It turns the results of **143 report formats** and
 **49 tool APIs** into one source of truth: duplicates collapse into a single finding, every finding is ranked by how
 likely it is to be exploited and how much the affected system matters, and every fix is driven to closure with SLAs,
