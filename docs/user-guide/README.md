@@ -16,7 +16,7 @@ editing and deleting notes and files, in 1.1.20 the **Table** widget and the **O
 **Servers**, **Software** and **Application vulnerabilities** dashboards, the filter examples, the ManageEngine asset
 inventory connectors, **Test connection** and the copy buttons, and in 1.1.24 the **Server owner** and **Application
 owner** of assets, vulnerability routing by category, whose work a finding is, the **Software** category, the owner
-team in **Assign**, and the end of life set by hand). Installing, upgrading and operating the server (TLS, directory
+team in **Assign**, and the end of life set by hand, and in 1.1.25 the license that must name its installation). Installing, upgrading and operating the server (TLS, directory
 sign-in, single sign-on, email, backups) is covered by the installation guide, `docs/on-prem-installation.md`, in the
 release package, and summarized in [Installation](../installation.md). The [documentation home](../README.md)
 covers the same ground by topic, one subject per page. The [support guide](../support/README.md) holds the server

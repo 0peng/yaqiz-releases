@@ -4,8 +4,8 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 1.1.24**. Features new in 1.1.24 are marked *(new in 1.1.24)*; those of 1.1.23, 1.1.22, 1.1.21,
-1.1.20, 1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and
+Written for **Yaqiz 1.1.25**. Features new in 1.1.25 are marked *(new in 1.1.25)*; those of 1.1.24, 1.1.23, 1.1.22,
+1.1.21, 1.1.20, 1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and
 operating the server are described in [Installation](installation.md) and in the installation guide in the release
 package; what changes in each version when you upgrade is in the [upgrade notes](upgrade-notes.md).
 
