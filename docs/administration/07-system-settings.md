@@ -166,7 +166,9 @@ adds the new regulations without renaming or deleting yours; see
 9. **Settings › Risk & Matching › Advisory Feeds**: turn on the vendor feeds you use, fill in the watchlist, and check
    **Last poll**. **Software Check** *(new in 1.1.15)*: on a server without internet access, load the NVD feed files and
    switch **Look products up in NVD** off; decide whether software matches become findings
-   ([Software Check](09-software-check.md)).
+   ([Software Check](09-software-check.md)). **Vulnerability routing** *(new in 1.1.24)*: check which category goes to
+   the server owner, the application owner or a team, create the **Database team**, set the server owner and
+   application owner of your assets, then click **Apply** ([Vulnerability routing](10-vulnerability-routing.md)).
 10. **Settings › Notifications › System**: choose which events go to which channel. **Settings › Feature Flags**:
     switch the optional modules on or off.
 
@@ -177,4 +179,5 @@ adds the new regulations without renaming or deleting yours; see
 * [Notifications](../connectors/04-notifications.md)
 * [Advisories](../findings/08-advisories.md)
 * [Software Check](09-software-check.md)
+* [Vulnerability routing](10-vulnerability-routing.md)
 * [Support guide](../support/README.md)

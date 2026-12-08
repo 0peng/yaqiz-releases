@@ -12,6 +12,7 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.24](#upgrading-to-1124) | Create the group **Database team** (or choose another team), give owners access with **Assign owner…**, set the **Server owner** and **Application owner** of your assets, then open **Vulnerability routing** and click **Apply**. Add `software` to saved filters on `"category": "application"` |
 | [1.1.23](#upgrading-to-1123) | Give servers whose **Asset type** is empty the type **Server**: the End of life dashboard and the new Servers dashboard count servers only. Run **Test connection** first when you add a ManageEngine connector |
 | [1.1.22](#upgrading-to-1122) | Nothing to do. The server now checks its own files at start-up and runs compiled code only; a normal upgrade is unaffected. Do not edit files inside the containers |
 | [1.1.21](#upgrading-to-1121) | Check that your license is valid: without one, Yaqiz is now strictly view only (API tokens and exports included). Ask for renewals with your **Installation ID** |
@@ -40,6 +41,81 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.24
+
+No configuration change: run the upgrade as usual
+([installation guide](installation.md#upgrade)). The upgrade applies its database changes by itself:
+
+* It adds the owner roles of assets, how each vulnerability got its owner, and an end-of-life flag set by hand,
+  without rewriting existing rows.
+* It marks every vulnerability that already has an owner team or an assignee as **set by hand**, so that routing never
+  changes it. This is done in batches, so a large database is never locked for long.
+* It moves **Application** vulnerabilities that are installed programs to the new category **Software**, also in
+  batches. A category set by hand is kept.
+
+**Vulnerability routing is on after the upgrade, and no owner you have changes.** Right after the upgrade no asset has
+a server owner or an application owner yet, so routing only gives new database vulnerabilities to the Database team,
+once that group exists. As you set the roles of an asset, its open vulnerabilities without an owner get one; **Apply**
+gives the remaining open vulnerabilities their owners. Owners set by hand, and so every owner set before the upgrade,
+are never changed ([Vulnerability routing](administration/10-vulnerability-routing.md)).
+
+**Action needed after the upgrade: set up the owners, then apply routing.**
+
+1. **Create the Database team.** Database vulnerabilities go to the group called **Database team** by default. Open
+   **Settings › Groups**, create **Database team** and add the people who look after your databases. Or open **Settings
+   › Risk & Matching › Vulnerability routing** and choose another team in the **Database** row; **Create Database
+   team** there creates the group too. Until either is done, database vulnerabilities keep the owner they have
+   ([The Database team](administration/10-vulnerability-routing.md#the-database-team)).
+2. **Give the owners access.** Only a team or a person with access to an asset can be its server owner or application
+   owner. On **Inventory › Assets › All**, tick the assets and click **Assign owner…** for each team or person
+   ([Assign owner…](assets/04-owners-and-members.md#assign-owner-a-role-on-many-assets-at-once)). Give the Database team
+   access to the database servers the same way, so that it sees what it owns. A role on the organization works too.
+3. **Set the Server owner and Application owner of your assets.** Tick the assets and click **Bulk edit…**, then set
+   **Server owner** and **Application owner** to **A team** or **A person**
+   ([Change many assets at once](assets/01-introduction.md#change-many-assets-at-once)). From a spreadsheet, fill the
+   `server_owner` and `application_owner` columns of a change plan; its `owner` and `owner_group` columns can give the
+   access of step 2 in the same plan ([Server owner and application owner
+   columns](assets/02-hierarchy-and-change-plans.md#server-owner-and-application-owner-columns-new-in-1124)). An
+   application on a server uses the server's roles unless it has its own.
+4. **Apply routing.** Open **Settings › Risk & Matching › Vulnerability routing**, check the route of each category,
+   and click **Apply** under **Open vulnerabilities**. The card first says how many open vulnerabilities will get a new
+   owner, and the dialog asks before anything changes. Step 3 has already routed the open vulnerabilities of the assets
+   you changed; **Apply** catches the rest, such as the database vulnerabilities. Owners set by hand are not changed
+   ([Apply routing to the open
+   vulnerabilities](administration/10-vulnerability-routing.md#apply-routing-to-the-open-vulnerabilities)).
+
+How the roles decide each owner, with an example server, is in
+[Who owns which vulnerability](assets/04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124).
+
+What else is new or works differently after the upgrade:
+
+* **A vulnerability's own owner wins.** A vulnerability with an owner team or an assignee is owned by exactly them in
+  the **Owner** and **Group** filters of the findings list and the Insights pages, in the owner groupings of
+  dashboards (such as the **Ownership** dashboard) and in **My Work**. The members of its asset no longer own it as
+  well, so **Owner and Group views can show fewer vulnerabilities for asset members**. Who may see a vulnerability does
+  not change ([Owner and group](assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
+* **Saved filters on `"category": "application"`.** **Application** now means your own code and the libraries it uses.
+  Installed programs (browsers, Java, Office, Adobe …) are **Software**. Saved views, dashboard widgets, report
+  filters, triage rules and scripts that select `"category": "application"` no longer include them: add `software` to
+  keep them, for example `{"category": "application,software"}`
+  ([Categories](findings/01-introduction.md#categories)). Charts grouped by **Category** show **Software** as a group
+  of its own, and the **Application** group gets smaller.
+* **Assign sets the owner team too.** **Bulk actions › Assign…** on the findings list sets the assignee, the owner
+  team or both. An owner team must have access to a finding, as an assignee must. Closed findings are skipped
+  ([Assign](findings/02-statuses.md#assign-assignee-and-owner-team)).
+* **Triage rules count as set by hand.** The rule actions **Assign** and **Set Owner Team** set the owner by hand:
+  routing never changes it, and rules run after an import, so they win
+  ([Triage rules](automation/01-triage-rules.md)).
+* **End of life by hand.** **Edit › End of life (EOS/EOL)** and **Bulk edit (severity, category, EOL)…** (called
+  **Edit severity / plan…** before) set the flag to **Yes** or **No**; it stays on later imports. Nothing changes
+  until someone sets it.
+* **Row menus.** The **⋯** menus on the last rows of a table were cut off, for example under **Settings › Asset
+  attributes**. They now open upwards when needed.
+
+Reload browser tabs that were open during the upgrade.
+
+[1.1.24 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.24)
 
 ## Upgrading to 1.1.23
 

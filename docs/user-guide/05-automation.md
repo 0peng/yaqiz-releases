@@ -58,12 +58,15 @@ findings that each of them creates.
 **On end-of-life server (EOS/EOL)** and **Aged (past the aging threshold)**) and **Age at most (days)**
 ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)), and the ownership filters
 **Owned by user ID (or me)** and **Owned by group ID** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)).
-In a rule's scope, enter a user ID: `me` matches nobody there.
+In a rule's scope, enter a user ID: `me` matches nobody there. *(New in 1.1.24)* **Owner set** keeps the findings by
+how they got their owner: **Routed by category**, **Set by hand** or **No owner**.
 
 The **Asset scope** of **On Asset Event**, and of **On a Schedule** and **Manual Run** when **Entity** is **Assets**,
 uses the asset filters, such as **Name contains**, **Business criticality** and **Not scanned in last N days**. Since
 1.1.16 it has an **Asset type** field: choose **Server**, **Endpoint** or another type, one or several
-([Triage rules](../automation/01-triage-rules.md#scope-and-asset-scope)).
+([Triage rules](../automation/01-triage-rules.md#scope-and-asset-scope)). *(New in 1.1.24)* The group **Owners** keeps
+the assets by their server owner and application owner, for example **Has a server owner** = **No** for the servers
+that nobody owns yet ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
 
 The other nodes are grouped in the palette:
 
@@ -72,6 +75,9 @@ The other nodes are grouped in the palette:
   priority first.
 * **Findings**: Set Severity, Set a Field, Set Status, Add Tags, Remove Tags, Add a Note, Assign, Set Owner Team,
   Request Review, Accept Risk, Set Mitigation Policy, Change Priority, Set Risk, Set Planned Remediation Date.
+  *(Changed in 1.1.24)* An owner that **Assign** or **Set Owner Team** gives counts as set by hand: vulnerability
+  routing by category never changes it. Rules run after the routing of an import, so a rule wins
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md#an-owner-set-by-hand-is-never-changed)).
 * **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Prioritization
   Engine.
 * **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,

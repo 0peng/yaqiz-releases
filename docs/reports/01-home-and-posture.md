@@ -127,7 +127,10 @@ you have a role on the organizations or assets ([Owners and members](../assets/0
 **Overview › My Work** is each person's to-do list: the findings assigned to them, the reviews they were asked for and
 the risk acceptances that need their decision. For team leads, **Waiting on others** lists the reviews they requested,
 **My team's queue** counts the open findings owned by their groups (**Open team queue**), and **Shortcuts** include
-**Unassigned urgent findings** ([Introduction to Findings](../findings/01-introduction.md)).
+**Unassigned urgent findings** ([Introduction to Findings](../findings/01-introduction.md)). *(Changed in 1.1.24)* The
+team queue counts what the **Group** filter counts: the findings whose owner team is one of the groups or that are
+assigned to their members, and the findings without an owner on the groups' assets
+([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
 
 ## Related
 

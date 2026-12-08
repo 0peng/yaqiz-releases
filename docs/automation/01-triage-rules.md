@@ -41,6 +41,10 @@ The other nodes, by palette group:
   (**Match**: **All conditions** or **Any condition**). **Limit** passes at most N items, highest priority first.
 * **Findings**: Set Severity, Set a Field, Set Status, Add Tags, Remove Tags, Add a Note, **Assign**, **Set Owner
   Team**, Request Review, Accept Risk, Set Mitigation Policy, Change Priority, Set Risk, Set Planned Remediation Date.
+  *(new in 1.1.24)* An owner that **Assign** or **Set Owner Team** gives counts as set by hand, even when it is the
+  owner that vulnerability routing chose: routing by category never changes it. Rules run after an import, so on an
+  imported vulnerability the rule wins over the route of its category
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md#an-owner-set-by-hand-is-never-changed)).
 * **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Prioritization
   Engine.
 * **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,
@@ -91,6 +95,14 @@ The finding scope also offers **Asset operating system (Windows, Unix/Linux …)
 (applications and app-sec tools)**. In **Raw JSON**, an asset scope also takes `os_family` (`windows`, `unix`, `other`,
 `unknown`) and `never_scanned`.
 
+*(new in 1.1.24)* The asset scope has a group **Owners**: **Has a server owner**, **Has an application owner**, **Server
+owner team ids**, **Server owner user ids (or me)**, **Application owner team ids** and **Application owner user ids (or
+me)** (`has_server_owner`, `server_owner_group`, `server_owner_user` and the same for `application_owner`). An
+application without a role of its own matches with its server's. A rule **On a Schedule** over the servers without a
+server owner, for example, takes `{"asset_type": "server", "has_server_owner": "false"}` ([Server owner and Application
+owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)). The finding scope also
+offers **Owner set** (`owner_source`): `{"owner_source": "none"}` keeps the findings without an owner.
+
 ## Example: send new end-of-life findings to the server team
 
 This rule gives every new end-of-life finding on a Windows server to the Windows server team and opens a ticket.
@@ -103,6 +115,7 @@ This rule gives every new end-of-life finding on a Windows server to the Windows
 4. With the trigger selected, click **Set Owner Team** in the **Nodes** palette and choose the **Group**. The new node
    is connected below the trigger. The findings' **Owner team** is set to that group.
 5. Click **Assign** and choose the **User**, for example the team lead. The user must be able to see the findings.
+   *(new in 1.1.24)* Both owners count as set by hand: vulnerability routing by category does not change them.
 6. Click **Create a Ticket** and keep **Skip findings that already have a ticket** on.
 7. Click an empty part of the canvas: the **Rule overview** panel should show no warnings. Click **Save** (or press
    Ctrl+S).

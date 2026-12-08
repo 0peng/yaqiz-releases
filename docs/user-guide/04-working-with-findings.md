@@ -55,10 +55,15 @@ To filter by what a finding is about, how old it is and who owns it:
 * **Aged (past the aging threshold)** (group Dates, new in 1.1.14): the findings older than the days your
   administrator allows for their severity, by default 30 for Critical, 60 for High, 90 for Medium and 180 for Low.
 * **Owned by user ID (or me)** and **Owned by group ID** (group Context): the findings a person or a group owns. A
-  person or group owns a finding when it is assigned to them, or when they are members of its asset (on the asset or
-  on its organization); a person also owns what their groups own. Enter `me` for your own findings, or the ID of a
-  user or group. You rarely need to type them: a number on an Insights page filtered by **Owner** or **Group** opens
-  the findings list with this filter set ([chapter 6](06-dashboards-and-reports.md#insights)).
+  person also owns what their groups own. Enter `me` for your own findings, or the ID of a user or group. You rarely
+  need to type them: a number on an Insights page filtered by **Owner** or **Group** opens the findings list with this
+  filter set ([chapter 6](06-dashboards-and-reports.md#insights)). *(Changed in 1.1.24)* A finding with an assignee or
+  an owner team is owned by them only; the members of its asset (on the asset or on its organization) own only the
+  findings that have neither ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+* **Owner set** (group People, new in 1.1.24): how the finding got its owner. **Routed by category** (Yaqiz gave it
+  the owner by its category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **No
+  owner** (no owner team and no assignee). **Owner set** = **No owner** with **Open (actionable)** = **Yes** lists the
+  open findings nobody owns yet.
 
 **Opened from a number.** A number or a chart element on Home, a dashboard, an Insights page, an asset, location,
 component, vulnerability or advisory page, or a link in an SLA notification opens this list with exactly the findings it
@@ -103,10 +108,11 @@ when the finding is a duplicate (with a link to the original) or under review.
   **Impact**, **References**, **Steps to Reproduce** (with the severity justification), **Notes**, **Files**,
   **History**, and **Request / Response** when the scanner recorded HTTP traffic.
 - **Details** card: **Status**, **Severity**, **Risk** (with a bar), **Priority**, **Age**, **Category** (marked
-  **set by hand** when someone chose it), **End of life (EOS/EOL)**, **SLA** and **SLA due date**, **Location** (file
-  and line), **Component**, **Fix**, **Date discovered**, **Found by**, **Assignee**, **Owner team**, **Planned
-  remediation**, **CWE**, **Vulnerability IDs**, **CVSS v3**, **EPSS score / percentile**, **Known exploited**,
-  **Service**, **Finding group**, and after closing **Mitigated** and **Within SLA**.
+  **set by hand** when someone chose it), **End of life (EOS/EOL)** (also marked **set by hand** since 1.1.24),
+  **SLA** and **SLA due date**, **Location** (file and line), **Component**, **Fix**, **Date discovered**, **Found
+  by**, **Assignee**, **Owner team**, **Owner set** *(new in 1.1.24)*, **Planned remediation**, **CWE**,
+  **Vulnerability IDs**, **CVSS v3**, **EPSS score / percentile**, **Known exploited**, **Service**, **Finding
+  group**, and after closing **Mitigated** and **Within SLA**.
 - **Threat Intelligence**: the EPSS probability of exploitation in the next 30 days and its percentile, whether the
   CVE is listed in CISA KEV (with the federal due date), exploit maturity and reachability.
 - **Locations**: every affected URL, host, file or component with its status (for example Active or Mitigated).
@@ -153,14 +159,25 @@ in time. Configuring SLAs and prioritization engines is covered in [chapter 7](0
 ## Categories and end-of-life software
 
 Every finding has a **category** that says what the vulnerability is about, and so which kind of team usually fixes
-it: **Windows OS**, **Unix / Linux OS**, **Application**, **Web (servers, CMS, web apps)**, **Database**, **Network /
-hardware**, **TLS & configuration** or **Other**. Yaqiz works it out for each finding from its title, its component,
-the scanner's own category (for example the Qualys "Category"), the host's operating system and the kind of tool that
-found it. Findings that existed before Yaqiz 1.1.8 were categorized during the upgrade.
+it: **Windows OS**, **Unix / Linux OS**, **Application**, **Software** *(new in 1.1.24)*, **Web (servers, CMS, web
+apps)**, **Database**, **Network / hardware**, **TLS & configuration** or **Other**. Yaqiz works it out for each
+finding from its title, its component, the scanner's own category (for example the Qualys "Category"), the host's
+operating system and the kind of tool that found it. Findings that existed before Yaqiz 1.1.8 were categorized during
+the upgrade.
+
+*(New in 1.1.24)* **Application** is your own code and the libraries it uses (Log4j, Spring, npm …); **Software** is
+installed programs such as browsers, Java, .NET, Office, Adobe and archivers. For **Application** the kind of tool
+wins: a finding of a code or container scan stays **Application**. The upgrade moved the existing findings about
+installed programs from **Application** to **Software**; a category chosen by hand was kept. The category also
+decides who owns a new finding: the server owner, the application owner or a team of its asset
+([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 Findings about software past its end of life or end of support are flagged as end of life (EOS/EOL). Yaqiz recognizes
 them by their title, for example Qualys "EOL/Obsolete …", "Unsupported Version Detection" or "End of Life / End of
-Support". The flag follows the title; it cannot be set by hand.
+Support". *(Changed in 1.1.24)* Where the title misleads, set the flag by hand: **Edit › End of life (EOS/EOL)** or
+**Bulk edit (severity, category, EOL)…**, with **Yes**, **No** or **Automatic** (worked out from the title again). Yes
+or No set by hand stays on later imports and is marked **set by hand**; the filter, the **EOL** mark and the
+dashboards follow it.
 
 You find both in the **Category** column of the findings lists (with an **EOL** mark; click the heading to sort by
 category), on the finding's **Details** card and in the filters **Category** and **End of life (EOS/EOL)**
@@ -171,8 +188,8 @@ category), on the finding's **Details** card and in the filters **Category** and
 **Change a category.** Where the automatic choice is wrong, choose the category by hand:
 
 * One finding: click **Edit**, choose the **Category** and click **Save**.
-* Many findings: tick them in a findings list, choose **Bulk actions › Edit severity / plan…**, pick the **Category**
-  and click **Apply**.
+* Many findings: tick them in a findings list, choose **Bulk actions › Bulk edit (severity, category, EOL)…** (called
+  **Edit severity / plan…** before 1.1.24), pick the **Category** and click **Apply**.
 
 A category chosen by hand is kept when later imports update the finding, and the **Details** card marks it **set by
 hand**. To let Yaqiz work the category out again, choose **Automatic**. In the **Edit** dialog this option shows the
@@ -198,8 +215,8 @@ you may not use are not shown. Open the finding and use the header buttons or th
 
 The ⋯ menu also offers **Request review**, **Push to issue tracker** (see
 [chapter 5](05-automation.md#downstream-issue-trackers)), **Copy finding** and **Delete**. Use **Edit** to change the
-finding's text, severity, CWE, CVSS v3 vector, component, **Category**, tags, **Planned remediation date** and
-**Effort for fixing**.
+finding's text, severity, CWE, CVSS v3 vector, component, **Category**, **End of life (EOS/EOL)** *(new in 1.1.24)*,
+tags, **Planned remediation date** and **Effort for fixing**.
 
 A finding shows one status at a time: **Active**, **Inactive**, **Under Review**, **Mitigated**, **Risk Accepted**,
 **Out Of Scope**, **False Positive** or **Duplicate**. Duplicates cannot be reopened; reset the duplicate status
@@ -209,12 +226,21 @@ scan](03-bringing-in-findings.md#re-import-a-scan)).
 
 ## Assign findings and request reviews
 
-1. Open the finding, click **Edit**, choose the **Assignee** and click **Save**. To assign many findings at once,
-   use **Bulk actions › Assign…**. Leave the field empty to unassign.
-2. Only open findings can be assigned, and the assignee must be able to see the finding. Accepting the risk of a
-   finding removes its assignee.
+1. Open the finding, click **Edit**, choose the **Assignee** or the **Owner team** and click **Save**. Leave the
+   field empty to unassign. To assign many findings at once, use **Bulk actions › Assign…** (dialog **Assign
+   findings**): **Assignee** **Unchanged**, **Assign to…** or **Unassign**, and *(new in 1.1.24)* **Owner team**
+   **Unchanged**, **Set team…** or **Remove team**.
+2. Only open findings can be assigned, and the assignee and the owner team must be able to see the finding. Findings
+   that fail are skipped with the reason, for example "the team Database team has no access to this finding". Accepting
+   the risk of a finding removes its assignee.
 3. Assignees find their work under **Overview › My Work**, together with reviews they were asked for and risk
-   acceptances waiting for their decision.
+   acceptances waiting for their decision. **My team's queue** there counts the open findings of your groups.
+
+*(New in 1.1.24)* New findings get their owner by their category, from the server owner or the application owner of
+their asset or a team ([chapter 2](02-inventory.md#server-owner-and-application-owner) and
+[Vulnerability routing](../administration/10-vulnerability-routing.md)). An owner you set here, with **Assign…** or
+through a triage rule is set by hand, and routing never changes it. The **Owner set** line on the **Details** card
+tells which it is.
 
 To get a second opinion, choose **⋯ › Request review**, pick the **Reviewers** (they must be able to see the finding),
 write a **Note** and click **Request review**. The finding becomes **Under Review** and the reviewers get an alert. A
@@ -228,8 +254,9 @@ positive**, **Out of scope** or **Mitigated**), adds a **Note** and clicks **Cle
 2. Click **Bulk actions** and choose:
    - **Change status…**: **Mitigated (close)**, **False positive**, **Out of scope**, **Verified**, **Unverified**,
      **Active (reopen)**, **Inactive** or **Under defect review**, with an optional **Note** kept when closing.
-   - **Edit severity / plan…**: **Severity**, **Category** (one of the categories, or **Automatic**), **Planned
-     remediation date**, **Planned remediation version**.
+   - **Bulk edit (severity, category, EOL)…** (called **Edit severity / plan…** before 1.1.24): **Severity**,
+     **Category** (one of the categories, or **Automatic**), **End of life (EOS/EOL)** *(new in 1.1.24)*: **Yes**,
+     **No** or **Automatic**, **Planned remediation date**, **Planned remediation version**.
    - **Tags…**: **Add**, **Remove** or **Replace all** tags.
    - **Assign…**, **Request review…**, **Accept risk (simple)**, **Unaccept risk**, **Push to issue tracker** or
      **Delete…**.
