@@ -191,7 +191,7 @@ findings list shows each filter as a chip ([chapter 4](04-working-with-findings.
 
 ![Executive Insights with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
 
-![Remediation Insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Mitigated 115 closed in the timeframe, Mitigated Within SLA 66.96% (77 of 115), Highly Exploitable Findings 5 and Open Past SLA 37, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
+![Remediation Insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Mitigated 122 closed in the timeframe, Mitigated Within SLA 66.94% (81 of 121), Highly Exploitable Findings 5 and Open Past SLA 31, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
 
 Two charts of the **Executive** page show where the open findings are and how old they are:
 

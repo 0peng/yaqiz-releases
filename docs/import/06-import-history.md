@@ -59,7 +59,7 @@ The **Import history** tab lists every import into the test, newest first. Each 
   findings.
 
 ![Test page of the test SCA pipeline scan with Trivy Scan: tiles for total, open and duplicate findings and imports,
-the Details and Matching policy cards, and the Import history tab with re-imports from the user ci-pipeline, each
+the Details and Matching policy cards, and the Import history tab with re-imports from the user ci-bot, each
 with its counts of created, closed, reactivated, untouched and duplicate
 findings](../user-guide/images/03-import-history.png)
 

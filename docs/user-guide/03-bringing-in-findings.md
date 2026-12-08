@@ -411,7 +411,7 @@ group). Each card shows the file types of the format and whether the tool is con
 * **Connect to the API** (cards marked **API**): add the tool's API connector (Yaqiz has 49);
 * **Collect report files**: add a report-file connector with the tool's report format already chosen.
 
-![Tool catalog on the Upstream page: 143 tools, 47 API connectors and 7 ways to collect report files, with the group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to the API and Collect report files](images/03-upstream-catalog.png)
+![Tool catalog on the Upstream page: 143 tools, 49 API connectors and 7 ways to collect report files, with the group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to the API and Collect report files](images/03-upstream-catalog.png)
 
 | Group | Connector | What it pulls (one record per …) |
 |---|---|---|
@@ -510,7 +510,7 @@ there are and how many are **Mapped**, the connection settings, the default orga
 discovered and synced. The **Operations log** keeps the last 50 discover and sync runs; click a run to see its counts
 and log.
 
-![Page of the Tenable Nessus connector Nessus (data center): the Status card, and the Records table with mapped, new and ignored records and their buttons Sync, Remap, Map to asset and Create asset](images/03-upstream-connector.png)
+![Page of the Tenable Nessus connector Nessus (data center) with the buttons Test connection, Discover, Sync and Edit: the Status card, the Records table with mapped, new and ignored records and their buttons Sync, Remap, Map to asset and Create asset, and the Operations log](images/03-upstream-connector.png)
 
 **What a sync does**
 

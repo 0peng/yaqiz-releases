@@ -178,8 +178,9 @@ the owner may see; otherwise look in **Node statistics** for the node whose **Ou
 
 **Act › Triage Engine › Deliveries** lists every message your rules produced, by channel (Slack, Microsoft Teams,
 Email, Webhook, In-app alert, Ticket), with the status **Sent**, **Failed** or **Dry run**. Click a row to see its
-**Payload** and **Response body**. Common reasons for **Failed** are an email server that is not configured, a wrong
-webhook URL (the response shows the HTTP status), and a finding whose asset has no issue tracker mapping.
+**Payload** and **Result**: the HTTP status, the mail server's reply code, or why the message was not delivered. What
+the receiver sends back is not stored. Common reasons for **Failed** are an email server that is not configured, a
+wrong webhook URL (the result shows the HTTP status), and a finding whose asset has no issue tracker mapping.
 
 ## Webhook receivers
 

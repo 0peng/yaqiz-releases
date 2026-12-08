@@ -94,16 +94,16 @@ of its asset. Vulnerability routing gives new findings their owner team or assig
 | **Past their SLA by owner group**, **Past their SLA by owner** (tables) | Open findings past their SLA per group and per person, by severity | The findings of a cell or a row |
 | **Open findings by age, per owner group** (table) | Open findings per group, a column per age range | The findings of a cell or a row |
 
-![The Ownership dashboard: tiles My open findings 0, My open Critical and High 0, Unassigned Critical and High 101
-and Open findings past their SLA 92; below them the table of open findings by owner group, with a column per severity
-and a Total column: AppSec Team 42 Critical, 68 High, 53 Medium, 14 Low, 4 Info, 181 in total; Platform Engineering 29
-in total; and the All findings row, 181](../images/dashboard-ownership.png)
+![The Ownership dashboard: tiles My open findings 0, My open Critical and High 0, Unassigned Critical and High 113
+and Open findings past their SLA 91; below them the table of open findings by owner group, with a column per severity
+and a Total column: AppSec Team 42 Critical, 80 High, 58 Medium, 15 Low, 4 Info, 199 in total; Platform Engineering 46
+in total; and the All findings row, 199](../images/dashboard-ownership.png)
 
 * A finding owned by two groups counts in both rows, so the rows can add up to more than the **All findings** row. In
-  the sample data, AppSec Team is a member of every organization and owns all 181 open findings, and Platform
-  Engineering owns 29 of them: the rows add up to 210, the total is 181. The table says so under it. *(Changed in
-  1.1.24)* The sample was taken before 1.1.24: now AppSec Team no longer owns the findings that have another owner team
-  or an assignee outside the team.
+  the sample data, AppSec Team is a member of every organization and owns all 199 open findings, and Platform
+  Engineering owns 46 of them: the rows add up to 245, the total is 199. The table says so under it. *(Changed in
+  1.1.24)* A finding with an owner team or an assignee counts only for them: a group does not own the findings that
+  have another owner team or an assignee outside the group.
 * Open findings nobody owns are in a last row, **No group** or **No owner**. That row has no link: the findings list
   has no filter for "owned by nobody".
 * Every user sees the dashboard with only the findings they may see, and **My open findings** counts the findings of
@@ -349,7 +349,7 @@ Under the box, the editor helps you build the filters:
 ![The Filters (JSON) box of an asset widget with the filter asset_end_of_life: the message Unknown filter:
 asset_end_of_life. Did you mean end_of_life or on_end_of_life_server?, the buttons that replace the key, the examples
 Servers, End-of-life servers, Windows servers, Unix/Linux servers, Support ends in the next 90 days and Windows 10
-endpoints with More (11), and the keys of assets with All 37 keys](../images/widget-filter-examples.png)
+endpoints with More (14), and the keys of assets with All 43 keys](../images/widget-filter-examples.png)
 
 The same examples and keys appear under every **Filters (JSON)** box: in report template blocks, the report preview,
 **Generate report**, report schedules and rule scopes.
