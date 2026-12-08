@@ -58,7 +58,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.24
+VERSION=1.1.25
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -179,7 +179,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=1.1.24
+   VERSION=1.1.25
    ```
 
    ```bash
@@ -191,6 +191,11 @@ the upgrade takes a backup first.
    ```
 
 4. **Reload** the browser tabs that were open during the upgrade, and check **Settings › System Status**.
+
+*(1.1.25)* The upgrade stops before changing anything when the installed license names no installation (**Settings ›
+License** shows **Issued for: Any installation**): install a license for this installation first, give it with
+`--license your-company.lic`, or add `--license-later` (view only until the license is installed). See
+[Upgrading to 1.1.25](upgrade-notes.md#upgrading-to-1125).
 
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
@@ -248,7 +253,8 @@ cd /opt/yaqiz && sudo ./deploy/license.sh ~/renewal.lic
 
 **Moving to a new server:** restore a backup there (see [Operations](#operations)). The Installation ID is part of the
 restored data, so the license keeps working; stop the old server. A new installation without your data gets a new ID
-and needs its own license. A license for another installation is refused with *This license is for installation …*.
+and needs its own license. A license for another installation is refused with *This license is for installation …*,
+and *(1.1.25)* a license that names no installation with *This license is not issued for one installation …*.
 
 **The server clock:** turning the clock back does not bring an expired license back. If the clock was set too far
 ahead by mistake, set it right, then run `sudo ./deploy/license.sh --reset-clock`, send the request it prints to your

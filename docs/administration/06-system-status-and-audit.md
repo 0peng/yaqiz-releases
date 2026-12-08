@@ -27,7 +27,7 @@ fix.
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted and readable |
 | **Email** | A mail server is configured and the last rule email did not fail |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed |
-| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen *(1.1.21)*. The fix names the Installation ID |
+| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen *(1.1.21)*; a license that names no installation *(1.1.25)*. The fix names the Installation ID |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded; amber after 3 days without an update |
 | **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; administrators without MFA |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address |

@@ -4566,7 +4566,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/license/"
 
 `state` is `valid`, `trial`, `expiring`, `grace`, `expired` or `unlicensed`; `read_only: true` means Yaqiz is view
 only (403 `license_read_only`). *(1.1.21)* Superusers also get `installation_id` (the ID licenses are issued for),
-`bound` (`true`: the license names this installation; `false`: issued before 1.1.21, for any installation) and, while
+`bound` (`true`: the license names this installation; *(1.1.25)* always `true` for an accepted license, because a
+license that names no installation is refused: `state` is then `unlicensed` and `invalid` says why) and, while
 the server clock is behind the latest date Yaqiz has seen, `clock_behind` with `clock` and `judged_by`.
 
 #### Install a license (**changes data**)
