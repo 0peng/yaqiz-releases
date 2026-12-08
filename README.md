@@ -85,7 +85,8 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
     <td width="33%" valign="top">
       <h3>🖥️ Servers and endpoints</h3>
       Servers, endpoints, applications, network devices, cloud resources, containers and repositories with owners,
-      criticality and exposure. Inventories upload from Excel or CSV, reviewed before anything changes, with undo.
+      criticality and exposure. Each new vulnerability goes to the server owner, the application owner or a team, by
+      its category. Inventories upload from Excel or CSV, reviewed before anything changes, with undo.
     </td>
   </tr>
   <tr>
@@ -366,7 +367,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=1.1.23
+VERSION=1.1.24
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -416,7 +417,7 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.23
+VERSION=1.1.24
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```

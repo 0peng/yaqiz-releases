@@ -4,10 +4,10 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 1.1.23**. Features new in 1.1.23 are marked *(new in 1.1.23)*; those of 1.1.22, 1.1.21, 1.1.20,
-1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the
-server are described in [Installation](installation.md) and in the installation guide in the release package; what
-changes in each version when you upgrade is in the [upgrade notes](upgrade-notes.md).
+Written for **Yaqiz 1.1.24**. Features new in 1.1.24 are marked *(new in 1.1.24)*; those of 1.1.23, 1.1.22, 1.1.21,
+1.1.20, 1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and
+operating the server are described in [Installation](installation.md) and in the installation guide in the release
+package; what changes in each version when you upgrade is in the [upgrade notes](upgrade-notes.md).
 
 <table>
   <tr>
@@ -23,14 +23,16 @@ changes in each version when you upgrade is in the [upgrade notes](upgrade-notes
       <h3><a href="findings/README.md">Triage Findings</a></h3>
       Work through findings: statuses, duplicates, risk acceptances, filters and saved views (also by asset type,
       <em>new in 1.1.15</em>), the Vulnerability Explorer, also for endpoints <em>(new in 1.1.16)</em>, and
-      advisories.
+      advisories. Assign an owner team to many findings, set end of life by hand, and find installed software in a
+      category of its own <em>(new in 1.1.24)</em>.
     </td>
     <td width="25%" valign="top">
       <a href="assets/README.md"><img src="images/icons/assets.svg" width="48" height="48" alt="Model Your Assets"></a>
       <h3><a href="assets/README.md">Model Your Assets</a></h3>
       Organizations, assets and their hierarchy, owners and business context, servers and their applications, the
       software inventory with its CVEs and endpoints <em>(new in 1.1.15)</em>, endpoint uploads and the regulations of
-      the UAE, Saudi Arabia and Egypt <em>(new in 1.1.16)</em>, and end-of-life servers.
+      the UAE, Saudi Arabia and Egypt <em>(new in 1.1.16)</em>, end-of-life servers, and a server owner and an
+      application owner on every asset who get its vulnerabilities by category <em>(new in 1.1.24)</em>.
     </td>
     <td width="25%" valign="top">
       <a href="reports/README.md"><img src="images/icons/reports.svg" width="48" height="48" alt="Metrics &amp; Reports"></a>
@@ -67,7 +69,8 @@ changes in each version when you upgrade is in the [upgrade notes](upgrade-notes
       Users, roles and sign-in, a short menu for people who only read <em>(new in 1.1.21)</em>, SLAs and
       prioritization, the end-of-support list, the aging methodology, the Software Check with NVD data for offline
       servers <em>(new in 1.1.15)</em>, also loaded on the command line <em>(new in 1.1.16)</em>, the license for your
-      installation <em>(new in 1.1.21)</em> and system status.
+      installation <em>(new in 1.1.21)</em>, vulnerability routing by category <em>(new in 1.1.24)</em> and system
+      status.
     </td>
   </tr>
 </table>
@@ -101,11 +104,11 @@ changes in each version when you upgrade is in the [upgrade notes](upgrade-notes
 |---|---|
 | New to Yaqiz | [Introduction to importing](import/01-introduction.md), then [Introduction to Findings](findings/01-introduction.md) and [Organizations and assets](assets/01-introduction.md) |
 | An analyst triaging findings | [Finding statuses](findings/02-statuses.md), [Filters and saved views](findings/06-filters-and-views.md), [Risk acceptances](findings/04-risk-acceptances.md) |
-| An asset owner | [Owners and members](assets/04-owners-and-members.md), [Business context and regulations](assets/06-business-context.md#regulations), [Addresses, owners and applications](assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications), [Software inventory and CVE matching](assets/07-software-inventory.md), [Operating system and end of life](assets/05-operating-system-and-end-of-life.md) |
+| An asset owner | [Owners and members](assets/04-owners-and-members.md), [Who owns which vulnerability](assets/04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124) *(new in 1.1.24)*, [Business context and regulations](assets/06-business-context.md#regulations), [Addresses, owners and applications](assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications), [Software inventory and CVE matching](assets/07-software-inventory.md), [Operating system and end of life](assets/05-operating-system-and-end-of-life.md) |
 | Responsible for workstations and laptops | [Endpoints](assets/08-endpoints.md), [Endpoint uploads](assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*, [Insights › Endpoints](reports/02-insights.md#asset-type-and-insights--endpoints), [The Endpoints dashboard](reports/03-dashboards.md#the-endpoints-dashboard) |
 | A team lead or manager | [Insights](reports/02-insights.md), [Vulnerability aging](reports/07-vulnerability-aging.md), [Dashboards](reports/03-dashboards.md), [Reports and schedules](reports/05-reports-and-schedules.md) |
 | Connecting your tools | [Scanner connectors](connectors/02-scanner-connectors.md), [CI/CD pipelines](automation/02-ci-cd.md), [Supported tools](tools/README.md) |
-| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md), [Software Check](administration/09-software-check.md), [Support guide](support/README.md) |
+| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md), [Software Check](administration/09-software-check.md), [Vulnerability routing](administration/10-vulnerability-routing.md) *(new in 1.1.24)*, [Support guide](support/README.md) |
 
 ## Conventions
 

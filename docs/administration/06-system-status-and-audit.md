@@ -62,8 +62,10 @@ deleted. Opening the page needs **View audit logs** (`config.audit`).
 
 Among others, the log records sign-ins and failed sign-ins, sign-in locks, resets of two-step verification, the
 creation, replacement and revocation of API tokens (with the token's first characters only), changes to roles, users
-and system settings, and the outbound connections a superuser allowed. For long-term retention or reporting, read it
-through the API ([API queries](../support/03-api-queries.md)).
+and system settings, and the outbound connections a superuser allowed. *(New in 1.1.24)* It also records each change
+of the vulnerability routes and each **Apply**, with the number of vulnerabilities that got a new owner
+([Vulnerability routing](10-vulnerability-routing.md)). For long-term retention or reporting, read it through the API
+([API queries](../support/03-api-queries.md)).
 
 ## Alerts and notifications for administrators
 

@@ -58,7 +58,8 @@ The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_n
 `prioritization_engine`, `sla_configuration`, `lifecycle`, `operating_system` *(new in 1.1.13)*, `assigned_user`,
 `department`, `device_model`, `serial_number`, `last_seen` *(new in 1.1.15)*, `technical_contact`, `team_manager`,
 `asset_manager`, `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports`, `urls` *(new in 1.1.14, see
-[below](#addresses-owners-and-applications))*, `tags_add`, `tags_remove` and `delete`.
+[below](#addresses-owners-and-applications))*, `server_owner`, `application_owner` *(new in 1.1.24, see
+[below](#server-owner-and-application-owner-columns-new-in-1124))*, `tags_add`, `tags_remove` and `delete`.
 
 * An empty cell changes nothing; `null` clears a value. `null` in `parent_id` or `parent_name` makes the asset
   top-level.
@@ -184,12 +185,45 @@ asset, marked **Inventory**, so imports match the server by it at once. Left as 
 the description: an address written in the descriptions of several assets, an address that is already an IP address
 of another asset, and addresses that are no host's (loopback, multicast, reserved such as `255.255.255.0`).
 
+### Server owner and application owner columns *(new in 1.1.24)*
+
+`server_owner` and `application_owner` set the **Server owner** and the **Application owner** of the asset, the roles
+that receive its vulnerabilities by category
+([Server owner and Application owner](04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
+
+* A cell takes one group name, or one user name or e-mail address. A name is looked up as a group and as a user, in any
+  letter case. When a name is both, write `group:` or `user:` in front: `group:Database team`, `user:alex.morgan`.
+  Otherwise the row is an error: "'dba' is both a group name and a user name: write group:dba or user:dba."
+* `null` clears the role. On an application, the server's role applies again.
+* The team or the person must have access to the asset. Otherwise the row is an error: "Database team has no access to
+  srv02.example.com. Give them access first with Assign owner…". The `owner` and `owner_group` columns of the same row
+  can give that access in the same plan.
+* Changing a role needs the permission to manage the asset's members: "You may not change the server owner of
+  'srv02.example.com': that needs the permission to manage its members."
+* An unknown name is an error: "No group or active user named 'nobody' was found."
+
+The review shows each change as, for example, "Database team (team)" or "alex.morgan (person)". When the plan runs,
+the open vulnerabilities of the changed assets are routed again
+([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)). **Download current state**
+writes the role set on each asset itself, so the file uploaded again unchanged is an empty plan. **Undo** puts the
+earlier roles back.
+
+This file makes the team Server team the server owner of srv01 and the person alex.morgan the application owner of
+Payroll API, after giving both access with the Owner role:
+
+```csv
+asset_name,owner,owner_group,server_owner,application_owner
+srv01.example.com,,Server team,Server team,
+Payroll API,alex.morgan,,,alex.morgan
+```
+
 ### Undo, stale and failed plans
 
 * **Undo** on an applied plan creates a draft that reverses every change and deletes the assets the plan created,
   with everything recorded under them since. Addresses, identifiers and owners that the plan added are removed
-  *(new in 1.1.14)*. Review it and run it. Organizations the plan created are kept, and
-  assets deleted in the meantime are left out. Deleted assets cannot be restored, not even by Undo.
+  *(new in 1.1.14)*, and the server owner and application owner roles it changed are put back *(new in 1.1.24)*.
+  Review it and run it. Organizations the plan created are kept, and assets deleted in the meantime are left out.
+  Deleted assets cannot be restored, not even by Undo.
 * **Stale** means the hierarchy changed after your review, for example findings were imported into an asset the plan
   deletes, so the plan did not run. Click **Re-run dry run** to review the current state in a new plan.
 * **Discard** abandons a draft; **Review again** rebuilds a **Failed** plan.

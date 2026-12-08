@@ -57,13 +57,19 @@ findings. The buttons at the top open **Hierarchy**, **Needs attention** and **N
 | **End of life** | A red or amber badge for an end-of-life server *(new in 1.1.13)* |
 
 **Columns** shows more: **Operating system** *(new in 1.1.13)*, **Platform**, **Lifecycle**, **SLA** and **Created**,
-and *(new in 1.1.15)* **Type**, **Assigned user**, **Department**, **Last seen**, **Device model** and **Serial
-number**. Your choice is kept in this browser. Click a heading to sort; rows without a value sort last in both orders.
+*(new in 1.1.15)* **Type**, **Assigned user**, **Department**, **Last seen**, **Device model** and **Serial number**,
+and *(new in 1.1.24)* **Server owner** and **Application owner**, such as "Server team (team)", with "from
+srv01.example.com" when an application uses its server's role. Your choice is kept in this browser. Click a heading to
+sort; rows without a value sort last in both orders.
 
 **Add filter** offers filters in five groups:
 
 * **Ownership**: **Asset type** *(new in 1.1.15)*, **Organization**, **Is a child asset**, **Tags (any)**. **Asset type**
   accepts the common words too: `workstation` finds the endpoints ([Endpoints](08-endpoints.md#asset-types)).
+  *(New in 1.1.24)* **Has a server owner**, **Server owner (team)**, **Server owner (person)** (with **Me**), **Has an
+  application owner**, **Application owner (team)** and **Application owner (person)**. They match the role an
+  application takes from its server ([Server owner and Application
+  owner](04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
 * **Posture**: **Grade**, **Scanned in last N days**, **Not scanned in last N days**, **Has open findings**, **Has open
   findings of severity** *(new in 1.1.15)*.
 * **Business context**: **Business criticality**, **Internet accessible**, **External audience**, **Missing priority
@@ -117,7 +123,8 @@ holds:
   tells each one apart, and their open findings (with how many are Critical or High);
 * on an application, the card **Application** instead *(new in 1.1.14)*: **Runs on** the server, a red note when the
   server is end of life, and **Told apart on its server by** its port, host name or URL;
-* **Child assets**, **Description** and **Details**, among them **Operating system** and **End of life (EOS/EOL)**.
+* **Child assets**, **Description** and **Details**, among them **Operating system**, **End of life (EOS/EOL)** and,
+  *(new in 1.1.24)* when set, **Server owner** and **Application owner**.
 
 ![The cards Addresses and host names, with 192.0.2.20 and srv01.example.com marked Inventory, and Applications on this
 server, with HR Portal (hr.example.com), Intranet (https://192.0.2.20/intranet) and Payroll API (port
@@ -137,7 +144,7 @@ You need `asset.add` in the organization, through a role on it or a global role.
 2. Fill in the cards of the form, described below. Only **Name** and **Organization** are required.
 3. Click **Create asset**. Yaqiz opens the new asset.
 
-The form has five cards, and a sixth for endpoints:
+The form has six cards, and a seventh for endpoints:
 
 * **General**: **Name**, **Organization**, **Parent asset**, **Asset type**, **Tags** and **Description**. **Parent
   asset** offers the assets of the same organization that you may edit. **Asset type** *(new in 1.1.15)* offers **Not
@@ -157,6 +164,11 @@ The form has five cards, and a sixth for endpoints:
   it gives *(new in 1.1.13)* ([Operating system and end of life](05-operating-system-and-end-of-life.md)).
 * **People**: **Technical contact**, **Team manager** and **Asset manager**. These name contacts; they give no access
   ([Owners and members](04-owners-and-members.md#asset-manager-and-assignee)).
+* **Owners** *(new in 1.1.24)*, "Who owns this asset's vulnerabilities, by category (Settings › Vulnerability
+  routing)": the **Server owner** and the **Application owner**, each **Nobody**, **A team** or **A person**. Only a
+  team or a person with access to the asset can hold a role, and changing them needs `member.manage`; without it the
+  card shows the roles read-only ([Server owner and Application
+  owner](04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
 * **Risk & SLA**: **SLA configuration** and **Prioritization engine** (empty means the default; choosing another
   needs `asset.configure`), and the switches **Allow simple risk acceptance**, **Allow full risk acceptance** and
   **Disable SLA breach notifications**.
@@ -179,22 +191,35 @@ To move an asset to another organization, change its **Organization**. Its child
    * **Department**: **Set to…** a value, or **Clear** it *(new in 1.1.15)*;
    * **Business criticality** (or **Clear (not set)**), **Internet accessible**, **External audience**;
    * **Add tags**;
-   * **Operating system**: **Set to…** a value, or **Clear** it *(new in 1.1.13)*.
+   * **Operating system**: **Set to…** a value, or **Clear** it *(new in 1.1.13)*;
+   * *(new in 1.1.24)* **Server owner** and **Application owner**: **A team**, **A person** or **Nobody**. These two are
+     shown when you may manage members ([Server owner and Application
+     owner](04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
 4. Click **Apply**. A message says how many assets were updated.
 
-At most 1,000 assets at once. Assets you may not edit are skipped, and a warning says how many. **Assign owner…**
-next to it gives a person or a group a role on the ticked assets ([Owners and members](04-owners-and-members.md)),
-and **Delete…** opens a change plan that lists what would be deleted before anything is
-([Hierarchy and change plans](02-hierarchy-and-change-plans.md#delete-assets)).
+![The Bulk edit 1 assets dialog: Server owner A team, Server team; Application owner Unchanged; the note that only a
+team or a person with access to the asset can hold a role, and that nothing is changed if one of the selected assets is
+refused; then Asset type, Department, Business criticality, Internet accessible, External audience, Add tags and
+Operating system, all Unchanged](../images/assets-bulk-edit-owners.png)
+
+At most 1,000 assets at once. Assets you may not edit are skipped, and a warning says how many. *(New in 1.1.24)* The
+owner roles are all or nothing: if one of the selected assets is refused, nothing is changed, and the message names
+the assets, for example "Nothing was changed: Database team has no access to srv02.example.com. Give them access first
+with Assign owner…" or "Nothing was changed: you may not change the owner roles of srv02.example.com.". Changing only
+the roles needs `member.manage` on the assets, not the right to edit them.
+
+**Assign owner…** next to it gives a person or a group a role on the ticked assets
+([Owners and members](04-owners-and-members.md)), and **Delete…** opens a change plan that lists what would be deleted
+before anything is ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#delete-assets)).
 
 ## Export assets
 
 **CSV (page)** downloads the rows on the current page of the list, with the columns `id`, `name`, `organization`,
 `parent`, `business_criticality`, `grade`, `open_findings`, `critical_findings`, `high_findings`, `last_scanned`,
 `tags`, `operating_system`, `end_of_life` and `end_of_support_date`, then *(new in 1.1.15)* `asset_type`,
-`assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`. On **Inventory › Endpoints › All** the
-file is named `endpoints.csv`. To export every asset you may export, use
-**Download current state** on **Inventory › Assets › Change Plans**
+`assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`, and *(new in 1.1.24)* `server_owner`
+and `application_owner`. On **Inventory › Endpoints › All** the file is named `endpoints.csv`. To export every asset
+you may export, use **Download current state** on **Inventory › Assets › Change Plans**
 ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)). Since 1.1.14 that file also holds each
 asset's owners, inventory addresses and host names, and the identifiers of each application; since 1.1.15 also the
 endpoint columns. *(new in 1.1.16)* **Download current endpoints** on **Inventory › Endpoints › Uploads** exports every
