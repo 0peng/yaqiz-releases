@@ -16,7 +16,9 @@ finding afterwards, see [Finding statuses and triage](02-statuses.md).
   with `POST /api/v2/tests/` (see [API queries](../support/03-api-queries.md)), or import the first findings of the
   engagement from a spreadsheet.
 * **The permission to add findings** on that asset. The Writer, Maintainer and Owner roles have it. Without it, the
-  **New Finding** button is not shown.
+  **New Finding** button is not shown. *(Since 1.1.21)* If you open the form's address anyway, it says "You need the
+  `finding.add` permission to create findings." instead of showing the form. While Yaqiz is view only, nobody can
+  create findings ([License](../administration/05-license.md#view-only)).
 
 ## Add a finding
 
@@ -86,6 +88,9 @@ from it.
 
 `POST /api/v2/findings/` creates a finding with the same fields, plus `locations` (for example a URL). See
 [API overview](../automation/04-api.md) and the ready-made call in [API queries](../support/03-api-queries.md).
+*(Since 1.1.19)* `description` is required: a call without one answers 400 with "Enter a description: say what the
+finding is and where it was found." Required custom fields are required in `custom_fields` too. `template`, the id of
+the finding template the finding was started from, updates that template's **Last used**.
 
 ## Related
 

@@ -37,8 +37,13 @@ which creates "*name* (my copy)" and opens it in edit mode. A missing starter da
 dashboards that you made are never changed by an upgrade. Dashboards that you create are yours: other users do not see
 them.
 
-The dashboard menu (⋮) offers **New dashboard**, **Duplicate**, **Set as my default** and **Delete** (your own
-dashboards only). The round-arrow button refreshes every widget; widgets keep their data for a minute.
+The dashboard menu (⋮) offers **New dashboard** and **Duplicate** and, on your own dashboards only, **Set as my
+default** *(only there since 1.1.19)* and **Delete**. The round-arrow button refreshes every widget; widgets keep their
+data for a minute.
+
+*(Changed in 1.1.21)* While Yaqiz is view only, for want of a valid license, **Customize**, **Customize a copy** and
+the menu (⋮) are not shown, and widgets offer no **Download CSV**
+([View only](../administration/05-license.md#view-only)).
 
 ## The Endpoints dashboard
 
@@ -89,16 +94,16 @@ of its asset. Vulnerability routing gives new findings their owner team or assig
 | **Past their SLA by owner group**, **Past their SLA by owner** (tables) | Open findings past their SLA per group and per person, by severity | The findings of a cell or a row |
 | **Open findings by age, per owner group** (table) | Open findings per group, a column per age range | The findings of a cell or a row |
 
-![The Ownership dashboard: tiles My open findings 0, My open Critical and High 0, Unassigned Critical and High 101
-and Open findings past their SLA 92; below them the table of open findings by owner group, with a column per severity
-and a Total column: AppSec Team 42 Critical, 68 High, 53 Medium, 14 Low, 4 Info, 181 in total; Platform Engineering 29
-in total; and the All findings row, 181](../images/dashboard-ownership.png)
+![The Ownership dashboard: tiles My open findings 0, My open Critical and High 0, Unassigned Critical and High 113
+and Open findings past their SLA 91; below them the table of open findings by owner group, with a column per severity
+and a Total column: AppSec Team 42 Critical, 80 High, 58 Medium, 15 Low, 4 Info, 199 in total; Platform Engineering 46
+in total; and the All findings row, 199](../images/dashboard-ownership.png)
 
 * A finding owned by two groups counts in both rows, so the rows can add up to more than the **All findings** row. In
-  the sample data, AppSec Team is a member of every organization and owns all 181 open findings, and Platform
-  Engineering owns 29 of them: the rows add up to 210, the total is 181. The table says so under it. *(Changed in
-  1.1.24)* The sample was taken before 1.1.24: now AppSec Team no longer owns the findings that have another owner team
-  or an assignee outside the team.
+  the sample data, AppSec Team is a member of every organization and owns all 199 open findings, and Platform
+  Engineering owns 46 of them: the rows add up to 245, the total is 199. The table says so under it. *(Changed in
+  1.1.24)* A finding with an owner team or an assignee counts only for them: a group does not own the findings that
+  have another owner team or an assignee outside the group.
 * Open findings nobody owns are in a last row, **No group** or **No owner**. That row has no link: the findings list
   has no filter for "owned by nobody".
 * Every user sees the dashboard with only the findings they may see, and **My open findings** counts the findings of
@@ -296,7 +301,10 @@ alternatives:
 * The editor flags a key the data model does not filter by, and **Save widget** stays disabled: "Unknown filter:
   severty. Did you mean severity?" *(the suggestion is new in 1.1.23)*. A widget saved earlier with such a key shows
   the message instead of its number (since 1.1.12).
-* A wrong value of a known key, such as `"severity": "Critcal"`, is saved, and the widget shows the error in red.
+* *(Changed in 1.1.19)* A wrong value of a known key, such as `"severity": "Critcal"`, is refused when you click
+  **Save widget**, with the message under the box: "severity: Unknown value 'Critcal'. Use one of: Critical, High,
+  Medium, Low, Info." Before, it was saved and the widget showed the error in red; widgets saved that way still do,
+  and their dashboards can still be opened and changed.
 * Asset widgets take asset keys such as `{"end_of_life": "true"}` or `{"operating_system": "windows"}` *(new in
   1.1.13)*, and `{"on_end_of_life_server": "true"}` for the end-of-life servers with their applications *(new in
   1.1.14)*.
@@ -310,6 +318,12 @@ alternatives:
   `not_asset_type`, `last_scanned_after` and `last_scanned_before`. Finding widgets take `asset_os_family` and
   `application_security`. Software widgets take the keys of the Software list, such as `has_cves`,
   `known_exploited`, `possibly_affected`, `vendor_exact`, `product_exact` and `has_version`.
+* *(new in 1.1.24)* Asset widgets take `has_server_owner`, `has_application_owner`, `server_owner_group`,
+  `server_owner_user`, `application_owner_group` and `application_owner_user`, which match the role an application
+  takes from its server; `"me"` means whoever looks at the widget, as in `{"server_owner_user": "me"}`
+  ([Server owner and Application owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
+  Finding widgets take `owner_source` (`routing`, `manual` or `none`: how the owner was set) and `{"category":
+  "software"}` for installed programs.
 
 ### Examples and keys *(new in 1.1.23)*
 
@@ -318,7 +332,10 @@ Under the box, the editor helps you build the filters:
 * **Examples:** ready-made filters for the data model, such as **Servers**, **End-of-life servers**, **Windows
   servers** or **Never scanned** for assets, and **Open Critical and High**, **Known exploited (CISA KEV)** or
   **Application security (SAST, SCA, DAST ...)** for findings. Click one and it replaces the filters. The first six
-  are shown; **More (n)** shows the rest and **Fewer** hides them again.
+  are shown; **More (n)** shows the rest and **Fewer** hides them again. *(new in 1.1.24)* Findings also have
+  **Installed software (browsers, Java, Office ...)**, **End-of-life software (EOS/EOL)**, **Routed by category**,
+  **Owner set by hand** and **Without an owner**; assets have **Servers without a server owner**, **Applications
+  without an application owner** and **Where I am the server owner**.
 * **Keys of assets:** (or of findings, software …): the keys the box accepts, as buttons. Click one to add it to the
   filters, with the cursor on its value. **All n keys** shows every key. The keys are greyed out while the JSON is
   not valid ("fix the JSON to add one").
@@ -332,7 +349,7 @@ Under the box, the editor helps you build the filters:
 ![The Filters (JSON) box of an asset widget with the filter asset_end_of_life: the message Unknown filter:
 asset_end_of_life. Did you mean end_of_life or on_end_of_life_server?, the buttons that replace the key, the examples
 Servers, End-of-life servers, Windows servers, Unix/Linux servers, Support ends in the next 90 days and Windows 10
-endpoints with More (11), and the keys of assets with All 37 keys](../images/widget-filter-examples.png)
+endpoints with More (14), and the keys of assets with All 43 keys](../images/widget-filter-examples.png)
 
 The same examples and keys appear under every **Filters (JSON)** box: in report template blocks, the report preview,
 **Generate report**, report schedules and rule scopes.
@@ -390,6 +407,9 @@ A **Top records** widget ranks records:
 | `engagement` | `open` (open findings) |
 | `software` *(new in 1.1.23)* | `cve_count` (CVEs), `kev_count` (known exploited CVEs), `highest_cvss`, `installations` |
 
+* *(Fixed in 1.1.19)* Choosing **Top records** as the **Widget type** starts with **Data model** `asset`, **Rank by**
+  `numeric_grade`, **Lowest first** and **Limit** 10, and empties the filters of a widget of another data model, so the
+  widget can be saved.
 * **Order**: **Highest first** or **Lowest first**. Records without a value come last in both orders.
 * **Limit**: the rows shown, 1 to 100 (10 by default).
 * Asset rows show the organization and, when known, the operating system. Ranked by `end_of_support_date`, the value

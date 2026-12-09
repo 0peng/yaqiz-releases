@@ -43,6 +43,12 @@ entries you may not use are not shown.
 3. Where a dialog opens, type a **Note** that explains the decision and click **Confirm**. A note is required for
    **Close**, **False positive** and **Out of scope**; it is kept in the finding's **Notes**.
 
+*(New in 1.1.19)* When your administrator has marked a note type **Mandatory**, add a note of that type under the
+finding's **Notes** before you close it, mark it a false positive or put it out of scope. Otherwise the action is
+refused, for example with "Add a Remediation note before closing this finding." The same holds for **Clear review**
+with a closing **Resulting status** and for **Bulk actions**. Imports, connectors and triage rules are not held back
+([Introduction to Findings](01-introduction.md#the-parts-of-a-finding-page)).
+
 | Action | Where | Result |
 |---|---|---|
 | **Close** | Header, open findings | **Mitigated** |
@@ -77,7 +83,8 @@ positive**, **Out of scope** or **Mitigated**), adds a **Note** and clicks **Cle
 ## Bulk actions
 
 1. In any findings list, tick the findings. The box in the header row selects the whole page. One bulk action handles
-   at most 5,000 findings.
+   at most 5,000 findings. *(Since 1.1.21)* The boxes are shown only when your roles let you edit or delete findings,
+   and **Bulk actions** offers only the actions you may use.
 2. Click **Bulk actions** and choose **Change status…**.
 3. Choose the **Status**: **Mitigated (close)**, **False positive**, **Out of scope**, **Verified**, **Unverified**,
    **Active (reopen)**, **Inactive** or **Under defect review**. Add a **Note**; it is recorded on each finding when
@@ -85,7 +92,10 @@ positive**, **Out of scope** or **Mitigated**), adds a **Note** and clicks **Cle
 4. Click **Apply**.
 
 If some findings could not be changed, a dialog "N findings were skipped" lists them with the reason, for example that
-you may not make this change on that finding's asset. The other findings were changed.
+you may not make this change on that finding's asset. The other findings were changed. *(Since 1.1.19)* Other reasons
+are, for example, a missing mandatory note, reviewers who cannot see the finding, or an issue tracker that refused the
+finding. When no finding was changed, the dialog says "No selected finding was changed." It stays open after the
+selection is cleared, until you click **Close**.
 
 The same menu offers **Bulk edit (severity, category, EOL)…**, **Tags…**, **Assign…**, **Request review…**,
 **Accept risk (simple)**, **Unaccept risk**, **Push to issue tracker** and **Delete…**. **Under defect review** marks
@@ -101,6 +111,8 @@ where each field left on **Unchanged** stays as it is:
 * *(new in 1.1.24)* **End of life (EOS/EOL)**: **Yes**, **No** or **Automatic**. "Yes or No stays on later imports;
   Automatic works it out again.";
 * **Planned remediation date** and **Planned remediation version**.
+
+*(Since 1.1.19)* **Apply** stays disabled until you choose at least one change ("Choose at least one change.").
 
 ### Assign: assignee and owner team
 

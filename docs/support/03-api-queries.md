@@ -1,22 +1,27 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.16, for administrators who script against Yaqiz and for the
-vendor's support engineers. Each call shows what it is for, the method and path, the permission it needs, its main
-parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11 server, and
-the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked *(new in
-1.1.13)*) were checked against the 1.1.13 code; their example answers show the fields that code returns. The calls new
-or changed in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation filled with fictional
-data (the servers srv01.example.com to srv06.example.com and the applications on srv01). The calls new or changed in
-1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software inventory and the Software Check) were run
-against a 1.1.15 test installation with fictional endpoints (laptop-017.example.com to laptop-071.example.com and two
-desktops of Internal IT) and fictional software; ids differ from the earlier examples. The calls new or changed in
+The REST API calls behind every function of Yaqiz 1.1.25, for administrators who script against Yaqiz and for the
+vendor's support engineers. Written for **Yaqiz 1.1.25**; what each release added or changed is marked with its version,
+such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the permission it needs,
+its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11
+server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked
+*(new in 1.1.13)*) were checked against the 1.1.13 code; their example answers show the fields that code returns. The
+calls new or changed in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation filled with
+fictional data (the servers srv01.example.com to srv06.example.com and the applications on srv01). The calls new or
+changed in 1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software inventory and the Software Check) were
+run against a 1.1.15 test installation with fictional endpoints (laptop-017.example.com to laptop-071.example.com and
+two desktops of Internal IT) and fictional software; ids differ from the earlier examples. The calls new or changed in
 1.1.16 (marked *(new in 1.1.16)*: endpoint uploads, the `kind` of change plans, `assets_active` and the `source` of NVD
 feed files) were run against a 1.1.16 test installation with other fictional endpoints (laptop-101.example.com,
 laptop-142.example.com to laptop-146.example.com, desktop-201.example.com and desktop-202.example.com) and fictional
 CVEs (CVE-2099-1001 to CVE-2099-1007). The calls new or changed in 1.1.24 (marked *(new in 1.1.24)*: vulnerability
 routing, the owner roles of assets, the owner team and end of life of findings) were run against a 1.1.24 test
 installation with the fictional assets srv01.example.com, Payroll API, db01.example.com and srv02.example.com, the
-groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2).
+groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2). The other calls and fields new or
+changed from 1.1.18 to 1.1.25 (the Insights menu, finding descriptions, the default SLA configuration and engine, widget
+tables and owner groupings, short menus, people accounts, view only and the Installation ID, the Home period and
+Snapshot, a license that names no installation) were checked against the code of those versions; their example answers
+show the fields that code returns.
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -2701,7 +2706,8 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/files/1
 | Field | Meaning |
 |---|---|
 | `test`, `title`, `severity` | required; `test` is a test id (create one with `POST /tests/`, section 4) |
-| `description`, `mitigation`, `impact`, `references`, `steps_to_reproduce` | text (Markdown) |
+| `description` | required *(1.1.19)*: text (Markdown). Without it, or empty, the answer is 400 `{"description": ["Enter a description: say what the finding is and where it was found."]}`; a change cannot clear it either |
+| `mitigation`, `impact`, `references`, `steps_to_reproduce` | text (Markdown) |
 | `date` | discovery date (default today) |
 | `cwe`, `cvssv3`, `vulnerability_ids` | CWE number, CVSS vector, list of CVE or other ids |
 | `component_name`, `component_version`, `file_path`, `line` | where it is |
@@ -3348,10 +3354,67 @@ The Executive chart `open_by_age` follows the methodology too, with a `links` li
 An unknown page answers 400
 (`Unknown insights page. Use one of: executive, priority, program, remediation, aging, tool.`).
 
+### The Insights menu *(new in 1.1.18)*
+
+The pages of **Overview › Insights** in their order. A built-in page (`kind` `builtin`) shows the figures of
+`GET /insights/{page}/` with its `params`: **Endpoints** is `executive` with `asset_type=endpoint`. A page of widgets
+(`kind` `widgets`) holds `widgets` and `layout` as a dashboard does; its widgets get their numbers from
+`POST /widget-data/{kind}/` (section 10) with the page's filters in `scope`, an object of the scope filters above
+without the timeframe (`{"organization": "2"}`). The list is not paged.
+
+`GET /insights-pages/` · any signed-in user; `POST`, `PATCH` and `DELETE` on `/insights-pages/`,
+`POST /insights-pages/{id}/restore/` and `POST /insights-pages/reorder/` · superusers only (403 "Only superusers can
+add, change, move, remove or restore Insights pages.")
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights-pages/"
+```
+
+```json
+[
+  {"id": 1, "builtin": "executive", "kind": "builtin", "page": "executive", "params": {}, "name": "Executive",
+   "default_name": "Executive", "description": "", "position": 0, "removed": false, "layout": {}, "widgets": {},
+   "visible_users": [], "visible_groups": [], "visible_to": {"users": [], "groups": []}, "can_edit": true},
+  {"id": 8, "builtin": "", "kind": "widgets", "page": null, "params": {}, "name": "Board view",
+   "default_name": null, "description": "For the board", "position": 7, "removed": false,
+   "layout": {"w1": {"x": 0, "y": 0, "w": 3, "h": 2}}, "widgets": {"w1": {"id": "w1", "title": "Open criticals", "type": "stat", "query": {"model": "finding", "filters": {"is_open": "true", "severity": "Critical"}}, "options": {}}},
+   "visible_users": [5], "visible_groups": [], "visible_to": {"users": [{"id": 5, "username": "carol", "display_name": "Carol Example (carol)"}], "groups": []},
+   "can_edit": true}
+]
+```
+
+| Call | What it does |
+|---|---|
+| `POST /insights-pages/` | Adds a page of widgets at the end of the menu: `name` (unique in the menu, in any letter case), `description` (up to 500 characters), `widgets`, `layout`. At most 50 pages, removed built-in pages included |
+| `PATCH /insights-pages/{id}/` | Renames a page, changes its description, or the widgets of a page of widgets. The content of a built-in page cannot be changed |
+| `DELETE /insights-pages/{id}/` | Deletes a page of widgets; removes a built-in page (`removed` becomes `true`, and an upgrade does not bring it back) |
+| `POST /insights-pages/{id}/restore/` | Puts a removed built-in page back at the end of the menu |
+| `POST /insights-pages/reorder/` | `{"order": [1, 2, 8, 3, 4, 5, 6, 7]}`: every page of the menu once, removed pages left out |
+
+Superusers also get the removed built-in pages. *(1.1.21)* `visible_users` and `visible_groups` (ids, at most 500 each)
+limit a page to chosen people and groups, the **Visible to** of **Page settings**; both empty means everyone. Only
+superusers set and see them, and `visible_to` names them. Everyone else gets only the pages they may see, without
+`visible_users` and `visible_groups` (`visible_to` is `null`); another page answers 404.
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/insights-pages/8/" -d '{"visible_users": [5], "visible_groups": [3]}'
+```
+
+Refusals (400): "The Insights menu already has a page with this name.", "The Insights menu holds at most 50 pages,
+removed built-in pages included. Delete a page first.", "The content of a built-in Insights page cannot be changed:
+rename, move or remove it, or add a page of widgets.", "Only a removed built-in page can be restored.", "The Insights
+menu already has a page named “…”. Rename that page first, then restore this one.", "Each page may be listed once.",
+"List every page of the Insights menu once (removed pages excluded)." *(1.1.21)* Without a valid license `can_edit` is
+`false` and changes are refused (403 `license_read_only`).
+
 ### Home: the Command Center
 
 The figures of **Overview › Home**: the posture score and its parts, the findings brought in per tool, the flow from
-processed to actionable findings, the outcomes and the asset strip, for the last `window_days` days (default 30).
+processed to actionable findings, the outcomes and the asset strip, for the last `window_days` days (1 to 3650, default
+30). *(1.1.23)* `date_from` and `date_to` (`YYYY-MM-DD`, both given, the end not before the start, at most 3650 days
+apart) count a calendar period instead, as **Custom** on Home does; a period wins over `window_days`. The answer also
+holds `snapshot`, the **Snapshot** card: groups of numbers (`key`, `title`, `link` and `items`, each item with its
+`label`, `value` and the `link` of the list that shows what it counted), limited to what you may see.
 
 `GET /command-center/` · any signed-in user
 
@@ -3552,7 +3615,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 *(new in 1.1.20)* Open findings per owner group, a column per severity, with totals: what the **Table** widget
 **Open findings by owner group** of the starter dashboard **Ownership** shows. A split chart of findings also answers
 `cell_links`, the findings-list address of every cell: a list per series, an item per group. The two rows overlap
-(AppSec Team owns all 181 open findings of the sample data), so `totals.value` counts each finding once:
+(AppSec Team owns all 199 open findings of the sample data), so `totals.value` counts each finding once:
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/aggregate/" -d '{"model": "finding", "group_by": "owner_group", "series_by": "severity", "filters": {"is_open": "true"}, "totals": true}'
@@ -3560,13 +3623,13 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ```json
 {"labels": ["AppSec Team", "Platform Engineering"],
- "series": [{"name": "Critical", "data": [42, 6]}, {"name": "High", "data": [68, 10]}, {"name": "Medium", "data": [53, 11]},
-            {"name": "Low", "data": [14, 1]}, {"name": "Info", "data": [4, 1]}],
+ "series": [{"name": "Critical", "data": [42, 4]}, {"name": "High", "data": [80, 23]}, {"name": "Medium", "data": [58, 16]},
+            {"name": "Low", "data": [15, 2]}, {"name": "Info", "data": [4, 1]}],
  "links": ["/findings?is_open=true&owned_by_group=1", "/findings?is_open=true&owned_by_group=2"],
  "cell_links": [["/findings?is_open=true&owned_by_group=1&severity=Critical", "/findings?is_open=true&owned_by_group=2&severity=Critical"],
                 ["…", "…"], ["…", "…"], ["…", "…"], ["…", "…"]],
  "overlap": true,
- "totals": {"value": 181, "series": [42, 68, 53, 14, 4], "rows": [181, 29]}}
+ "totals": {"value": 199, "series": [42, 80, 58, 15, 4], "rows": [199, 46]}}
 ```
 
 `"group_by": "owner"` gives a row per person. A split by owner is refused with HTTP 400 `{"series_by": ["Owner can only
@@ -4586,7 +4649,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/license/"
 ```
 
 A file that is not a license answers 400 (`This is not a Yaqiz license (the text is incomplete or damaged).`). A
-license for another installation answers 400 too and says which installation it is for *(1.1.21)*.
+license for another installation answers 400 too and says which installation it is for *(1.1.21)*. *(1.1.25)* So
+does a license that names no installation: `This license is not issued for one installation, and a license works only
+on the installation it names. Ask your vendor for a license for YQI-7KQ2-M9XD-4TPR-H3WF.`
 
 ### System settings (reading)
 
@@ -4636,11 +4701,11 @@ lists the hosts, IP addresses and networks a superuser allowed, `outbound_env_al
 `PATCH /system-settings/` with `outbound_allow` (the complete list) · superusers only (**changes data**)
 
 ```bash
-curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/system-settings/" -d '{"outbound_allow": ["jira.corp.example.com", "10.20.0.0/16"]}'
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/system-settings/" -d '{"outbound_allow": ["jira.example.com", "198.51.100.0/24"]}'
 ```
 
 ```json
-{"outbound_allow": ["jira.corp.example.com", "10.20.0.0/16"], "outbound_env_allow": [], "outbound_block_private": true}
+{"outbound_allow": ["jira.example.com", "198.51.100.0/24"], "outbound_env_allow": [], "outbound_block_private": true}
 ```
 
 To check one address without sending anything, see [1. Server commands](01-server-commands.md), section 7
@@ -4677,6 +4742,10 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 `basis` is `severity` (the `…_days` fields) or `risk` (`urgent_days`, `needs_action_days`, `medium_risk_days`,
 `low_risk_days`). `GET /prioritization-engines/` lists the engines that compute priority and risk (**Prioritization
 Engines**; `config.engines` to change them).
+
+*(1.1.19)* `"is_default": false` on the default configuration or engine is refused (400): "The default SLA
+configuration cannot be switched off: make another one the default instead." ("The default prioritization engine …"
+for an engine). Send `"is_default": true` to another one instead, as **Make default** does.
 
 ### End-of-support list
 

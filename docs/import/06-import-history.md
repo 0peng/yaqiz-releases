@@ -23,7 +23,8 @@ scan import and manual test, newest first.
 
 **Version**, **Branch** and **Commit** can be added as columns. Filter the list by **Test type**, **Category**,
 **Title contains**, **Created in last N days**, **Organization**, **Asset**, **Engagement** or **Tags (any)**, or type
-in the search box. **Import scan** opens **Add Findings**.
+in the search box. **Import scan** opens **Add Findings**; *(new in 1.1.21)* it is shown only to those who may
+import.
 
 *(new in 1.1.13)* The list's address and its API refuse a filter key they do not know, with a message that names it,
 instead of showing every test. Correct or remove the key
@@ -34,11 +35,14 @@ instead of showing every test. Correct or remove the key
 The test page shows the test's **Total findings**, **Open** findings, **Duplicates** and **Imports**, a **Details**
 card (scan type, engagement, asset, environment, version, branch, commit, build, service, status, lead and dates) and
 the **Matching policy** card with the rules for **Reimport**, **Same tool** and **Cross tool**. **Configure** opens the
-matching configuration.
+matching configuration; *(new in 1.1.21)* it is shown only to those who may edit system settings.
 
 * **Reimport** (header) opens **Add Findings** with this test chosen ([Re-imports](05-reimport.md)).
 * **Import a new scan into engagement** (menu) opens **Add Findings** with the test's engagement chosen.
 * **Delete test** (menu) deletes the test with its findings and its import history. This cannot be undone.
+
+*(new in 1.1.21)* **Reimport** and **Import a new scan into engagement** are shown only to those who may import, and
+**Delete test** only to those who may delete tests, such as Maintainers and Owners.
 
 The **Findings** tab lists the test's findings; the **Import history** tab shows the timeline.
 
@@ -55,7 +59,7 @@ The **Import history** tab lists every import into the test, newest first. Each 
   findings.
 
 ![Test page of the test SCA pipeline scan with Trivy Scan: tiles for total, open and duplicate findings and imports,
-the Details and Matching policy cards, and the Import history tab with re-imports from the user ci-pipeline, each
+the Details and Matching policy cards, and the Import history tab with re-imports from the user ci-bot, each
 with its counts of created, closed, reactivated, untouched and duplicate
 findings](../user-guide/images/03-import-history.png)
 

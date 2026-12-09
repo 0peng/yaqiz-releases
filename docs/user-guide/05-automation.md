@@ -59,7 +59,9 @@ findings that each of them creates.
 ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)), and the ownership filters
 **Owned by user ID (or me)** and **Owned by group ID** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)).
 In a rule's scope, enter a user ID: `me` matches nobody there. *(New in 1.1.24)* **Owner set** keeps the findings by
-how they got their owner: **Routed by category**, **Set by hand** or **No owner**.
+how they got their owner: **Routed by category**, **Set by hand** or **No owner**. *(New in 1.1.23)* Under **Raw
+JSON**, ready-made examples are listed below the box: click one to use it. The keys the scope accepts are listed as
+buttons too; click one to add it, then type its value.
 
 The **Asset scope** of **On Asset Event**, and of **On a Schedule** and **Manual Run** when **Entity** is **Assets**,
 uses the asset filters, such as **Name contains**, **Business criticality** and **Not scanned in last N days**. Since
@@ -85,7 +87,9 @@ The other nodes are grouped in the palette:
 
 A condition compares a field, such as `finding.severity`, `finding.known_exploited`, `finding.epss_score` or
 `asset.internet_accessible`, with a value. Operators include **equals**, **is one of**, **is at least** and **is more
-than N days ago**. Texts accept tokens such as `{{count}}` and `{{rule.name}}`. Notes, field values and messages sent
+than N days ago**. *(Changed in 1.1.19)* A condition whose operator needs a value is refused without one when you save
+the rule, and changing the operator clears a value of another kind; rules saved earlier run as before until they are
+saved again. Texts accept tokens such as `{{count}}` and `{{rule.name}}`. Notes, field values and messages sent
 with **One message per item** also accept finding fields, for example `{{finding.title}}`.
 
 ## Build your first rule
@@ -197,24 +201,25 @@ If a rule changed nothing, check these points in order:
 
 **Act › Triage Engine › Deliveries** lists every message that your rules produced: Slack, Microsoft Teams, Email,
 Webhook, In-app alert and Ticket. Superusers see the deliveries of all rules. Filter by **Channel** or **Status**,
-and click a row to see its **Payload** and **Response body**. For URL destinations only the host is shown, because
-webhook URLs contain credentials.
+and click a row to see its **Payload** and **Result**. For URL destinations only the host is shown, because
+webhook URLs contain credentials. The **Result** is the HTTP status, the mail server's reply code, or why the message
+was not delivered; what the receiver sends back is not stored.
 
 | Status | Meaning |
 |---|---|
-| **Sent** | The receiver accepted the message. For email, the response reads "SMTP 250 (accepted by the mail server)". |
-| **Failed** | The message was not delivered. The **Response body** says why. |
+| **Sent** | The receiver accepted the message. For email, the result reads "SMTP 250 (accepted by the mail server)". |
+| **Failed** | The message was not delivered. The **Result** says why. |
 | **Dry run** | Recorded by a dry run. Nothing was sent. |
 
 Common reasons for **Failed**:
 
-* **Email is not configured**: the response body starts with "Email is not configured, so nothing was sent". Since 1.1.5
+* **Email is not configured**: the result starts with "Email is not configured, so nothing was sent". Since 1.1.5
   Yaqiz records such an email as not delivered instead of reporting it as sent. Ask an administrator to set up the mail
   server and send a test email under **Settings › System Status** (see
   [chapter 7](07-administration.md#system-status)). The **Send an Email** node shows the same warning under
   **Recipients**.
-* **The mail server refused the message**: the response body quotes the server, for example a refused recipient.
-* **Webhook, Slack or Teams**: the response shows the HTTP status, for example `HTTP 404`, or a connection error that
+* **The mail server refused the message**: the result quotes the server's error, for example a refused recipient.
+* **Webhook, Slack or Teams**: the result shows the HTTP status, for example `HTTP 404`, or a connection error that
   names the host. Check the URL and the secret.
 * **Ticket**: "No issue tracker mapping for this finding's asset or organization", or "Finding severity is below the
   mapping minimum". Fix the mapping under **Connect › Downstream**.
@@ -296,7 +301,9 @@ default "Done"), **Sync error** says why and the ticket stays as it was.
 ## ManageEngine ServiceDesk Plus
 
 Yaqiz opens a ServiceDesk Plus request for a finding, on premises or in ServiceDesk Plus Cloud, and keeps the request
-in step with the finding.
+in step with the finding. *(New in 1.1.23)* ServiceDesk Plus can also bring in your asset inventory, as an upstream
+connector under **Connect › Upstream** ([chapter 3](03-bringing-in-findings.md#upstream-connectors)); tickets still go
+through **Connect › Downstream**, as described here.
 
 **Add the tracker**
 

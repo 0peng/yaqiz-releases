@@ -17,8 +17,9 @@ what every connector needs from the network. To set one up, see [Scanner connect
 | Notifications | **Settings › Notifications** | Sends events to the alert bell, email, Slack, Teams and webhooks. |
 
 Upstream connectors use the same import as an upload, so a synced finding is deduplicated, prioritized and given an
-SLA like any other ([Introduction to importing](../import/01-introduction.md)). Downstream mappings and notifications
-work the same for findings from every source.
+SLA and, *(new in 1.1.24)*, an owner by its category like any other
+([Introduction to importing](../import/01-introduction.md#what-happens-on-import)). Downstream mappings and
+notifications work the same for findings from every source.
 
 ## How an upstream connector syncs
 
@@ -86,8 +87,13 @@ ticket is read back every 30 minutes and shown in Yaqiz ([Issue trackers](03-iss
 * **Connect › Upstream** is shown when the **Upstream Connectors** module is on under **Settings › Feature Flags** (it
   is by default) and you hold "Manage upstream and downstream connectors" (`config.connectors`).
 * **Connect › Downstream** is visible to everyone; adding trackers and mappings needs the same permission.
+  *(new in 1.1.21)* Without it, the page says that you can only view it, and offers no buttons to add, change or test.
 * System notifications need "Manage system notifications" (`config.notifications`). Every user chooses their own
   personal notifications.
+* While Yaqiz is view only for lack of a valid license, nobody can add, change, test, discover or sync, administrators
+  included, and scheduled syncs wait until a license is installed. *(new in 1.1.21)* The pages say so and show no such
+  buttons, and the issue trackers' run every 30 minutes waits too
+  ([View only](../administration/05-license.md#view-only)).
 
 See [Users, groups and roles](../administration/01-users-groups-roles.md).
 

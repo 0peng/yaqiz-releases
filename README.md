@@ -138,7 +138,7 @@ and sign-in connect Yaqiz to the rest of your stack. Hover over a logo to see th
       <a href="docs/tools/02-api-connectors.md#qualys-vmdr"><img src="docs/images/integrations/qualys.svg" width="48" height="48" alt="Qualys VMDR, Qualys WAS, Qualys SSL Labs" title="Qualys VMDR, Qualys WAS, Qualys SSL Labs"></a>
       <a href="docs/tools/02-api-connectors.md#rapid7-insightvm--nexpose"><img src="docs/images/integrations/rapid7.svg" width="48" height="48" alt="Rapid7 InsightVM / Nexpose, AppSpider" title="Rapid7 InsightVM / Nexpose, AppSpider"></a>
       <a href="docs/tools/02-api-connectors.md#greenbone--openvas"><img src="docs/images/integrations/greenbone.svg" width="48" height="48" alt="Greenbone / OpenVAS" title="Greenbone / OpenVAS"></a>
-      <a href="docs/tools/02-api-connectors.md#manageengine-vulnerability-manager-plus"><img src="docs/images/integrations/manageengine.svg" width="48" height="48" alt="ManageEngine Vulnerability Manager Plus, ServiceDesk Plus" title="ManageEngine Vulnerability Manager Plus, ServiceDesk Plus"></a>
+      <a href="docs/tools/02-api-connectors.md#manageengine-vulnerability-manager-plus"><img src="docs/images/integrations/manageengine.svg" width="48" height="48" alt="ManageEngine Vulnerability Manager Plus, Endpoint Central, ServiceDesk Plus" title="ManageEngine Vulnerability Manager Plus, Endpoint Central, ServiceDesk Plus"></a>
       <a href="docs/tools/02-api-connectors.md#crowdstrike-falcon-spotlight"><img src="docs/images/integrations/crowdstrike.svg" width="48" height="48" alt="CrowdStrike Falcon Spotlight" title="CrowdStrike Falcon Spotlight"></a>
       <a href="docs/tools/02-api-connectors.md#microsoft-defender-for-endpoint"><img src="docs/images/integrations/microsoft.svg" width="48" height="48" alt="Microsoft Defender for Endpoint, DevSkim, CredScan; Active Directory, Entra ID and ADFS sign-in" title="Microsoft Defender for Endpoint, DevSkim, CredScan; Active Directory, Entra ID and ADFS sign-in"></a>
       <a href="docs/tools/02-api-connectors.md#wazuh"><img src="docs/images/integrations/wazuh.svg" width="48" height="48" alt="Wazuh" title="Wazuh"></a>
@@ -351,15 +351,17 @@ flowchart LR
 
 ## Built with
 
-<img src="docs/images/languages/bar.svg" width="100%" height="8" alt="Python 81.6%, TypeScript 17.1%, Shell 1.1%, Other 0.2%">
+<img src="docs/images/languages/bar.svg" width="100%" height="8" alt="Python 72.5%, TypeScript 15.6%, JavaScript 10.8%, Shell 1.0%, Other 0.1%">
 
-<img src="docs/images/languages/python.svg" width="12" height="12" alt=""> <b>Python</b> 81.6% &nbsp;&nbsp;
-<img src="docs/images/languages/typescript.svg" width="12" height="12" alt=""> <b>TypeScript</b> 17.1% &nbsp;&nbsp;
-<img src="docs/images/languages/shell.svg" width="12" height="12" alt=""> <b>Shell</b> 1.1% &nbsp;&nbsp;
-<img src="docs/images/languages/other.svg" width="12" height="12" alt=""> <b>Other</b> 0.2%
+<img src="docs/images/languages/python.svg" width="12" height="12" alt=""> <b>Python</b> 72.5% &nbsp;&nbsp;
+<img src="docs/images/languages/typescript.svg" width="12" height="12" alt=""> <b>TypeScript</b> 15.6% &nbsp;&nbsp;
+<img src="docs/images/languages/javascript.svg" width="12" height="12" alt=""> <b>JavaScript</b> 10.8% &nbsp;&nbsp;
+<img src="docs/images/languages/shell.svg" width="12" height="12" alt=""> <b>Shell</b> 1.0% &nbsp;&nbsp;
+<img src="docs/images/languages/other.svg" width="12" height="12" alt=""> <b>Other</b> 0.1%
 
-Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, and Shell for
-the installer, upgrades, backups and support tools. The figures are for Yaqiz 1.1.18.
+Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, Shell for
+the installer, upgrades, backups and support tools, and JavaScript for the browser tests that check every form. The
+figures are for Yaqiz 1.1.25.
 
 ## Quick start
 
@@ -424,6 +426,10 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Before you upgrade to 1.1.25, check **Settings › License**: if **Issued for** says **Any installation**, install a
+license for your Installation ID first, because 1.1.25 refuses a license that names no installation and the upgrade
+stops before changing anything ([Upgrading to 1.1.25](docs/upgrade-notes.md#upgrading-to-1125)).
 
 ## Support
 

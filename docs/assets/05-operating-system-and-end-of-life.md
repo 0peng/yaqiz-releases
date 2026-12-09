@@ -159,6 +159,7 @@ dashboard counts the **Endpoints on an end-of-life operating system** ([Endpoint
 | **Operating system** | `operating_system` | Assets whose operating system contains the text |
 | **End of support within N days** | `end_of_support_next_days` | End of support still to come, within N days |
 | **Operating system (exactly)** | `operating_system_exact` | Exactly this operating system, in any letter case |
+| **Operating system family** *(new in 1.1.23)* | `os_family` | Assets of these families: **Windows**, **Unix/Linux**, **Other** or **Unknown** ([which is which](../reports/03-dashboards.md#charts-group-by-series-and-limits)) |
 | **End-of-support entry** | `end_of_support_entry` | Assets matched to these entries |
 
 The keys work in the page address (`/assets?end_of_life=true`), in asset widgets of dashboards and in the **Asset
@@ -196,7 +197,8 @@ run on it. Yaqiz counts all of them as findings **on an end-of-life server**:
 
 This is different from the findings *about* end-of-life software (the findings filter **End-of-life software
 (EOS/EOL)**, `end_of_life`): those are the "Unsupported operating system" finding and the scanner findings that say a
-product is out of support, on any asset.
+product is out of support, on any asset. *(New in 1.1.24)* The flag can also be set by hand on a finding, **Yes** or
+**No**, and the filter follows it ([End of life by hand](../findings/01-introduction.md#the-parts-of-a-finding-page)).
 
 | Where | How |
 |---|---|

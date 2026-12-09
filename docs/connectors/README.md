@@ -3,10 +3,23 @@
 [Documentation](../README.md)
 
 Connectors link Yaqiz with the tools around it. Upstream connectors pull findings from scanners, cloud tools and the
-report files your pipelines write, on a schedule; downstream connectors open tickets for findings in Jira, ServiceDesk
-Plus and other trackers and keep them in step; notifications reach people in the alert bell, by email, in Slack and
-Teams, and other systems through webhooks. Written for Yaqiz 1.1.16, which changes nothing in this section; what is
-new in 1.1.15 is marked *(new in 1.1.15)*.
+report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; downstream
+connectors open tickets for findings in Jira, ServiceDesk Plus and other trackers and keep them in step; notifications
+reach people in the alert bell, by email, in Slack and Teams, and other systems through webhooks. Written for Yaqiz
+1.1.25, which changes nothing in this section; what each release added is marked with its version, such as *(new in
+1.1.23)*.
+
+New in 1.1.24: vulnerability routing, on by default, gives the new findings of every sync an owner by their category,
+as for any import ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
+
+New in 1.1.21: people see only the buttons they may use. Without "Manage upstream and downstream connectors",
+**Connect › Downstream** says that you can only view it, and offers no **Test connection**. While Yaqiz is view only
+for lack of a valid license, the connector pages say so and offer no buttons to add, change, test, discover or sync,
+the notification settings are shown without a way to change them, and the issue trackers' run every 30 minutes waits,
+like the scheduled syncs ([View only](../administration/05-license.md#view-only)).
+
+New in 1.1.19: a **Shared folder** connector refuses a file pattern outside the imports folder when you save it, not
+only when it runs.
 
 New in 1.1.23: **Test connection** in the form of every upstream connector, before you save, and on its page: it signs
 in and says what the connector would find, or exactly what failed. **ManageEngine ServiceDesk Plus** and **ManageEngine
@@ -24,8 +37,8 @@ tracker forms say what each tracker uses, and GitHub issues that Yaqiz closes ge
 
 | Page | What it covers |
 |---|---|
-| [Introduction to connectors](01-introduction.md) | Upstream and downstream, how a sync works, records, network |
-| [Scanner connectors](02-scanner-connectors.md) | **Connect › Upstream**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, report files, schedules |
+| [Introduction to connectors](01-introduction.md) | Upstream and downstream, how a sync works and finds existing assets *(new in 1.1.23)*, records, who can set them up, network |
+| [Scanner connectors](02-scanner-connectors.md) | **Connect › Upstream**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, report files, mapping records, the license's asset limit *(new in 1.1.23)*, schedules, what a sync does |
 | [Issue trackers](03-issue-trackers.md) | **Connect › Downstream**: trackers, mappings, push modes, tickets |
 | [Notifications](04-notifications.md) | Slack, Teams, email, webhooks, notification settings, advisory alerts |
 

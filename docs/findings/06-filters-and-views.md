@@ -20,7 +20,9 @@ is listed in [Filter queries](../support/02-filter-queries.md). For the lists th
 4. **Chips.** Each active filter shows as a chip such as **Outside of SLA: true**. Click a chip to change its value,
    click its **×** to remove it, or click **Clear filters** to remove them all.
 5. **Columns** shows or hides columns, **Export** downloads every matching finding (**Export as CSV**, **Export as
-   XLSX** or **Export as JSON**, up to 50,000), and a click on a column heading sorts by it.
+   XLSX** or **Export as JSON**, up to 50,000), and a click on a column heading sorts by it. *(Since 1.1.21)*
+   **Export** is shown only to people with the permission "Export asset data" (Writer and above), and not while Yaqiz
+   is view only; the file holds the findings of the assets you may export.
 
 The same filter bar, with fewer filters, is on the [Vulnerability Explorer](07-vulnerability-explorer.md) and on the
 findings tables of asset, engagement and test pages.
@@ -131,6 +133,8 @@ support?", **On end-of-life server** is "what stays exposed on the servers that 
 * **Reviewer (id or 'me')**: the findings whose review was requested from that person.
 * **Owned by user ID (or me)** and **Owned by group ID**: the findings a person or a group owns. A person also owns
   what their groups own. A number on an Insights page filtered by owner opens the list with this filter set.
+  *(New in 1.1.20)* So does a row of a table or chart grouped by **Owner group** or **Owner**, for example on the
+  **Ownership** dashboard ([Dashboards](../reports/03-dashboards.md#the-ownership-dashboard)).
   *(Changed in 1.1.24)* A finding with an assignee or an owner team is owned by them only. Only a finding with neither
   is owned by the members of its asset (on the asset or on its organization)
   ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
@@ -162,6 +166,9 @@ know, for example the misspelling `severty`, the list shows the message
 "severty: Unknown filter. Use the filter keys of findings." instead of findings. In 1.1.12 and earlier such a key was
 ignored and the list only looked filtered. Correct the key or remove it from the address, then update the bookmark.
 The same check applies to the API: see [API overview](../automation/04-api.md).
+
+*(Since 1.1.19)* A value that a filter cannot take is refused too, with the filter named as you see it, for example
+"Discovered in last N days: Enter a whole number."
 
 ## Related
 

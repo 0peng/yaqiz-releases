@@ -56,6 +56,10 @@ expiring/expired**, **Review requested**, **User mentioned**, **Risk acceptance 
 the channel is turned on in the system settings. Tick the events per channel and click **Save**. The page needs
 "Manage system notifications".
 
+*(new in 1.1.21)* While Yaqiz is view only for lack of a valid license, **Personal** and **System** show the events
+greyed out, without **Save**, and **Webhooks** offers no **New webhook** and no row menu
+([View only](../administration/05-license.md#view-only)).
+
 ## Events
 
 The events are grouped as on the page:

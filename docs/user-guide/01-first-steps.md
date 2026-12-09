@@ -30,7 +30,8 @@ Yaqiz runs on a server inside your network. Your administrator gives you its add
 ![Sign-in page with an administrator message above the username and password form](images/01-sign-in.png)
 
 1. Open the Yaqiz address in your browser. If you open a link to a page while signed out, Yaqiz takes you to the
-   sign-in page first and back to that page afterwards.
+   sign-in page first and back to that page afterwards. Otherwise you land on Home, or *(new in 1.1.19)* on the page
+   your administrator chose as the **Landing page**.
 2. Click **Sign in with …**, or enter your **Username** and **Password** and click **Sign in**.
 3. If two-step verification is on for your account, enter the code from your authenticator app (see
    [Two-step verification](#two-step-verification)).
@@ -121,7 +122,9 @@ verification.
 Open **Profile** from the menu under your initials. Besides the password and two-step verification cards it holds:
 
 * **Personal information**: **First name**, **Last name**, **Email** (used for email notifications), **Title**,
-  **Phone number** and **Time zone**. Click **Save** after a change.
+  **Phone number** and **Time zone**. Click **Save** after a change. *(new in 1.1.21)* With a local account, **First
+  name**, **Last name** and **Email** must be filled in and cannot be cleared; directory and single sign-on accounts
+  take them from there.
 * **API token**: a personal token for scripts and CI/CD pipelines, with an example `curl` command for importing a scan.
   Click **Create token** and choose when it expires (after 30, 90, 180 or 365 days, or never). The token is shown
   **once**, when it is created: copy it into your script's or CI system's secrets. *(new in 1.1.23)* Click the copy
@@ -146,12 +149,15 @@ Open **Profile** from the menu under your initials. Besides the password and two
 button next to the logo to collapse the sidebar to icons and **»** to expand it again; Yaqiz remembers your choice.
 *(new in 1.1.23)* The logo is the posture ring of the Home page: a ring of five parts in the colors of the five parts
 of the Posture Score. It replaces the blue square with a "Y" in the sidebar, on the sign-in page and in the browser
-tab. The screenshots in this guide may still show the old logo.
+tab. The screenshots in this guide may still show the old logo. *(new in 1.1.19)* Under the product name, the sidebar
+shows your **Team name** when your administrator set one.
 
-* **Overview**: **Home**, **Dashboards**, **Insights** (Executive, Priority, Program, Remediation, Tool), **My Work**,
-  **Reporting** (Generated, Templates, Schedules) and **Calendar**.
-* **Connect**: **Upstream** (scanner API connectors), **Downstream** (ticketing and other integrations) and **Import**
-  (Add Findings, Universal Parser, Import History).
+* **Overview**: **Home**, **Dashboards**, **Insights**, **My Work**, **Reporting** (Generated, Templates, Schedules)
+  and **Calendar**. **Insights** holds Executive, Priority, Program, Remediation and Tool, since 1.1.14 **Aging** and
+  since 1.1.15 **Endpoints**. *(new in 1.1.18)* Superusers choose the Insights pages for everyone, so your list can
+  differ, and *(new in 1.1.21)* a page can be shown to chosen people only.
+* **Connect**: **Upstream** (scanner API connectors, and *(new in 1.1.23)* asset inventory connectors), **Downstream**
+  (ticketing and other integrations) and **Import** (Add Findings, Universal Parser, Import History).
 * **Act**: **Triage Engine** (automation rules), **Vulnerability Explorer**, **Advisories** (new CVEs, exploited
   vulnerabilities and vendor advisories), **Root Causes** and **Risk Acceptances**.
 * **Inventory**: **Locations**, **Components**, **Organizations**, **Assets**, **Engagements**, **Tests** and
@@ -160,6 +166,12 @@ tab. The screenshots in this guide may still show the old logo.
   after **Software**.
 * **Settings**: configuration pages, shown only to administrators (see
   [What you can see](#what-you-can-see-permissions-and-feature-flags)).
+
+**Short menu** *(new in 1.1.21)*. If every role you hold has **Short menu** switched on, the sidebar shows only
+**Home**, **Dashboards**, **Insights**, **Reporting** and **Calendar**, plus **Settings** if you hold a configuration
+permission, and the search box offers the same pages. Administrators use it for people who only read, such as
+executives ([chapter 7](07-administration.md#users-groups-and-roles)). It changes the menu only: what you may see and
+do still follows your roles.
 
 **Top bar.** From left to right:
 
@@ -183,7 +195,10 @@ administrator. If your sidebar has no Settings section, press **Ctrl K**, type `
 Personal**.
 
 **Banners.** Colored bars above the top bar carry messages from your administrator (some have a **Dismiss** link). A
-red bar saying Yaqiz is in read-only mode means you can view and export, but not change anything for now.
+red bar saying Yaqiz is in read-only mode means you can view and export, but not change anything for now. *(new in
+1.1.21)* A red bar saying Yaqiz is view only, for example "No license is installed. Yaqiz is view only until an
+administrator installs one under Settings › License.", means that no valid license is installed (see [Without a valid
+license](#what-you-can-see-permissions-and-feature-flags)).
 
 **Lists.** Most pages are tables: click a row to open it, click a column header to sort, use **Add filter** and the
 search field to narrow the list, and **Columns** to choose visible columns (remembered in this browser). The footer
@@ -213,8 +228,8 @@ only the organizations and assets you may see, and every tile is a link to the m
    ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
 While you can see no assets and no findings, Home shows a **Get started** card with **Add findings** (if you may
-import scans), **Set up a connector** (if you manage connectors) and **Add an organization**. Chapters 2 and 3 cover
-these steps.
+import scans), **Set up a connector** (if you manage connectors) and **Add an organization** (if you may add
+organizations or assets). Chapters 2 and 3 cover these steps.
 
 ## My Work
 
@@ -254,11 +269,24 @@ Two colleagues can see different menus and different data. Three things decide w
   `config.connectors` and **Act › Triage Engine** needs `config.rules`. The **Settings** section appears only for
   superusers and users with at least one configuration permission; some of its pages then show "You can view this
   configuration, but changing it requires … permission". If you may configure assets (`asset.configure`) but hold no
-  configuration permission, the section shows just **Risk & Matching › Dedupe Pools**. On other pages, buttons you may
-  not use are either hidden (for example **New organization**) or refused with a message when you click them.
+  configuration permission, the section shows just **Risk & Matching › Dedupe Pools**. *(Changed in 1.1.21)* The menu
+  also leaves out the pages you cannot read, for example **Inventory › Findings** without the permission to view
+  findings and **Connect › Import › Add Findings** without the permission to import scans. On the other pages, the
+  buttons, menus and selection checkboxes for actions you may not use are hidden, for example **New organization**,
+  **Edit**, **Delete** or **Bulk edit…**. A page that exists only for one action, such as **Add Findings** or **New
+  asset**, names the permission it needs instead of showing its form: "You need the `import.scan` permission to import
+  scan reports." What you may do has not changed: the server refused these actions before as well.
 * **Feature flags.** Administrators turn optional modules on or off for everyone under **Settings › Feature Flags**.
   **Locations** (flag Locations), **Root Causes** (flag Root Cause Correlation), **Upstream** (flag Upstream
   Connectors) and **Triage Engine** (flag Triage Engine) disappear from the menu when their flag is off.
+
+**Without a valid license** *(new in 1.1.21)*. Until an administrator installs a valid license, or once a license has
+expired and its grace period has ended, Yaqiz is view only for everyone, administrators included. You can open every
+page, but nothing can be added, changed, deleted, imported, exported or reported, and the buttons for it are not shown.
+Requests with an API token are refused, so scripts and CI pipelines stop, and no new token can be created. Scheduled
+jobs, such as connector syncs, rules, report emails and advisory feeds, wait. Your profile, password and two-step
+verification, revoking an API token and **Settings › License** keep working. As soon as a license is installed,
+everything works again ([License](07-administration.md#license)).
 
 If a page or button described in this guide is missing, check **Profile › Your permissions** and ask your
 administrator. Installing Yaqiz and setting up directory sign-in, single sign-on, email and backups are covered in the

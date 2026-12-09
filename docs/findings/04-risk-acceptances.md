@@ -20,8 +20,9 @@ example for servers covered by paid extended security updates. For the other sta
 
 Both asset options are in the **Risk & SLA** card of the asset form and are on by default. A simple acceptance needs
 the permission "Change finding status", a full one the permission to add risk acceptances; the Writer, Maintainer and
-Owner roles have both. Only open findings can be accepted. Accepting a finding removes its assignee, and it no longer
-counts as open or outside its SLA.
+Owner roles have both. *(Since 1.1.21)* Without the permission to add risk acceptances, **New risk acceptance** is not
+shown. Only open findings can be accepted. Accepting a finding removes its assignee, and it no longer counts as open or
+outside its SLA.
 
 ## Simple risk acceptance
 
@@ -86,7 +87,8 @@ expiry.
 
 On the risk acceptance page you can also:
 
-* **Expire now**, with a **Reason**, to end it early;
+* **Expire now**, with a **Reason**, to end it early. *(Since 1.1.19)* It is offered only on an **Active** risk
+  acceptance;
 * **Reinstate** an expired one with a **New expiration date**;
 * **Edit** its texts, date and expiry options;
 * **⋯ › Add findings…** to add more findings of the same asset, or remove one with its icon in the findings table
@@ -116,7 +118,8 @@ end-of-life findings separately; see
 
 The **Accept Risk** node of a triage rule accepts findings automatically, as a simple acceptance or by adding them to
 an existing risk acceptance. Its **Never accept above** setting (Medium by default) keeps it from accepting severe
-findings. See [Triage rules](../automation/01-triage-rules.md).
+findings. *(Since 1.1.19)* A rule whose **Accept Risk** names a risk acceptance that does not exist is refused when it
+is saved. See [Triage rules](../automation/01-triage-rules.md).
 
 ## Related
 

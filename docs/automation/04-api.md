@@ -102,6 +102,95 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 so does the list of change plans *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter keys of change
 plans."]}`.
 
+## New in 1.1.25
+
+* **License**: `PUT /api/v2/license/` refuses a license that names no installation with 400: "This license is not
+  issued for one installation, and a license works only on the installation it names. Ask your vendor for a license
+  for YQI-7KQ2-M9XD-4TPR-H3WF." While such a license is still installed, Yaqiz is view only, so every request with an
+  API token answers 403 with the code `license_read_only`
+  ([One license, one installation](../administration/05-license.md#one-license-one-installation-new-in-1121)).
+
+## New in 1.1.24
+
+* **Owners of an asset**: an asset has `server_owner` and `application_owner`, set with `server_owner_group`,
+  `server_owner_user`, `application_owner_group` and `application_owner_user`. The asset filters `has_server_owner`,
+  `has_application_owner`, `server_owner_group`, `server_owner_user`, `application_owner_group` and
+  `application_owner_user` find them
+  ([Owner roles of an asset](../support/03-api-queries.md#owner-roles-of-an-asset-new-in-1124)).
+* **Vulnerability routing**: `GET` and `PUT /api/v2/owner-routing/`, `GET /api/v2/owner-routing/preview/` and
+  `POST /api/v2/owner-routing/apply/`
+  ([Vulnerability routing](../support/03-api-queries.md#vulnerability-routing-new-in-1124)).
+* **Findings**: each finding has `owner_source` (`routing`, `manual`, or empty when nobody owns it) and
+  `owner_source_label`; the filter `owner_source` takes `routing`, `manual` or `none`. `end_of_life` takes `yes`, `no`
+  or `auto` in a `PATCH` and in a bulk change, and a bulk change also takes `owner_group`
+  ([Bulk actions](../support/03-api-queries.md#bulk-actions-changes-data)). The category `software` is new: scripts
+  that select `"category": "application"` no longer get installed programs.
+
+## New in 1.1.23
+
+* **Home**: `GET /api/v2/command-center/` also takes a calendar period, `date_from` and `date_to` (`YYYY-MM-DD`),
+  instead of `window_days`, and its answer has a `snapshot`, the numbers of the **Snapshot** card
+  ([Home: the Command Center](../support/03-api-queries.md#home-the-command-center)).
+* **Filter keys**: for findings `application_security` and `asset_os_family`; for assets `os_family`, `never_scanned`,
+  `not_asset_type`, `last_scanned_after` and `last_scanned_before`; for software `vendor_exact`, `product_exact` and
+  `has_version` ([Filter queries](../support/02-filter-queries.md)).
+* **Widget data**: the model `software`, and the groupings `os_family` (assets) and `asset_os_family` (findings). An
+  unknown key in the filters of a widget, a report block or a schedule names the key to use instead, for example
+  "Unknown filter: severty. Did you mean severity?"
+* **Upstream connectors**: `POST /api/v2/connectors/test/` tests the settings of a new connector and
+  `POST /api/v2/connectors/{id}/test/` those of a saved one, without saving or importing anything
+  ([Test connection](../connectors/02-scanner-connectors.md#test-connection-new-in-1123)).
+
+## New in 1.1.21
+
+* **View only without a valid license**: every request with `Authorization: Token …` answers 403 with the code
+  `license_read_only`, except under `/api/v2/auth/` and `/api/v2/license/`. `POST /api/v2/auth/api-token/` (a new
+  token), the exports and downloads, `POST /api/v2/reports/` and report-template previews answer the same, also in a
+  signed-in browser. Flags such as `can_edit` and a finding's `user_permissions` are false or empty
+  ([License](../administration/05-license.md#view-only)).
+* **Your account**: `GET /api/v2/auth/me/` has `short_menu`, and `any_permissions` lists every data and special
+  permission. Roles have `short_menu`; built-in roles refuse a change
+  ([Your account and permissions](../support/03-api-queries.md#your-account-and-permissions)).
+* **Users**: `POST /api/v2/users/` needs `first_name`, `last_name`, `email` and `password` for a person (the 400 names
+  each one missing), and the `email` must not be used by another account. Service users still need only a `username`.
+  A request that a non-superuser may never make answers 403 before the fields are checked
+  ([Create a user or a service user](../support/03-api-queries.md#create-a-user-or-a-service-user-changes-data)).
+* **Insights pages**: `visible_users` and `visible_groups` (ids, at most 500 each; empty for everyone). Only
+  superusers set and see them, and they also get `visible_to`, with names. Others get only the pages they may see; any
+  other page answers 404.
+* **License**: for superusers, `GET /api/v2/license/` adds `installation_id`, `bound` and, when the server clock is
+  behind the latest date seen, `clock_behind`. `PUT /api/v2/license/` with a license for another installation answers
+  400 and says which installation it is for ([License](../support/03-api-queries.md#license)).
+
+## New in 1.1.20
+
+* **Widget data**: `POST /api/v2/widget-data/aggregate/` groups findings by `owner_group` and `owner` (as `group_by`
+  only), and such an answer says `"overlap": true`: a finding owned by two groups counts in both rows. `"totals": true`
+  adds `totals` (`value`, `series`, and `rows` for a split chart), which count each record once. A split chart of
+  findings answers `cell_links`, the findings-list link of each cell. The **Table** widget is the widget type `pivot`
+  ([Widget data](../support/03-api-queries.md#widget-data)).
+
+## New in 1.1.19
+
+* **Findings**: `POST /api/v2/findings/` needs a `description`, and a `PATCH` cannot clear it: "Enter a description:
+  say what the finding is and where it was found." `template`, the id of a finding template, updates that template's
+  last used date. Required custom fields are required in `custom_fields`
+  ([Add a finding by hand](../support/03-api-queries.md#add-a-finding-by-hand-changes-data)).
+* **Bulk changes**: `POST /api/v2/findings/bulk/` answers `updated` and `skipped`, each skipped finding with its
+  `reason`; a finding that was not changed is never counted as updated. A request that changes nothing is refused:
+  "Choose at least one change."
+* **Universal parsers**: a parser needs the `title`, `severity` and `description` mappings, as the wizard does.
+* **Text values**: a NUL character in a JSON value is refused with "Must not contain control characters." instead of
+  a server error.
+
+## New in 1.1.18
+
+* **Insights pages**: `/api/v2/insights-pages/` is the Insights menu, in its order. Everyone reads it; superusers add
+  pages (`POST`), rename them or change their widgets (`PATCH`), and delete or remove them (`DELETE`).
+  `POST /api/v2/insights-pages/{id}/restore/` restores a removed built-in page, and
+  `POST /api/v2/insights-pages/reorder/` sets the order
+  ([Changing the Insights menu](../reports/02-insights.md#changing-the-insights-menu)).
+
 ## New in 1.1.16
 
 * **Endpoints as a spreadsheet**: `GET /api/v2/hierarchy/endpoints.csv/` downloads your endpoints in the columns of an

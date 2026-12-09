@@ -16,7 +16,9 @@ import does with the findings is explained in [Introduction to importing](../imp
 2. **Store it** in your CI system as a secret, for example `YAQIZ_API_TOKEN`. Never write it into the pipeline file.
 3. **Build the command.** Open **Connect › Import › Add Findings** and choose the scan type, the destination and the
    options as for a manual import. The **Automate from CI/CD** card on the right shows the matching `curl` command, with
-   your choices as form fields. Click its copy button and paste the command into the pipeline.
+   your choices as form fields. Click its copy button and paste the command into the pipeline. *(Since 1.1.21)*
+   Without the permission to import scans, the page is not in the menu, and its address says "You need the
+   `import.scan` permission to import scan reports."
 4. **Run the pipeline once** and check the import under **Connect › Import › Import History**.
 
 ![Add Findings page with its destinations and the CI/CD command](../user-guide/images/03-add-findings.png)
@@ -85,7 +87,7 @@ auto_create_context is not enabled."
 | **201** | Imported: the answer holds the `test` id and the `statistics` (created, closed, duplicates, …) |
 | **202** | Queued as a background import; an alert tells the user when it is done. For a **Many assets** check (`dry_run=true`) of a large report: queued as a background check, with a `check_url` to poll *(new in 1.1.14)* |
 | **400** | A field is missing or wrong; the answer names the field |
-| **403** | The token's user may not import there, or may not create what is missing |
+| **403** | The token's user may not import there, or may not create what is missing. *(Since 1.1.21)* Also every call while Yaqiz is view only, without a valid license: the answer has the code `license_read_only` ([API tokens](03-api-tokens.md)) |
 | **404** | The engagement or test was not found, or the user may not see it |
 
 A report larger than 8 MB always runs in the background, and so do all API imports when **Background imports from the
@@ -111,6 +113,9 @@ as `Generic Findings Import` is refused with the scan type to use instead: **Qua
   [API queries](../support/03-api-queries.md#5-imports).
 * Rules with the trigger **When a Scan Has Landed** can act on every pipeline import, for example to open tickets for
   new critical findings ([Triage rules](01-triage-rules.md)).
+* *(New in 1.1.24)* The new findings of a pipeline import get their owner by category, as those of any import
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md)). A rule that sets an owner runs after the
+  import and wins.
 
 ## Related
 
