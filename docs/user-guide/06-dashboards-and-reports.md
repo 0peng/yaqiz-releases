@@ -1,7 +1,7 @@
 # 6. Dashboards and reports
 
 Yaqiz gives you several views of your vulnerability program: the Command Center on the home page, dashboards that
-you build from widgets, five Insights pages, and a personal work queue. When you need a document, Reporting turns
+you build from widgets, the Insights pages, and a personal work queue. When you need a document, Reporting turns
 templates into HTML, CSV, Excel or JSON files, on demand or on a schedule. Every number you see is limited to the
 organizations and assets that you may view.
 
@@ -78,9 +78,9 @@ The **End of life (EOS/EOL)** and **Servers** dashboards count only assets whose
 *(new in 1.1.23)*. Give your servers that type with **Bulk edit…**
 ([End of life dashboard](../reports/04-end-of-life-dashboard.md#which-assets-count-as-servers-new-in-1123)).
 
-*(1.1.20)* **Ownership** shows how many vulnerabilities are open under each group and each person, by severity: your
-own open findings, the open Critical and High findings nobody is assigned to, those past their SLA, and tables with a
-row per owner group or owner and a column per severity. A finding owned by two groups counts in both rows; the totals
+*(new in 1.1.20)* **Ownership** shows how many vulnerabilities are open under each group and each person, by severity:
+your own open findings, the open Critical and High findings nobody is assigned to, those past their SLA, and tables with
+a row per owner group or owner and a column per severity. A finding owned by two groups counts in both rows; the totals
 count it once ([The Ownership dashboard](../reports/03-dashboards.md#the-ownership-dashboard)).
 
 To build your own dashboard:
@@ -88,24 +88,24 @@ To build your own dashboard:
 1. Open a starter dashboard and click **Customize a copy**, or open the menu (⋮) and choose **New dashboard**, enter a
    **Name** and click **Create**.
 2. Click **Customize** if the dashboard is not already in edit mode, then click **Add widget**.
-3. Enter a **Title** and choose the **Widget type**: **Count tile**, **Table** *(1.1.20)*, **Pie**, **Donut**, **Bar**,
-   **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**. A **Table** has
-   **Rows** and **Columns**, for example **Owner group** × **Severity**, with a **Total** column and an **All findings**
-   row ([Table](../reports/03-dashboards.md#table)).
+3. Enter a **Title** and choose the **Widget type**: **Count tile**, **Table** *(new in 1.1.20)*, **Pie**, **Donut**,
+   **Bar**, **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**. A **Table**
+   has **Rows** and **Columns**, for example **Owner group** × **Severity**, with a **Total** column and an **All
+   findings** row ([Table](../reports/03-dashboards.md#table)).
 4. Choose the **Data model** (`finding`, `asset`, `engagement`, `test` or, new in 1.1.23, `software`). For charts,
    choose **Group by** and optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For
    findings, **Category** groups by vulnerability category (Windows OS, Web, Application, Software, …), **Tool
-   category** by the category of the tool (SAST, Infrastructure, …), and **Owner group** and **Owner** *(1.1.20)* by
-   the groups and people that own the findings (since 1.1.24 a finding with an owner team or an assignee is in their
-   rows only). *(1.1.23)* Assets group by **Operating system family** (Windows, Unix/Linux, Other,
+   category** by the category of the tool (SAST, Infrastructure, …), and **Owner group** and **Owner** *(new in 1.1.20)*
+   by the groups and people that own the findings (since 1.1.24 a finding with an owner team or an assignee is in their
+   rows only). *(new in 1.1.23)* Assets group by **Operating system family** (Windows, Unix/Linux, Other,
    Unknown), and findings by the family of their asset. Software groups by **Vendor**, **Product**, **Organization**
    or **Worst severity**, and its **Count** is **Software**, **Installations** or **Distinct CVEs**.
    For **Top records**, choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count
    tile**, set a **Unit label** and **Color**.
 5. In **Filters (JSON, same keys as the list pages)**, narrow the data, for example
-   `{"is_open": "true", "severity": "Critical,High"}`. *(1.1.23)* Under the box, click one of the **Examples** (such as
-   **Open Critical and High** or **End-of-life servers**) to fill it in, or click the keys listed under it to add
-   them. A key the data model does not filter by is flagged as you type and refused when you save, with what to use
+   `{"is_open": "true", "severity": "Critical,High"}`. *(new in 1.1.23)* Under the box, click one of the **Examples**
+   (such as **Open Critical and High** or **End-of-life servers**) to fill it in, or click the keys listed under it to
+   add them. A key the data model does not filter by is flagged as you type and refused when you save, with what to use
    instead: "Unknown filter: severty. Did you mean severity?" Every key, with more than 60 ready-made queries for
    widgets and report blocks, is in the support guide: [Filter queries](../support/02-filter-queries.md).
 6. Click **Save widget**. Drag widgets by their title and resize them from the corner, then click **Save**.
@@ -113,20 +113,21 @@ To build your own dashboard:
 The widget menu (⋮) offers **Refresh** and **Download CSV**, and in edit mode **Configure** and **Remove**. Click a
 count tile to open the findings list with the widget's own filters, or a bar or slice of a finding chart to open the
 findings of that bar or slice (by severity, status, risk, category, tool, assignee, tags, environment or date). The
-dashboard menu also has **Duplicate**, **Set as my default** (marked ★ in the list) and **Delete**. A dashboard holds at
-most 100 widgets.
+dashboard menu also has **Duplicate** and, on your own dashboards only *(changed in 1.1.19)*, **Set as my default**
+(marked ★ in the list) and **Delete**. A dashboard holds at most 100 widgets.
 
 ![The Default Dashboard with count tiles and charts](images/06-dashboard.png)
 
 ## Insights
 
-**Overview › Insights** has six pages that answer standard questions about your program (the sixth, **Aging**, is new in
-1.1.14). All pages share a filter bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 days by
-default; *new in 1.1.23*, any range of days picked on a calendar, kept in the page's address so that a link or bookmark
-opens the same range), **Organization**, **Asset**, **Asset type** (new in 1.1.15: **All asset types**, **Servers**,
-**Endpoints** …), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**, **Tool**, **Tool category** and **Tags**.
-Click **Apply** to use the filters and **Clear** to reset them. The filters stay in place when you switch between the
-pages.
+**Overview › Insights** has seven built-in pages that answer standard questions about your program (**Aging** is new in
+1.1.14 and **Endpoints** in 1.1.15); since 1.1.18 superusers can rename, move and remove them and add pages of their own
+(see **Your own Insights pages** below). All pages share a filter bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or
+the last 12 months; 90 days by default; *new in 1.1.23*, any range of days picked on a calendar, kept in the page's
+address so that a link or bookmark opens the same range), **Organization**, **Asset**, **Asset type** (new in 1.1.15:
+**All asset types**, **Servers**, **Endpoints** …), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**,
+**Tool**, **Tool category** and **Tags**. Click **Apply** to use the filters and **Clear** to reset them. The filters
+stay in place when you switch between the pages.
 
 * **Owner** and **Group** show the work of one person or one team. **Owner** keeps the findings assigned to the person
   or whose **Owner team** is one of their groups, and the findings on assets where the person or one of their groups
@@ -185,10 +186,12 @@ findings list shows each filter as a chip ([chapter 4](04-working-with-findings.
   open findings, as of today ([Vulnerability aging](../reports/07-vulnerability-aging.md)).
 * **Tool**: *What does each security tool contribute?* Severity by tool, false positives by tool, EPSS by tool, a
   **Tools** table, and **Severity by tool, monthly** with severity and risk counts per tool and month.
+* **Endpoints** *(new in 1.1.15)*: the **Executive** page with **Asset type** set to **Endpoints**, for your laptops and
+  desktops ([Insights › Endpoints](../reports/02-insights.md#asset-type-and-insights--endpoints)).
 
 ![Executive Insights with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
 
-![Remediation Insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Mitigated 115 closed in the timeframe, Mitigated Within SLA 66.96% (77 of 115), Highly Exploitable Findings 5 and Open Past SLA 37, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
+![Remediation Insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Mitigated 122 closed in the timeframe, Mitigated Within SLA 66.94% (81 of 121), Highly Exploitable Findings 5 and Open Past SLA 31, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
 
 Two charts of the **Executive** page show where the open findings are and how old they are:
 
@@ -206,11 +209,13 @@ the top right of any Insights page. **Add page** adds a page of widgets, empty o
 **Edit page** changes its widgets as on a dashboard, and the Insights filters of the page narrow every widget. **Page
 settings** (called **Rename page** before 1.1.21), **Manage pages** (move, rename, choose who sees a page, remove,
 restore) and **Remove page** work on the built-in pages too, whose content stays as it is; a removed built-in page can
-be restored. Everyone else sees the pages the superusers chose. See
+be restored. **Delete page** deletes a page that was added, with its widgets, for everyone; it cannot be undone. A page
+of widgets has no **Timeframe**: each widget sets its own dates. Every change to the menu is recorded in the audit log.
+Everyone else sees the pages the superusers chose. See
 [Changing the Insights menu](../reports/02-insights.md#changing-the-insights-menu).
 
-**A page for chosen people** *(1.1.21)*. In **Add page** or **Page settings**, **Visible to** › **Only chosen people and
-groups** puts the page only in the menu of the people and groups you tick, for example a board view for the
+**A page for chosen people** *(new in 1.1.21)*. In **Add page** or **Page settings**, **Visible to** › **Only chosen
+people and groups** puts the page only in the menu of the people and groups you tick, for example a board view for the
 executives. Superusers see every page, and the page still shows each person only what they may see.
 
 ![Page settings with Visible to set to Only chosen people and groups](../images/insights-page-visible-to.png)
@@ -247,12 +252,14 @@ asset.
    they narrow a block and never widen it. On an **Assets table**, only the organization, asset, asset name, asset
    tags, business criticality and internet-accessible keys apply. The category,
    end-of-life and age filters work here too, for example `{"category": "windows_os", "end_of_life": "true"}` for
-   Windows findings about end-of-life software.
+   Windows findings about end-of-life software. *(new in 1.1.23)* Ready-made examples and the keys you can use are
+   listed under the box; click one to use it.
 6. Click **Generate**. When the dialog says "Your report is ready", click **Open** (HTML) or **Download**.
 
 The **Generated** list shows the reports that you requested, with their template, format, status and dates. Use
 **Open** and **Download** again later, or **Delete** from the row menu. To get a PDF, open the HTML report and print it
-to PDF from your browser.
+to PDF from your browser. *(new in 1.1.19)* The footer of an HTML report names your team, for example "Generated by
+Yaqiz for Product Security on …", when your administrator set the **Team name**.
 
 ![Generate report dialog](images/06-generate-report.png)
 
@@ -280,8 +287,11 @@ blocks. Deleting a template also deletes its schedules; reports already generate
 
 **Overview › Reporting › Schedules** generates a template at a fixed interval and emails it.
 
-1. Click **New schedule** and choose the **Template**. **Name** is filled in for you.
-2. Set **Run every (hours)**, or choose **Hourly**, **Daily**, **Weekly**, **Every 2 weeks** or **Every 30 days**.
+1. Click **New schedule** and choose the **Template**. **Name** is filled in for you. *(Changed in 1.1.19)* **New
+   schedule** is offered only with the **Generate reports** permission; schedules you made earlier can still be
+   deleted without it.
+2. Set **Run every (hours)**, from one hour to a year (8,784 hours), or choose **Hourly**, **Daily**, **Weekly**,
+   **Every 2 weeks** or **Every 30 days**.
 3. Choose the **Format** and enter **Recipients**: up to 50 email addresses, separated by commas, for example
    `ciso@example.com, appsec@example.com`.
 4. Optionally enter **Runtime filters (JSON)**, then click **Create schedule**.
@@ -311,5 +321,8 @@ Use the **Enabled** switch to pause a schedule; **Next run** shows when it runs 
 | **Overview › Insights** | Chart menu › **Download CSV**; **CSV** on tables; **Export as PDF** | One chart or table; the whole page as PDF |
 | **Overview › Dashboards** | Widget menu › **Download CSV** | The data of one chart widget |
 | **Overview › Reporting** | **Format** when you generate a report | CSV, Excel, JSON or printable HTML |
+
+*(New in 1.1.21)* While Yaqiz has no valid license, it is view only: exports, generated reports and report previews are
+refused and their buttons are not shown ([chapter 1](01-first-steps.md#what-you-can-see-permissions-and-feature-flags)).
 
 Next: [7. Administration](07-administration.md)

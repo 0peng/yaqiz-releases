@@ -85,9 +85,9 @@ same way.
 
 ## View only
 
-Without a valid license (none installed, a license for another installation, or after the grace period) people can
-look at every page and nothing more. A red banner tells every user why. *(Changed in 1.1.21: before, exports,
-reports, API tokens and scheduled jobs kept working.)*
+Without a valid license (none installed, a license for another installation, *(1.1.25)* a license that names no
+installation, or after the grace period) people can look at every page and nothing more. A red banner tells every
+user why. *(Changed in 1.1.21: before, exports, reports, API tokens and scheduled jobs kept working.)*
 
 | | Without a valid license |
 |---|---|
@@ -133,6 +133,10 @@ When the license limits assets or users, the **Usage** card shows how many are i
 more assets or users than licensed; existing data and existing users are never affected. Service users do not count.
 The API answers 403 with the code `license_limit`.
 
+*(New in 1.1.23)* When an upstream connector finds new hosts after the asset limit is reached, it stops creating
+assets and leaves the remaining records **New**. The connector's page and the summary of the sync say how many were
+not created ("… not created: asset limit reached (see the log)"); the sync itself carries on.
+
 To free a seat, deactivate users who no longer need access ([Users, groups and roles](01-users-groups-roles.md)).
 
 ## What a license is and is not
@@ -147,9 +151,9 @@ The license check is part of the program, and from 1.1.22 the program is harder 
 
 * **The backend runs as compiled code.** Customer images contain compiled byte code, not readable source. Nothing you
   can see or do changes; the code is simply harder to read and edit.
-* **The server checks its own files when it starts.** If a protected file — the license code, the view-only
-  enforcement or the vendor keys — has been changed, Yaqiz refuses to start and the log names the file. Other,
-  non-critical changes are written to the log but do not stop the server.
+* **The server checks its own files when it starts.** If a protected file, such as the license code or the
+  view-only enforcement, has been changed, Yaqiz refuses to start and the log names the file. Other, non-critical
+  changes are written to the log but do not stop the server.
 
 A normal upgrade replaces the whole program, so it never trips this check. The check never looks at your data,
 settings, certificates, backups, uploads or the files you are meant to edit (`.env`, `deploy/`).

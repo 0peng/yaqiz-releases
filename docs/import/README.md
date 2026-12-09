@@ -5,18 +5,36 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an import works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how a re-import keeps a test up to
-date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.16, which changes
-nothing in this section; what is new in 1.1.15 is marked *(new in 1.1.15)*. To add or change endpoints themselves from a
-spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*.
+date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.25, which changes
+nothing in this section; what each release added is marked with its version, such as *(new in 1.1.24)*. To add or
+change endpoints themselves from a spreadsheet, see
+[Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*.
 
 | Page | What it covers |
 |---|---|
-| [Introduction to importing](01-introduction.md) | Ways findings get in, where they land, what happens to them |
+| [Introduction to importing](01-introduction.md) | Ways findings get in, where they land, what happens to them, an owner by category *(new in 1.1.24)*, permissions and size limits |
 | [One asset or many assets](02-one-or-many-assets.md) | One asset, **Many assets**, new hosts as servers or endpoints *(new in 1.1.15)*, applications on a server, checks, background imports |
 | [Excel, Word and CSV findings](03-spreadsheets-and-word.md) | Templates, columns, host, Port and Asset columns |
-| [Universal Parser](04-universal-parser.md) | Teach Yaqiz a CSV, JSON or XML format without code |
+| [Universal Parser](04-universal-parser.md) | Teach Yaqiz a CSV, JSON or XML format without code, and who may create and use parsers |
 | [Re-imports and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
 | [Import History](06-import-history.md) | The list of tests, the import timeline, what each count opens |
+
+New in 1.1.24: vulnerability routing, on by default, gives every new finding of an import, a re-import or a connector
+sync an owner by its category, such as the asset's **Server owner** or **Application owner**
+([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)). Installed programs, such as
+browsers and Java runtimes, get the new category **Software** ([Categories](../findings/01-introduction.md#categories)).
+
+New in 1.1.23: a scan no longer replaces an operating system that came from an upload or an inventory connector
+([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
+
+New in 1.1.21: you see only the import pages and buttons you may use. **Add Findings**, **Import scan** and
+**Reimport** need "Import and reimport scan reports"; opened without it, **Add Findings** names the permission, or says
+that Yaqiz is view only while no valid license is installed ([View only](../administration/05-license.md#view-only)).
+**Many assets** offers to create assets only to those who may add them, and the **Universal Parser** editor opens only
+for those who may manage parsers.
+
+New in 1.1.19: choosing a CSV sample in the **Universal Parser** clears the **Items path** or **Item element**, and a
+parser created through the API needs the **Title**, **Severity** and **Description** mappings, as in the editor.
 
 New in 1.1.15: **Many assets** creates the hosts that match no asset as **Servers** or **Endpoints**; every import
 sets the asset's **Last seen**, and brings the software check's findings of the asset up to date. The software

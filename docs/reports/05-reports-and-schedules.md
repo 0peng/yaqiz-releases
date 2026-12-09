@@ -5,8 +5,9 @@
 A report turns a template into a file: printable HTML, CSV, Excel or JSON. You generate it on demand, or a schedule
 generates it at a fixed interval and emails it. This page explains how to generate a report, how templates are built
 from blocks (with the asset columns, asset charts and the **Asset OS** column of 1.1.13, the **Age range** grouping
-and the findings on end-of-life servers of 1.1.14, and the asset type and endpoint columns of 1.1.15), how runtime
-filters narrow a report, how schedules work, and the other ways to export data. The keys of every filter box are listed
+and the findings on end-of-life servers of 1.1.14, the asset type and endpoint columns of 1.1.15, and the examples
+under every filters field of 1.1.23), how runtime filters narrow a report, how schedules work, and the other ways to
+export data. The keys of every filter box are listed
 in [Filter queries](../support/02-filter-queries.md#6-report-blocks).
 
 **Overview › Reporting** has three pages: **Generated**, **Templates** and **Schedules**. A report shows only data that
@@ -53,8 +54,12 @@ finding and report templates** (`config.templates`) permission. A new installati
 | **Chart** | **Section header**, **Chart of**, a grouping, **Time bucket**, **Maximum bars** (1 to 1,000), filters |
 
 HTML reports show every block; CSV, Excel and JSON contain the table blocks only. A template holds at most 100 blocks.
-A filter key the block does not know is flagged and refused when you save ("Block 1: Unknown filter: …"). Deleting a
-template also deletes its schedules; reports already generated are kept.
+A filter key the block does not know is flagged and refused when you save ("Block 1: Unknown filter: …"). *(Changed in
+1.1.19)* So is a value the filter can never take, which would make every report of the template fail: "Block 1:
+severity: Unknown value 'Bogus'. Use one of: Critical, High, Medium, Low, Info." Templates saved earlier with such a
+value can still be opened and changed. Two templates cannot have the same name, nor names that differ only in letter
+case *(since 1.1.19)*: "A report template with this name already exists." Deleting a template also deletes its
+schedules; reports already generated are kept.
 
 *(new in 1.1.23)* Every filters (JSON) field of a block, of **Preview**, of **Generate report** and of a schedule shows
 **Examples:** under it, such as **Open Critical and High** or **Past SLA**: click one to fill it in. The keys the field
@@ -98,7 +103,9 @@ servers, `{"end_of_life": "true"}`. A finding key is refused.
 (**Severity**, **Risk**, **Category**, **Tool**, **Asset**, **Organization**, and more), assets with **Group assets
 by** (**Organization**, **Business criticality**, **Grade**, **Operating system version**, **Operating system**,
 **End of life**, **Asset type**, **Department** *(new in 1.1.15)*, and more); findings also group by **Asset type**,
-**Title** and **Vulnerability ID (CVE)** *(new in 1.1.15)*. **Operating system version** groups by the matched
+**Title** and **Vulnerability ID (CVE)** *(new in 1.1.15)*, by **Owner group** and **Owner** *(new in 1.1.20)*, and
+findings and assets by **Operating system family** *(new in 1.1.23)*, as on dashboards
+([Dashboards](03-dashboards.md#charts-group-by-series-and-limits)). **Operating system version** groups by the matched
 end-of-support entry, so different spellings of one version make one bar; **Operating system** uses the exact text.
 Date groupings add a **Time bucket**. A chart of assets takes **Asset filters (JSON)**. *(new in 1.1.14)* **Group findings by** **Age range** gives
 one bar per age range of the aging methodology, in range order; use it with `{"is_open": "true"}` for the open
@@ -108,14 +115,19 @@ backlog ([Vulnerability aging](07-vulnerability-aging.md#dashboards-and-reports-
 
 1. Create a template **End-of-life servers** and add a **Cover page** and a **Metrics** block with the filters
    `{"end_of_life": "true"}`.
-2. Add a **Chart**: **Chart of** **Assets**, **Group assets by** **Organization**, filters `{"end_of_life": "true"}`.
+2. Add a **Chart**: **Chart of** **Assets**, **Group assets by** **Organization**, filters `{"asset_type": "server",
+   "end_of_life": "true"}`.
 3. Add an **Assets table**: **Columns** **Name**, **Organization**, **Operating system**, **End of support date**,
-   **Open**; filters `{"end_of_life": "true"}`.
+   **Open**; filters `{"asset_type": "server", "end_of_life": "true"}`.
 4. Add a **Findings table** with the filters `{"is_open": "true", "end_of_life": "true"}` and the columns **Severity**,
    **Title**, **Asset**, **Asset OS** and **SLA date**.
 5. *(new in 1.1.14)* For every open finding on those servers and their applications, not only the end-of-life ones, add
-   a **Chart** grouped by **Asset** with the filters `{"is_open": "true", "asset_end_of_life": "true"}`, and a
-   **Findings table** with the same filters.
+   a **Chart** grouped by **Asset** with the filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type":
+   "server,application"}`, and a **Findings table** with the same filters.
+
+`"asset_type"` keeps the servers, and their applications, as the [End of life
+dashboard](04-end-of-life-dashboard.md#which-assets-count-as-servers-new-in-1123) does since 1.1.23. Without it, the
+blocks also count end-of-life endpoints, such as Windows 10 PCs.
 
 ## Runtime filters
 
@@ -127,16 +139,22 @@ They apply on top of each block's own filters, so both hold: they narrow a block
 * **Metrics** counts open findings only, whatever the runtime filters say.
 * The **Assets table** and a **Chart** of assets take only the runtime keys with an asset equivalent: `organization`,
   `asset`, `asset_name`, `asset_tags`, `business_criticality`, `internet_accessible`, *(new in 1.1.14)*
-  `asset_end_of_life`, which keeps the end-of-life servers and the applications on them, and *(new in 1.1.15)*
-  `asset_type`, for example `{"asset_type": "endpoint"}` for a report about endpoints. A report generated with the
-  runtime filters `{"asset_end_of_life": "true"}` thus covers the end-of-life servers in every block.
+  `asset_end_of_life`, which keeps the end-of-life servers and the applications on them, *(new in 1.1.15)*
+  `asset_type`, for example `{"asset_type": "endpoint"}` for a report about endpoints, and *(new in 1.1.23)*
+  `asset_os_family` (`windows`, `unix`, `other` or `unknown`), for example `{"asset_os_family": "unix"}` for the Unix
+  and Linux assets. A report generated with the runtime filters `{"asset_end_of_life": "true"}` thus covers the
+  end-of-life servers in every block.
 
 ## Schedules
 
-**Overview › Reporting › Schedules** generates a template at a fixed interval and emails it.
+**Overview › Reporting › Schedules** generates a template at a fixed interval and emails it. *(Changed in 1.1.19)*
+Creating or changing a schedule needs **Generate reports**, as generating a report does. Without it, the page has no
+**New schedule** and no **Edit**, and the **Enabled** switch cannot be changed; schedules you made earlier can still be
+deleted.
 
 1. Click **New schedule** and choose the **Template**. **Name** is filled in for you.
-2. Set **Run every (hours)**, or choose **Hourly**, **Daily**, **Weekly**, **Every 2 weeks** or **Every 30 days**.
+2. Set **Run every (hours)**, from 1 to 8,784 (a year), or choose **Hourly**, **Daily**, **Weekly**, **Every 2 weeks**
+   or **Every 30 days**. *(Fixed in 1.1.19)* A larger value is flagged: "At most 8,784 hours (a year)."
 3. Choose the **Format** and enter **Recipients**: up to 50 email addresses, separated by commas.
 4. Optionally enter **Runtime filters (JSON)**, then click **Create schedule**.
 
@@ -153,6 +171,11 @@ works. The **Enabled** switch pauses a schedule; **Next run** shows when it runs
 | **Inventory › Assets › All** | **CSV (page)** | The assets on the page, with operating system and end of life |
 | **Overview › Insights** | Chart menu › **Download CSV**; **CSV**; **Export as PDF** | A chart or a table; the page |
 | **Overview › Dashboards** | Widget menu › **Download CSV** | The data of one chart |
+
+*(Changed in 1.1.21)* While Yaqiz is view only, for want of a valid license, no report is generated or previewed and
+nothing is exported: those buttons are not shown, nor **Open** and **Download** for the reports generated earlier.
+Schedules wait, and start again on their own once a license is installed
+([View only](../administration/05-license.md#view-only)).
 
 ## Related
 

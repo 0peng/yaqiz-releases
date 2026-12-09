@@ -1,9 +1,10 @@
 # 5. Troubleshooting
 
 Symptoms that administrators and support meet most often, each with the check that finds the cause and the fix. The
-examples use the address `vm.example.com` and the IP address `10.0.0.10`: put in your own. Commands run on the server in
+examples use the address `vm.example.com` and the IP address `192.0.2.10`: put in your own. Commands run on the server in
 the installation folder (`cd /opt/yaqiz`), with `sudo` when you are not `root`; they are explained in
-[1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.16**.
+[1. Server commands](01-server-commands.md). Written for **Yaqiz 1.1.25**; what each release added is marked with its
+version, such as *(1.1.24)*.
 
 **Start here, whatever the problem:**
 
@@ -58,11 +59,11 @@ sudo sed -i '/^YQ_ALLOWED_HOSTS=/d;/^YQ_CSRF_TRUSTED_ORIGINS=/d' .env
 ```
 
 ```bash
-echo 'YQ_ALLOWED_HOSTS=vm.example.com,vm,10.0.0.10,localhost,127.0.0.1,api' | sudo tee -a .env
+echo 'YQ_ALLOWED_HOSTS=vm.example.com,vm,192.0.2.10,localhost,127.0.0.1,api' | sudo tee -a .env
 ```
 
 ```bash
-echo 'YQ_CSRF_TRUSTED_ORIGINS=https://vm.example.com,https://vm,https://10.0.0.10' | sudo tee -a .env
+echo 'YQ_CSRF_TRUSTED_ORIGINS=https://vm.example.com,https://vm,https://192.0.2.10' | sudo tee -a .env
 ```
 
 ```bash
@@ -90,7 +91,7 @@ openssl x509 -in deploy/certs/tls.crt -noout -subject -enddate -ext subjectAltNa
 ```
 
 ```bash
-echo | openssl s_client -connect 10.0.0.10:443 -servername vm.example.com 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName
+echo | openssl s_client -connect 192.0.2.10:443 -servername vm.example.com 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName
 ```
 
 ### Install a certificate from your CA
@@ -99,7 +100,7 @@ echo | openssl s_client -connect 10.0.0.10:443 -servername vm.example.com 2>/dev
    the server:
 
    ```bash
-   sudo openssl req -new -newkey rsa:3072 -nodes -keyout deploy/certs/new.key -out deploy/certs/new.csr -subj "/CN=vm.example.com" -addext "subjectAltName=DNS:vm.example.com,DNS:vm,IP:10.0.0.10"
+   sudo openssl req -new -newkey rsa:3072 -nodes -keyout deploy/certs/new.key -out deploy/certs/new.csr -subj "/CN=vm.example.com" -addext "subjectAltName=DNS:vm.example.com,DNS:vm,IP:192.0.2.10"
    ```
 
 2. **Check the request before you send it.** It must list every name:
@@ -165,6 +166,9 @@ Yaqiz shows each person only the organizations and assets where they, or one of 
 | A user's Home, Findings and Insights are empty | **Settings › Users** › the user: **Global role** and groups; the organization's **Members** tab | Give a role: on the organizations they work on (**Members** › **Add member**), or a **Global role** for all of them. For managers who only read, for example a CTO, the global role **Reader** shows everything without allowing changes |
 | A user sees one organization but not another | The other organization's **Members** tab | Add the user, or one of their groups, there |
 | A menu or button described in the user guide is missing | **Profile › Your permissions** | The role lacks that permission, or the module is switched off: ask an administrator (user guide, chapter 1) |
+| A page says "You need the … permission to …" instead of showing a form *(1.1.21)* | **Profile › Your permissions** | The page exists only for that action, and the person's roles lack the permission it names. Give them a role that has it ([Users, groups and roles](../administration/01-users-groups-roles.md)) |
+| The menu shows only **Home**, **Dashboards**, **Insights**, **Reporting** and **Calendar** *(1.1.21)* | **Settings › Users** › the user: the global role, the groups and the memberships; **Settings › Roles**: **Short menu** | Every role the person holds has **Short menu**. Give them a role without it, or switch it off on the custom role ([Short menu](../administration/01-users-groups-roles.md#short-menu-new-in-1121)) |
+| An Insights page is missing from one person's menu *(1.1.21)* | As a superuser, on that page: **⋮ › Page settings** › **Visible to** | The page is only for chosen people and groups. Add the person or one of their groups, or choose **Everyone** ([Who sees a page](../reports/02-insights.md#who-sees-a-page)) |
 | An asset owner does not see a new asset | The asset's **Members** tab | Roles given on an organization apply to all its assets; for one asset, **Assign owner…** on **Inventory › Assets** |
 | A team does not see the vulnerabilities whose **Owner team** it is *(1.1.24)* | The asset's **Members** tab; the team's roles under **Settings › Groups** | Owning a vulnerability gives no access. Give the team a role on the assets or their organization with **Assign owner…**. Routing to a team does not check access, so this happens for the **Database team** when it is not a member of the database servers |
 
@@ -331,6 +335,7 @@ matches its entry: upgraded, cleared, or the entry disabled, deleted or given a 
 | An endpoint upload has the error "'server' is not an endpoint: an endpoint upload takes endpoints only (asset_type endpoint, or empty). …" or "… an endpoint upload deletes endpoints only. …" *(1.1.16)* | The row's `asset_type` and `delete` cells | Leave `asset_type` empty or write `endpoint`. Add and change other assets in **Inventory › Assets › Change Plans**, and delete them in **Inventory › Assets** |
 | An endpoint upload says "The file has none of the expected columns: …" *(1.1.16)* | The first row of the file | The header row is missing or misspelled. Download the endpoint template from **Inventory › Endpoints › Uploads** and keep its header row (`asset_name`, `organization` …) |
 | An NVD feed file loaded with `import_nvd_files` is listed as **Failed** with "The load was stopped before the end." *(1.1.16)* | When the command was stopped | The command was stopped with Ctrl+C, or the `api` container restarted, before the end of the file. Load the file again |
+| Loading an NVD feed file says "The file is damaged: it could not be unpacked (gzip)." or "The file is damaged: it ends before its list of vulnerabilities does." *(1.1.19)* | How the file was downloaded and copied; its size (`ls -l`) | The download or the copy to the server was cut short. Download the file again from NVD, copy it again and load it again. Before 1.1.19 this was reported as an unexpected error |
 
 ### Software shows no NVD data instead of its CVEs
 
@@ -408,6 +413,8 @@ settings and the NVD data: [Software Check](../administration/09-software-check.
 | Creating a ServiceNow tracker is refused: "Unknown options: table." *(1.1.14)* | The tracker's **Options (JSON)** | Remove `table`: it was never used. ServiceNow, Linear and generic webhook trackers take no options |
 | A script gets 400 `{"kindd": ["Unknown filter. Use the filter keys of change plans."]}` from `/hierarchy/plans/` after the upgrade to 1.1.16 | The query string | The list of change plans refuses unknown query keys since 1.1.16, as the other lists do. Its keys are `status`, `source`, `kind` (`assets` or `endpoints`) and `q`, besides `limit`, `offset` and `o` ([3. API queries](03-api-queries.md#change-plans)) |
 | A script that compares an asset's `asset_type` with its own word (`Workstation`, `host`) finds nothing after the upgrade to 1.1.15 | `GET /assets/<id>/`: `asset_type` and `asset_type_label` | The common words are stored as the standard types `server`, `endpoint`, `application`, `network_device`, `cloud_resource`, `container` and `repository`; `asset_type_label` is the word on screen. Compare with those, or filter with `asset_type=`, which accepts the synonyms (`asset_type=Workstation` keeps the endpoints). An asset sent with `"asset_type": "Laptop"` is stored as `endpoint` |
+| A script that creates findings gets 400 "Enter a description: say what the finding is and where it was found." after the upgrade to 1.1.19 | The request body | Since 1.1.19 `POST /findings/` needs a `description`, as the **New finding** form always did. Send one ([3. API queries](03-api-queries.md#add-a-finding-by-hand-changes-data)) |
+| A script that creates people with `POST /users/` gets 400 "First name is required." ("Last name …", "Email …", "A password is required. …") or "Another account uses this e-mail address." after the upgrade to 1.1.21 | The fields the answer names | Since 1.1.21 a person needs a first name, a last name, an email address of their own and a password. A service user (`"is_service_user": true`) needs only a username ([3. API queries](03-api-queries.md#create-a-user-or-a-service-user-changes-data)) |
 | 401 "Invalid token." | | The token was replaced or revoked: tokens are shown once and cannot be displayed again. Create a new one under **Profile › API token** (or on the service user's page) and store it in the script's secret store |
 | 401 "Token expired." | | Create a new token, with a longer expiry if needed |
 | 403 | The token's user: **Profile › Your permissions** | The user lacks the permission or the role on that organization or asset |
@@ -437,6 +444,7 @@ What changes in each version, and what to do before or after the upgrade, is in 
 | After the upgrade to 1.1.24 saved filters, widgets or rules on `"category": "application"` count fewer findings | The filter's categories | Add `software`: `{"category": "application,software"}` |
 | After the upgrade to 1.1.23 the starter dashboard **End of life (EOS/EOL)** counts fewer end-of-life servers, or the **Servers** dashboard misses servers | **Inventory › Assets › All**, **Add filter** › **Asset type is not** › **Server**, **Endpoint**, **Application**, then **Operating system** `Windows Server` | Expected: both dashboards now count only assets whose **Asset type** is **Server**; an end-of-life Windows 10 PC is an endpoint. Tick the servers, **Bulk edit…** › **Asset type** › **Server** › **Apply** ([Upgrade notes](../upgrade-notes.md#upgrading-to-1123)) |
 | After the upgrade to 1.1.23 a widget of the **End of life (EOS/EOL)** dashboard still counts endpoints | Whether a superuser changed the widget, or whether it is a copy | The upgrade updates only widgets left exactly as shipped. Add `"asset_type": "server"` to the widget's filters ([End of life dashboard](../reports/04-end-of-life-dashboard.md#the-widgets)) |
+| After the upgrade to 1.1.19 people land on another page after signing in | **Settings › System Settings**, section **General**: **Landing page** | Expected: since 1.1.19 the **Landing page** takes effect. Its default is Home (`/`); the upgrade changed the old default `/dashboard` to Home and kept any other page. A link a person followed to the sign-in page still wins. Set the page you want there ([System settings](../administration/07-system-settings.md)) |
 | After the upgrade to 1.1.14 the starter dashboard **End of life (EOS/EOL)** has no tile **Open findings on end-of-life servers** | Whether the starter dashboard was changed before the upgrade | The upgrade updates only a starter left exactly as 1.1.13 created it. Add the tile and the chart yourself ([End of life dashboard](../reports/04-end-of-life-dashboard.md#build-the-same-view)) |
 | How many IP addresses the upgrade to 1.1.14 took from asset descriptions | `sudo docker compose logs api \| grep "IP addresses in asset descriptions"` | The line counts the addresses that became IP addresses of their asset, those left to description matching (in several descriptions) and those skipped (already an address of another asset). Shown only when some description holds an address |
 | After the upgrade to 1.1.13 no server is end of life, and the starter dashboard **End of life (EOS/EOL)** is empty | **Inventory › Assets › All**, **Columns** › **Operating system** | No asset has an operating system right after the upgrade. Import a scan of your servers, or set their operating system with **Bulk edit…** |

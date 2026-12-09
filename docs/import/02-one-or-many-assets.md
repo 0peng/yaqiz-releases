@@ -190,9 +190,13 @@ With **Create an asset for each one in organization**, each host that matches no
 organization, named after its host name, or its IP address when it has none. *(new in 1.1.15)* The choice after **as**
 gives the new assets the type **Server** or **Endpoint**: a report of workstations, such as an endpoint scan, creates
 endpoints that appear on **Inventory › Endpoints › All** ([Endpoints](../assets/08-endpoints.md)). You need the
-permission to add assets in that organization. The new assets have only a name and a type: give them owners and
-business context next
+permission to add assets in that organization. *(new in 1.1.21)* The organization list offers only such
+organizations, and without that permission anywhere, **Create an asset for each one in organization** is not offered.
+The new assets have only a name and a type: give them owners and business context next
 ([Owners and members](../assets/04-owners-and-members.md), [Business context](../assets/06-business-context.md)).
+*(new in 1.1.24)* Until you set their **Server owner** and **Application owner**, the findings whose category goes to
+one of these roles get no owner; once you set a role, the open findings of its categories get it
+([When routing runs](../administration/10-vulnerability-routing.md#when-routing-runs)).
 
 **Last seen** *(new in 1.1.15)*. Every import, to one asset or to many, sets the **Last seen** of each asset it reaches
 to the report's scan date, or to the time of the import when the scan date is today or not given. It never moves back,
@@ -201,10 +205,10 @@ so importing an old report leaves a later date ([Endpoints](../assets/08-endpoin
 ### The result
 
 **Import to N assets** imports each asset's findings exactly like an upload to that asset, with the same permissions,
-deduplication, SLAs, rules and notifications. Each asset gets a new test in the engagement. The **Import complete** card
-shows **Assets imported**, **Created**, **Closed** and **Duplicates**, and for each asset its counts and **View test**;
-**Download CSV** saves the result. If an asset fails, the card is titled **Import finished with errors** and shows
-the error on that asset's row; the other assets are imported all the same.
+deduplication, SLAs, owners by category *(new in 1.1.24)*, rules and notifications. Each asset gets a new test in the
+engagement. The **Import complete** card shows **Assets imported**, **Created**, **Closed** and **Duplicates**, and for
+each asset its counts and **View test**; **Download CSV** saves the result. If an asset fails, the card is titled
+**Import finished with errors** and shows the error on that asset's row; the other assets are imported all the same.
 
 **Monthly uploads.** Import each new report into the same engagement with **Close old findings** on. On each asset,
 Yaqiz then closes the findings of earlier imports of this tool in this engagement that the new report no longer lists.

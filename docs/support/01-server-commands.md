@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 1.1.16**.
+one topic). Written for **Yaqiz 1.1.25**; what each release added is marked with its version, such as *(1.1.25)*.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -94,6 +94,13 @@ archive). `--no-build` still uses images already loaded or pulled from `YQ_IMAGE
 
 Passwords come from a file, the `YQ_SMTP_PASSWORD` / `YQ_DB_PASSWORD` environment variables, or a prompt; never from
 the command line (they would show in the shell history and the process list).
+
+*(1.1.21)* At the end the script prints the Installation ID, for example `Installation ID: YQI-7KQ2-M9XD-4TPR-H3WF (your
+vendor issues licenses for it; ./deploy/license.sh shows the license status)`. Your vendor issues the license for that
+ID. A `--license` file must be issued for this installation; *(1.1.25)* one that names no installation is refused too.
+When the license is not installed, the script ends with "Yaqiz is installed, but the license was not installed (see
+the message above). …": Yaqiz runs, and you install the license afterwards with `./deploy/license.sh <file.lic>` or
+under Settings › License (without a valid license Yaqiz is view only).
 
 ### `upgrade.sh`: upgrade to a new version
 
@@ -207,7 +214,7 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 | Command | What it does | Changes data |
 |---|---|---|
 | `system_status [--json] [--strict] [--test-email ADDRESS] [--wait-background SECONDS]` | The checks of Settings › System status: configuration, database, queue, background jobs, email, backups, license, disk. `--strict`: exit 1 when a check reports an error. `--test-email`: also send a test email (exit 2 if the mail server refuses it). | no |
-| `install_license [<file> or -] [--status] [--installation-id] [--reset-clock [CODE]]` | Install a license file (`-` reads standard input), show the status, show this installation's ID, or (after a clock set too far ahead) make a clock reset request / apply the vendor's reset code (a file, the code, or `-`). `./deploy/license.sh` wraps it. | license and clock reset |
+| `install_license [<file> or -] [--status] [--installation-id] [--reset-clock [CODE]]` | Install a license file (`-` reads standard input), show the status, show this installation's ID *(1.1.21)*, or *(1.1.21)* (after a clock set too far ahead) make a clock reset request / apply the vendor's reset code (a file, the code, or `-`). `./deploy/license.sh` wraps it. | license and clock reset |
 | `unlock_account <username>` | Lift every sign-in lock on an account after failed attempts, for all addresses at once. Recorded in the audit log. | yes (locks) |
 | `reset_mfa <username>` | Remove an account's two-step verification (authenticator and recovery codes), e.g. for the only administrator after losing the phone. Confirm the person's identity first. Recorded in the audit log. Other users: Settings › Users › the user › **Reset MFA**. | yes |
 | `changepassword <username>` | Set a new password for an account (asks for it twice). | yes |
@@ -225,6 +232,29 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 | `record_backup …` | Internal: called by `backup.sh` to record a finished backup for Settings › System status. | status only |
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
+
+**1.1.17 to 1.1.25** add no management command. *(1.1.21)* `install_license` gained `--installation-id` and
+`--reset-clock`, which `./deploy/license.sh --id` and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22 and
+1.1.25 change nothing in the database. The database changes of the others are migrations that the `api` service
+applies when it starts after the upgrade; `docker compose exec api python manage.py showmigrations core findings
+insights inventory software` lists them:
+
+* **1.1.24**: `findings` 0008_owner_routing (the routes of **Vulnerability routing**, and how each finding got its
+  owner), 0009_owner_source_manual (findings that already had an assignee or an owner team count as set by hand) and
+  0010_reclassify_software (installed programs move from the category **Application** to **Software**, unless the
+  category was set by hand); `inventory` 0013_asset_owner_roles (the **Server owner** and **Application owner** of
+  assets).
+* **1.1.23**: `insights` 0007_end_of_life_widgets_servers_only (the widgets of the starter dashboard **End of life
+  (EOS/EOL)** count servers, where a widget is still as shipped) and 0008_servers_software_applications_starters (the
+  starter dashboards **Servers**, **Software** and **Application vulnerabilities**); `inventory`
+  0012_asset_mac_addresses_os_sources (the MAC addresses of assets, and operating systems from an upload or an
+  inventory connector); `software` 0002_softwareitem_source_connector (software added by a connector).
+* **1.1.21**: `core` 0015_role_short_menu (**Short menu** of roles), 0016_license_seen_on (the latest date seen, by
+  which license dates are judged) and 0017_installation_id (the Installation ID, and the clock reset requests and
+  codes); `insights` 0006_insights_page_visibility (**Visible to** of Insights pages).
+* **1.1.19**: `core` 0014_landing_path_home (the landing page `/dashboard`, which was not a page, becomes Home, `/`;
+  another landing page is kept).
+* **1.1.18**: `insights` 0005_insights_pages (the Insights menu, filled with the built-in pages).
 
 **1.1.16** adds no management command. Its two database changes are migrations that the `api` service applies when it
 starts after the upgrade: `docker compose exec api python manage.py showmigrations inventory advisories` lists them
@@ -484,6 +514,8 @@ section 9.
 | Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@company.com` |
 | Disk full | `df -h`; `docker system df`; `du -sh backups/`; lower the retention: `./deploy/schedule-backups.sh --keep 7` |
 | "View only" banner, or "No license is installed" / "license was not accepted" | `./deploy/license.sh` shows the status and the Installation ID; send the ID to your vendor and install the license with `./deploy/license.sh customer.lic` |
+| `upgrade.sh` stops with "The installed license names no installation" or "… is for installation …, and this installation is …" *(1.1.25)* | nothing was changed: `./deploy/license.sh --id` shows the ID to send to your vendor; install the license you receive with `./deploy/license.sh new.lic`, or run the upgrade again with `--license new.lic`; `--license-later` upgrades anyway (view only until the license is installed) (section 2) |
+| A service keeps restarting, and its log says "Yaqiz will not start: a protected file has been modified, so the license check cannot be trusted." *(1.1.22)* | `docker compose logs --since 10m api` lists the files; do not edit files inside the images: reinstall Yaqiz from your vendor's package (an upgrade over the same folder keeps the data). Contact your vendor if you did not change anything |
 | After any fix | `./deploy/status.sh` |
 
 More symptoms, with the checks and fixes step by step, are in [5. Troubleshooting](05-troubleshooting.md). When the

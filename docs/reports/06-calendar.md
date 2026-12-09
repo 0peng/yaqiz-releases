@@ -23,10 +23,11 @@ runs all year, are drawn after the short ones of the week, so the short ones sta
 1. Use the arrows (**Previous month**, **Next month**) to change the month, or click **Today** to come back to the
    current month.
 2. Use the **Engagements** buttons **Interactive** and **CI/CD** to show or hide each engagement type. Both are on by
-   default.
+   default. *(Fixed in 1.1.19)* With both off, turning one back on shows that type only.
 3. Switch **Show tests** off to see the engagements only.
 
-Your choices are kept in the page address, so a bookmark opens the calendar the same way.
+Your choices are kept in the page address, so a bookmark opens the calendar the same way. *(Fixed in 1.1.19)* A month
+that does not exist in the address, such as `month=2026-13`, opens the current month.
 
 ## Open an entry
 

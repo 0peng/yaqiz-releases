@@ -30,7 +30,12 @@ parts:
 connectors, or to those whose last run failed. The list then says so, for example "Showing enabled connectors in state
 "error".", and **Show all** shows every connector again.
 
-![Tool catalog on the Upstream page: 143 tools, 47 API connectors and 7 ways to collect report files, with the
+*(new in 1.1.21)* While Yaqiz is view only for lack of a valid license, the page says "Yaqiz is view only until a valid
+license is installed: you can view this configuration, but nobody can change it. An administrator installs one under
+Settings › License." The **Enabled** switches are greyed out, and the row menus, the buttons of the catalog cards and
+the buttons of the connector's page are not shown ([View only](../administration/05-license.md#view-only)).
+
+![Tool catalog on the Upstream page: 143 tools, 49 API connectors and 7 ways to collect report files, with the
 group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to
 the API and Collect report files](../user-guide/images/03-upstream-catalog.png)
 
@@ -120,6 +125,9 @@ Tips:
 
 * **Shared folder**: the folder is `imports/` in the installation folder of the server. Write a file under a hidden
   name and rename it when it is complete: a file changed in the last 10 seconds waits for the next sync.
+  *(new in 1.1.19)* A file pattern that is absolute or contains `..` is refused when you save the connector, not only
+  when it runs, for example "File pattern 2 is not relative: write it relative to the imports folder, e.g.
+  `trivy/*.json`."
 * **CI artifacts**: GitLab and Azure DevOps read the latest successful run, Jenkins the last successful or unstable
   build, GitHub the newest artifact that has not expired. Many scanners end with an error when they find something,
   which fails the job; let the scanner end without an error in the job that writes the report.
@@ -147,9 +155,11 @@ ServiceDesk Plus are set up in Downstream." with a link, **Open Downstream**.
 * **Skip assets in these states** (by default `Disposed, Retired`): a computer that moves to one of these states
   becomes a **Missing** record, and its Yaqiz asset is kept.
 * **Organization for servers**: new server assets go to this organization; empty means the default organization.
-* It imports no findings. Each sync fills in the asset's assigned user, department, model, serial number (or asset
-  tag), IP and MAC addresses, and when the asset was last seen. The values from ServiceDesk Plus replace those in
-  Yaqiz; the asset type is set only when the asset has none.
+  With automatic mapping on, you need the permission to add assets there too.
+* It imports no findings, so its form has no **Minimum severity** and its **Records** table no **Findings** column.
+  Each sync fills in the asset's assigned user, department, model, serial number (or asset tag), IP and MAC addresses,
+  and when the asset was last seen. The values from ServiceDesk Plus replace those in Yaqiz; the asset type is set
+  only when the asset has none.
 
 Test connection counts what would come in, for example "Signed in. 9 assets in ServiceDesk Plus: 4 computers, 2 servers
 to bring in; 2 of other types (monitors, printers ...) and 1 disposed or in another skipped state skipped. First 5: …".
@@ -205,9 +215,9 @@ Filter the records with **All**, **New**, **Mapped**, **Ignored** and **Missing*
 **Findings** column shows how many findings the last report of the record had; **open** next to it opens the record's
 open findings in Yaqiz.
 
-![Page of the Tenable Nessus connector Nessus (data center): the Status card, and the Records table with mapped, new
-and ignored records and their buttons Sync, Remap, Map to asset and Create
-asset](../user-guide/images/03-upstream-connector.png)
+![Page of the Tenable Nessus connector Nessus (data center) with the buttons Test connection, Discover, Sync and Edit:
+the Status card, the Records table with mapped, new and ignored records and their buttons Sync, Remap, Map to asset
+and Create asset, and the Operations log](../user-guide/images/03-upstream-connector.png)
 
 ### How existing assets are found *(new in 1.1.23)*
 
@@ -264,11 +274,17 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
 * Where the tool exports its own report (Rapid7, Tenable, Harbor, Nuclei, ZAP, Invicti …), the connector reads that
   report with the same parser as a file upload, so a sync and an upload give the same findings.
 * A record that the tool no longer lists becomes **Missing upstream** and is not synced; its findings stay. The CISO
-  Assistant and ManageEngine connectors keep such records, so the next sync closes their findings.
+  Assistant and ManageEngine Vulnerability Manager Plus connectors keep such records, so the next sync closes their
+  findings.
 * Connectors of tools that report a host's operating system set it on the asset *(new in 1.1.13)*: Tenable Nessus
   and Security Center, Qualys VMDR, Rapid7 InsightVM, Greenbone / OpenVAS, Microsoft Defender for Endpoint and
   CrowdStrike Falcon Spotlight, and report files of those formats
-  ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)).
+  ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)). Like an uploaded scan, they
+  never replace a value set by hand, nor *(new in 1.1.23)* one from an upload or an inventory connector
+  ([Where the operating system comes from](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
+* *(new in 1.1.24)* New findings get an owner by their category, as in any import, such as the asset's **Server
+  owner** or **Application owner**
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
 * **Endpoints and servers** *(new in 1.1.15)*: Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight say
   what kind of device each record is. **Create asset** and automatic mapping create it as an **Endpoint**
   (workstations, laptops, desktops, macOS, mobile devices) or a **Server** (Windows Server, Linux, CrowdStrike's Server

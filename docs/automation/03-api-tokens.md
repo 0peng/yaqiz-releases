@@ -81,9 +81,11 @@ Click **Revoke** on the card and confirm **Revoke token**. The token stops worki
 use it are refused with "Invalid token.". Do this when a token may have leaked; it works even while the license has
 expired or read-only mode is on. Deactivating a user also stops their token.
 
-*(Changed in 1.1.21)* Without a valid license (none installed, or expired after its grace period) Yaqiz is view only:
-every request with an API token answers 403 with the code `license_read_only`, and no new token can be created.
-Scripts and CI pipelines work again as soon as a license is installed. See [License](../administration/05-license.md#view-only).
+*(Changed in 1.1.21)* Without a valid license (none installed, a license for another installation, or expired after
+its grace period) Yaqiz is view only: every request with an API token answers 403 with the code `license_read_only`,
+and no new token can be created (**Create token** and **Replace token** are not shown; **Revoke** is). Scripts and CI
+pipelines work again as soon as a license is installed. *(Changed in 1.1.25)* A license that names no installation is
+not valid any more either, so it leaves Yaqiz view only too. See [License](../administration/05-license.md#view-only).
 
 Creating, replacing and revoking tokens is recorded in the audit log, with the token's first characters only.
 
@@ -102,6 +104,7 @@ create their token in the web interface. See [API queries](../support/03-api-que
 | 401 "Token expired." | Replace it, and choose a longer expiry if needed |
 | 401 "User inactive or deleted." | The account was deactivated: ask a user administrator |
 | 403 | The token works, but its user lacks the permission: check the user's roles |
+| 403 with the code `license_read_only` | *(Since 1.1.21)* Yaqiz is view only, without a valid license: an administrator installs one under **Settings › License** |
 
 ## Related
 

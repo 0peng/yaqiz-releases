@@ -40,6 +40,8 @@ and **All** switch between these views, and **Calendar** shows the engagements o
    asset ([Duplicates](../findings/03-duplicates.md)).
 7. Click **Create engagement**.
 
+*(Changed in 1.1.21)* **New engagement** is shown only to people who may create engagements (`engagement.add`).
+
 The statuses are **Not Started**, **Scheduled**, **In Progress**, **On Hold**, **Waiting for Resource**, **Blocked**,
 **Completed** and **Cancelled**.
 

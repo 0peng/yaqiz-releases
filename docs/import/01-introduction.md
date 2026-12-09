@@ -3,9 +3,9 @@
 [Documentation](../README.md) › [Import Data](README.md)
 
 An import brings the findings of a report into Yaqiz. This page lists the ways findings get in, where they land in
-the inventory, and what Yaqiz does with every finding on the way: deduplication, enrichment, priority and SLA. To
-upload your first report, see [One asset or many assets](02-one-or-many-assets.md). To pull findings from a tool on a
-schedule, see [Introduction to connectors](../connectors/01-introduction.md).
+the inventory, and what Yaqiz does with every finding on the way: deduplication, enrichment, priority, SLA and owner
+*(new in 1.1.24)*. To upload your first report, see [One asset or many assets](02-one-or-many-assets.md). To pull
+findings from a tool on a schedule, see [Introduction to connectors](../connectors/01-introduction.md).
 
 ## Ways findings get in
 
@@ -52,12 +52,18 @@ Yaqiz reads the report with the parser of the scan type and then, for every find
 3. **Sets the SLA** due date from the asset's SLA configuration, and the **priority**, **risk** and **risk score**
    from its prioritization engine and business context
    ([SLAs and prioritization](../administration/03-slas-and-prioritization.md)).
-4. **Enriches** it: when Yaqiz already knows a CVE of the finding, its EPSS score and whether it is known to be
+4. **Gives it an owner** by its category *(new in 1.1.24)*, as **Settings › Risk & Matching › Vulnerability routing**
+   says. By default, **Application** and **Web** findings go to the asset's **Application owner**, **Database**
+   findings to the **Database team**, and the other categories, **Software** included, to its **Server owner**
+   ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs),
+   [Categories](../findings/01-introduction.md#categories)). A triage rule that sets an owner runs after the import and
+   wins.
+5. **Enriches** it: when Yaqiz already knows a CVE of the finding, its EPSS score and whether it is known to be
    exploited (CISA KEV) are added at once. The daily enrichment updates them later.
-5. **Checks for duplicates** against the findings of the same asset that are not fixed: those of the same tool and,
+6. **Checks for duplicates** against the findings of the same asset that are not fixed: those of the same tool and,
    where the matching configuration allows it, those of other tools. A duplicate is linked to its original and does
    not count as open work ([Duplicates and deduplication](../findings/03-duplicates.md)).
-6. **Closes old findings** when you asked for it: the findings of earlier imports that the report no longer lists
+7. **Closes old findings** when you asked for it: the findings of earlier imports that the report no longer lists
    ([Re-imports and closing fixed findings](05-reimport.md)).
 
 After the import, Yaqiz also:
@@ -65,8 +71,8 @@ After the import, Yaqiz also:
 * groups findings when you chose **Group findings by** (finding groups);
 * sets the asset's **operating system** when the report states one for its host *(new in 1.1.13)*. Nessus and
   Tenable, Qualys, Rapid7 InsightVM, OpenVAS / Greenbone, Microsoft Defender for Endpoint and CrowdStrike Spotlight
-  reports do. A value set by hand is never replaced
-  ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md));
+  reports do. A value set by hand is never replaced, nor *(new in 1.1.23)* one from an upload or an inventory connector
+  ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from));
 * works out the asset's end-of-life state again *(new in 1.1.13)*, its grade and its **Last scanned** date;
 * starts the triage rules that react to new findings or finished imports
   ([Triage rules](../automation/01-triage-rules.md));
@@ -83,6 +89,14 @@ To import you need the permission "Import and reimport scan reports" on the asse
 and API_Importer have it. To create a missing organization, asset or engagement during an import, you also need the
 matching "add" permission. A refused import says what is missing
 ([Users, groups and roles](../administration/01-users-groups-roles.md)).
+
+*(new in 1.1.21)* If you hold the permission nowhere, **Connect › Import › Add Findings** is not in your menu, and the
+page, opened by its address, says "You need the `import.scan` permission to import scan reports." The **Import scan**
+and **Reimport** buttons are shown only to those who may import.
+
+Without a valid license Yaqiz is view only ([View only](../administration/05-license.md#view-only)): nobody can import,
+through the pages or the API, administrators included. *(new in 1.1.21)* **Add Findings** then says "Yaqiz is view only
+until a valid license is installed, so nobody can import scan reports."
 
 ## Size limits
 

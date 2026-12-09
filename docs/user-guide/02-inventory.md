@@ -68,8 +68,9 @@ assets, engagements, tests and findings.
 **Inventory › Assets › All** lists your assets with organization, parent, criticality, grade (**A** to **F**, from
 open findings weighted by severity; **—** for an asset that has not been graded yet), finding counts, asset manager
 and last scan date. **Add filter** offers, among others, **Organization**, **Business criticality**, **Internet
-accessible**, **Not scanned in last N days** and **Missing priority data**. **CSV (page)** downloads the rows on the
-current page.
+accessible**, **Not scanned in last N days** and **Missing priority data**; *(new in 1.1.23)* also **Never scanned**,
+**Asset type is not**, **Last scanned on or after** and **Last scanned on or before**, which the **Snapshot** on Home
+links to. **CSV (page)** downloads the rows on the current page (if you may export assets).
 
 Since 1.1.15, **Inventory › Endpoints** shows the same list for laptops and desktops, with the person who uses each
 device, their department and when it was last seen ([Endpoints](../assets/08-endpoints.md)), and **Inventory ›
@@ -101,7 +102,10 @@ To create an asset you need `asset.add` in its organization, through a role on t
    Since 1.1.16 the regulations are grouped by country, the UAE, Saudi Arabia and Egypt have their own, and pointing
    at a regulation shows its name and jurisdiction ([Regulations](../assets/06-business-context.md#regulations)).
 4. Under **Classification**, choose **Platform**, **Lifecycle** and **Origin**. Administrators maintain these lists
-   under **Settings › Data Model › Asset Attributes**.
+   under **Settings › Data Model › Asset Attributes**. Since 1.1.13 this section also holds the **Operating system**,
+   for example `Microsoft Windows Server 2019 Standard`, and shows whether it is at its **End of life (EOS/EOL)**,
+   worked out from the end-of-support list
+   ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)).
 5. Under **People**, pick the **Technical contact**, **Team manager** and **Asset manager**.
 6. *(New in 1.1.24)* Under **Owners**, choose the **Server owner** and the **Application owner**: **Nobody**, **A
    team** or **A person**. They receive the asset's new vulnerabilities by category: the server owner the operating
@@ -117,31 +121,38 @@ To create an asset you need `asset.add` in its organization, through a role on t
 ![Asset page of Web shop on the Overview tab](images/02-asset-detail.png)
 
 The asset page has the tabs **Overview**, **Findings**, **Engagements**, **Tests**, **Locations**, **Components**,
-**Members** and **Risk Acceptances**. The **Overview** shows tiles (**Open**, **Past SLA**, **Known exploited**,
-**Mitigated**, **Engagements**, **Tests**; each tile opens the findings or items it counts, and **Mitigated** counts the
-findings closed as fixed, not false positives or out-of-scope findings), the grade under **Posture** (**Not graded**
-until the asset has been scanned), the **Priority
-drivers** (how each business field changes the priority of the asset's findings), **Child assets** and all **Details**.
-At the top, **Import scan** imports a report straight into this asset and **Edit** opens the form. The **…** menu offers
-**New engagement**, **New risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete asset**. Deleting an
-asset deletes its engagements, tests and findings; its child assets are kept and become top-level.
+**Software** (since 1.1.15: the software installed on the asset and its CVEs), **Members** and **Risk Acceptances**.
+Since 1.1.14 the **Overview** of a server also shows its **Addresses and host names** and the **Applications on this
+server** with their open findings; an application shows the server it **Runs on**. The **Overview** shows tiles
+(**Open**, **Past SLA**, **Known exploited**, **Mitigated**, **Engagements**, **Tests**; each tile opens the findings or
+items it counts, and **Mitigated** counts the findings closed as fixed, not false positives or out-of-scope findings),
+the grade under **Posture** (**Not graded** until the asset has been scanned), the **Priority drivers** (how each
+business field changes the priority of the asset's findings), **Child assets** and all **Details**. At the top, **Import
+scan** imports a report straight into this asset and **Edit** opens the form. The **…** menu offers **New engagement**,
+**New risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete asset**. Deleting an asset deletes its
+engagements, tests and findings; its child assets are kept and become top-level.
 
 To change many assets at once, tick them in the list, click **Bulk edit…**, set **Business criticality**, **Internet
-accessible**, **External audience** or **Add tags**, and click **Apply** (up to 1,000 assets; assets you may not edit
-are skipped). *(New in 1.1.24)* The same dialog sets the **Server owner** and **Application owner** of the ticked
-assets: **A team**, **A person** or **Nobody**. If one asset is refused, for example because the team has no access to
-it, nothing is changed and the message names the asset. **Assign owner…**, next to it, gives one person or one group
-a role on the ticked assets (see [Assign an owner to many assets](#assign-an-owner-to-many-assets)). To move an asset
-to another organization, change its **Organization** in the edit form; its child assets move along, so you need
-`asset.add` in the target organization and `asset.edit` on every child.
+accessible**, **External audience** or **Add tags**, since 1.1.13 the **Operating system** and since 1.1.15 the **Asset
+type** and **Department**, and click **Apply** (up to 1,000 assets; assets you may not edit are skipped). An operating
+system set here counts as set by hand: scans no longer change it. *(New in 1.1.24)* The same dialog sets the **Server
+owner** and **Application owner** of the ticked assets: **A team**, **A person** or **Nobody**. If one asset is refused,
+for example because the team has no access to it, nothing is changed and the message names the asset. **Assign owner…**,
+next to it, gives one person or one group a role on the ticked assets (see
+[Assign an owner to many assets](#assign-an-owner-to-many-assets)). To move an asset to another organization, change its
+**Organization** in the edit form; its child assets move along, so you need `asset.add` in the target organization and
+`asset.edit` on every child.
 
 **Servers in one report.** A vulnerability report that covers many servers can be imported with one upload
 (**Connect › Import › Add Findings**, choose **Many assets**), and Yaqiz puts each server's findings on that server's
 own asset ([chapter 3](03-bringing-in-findings.md#one-upload-for-many-assets) gives the details). It recognizes the
 asset when its **Name** contains the server's IP address or is the server's host name, in full or short (the asset
-**Storefront** for the host `storefront.retail.example`), when the asset has the server among its locations from
-earlier scans, or when the server's IP address is written in its **Description**. So name the asset of a server after
-its host name or IP address, or note the IP address in its **Description**.
+**Storefront** for the host `storefront.example.com`), when the asset has the server among its locations from
+earlier scans, or when the server's IP address is written in its **Description**. Since 1.1.14 it also uses the IP
+addresses and host names recorded on the asset with a change plan (columns `ip_addresses` and `hostnames`, below), and
+sends a finding found on a port, host name or URL of an application on the server to that application. So record the
+IP addresses and host names of your servers with a change plan, name the asset of a server after its host name or IP
+address, or note the IP address in its **Description**.
 
 ## Business context and Needs Attention
 
@@ -343,9 +354,8 @@ What happens:
   can only give a role whose permissions you hold there; only owners can give the Owner role. If one asset fails this
   check, nothing is changed and the message names the asset: "Nothing was changed: you may not give the role … on …".
 * At most 1,000 assets at once, child assets included.
-* **Assign owner…** is shown only to superusers and to people who may manage members through a global role (for
-  example global **Maintainer** or **Owner**). If you are Maintainer or Owner of an organization or asset only, use
-  the **Members** tab instead (an organization's **Members** tab covers all of its assets).
+* **Assign owner…** is shown to everyone who may manage members of an organization or an asset (for example its
+  **Maintainer** or **Owner**), through a global role or a membership. Every ticked asset is still checked, as above.
 
 Memberships also decide who owns which findings. A person owns the findings assigned to them or to one of their groups
 (as **Owner team**), and the findings on assets where they are members, directly or through a group, on the asset or on

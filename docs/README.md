@@ -38,10 +38,10 @@ package; what changes in each version when you upgrade is in the [upgrade notes]
       <a href="reports/README.md"><img src="images/icons/reports.svg" width="48" height="48" alt="Metrics &amp; Reports"></a>
       <h3><a href="reports/README.md">Metrics &amp; Reports</a></h3>
       Track your security posture with Home, Insights and dashboards, follow servers or endpoints on their own
-      <em>(new in 1.1.15)</em>, see what is open under each team and person <em>(new in 1.1.20)</em>, show Insights
-      pages to chosen people <em>(new in 1.1.21)</em>, pick any period on a calendar and follow servers, software and
-      application vulnerabilities on dashboards of their own <em>(new in 1.1.23)</em>, see how old the backlog is, and
-      send scheduled reports.
+      <em>(new in 1.1.15)</em>, see what is open under each team and person <em>(new in 1.1.20)</em>, add Insights
+      pages of your own <em>(new in 1.1.18)</em> and show them to chosen people <em>(new in 1.1.21)</em>, pick any
+      period on a calendar and follow servers, software and application vulnerabilities on dashboards of their own
+      <em>(new in 1.1.23)</em>, see how old the backlog is, and send scheduled reports.
     </td>
   </tr>
   <tr>
@@ -69,8 +69,8 @@ package; what changes in each version when you upgrade is in the [upgrade notes]
       Users, roles and sign-in, a short menu for people who only read <em>(new in 1.1.21)</em>, SLAs and
       prioritization, the end-of-support list, the aging methodology, the Software Check with NVD data for offline
       servers <em>(new in 1.1.15)</em>, also loaded on the command line <em>(new in 1.1.16)</em>, the license for your
-      installation <em>(new in 1.1.21)</em>, vulnerability routing by category <em>(new in 1.1.24)</em> and system
-      status.
+      installation <em>(new in 1.1.21)</em>, which must name that installation <em>(changed in 1.1.25)</em>,
+      vulnerability routing by category <em>(new in 1.1.24)</em> and system status.
     </td>
   </tr>
 </table>
@@ -108,7 +108,7 @@ package; what changes in each version when you upgrade is in the [upgrade notes]
 | Responsible for workstations and laptops | [Endpoints](assets/08-endpoints.md), [Endpoint uploads](assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*, [Insights › Endpoints](reports/02-insights.md#asset-type-and-insights--endpoints), [The Endpoints dashboard](reports/03-dashboards.md#the-endpoints-dashboard) |
 | A team lead or manager | [Insights](reports/02-insights.md), [Vulnerability aging](reports/07-vulnerability-aging.md), [Dashboards](reports/03-dashboards.md), [Reports and schedules](reports/05-reports-and-schedules.md) |
 | Connecting your tools | [Scanner connectors](connectors/02-scanner-connectors.md), [CI/CD pipelines](automation/02-ci-cd.md), [Supported tools](tools/README.md) |
-| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md), [Software Check](administration/09-software-check.md), [Vulnerability routing](administration/10-vulnerability-routing.md) *(new in 1.1.24)*, [Support guide](support/README.md) |
+| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md), [Software Check](administration/09-software-check.md), [Vulnerability routing](administration/10-vulnerability-routing.md) *(new in 1.1.24)*, [License](administration/05-license.md) *(changed in 1.1.25)*, [Support guide](support/README.md) |
 
 ## Conventions
 

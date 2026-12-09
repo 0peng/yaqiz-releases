@@ -85,9 +85,9 @@ stays when you switch between the pages.
 vulnerabilities of workstations and laptops can be followed on their own: their open findings, SLA compliance,
 remediation and age. The **Insights** button on **Inventory › Endpoints › All** does the same.
 
-![Executive Insights with Asset type Endpoints: the filter bar, the banner Asset type: Endpoints, and the cards Active
-findings 19 (High 13, Medium 5, Low 1), Risk bands, SLA compliance 100% and Remediation with Tests performed 8 and
-Assets tested 6](../images/insights-asset-type.png)
+![Insights › Endpoints, Executive Insights with Asset type Endpoints: the filter bar, the banner Last 90 days · Asset
+type: Endpoints, and the cards Active findings 19 (High 13, Medium 5, Low 1), Risk bands, SLA compliance 78.9% (15
+within SLA, 4 outside) and Remediation with Tests performed 8 and Assets tested 6](../images/insights-asset-type.png)
 
 ## Age
 
@@ -124,6 +124,10 @@ each filter as a chip ([Filters and saved views](../findings/06-filters-and-view
 On every chart, the menu (⋮) offers **View as table** and **Download CSV**; some charts let you switch the chart type.
 Tables have a **CSV** button. **Export as PDF** opens your browser's print dialog with a print layout; choose to save
 as PDF there.
+
+*(Changed in 1.1.21)* While Yaqiz is view only, for want of a valid license, the **CSV** and **Export as PDF** buttons
+are not shown, **Download CSV** is refused, and superusers get no ⋮ button to change the menu
+([View only](../administration/05-license.md#view-only)).
 
 ## End-of-life findings and end-of-life servers
 
@@ -183,6 +187,9 @@ page shows only the organizations and assets they may see.
 ![Manage Insights pages: the seven built-in pages, each shown to Everyone, and Board view, a page of widgets shown to 1
 person; each with arrows, a pencil, a lock and a bin](../images/insights-manage-pages.png)
 
+*(Fixed in 1.1.19)* No two pages of the menu can have the same name, whatever the letter case: "The Insights menu
+already has a page with this name." A description takes up to 500 characters.
+
 ### Who sees a page
 
 *(new in 1.1.21)* **Add page** and **Page settings** have **Visible to**:
@@ -204,8 +211,9 @@ this gives executives a simple menu with the pages meant for them.
 **Executive**, **Priority**, **Program**, **Remediation**, **Aging**, **Tool** and **Endpoints** keep their content.
 A superuser can rename them, give them a description of your own (shown under the title instead of the built-in one;
 empty keeps it), move them and remove them. A removed page is kept for **Restore**, and an upgrade does not bring it
-back. Someone who opens the address of a removed page, from a bookmark for example, sees that it was removed from
-Insights.
+back. *(Fixed in 1.1.19)* When another page of the menu has its name by then, **Restore** asks you to rename that page
+first: "The Insights menu already has a page named “Aging”. Rename that page first, then restore this one." Someone
+who opens the address of a removed page, from a bookmark for example, sees that it was removed from Insights.
 
 ### Pages of widgets
 

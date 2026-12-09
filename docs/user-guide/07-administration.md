@@ -33,10 +33,10 @@ permission. Users who may configure assets (`asset.configure`) but hold no confi
    the nightly backup ran and that it is not kept only on the server's own disk.
 2. **Settings › License**: send the **Installation ID** to your vendor and install the license file you receive
    (superusers only). Until then Yaqiz is view only.
-3. **Settings › System Settings**: set the **Team name**; under **Notifications** turn on **Email** and set the
-   recipients and the Slack or Teams URLs; under **Users** choose the **Default group**, decide on **Require
-   two-step verification** and set **Sign out after inactivity** (30 minutes by default); add a **Login banner** if
-   your policy needs one. Click **Save settings**.
+3. **Settings › System Settings**: set the **Team name** and, if people should not start on Home, the **Landing
+   page**; under **Notifications** turn on **Email** and set the recipients and the Slack or Teams URLs; under
+   **Users** choose the **Default group**, decide on **Require two-step verification** and set **Sign out after
+   inactivity** (30 minutes by default); add a **Login banner** if your policy needs one. Click **Save settings**.
 4. **Settings › Roles** and **Settings › Groups**: create one group per team and decide which roles they get.
 5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in. Create a
    service user for each CI/CD pipeline.
@@ -74,7 +74,7 @@ superusers can grant them.
 | Permission | Code | Pages |
 |---|---|---|
 | Manage users, groups, roles | `config.users`, `config.groups`, `config.roles` | Settings › Users, Groups, Roles |
-| Edit system settings | `config.settings` | System Settings, System Status, Matching Configuration, Dedupe Pools, Mitigation Policies, Finding Enrichment sources, Advisory Feeds, Custom Fields, Asset Attributes, Regulations, Note Types |
+| Edit system settings | `config.settings` | System Settings, System Status, End of Support (EOS/EOL), Vulnerability Aging, Vulnerability routing, Software Check, Matching Configuration, Dedupe Pools, Mitigation Policies, Finding Enrichment sources, Advisory Feeds, Custom Fields, Asset Attributes, Regulations, Note Types |
 | Manage SLA configurations | `config.sla` | Service Level Agreements |
 | Manage prioritization engines | `config.engines` | Prioritization Engines |
 | Manage test types, environments | `config.test_types`, `config.environments` | Test Types, Environments |
@@ -93,10 +93,10 @@ manage owners (superusers only). A role that is still assigned cannot be deleted
 
 ![Roles page with a custom role selected](images/07-roles.png)
 
-**Short menu** *(1.1.21)*. Switch on **Short menu** on a custom role for people who only read, such as executives:
-when every role they hold has it, their menu shows only **Home**, **Dashboards**, **Insights**, **Reporting** and
-**Calendar** (and **Settings** if they hold a configuration permission). It changes the menu only; the role's
-permissions still decide what they see and do. Since 1.1.21 everyone sees only the buttons their roles allow, so
+**Short menu** *(new in 1.1.21)*. Switch on **Short menu** on a custom role for people who only read, such as
+executives: when every role they hold has it, their menu shows only **Home**, **Dashboards**, **Insights**,
+**Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). It changes the menu only; the
+role's permissions still decide what they see and do. Since 1.1.21 everyone sees only the buttons their roles allow, so
 people who only read get no **Edit**, **Delete** or **Import** buttons. See
 [Short menu](../administration/01-users-groups-roles.md#short-menu-new-in-1121), with an example for executives.
 
@@ -175,7 +175,7 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 
 | Section | Key options |
 |---|---|
-| **General** | **Team name**, **Read-only mode** (superusers only: blocks changes by everyone else) |
+| **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Finding groups**, **Read-only mode** (superusers only: blocks changes by everyone else) |
 | **Deduplication** | **Deduplicate findings**, **Delete excess duplicates**, **Maximum duplicates**, **False positive history** |
 | **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading**, grade thresholds A to D |
 | **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** (superusers included since 1.1.14) |
@@ -210,8 +210,9 @@ report-file connectors and the advisory feeds reach a server on your internal ne
 172.16.x.x–172.31.x.x and 192.168.x.x) only once a superuser lists it under **Settings › System Settings › Outbound
 connections**:
 
-1. In **Allowed internal destinations**, enter one entry per line: a host name (`jira.corp.example`), an IP address
-   (`10.1.2.3`) or a network (`10.20.0.0/16`, no broader than /8; IPv6 /32). Every port of a listed host is allowed.
+1. In **Allowed internal destinations**, enter one entry per line: a host name (`jira.example.com`), an IP address
+   (`192.0.2.10`) or a network (`198.51.100.0/24`, no broader than /8; IPv6 /32). Every port of a listed host is
+   allowed.
 2. Click **Save settings**. The change is recorded in the audit log.
 
 ![The Outbound connections card in System Settings with the list of allowed internal destinations](images/07-outbound-connections.png)
@@ -220,7 +221,7 @@ connections**:
   services are always refused, even when listed.
 * Every destination is checked when it is saved and again when the connection is made, so a name that later resolves
   to a different address is caught.
-* A refused destination says how to allow it, for example: *Requests to jira.corp.example are not allowed: it is an
+* A refused destination says how to allow it, for example: *Requests to jira.example.com are not allowed: it is an
   internal address. A superuser can allow it under Settings › System Settings › Outbound connections.*
 * The server administrator can also list destinations in `.env` (`YQ_OUTBOUND_ALLOW`); the card shows them under
   **From the server configuration**, and names an entry there that is broader than allowed (it is ignored).
@@ -230,29 +231,31 @@ connections**:
 ## Feature Flags
 
 **Settings › Feature Flags** turns optional modules on or off for every user at once. Only superusers can change
-them. In 1.1.10 these flags have a visible effect:
+them. These flags have a visible effect:
 
 * **Locations**, **Upstream Connectors**, **Triage Engine** and **Root Cause Correlation** show or hide the menu entries
-  **Inventory › Locations**, **Connect › Upstream**, **Act › Triage Engine** and **Act › Root Causes**.
+  **Inventory › Locations**, **Connect › Upstream**, **Act › Triage Engine** and **Act › Root Causes**. **Upstream
+  Connectors** also shows or hides the **Upstream connectors** numbers of the **Snapshot** on Home *(new in 1.1.23)*.
 * **Risk Acceptance Approvals** (off by default, Beta) makes new risk acceptances wait for approval.
 
 The page also lists other modules, for example **Custom Fields**, **Dedupe Pools** and **AI Assistant**.
 
 ## License
 
-**Settings › License** shows the **Installation ID** with a **Copy** button *(1.1.21)*, who the installation is
-licensed to, the **Edition**, what it was **Issued for**, the expiry date, the **Grace period after expiry** and the
-**Mode**, plus usage of **Assets** and **Users (active, excluding service users)** against the license limits.
+**Settings › License** shows the **Installation ID** with a **Copy** button *(new in 1.1.21)*, who the installation is
+licensed to, the **Edition**, what it was **Issued for** (*changed in 1.1.25*: always **This installation**), the
+expiry date, the **Grace period after expiry** and the **Mode**, plus usage of **Assets** and **Users (active,
+excluding service users)** against the license limits.
 
 ![The Status card of Settings › License with the Installation ID](../images/license-installation-id.png)
 
 A license is issued for one installation: send the Installation ID to your vendor when you ask for a license or a
-renewal. A license that names no installation is refused *(changed in 1.1.25)*. To install it, a superuser pastes the license text or clicks **Choose file**, then **Install**; it takes effect
-at once. A banner warns before expiry. Without a valid license, and after expiry and the grace period (14 days unless
-the license says otherwise), Yaqiz is view only *(changed in 1.1.21)*: everyone can look at every page, change their
-own profile and install a license, but nothing can be changed, exported or reported, API tokens are refused and
-scheduled jobs wait. Nothing is deleted. Limits only block creating more assets or users than licensed. See
-[License](../administration/05-license.md).
+renewal. A license that names no installation is refused *(changed in 1.1.25)*. To install it, a superuser pastes the
+license text or clicks **Choose file**, then **Install**; it takes effect at once. A banner warns before expiry. Without
+a valid license, and after expiry and the grace period (14 days unless the license says otherwise), Yaqiz is view only
+*(changed in 1.1.21)*: everyone can look at every page, change their own profile and install a license, but nothing can
+be changed, exported or reported, API tokens are refused and scheduled jobs wait. Nothing is deleted. Limits only block
+creating more assets or users than licensed. See [License](../administration/05-license.md).
 
 ## System Status
 
@@ -272,7 +275,7 @@ server; the installation guide explains them.
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted with a dedicated data key. |
 | **Email** | A mail server is configured, the sender address is real, and the last rule email did not fail. Amber when email is not configured but notifications or rules use it. |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed. |
-| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen. |
+| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation, or *(new in 1.1.25)* one that names no installation; a server clock behind the latest date seen. |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded. Amber after 3 days without an update. |
 | **Sign-in** | Which sign-in methods are active, and whether LDAP or single sign-on settings are incomplete. |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address. |
@@ -306,6 +309,11 @@ These pages are under **Settings › Risk & Matching**.
   to 2. **Risk bands** set the score thresholds (0 to 100) between Low, Medium, Needs Action and Urgent. **Actively
   exploited floor**, **Reachable floor** and **Unreachable ceiling** bound the band. Use **Try it** to score a
   hypothetical finding, **Save**, then **Recalculate** to rescore the findings of the engine's assets.
+* **End of Support (EOS/EOL)** (`config.settings`, new in 1.1.13): operating systems and the day their vendor stops
+  supporting them. An asset whose operating system matches an enabled entry is end of life from that day on and gets
+  one "Unsupported operating system" finding. Add entries for firmware and appliances, change a date or a severity, or
+  test a text with **Check an operating system**; see
+  [End-of-support list](../administration/04-end-of-support-list.md).
 * **Vulnerability Aging** (`config.settings`, new in 1.1.14): how the age of a finding is counted: **Age starts at**
   (**Discovered date** by default), **Include risk-accepted findings in aging**, the **Age ranges** and **Aged after
   (days)** per severity. Every age, age filter and age chart follows it; see
@@ -393,7 +401,7 @@ These pages are under **Settings › Data Model**.
 | **Environments** | Where tested code runs, with a **Production mapping**. Needs `config.environments`. |
 | **Asset Attributes** | Option lists for an asset's platform, lifecycle and origin: **Label**, **Value**, **Icon**, **Order**. |
 | **Regulations** | Compliance frameworks for assets (PCI DSS, GDPR, ISO 27001, NIS2 and others are built in). Since 1.1.16, 40 are built in, among them the cybersecurity and data protection regulations of the UAE, Saudi Arabia and Egypt, each with a **Jurisdiction**, a description and a link. Filter the list by **Jurisdiction** (a country includes its emirates and free zones) and **Category**; the asset form groups the regulations by country ([Regulations](../assets/06-business-context.md#regulations)). |
-| **Note Types** | Categories for finding notes. **Single** allows one note of the type per finding; **Mandatory** requires one. |
+| **Note Types** | Categories for finding notes. **Single** allows one note of the type per finding; **Mandatory** requires one. *(Changed in 1.1.19)* The rules now apply: a second note of a **Single** type is refused, and someone who closes a finding, marks it a false positive or puts it out of scope must first add a note of each **Mandatory** type. Imports and connectors are not held back. |
 
 Pages without another permission named here need **Edit system settings**.
 
