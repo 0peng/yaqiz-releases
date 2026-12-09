@@ -34,6 +34,16 @@ that does not exist in the address, such as `month=2026-13`, opens the current m
 * Point at an entry to see its type, title, asset, status, dates and lead.
 * Click a day number to list everything on that day, then click an entry to open its engagement or test page.
 
+## When the calendar is turned off *(new in 1.1.26)*
+
+An administrator can turn the calendar off for everyone with **Calendar** under **Settings › System Settings**
+(section **General**, on by default). While it is off, **Overview › Calendar** is not in the menu, the short menu or
+the search (Ctrl K), and the page itself, opened from a bookmark, a link or the **Calendar** button of **Inventory ›
+Engagements**, says "The calendar is turned off". People who may change system settings get a link to the setting;
+everyone else reads "An administrator can turn it on under Settings › System Settings." Turning it on brings the
+calendar back at once. Before 1.1.26 the switch did nothing
+([System settings](../administration/07-system-settings.md)).
+
 ## Related
 
 * [Engagements and tests](../assets/03-engagements-and-tests.md)

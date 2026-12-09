@@ -23,7 +23,7 @@ reads and the other names it is accepted under. To import a report, see
 * The picker's search box finds a format by its name, another name, its category, a word of its description or a file
   extension, and shows how many scan types exist.
 
-This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 1.1.25. The same 143 formats are the
+This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 1.1.26. The same 143 formats are the
 tools of the **Tool catalog** on **Connect › Upstream**, which groups them a little differently (see
 [Catalog groups](#catalog-groups)).
 

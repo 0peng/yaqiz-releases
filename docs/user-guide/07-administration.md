@@ -95,7 +95,8 @@ manage owners (superusers only). A role that is still assigned cannot be deleted
 
 **Short menu** *(new in 1.1.21)*. Switch on **Short menu** on a custom role for people who only read, such as
 executives: when every role they hold has it, their menu shows only **Home**, **Dashboards**, **Insights**,
-**Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). It changes the menu only; the
+**Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). *(Since 1.1.26)*
+**Calendar** is left out while it is turned off under **Settings › System Settings**. It changes the menu only; the
 role's permissions still decide what they see and do. Since 1.1.21 everyone sees only the buttons their roles allow, so
 people who only read get no **Edit**, **Delete** or **Import** buttons. See
 [Short menu](../administration/01-users-groups-roles.md#short-menu-new-in-1121), with an example for executives.
@@ -175,7 +176,7 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 
 | Section | Key options |
 |---|---|
-| **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Finding groups**, **Read-only mode** (superusers only: blocks changes by everyone else) |
+| **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Calendar** and **Finding groups** (*changed in 1.1.26*: now take effect, see below), **Read-only mode** (superusers only: blocks changes by everyone else) |
 | **Deduplication** | **Deduplicate findings**, **Delete excess duplicates**, **Maximum duplicates**, **False positive history** |
 | **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading**, grade thresholds A to D |
 | **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** (superusers included since 1.1.14) |
@@ -188,6 +189,14 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 | **Outbound connections** | **Allowed internal destinations** (superusers only); see [Outbound connections](#outbound-connections) |
 
 ![System Settings, Notifications section](images/07-system-settings.png)
+
+*(Changed in 1.1.26)* **Calendar** and **Finding groups** (section **General**, both on by default) now do what their
+names say. While **Calendar** is off, **Overview › Calendar** is not in anyone's menu or search, and the page, opened
+from a bookmark or a link, says "The calendar is turned off". While **Finding groups** is off, the same goes for
+**Inventory › Findings › Groups** ("Finding groups are turned off"); the import form does not offer **Group findings
+by**, a finding's page does not show its group, and no group can be made, renamed or deleted. The groups made before
+are kept with their findings. Turning a switch on brings everything back at once
+([System settings](../administration/07-system-settings.md)).
 
 ### Sign out after inactivity
 
@@ -254,7 +263,8 @@ renewal. A license that names no installation is refused *(changed in 1.1.25)*. 
 license text or clicks **Choose file**, then **Install**; it takes effect at once. A banner warns before expiry. Without
 a valid license, and after expiry and the grace period (14 days unless the license says otherwise), Yaqiz is view only
 *(changed in 1.1.21)*: everyone can look at every page, change their own profile and install a license, but nothing can
-be changed, exported or reported, API tokens are refused and scheduled jobs wait. Nothing is deleted. Limits only block
+be changed, exported or reported, API tokens are refused, no new token is issued (*changed in 1.1.26*: also not to a
+script that asks for one with a user name and password) and scheduled jobs wait. Nothing is deleted. Limits only block
 creating more assets or users than licensed. See [License](../administration/05-license.md).
 
 ## System Status

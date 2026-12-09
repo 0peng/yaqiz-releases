@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 1.1.25 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 1.1.26 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -12,10 +12,10 @@ a 1.1.14 test database with fictional data. 1.1.15 adds endpoints, the standard 
 and the NVD data it is checked against (sections 1.3, 1.4, 2.15 to 2.21, 3.12, 4.6 and 10.3 to 10.5): those queries
 were run on a 1.1.15 test database (PostgreSQL 16) with fictional data. 1.1.16 adds two columns, `kind` on
 `inventory_changeplan` (endpoint uploads) and `source` on `advisories_nvdfileimport` (sections 1.4 and 10.5): those
-changes were written from the 1.1.16 migrations and models. 1.1.17 to 1.1.25 add the tables and columns listed in
+changes were written from the 1.1.16 migrations and models. 1.1.17 to 1.1.26 add the tables and columns listed in
 section 1.4 (the Insights menu, short menus, the Installation ID, MAC addresses, vulnerability routing, the owner roles
 of assets, the `software` category and end of life set by hand); those changes, and section 3.9, were written from the
-migrations and models of those versions. Written for **Yaqiz 1.1.25**; what each release added is marked with its
+migrations and models of those versions. Written for **Yaqiz 1.1.26**; what each release added is marked with its
 version, such as *(1.1.24)*. The queries use only SQL that PostgreSQL 14 to 19 support.
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
@@ -195,7 +195,7 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.25 the Yaqiz parts show these latest migrations:
+On 1.1.26 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
@@ -209,7 +209,7 @@ On 1.1.25 the Yaqiz parts show these latest migrations:
 | `inventory` | `0013_asset_owner_roles` |
 | `software` | `0002_softwareitem_source_connector` |
 
-1.1.17, 1.1.20, 1.1.22 and 1.1.25 add none: 1.1.25 shows the same as 1.1.24.
+1.1.17, 1.1.20, 1.1.22, 1.1.25 and 1.1.26 add none: 1.1.25 and 1.1.26 show the same as 1.1.24.
 
 *(1.1.24)* 1.1.24 added four: `findings 0008_owner_routing` (the table `findings_ownerrouting`, which holds the routes of
 **Vulnerability routing**; on `findings_finding` the columns `owner_source`, `routing` for an owner given by routing,

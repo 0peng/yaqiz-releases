@@ -85,6 +85,8 @@ global role, in a membership or in the default group, cannot be deleted.
 **Short menu** on a custom role gives the people who hold it a menu with only **Home**, **Dashboards**, **Insights**,
 **Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). The search box (**Ctrl K**)
 offers the same pages. Use it for people who only read, such as executives who follow dashboards, Insights and reports.
+*(Since 1.1.26)* **Calendar** is left out while it is turned off under **Settings › System Settings**
+([System settings](07-system-settings.md)).
 
 ![A custom role with Short menu switched on](../images/role-short-menu.png)
 

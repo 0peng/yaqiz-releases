@@ -8,7 +8,12 @@ to reset it, signing out after inactivity, and the protection against password g
 **Settings › System Settings**, section **Users**, except LDAP and single sign-on, which are set on the server. Who may
 do what once signed in is covered in [Users, groups and roles](01-users-groups-roles.md).
 
-![Sign-in page with an administrator message above the username and password form](../user-guide/images/01-sign-in.png)
+![Sign-in page with a heading and four highlights on the left, and the Yaqiz mark, an administrator message and
+the username and password form on the right](../user-guide/images/01-sign-in.png)
+
+*(Changed in 1.1.26)* On a wide screen, the left half of the sign-in page says what Yaqiz is for, with a short summary
+and four highlights; the form is on the right, under the Yaqiz mark, a lime ring on a near-black disc. The message
+above the form is the **Login banner** (**Settings › System Settings**, section **Banners**).
 
 ## Local accounts
 

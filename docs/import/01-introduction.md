@@ -68,7 +68,8 @@ Yaqiz reads the report with the parser of the scan type and then, for every find
 
 After the import, Yaqiz also:
 
-* groups findings when you chose **Group findings by** (finding groups);
+* groups findings when you chose **Group findings by** (finding groups), unless **Finding groups** is turned off under
+  **Settings › System Settings**;
 * sets the asset's **operating system** when the report states one for its host *(new in 1.1.13)*. Nessus and
   Tenable, Qualys, Rapid7 InsightVM, OpenVAS / Greenbone, Microsoft Defender for Endpoint and CrowdStrike Spotlight
   reports do. A value set by hand is never replaced, nor *(new in 1.1.23)* one from an upload or an inventory connector

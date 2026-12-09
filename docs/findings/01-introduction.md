@@ -152,7 +152,7 @@ The category decides who owns a new finding
 | **Inventory › Findings › Mitigated** | Findings closed as fixed |
 | **Inventory › Findings › Risk Accepted** | Findings whose risk was accepted |
 | **Inventory › Findings › All** | Every finding you may see |
-| **Inventory › Findings › Groups** | Finding groups: findings bundled for joint triage and tickets |
+| **Inventory › Findings › Groups** | Finding groups: findings bundled for joint triage and tickets. *(Changed in 1.1.26)* Not shown while **Finding groups** is turned off under **Settings › System Settings** |
 | **Overview › My Work** | Your assigned findings, reviews and risk acceptances waiting for you |
 | An asset, engagement or test page | The findings of that object, with the same filters |
 
