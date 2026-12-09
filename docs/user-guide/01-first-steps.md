@@ -27,7 +27,12 @@ Yaqiz runs on a server inside your network. Your administrator gives you its add
   it and sign in at your identity provider. Under the button the form is marked **or** when password sign-in is also
   allowed, or **administrators** when the password form is kept for administrators only.
 
-![Sign-in page with an administrator message above the username and password form](images/01-sign-in.png)
+![Sign-in page with a heading and four highlights on the left, and the Yaqiz mark, an administrator message and
+the username and password form on the right](images/01-sign-in.png)
+
+*(Changed in 1.1.26)* On a wide screen, the left half of the sign-in page says what Yaqiz is for: "Not another
+scanner. What comes after the scan.", a short summary and four highlights. The form is on the right, under the Yaqiz
+mark; on a narrow screen it is the whole page.
 
 1. Open the Yaqiz address in your browser. If you open a link to a page while signed out, Yaqiz takes you to the
    sign-in page first and back to that page afterwards. Otherwise you land on Home, or *(new in 1.1.19)* on the page
@@ -147,10 +152,10 @@ Open **Profile** from the menu under your initials. Besides the password and two
 
 **Sidebar.** The menu on the left is grouped into sections. Click an entry with an arrow to expand it. Use the **«**
 button next to the logo to collapse the sidebar to icons and **»** to expand it again; Yaqiz remembers your choice.
-*(new in 1.1.23)* The logo is the posture ring of the Home page: a ring of five parts in the colors of the five parts
-of the Posture Score. It replaces the blue square with a "Y" in the sidebar, on the sign-in page and in the browser
-tab. The screenshots in this guide may still show the old logo. *(new in 1.1.19)* Under the product name, the sidebar
-shows your **Team name** when your administrator set one.
+*(changed in 1.1.26)* The logo is a lime ring on a near-black disc, in the sidebar, on the sign-in page and in the
+browser tab. From 1.1.23 to 1.1.25 it was a ring of five parts in the colors of the Posture Score, and before that a
+blue square with a "Y"; the posture ring on Home is unchanged. The screenshots in this guide may still show an older
+logo. *(new in 1.1.19)* Under the product name, the sidebar shows your **Team name** when your administrator set one.
 
 * **Overview**: **Home**, **Dashboards**, **Insights**, **My Work**, **Reporting** (Generated, Templates, Schedules)
   and **Calendar**. **Insights** holds Executive, Priority, Program, Remediation and Tool, since 1.1.14 **Aging** and
@@ -279,14 +284,18 @@ Two colleagues can see different menus and different data. Three things decide w
 * **Feature flags.** Administrators turn optional modules on or off for everyone under **Settings › Feature Flags**.
   **Locations** (flag Locations), **Root Causes** (flag Root Cause Correlation), **Upstream** (flag Upstream
   Connectors) and **Triage Engine** (flag Triage Engine) disappear from the menu when their flag is off.
+  *(New in 1.1.26)* **Overview › Calendar** and **Inventory › Findings › Groups** disappear the same way, also from the
+  short menu and the search, when an administrator turns off **Calendar** or **Finding groups** under
+  **Settings › System Settings**; opened from a bookmark or a link, the page says that it is turned off.
 
 **Without a valid license** *(new in 1.1.21)*. Until an administrator installs a valid license, or once a license has
 expired and its grace period has ended, Yaqiz is view only for everyone, administrators included. You can open every
 page, but nothing can be added, changed, deleted, imported, exported or reported, and the buttons for it are not shown.
-Requests with an API token are refused, so scripts and CI pipelines stop, and no new token can be created. Scheduled
-jobs, such as connector syncs, rules, report emails and advisory feeds, wait. Your profile, password and two-step
-verification, revoking an API token and **Settings › License** keep working. As soon as a license is installed,
-everything works again ([License](07-administration.md#license)).
+Requests with an API token are refused, so scripts and CI pipelines stop, and no new token can be created,
+*(changed in 1.1.26)* also not by a script that asks for one with a user name and password. Scheduled jobs, such as
+connector syncs, rules, report emails and advisory feeds, wait. Your profile, password and two-step verification,
+revoking an API token and **Settings › License** keep working. As soon as a license is installed, everything works
+again ([License](07-administration.md#license)).
 
 If a page or button described in this guide is missing, check **Profile › Your permissions** and ask your
 administrator. Installing Yaqiz and setting up directory sign-in, single sign-on, email and backups are covered in the

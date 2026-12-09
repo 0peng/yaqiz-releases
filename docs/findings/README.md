@@ -5,8 +5,8 @@
 A finding is one vulnerability or weakness on one of your assets. The pages of this section explain how to read a
 finding, how to move it to a decision (fixed, false positive, out of scope or accepted risk), how Yaqiz handles
 duplicates, and how to find the findings that matter with filters, the Vulnerability Explorer and advisories. They are
-for analysts and asset owners. Written for Yaqiz 1.1.25, which changes nothing in this section; what each release
-added is marked with its version, such as *(new in 1.1.24)*.
+for analysts and asset owners. Written for Yaqiz 1.1.26; what each release added is marked with its version, such as
+*(new in 1.1.24)*.
 
 | Page | What it covers |
 |---|---|
@@ -21,6 +21,10 @@ added is marked with its version, such as *(new in 1.1.24)*.
 
 New to triage? Read the introduction, then [Finding statuses and triage](02-statuses.md) and
 [Filters and saved views](06-filters-and-views.md).
+
+New in 1.1.26: while an administrator has turned **Finding groups** off under **Settings › System Settings**,
+**Inventory › Findings › Groups** is not in the menu and a finding's page does not show its group; the groups are kept
+([Introduction to Findings](01-introduction.md#the-findings-lists)).
 
 New in 1.1.24: a new finding gets an owner by its category, the server owner or the application owner of its asset,
 or a team, and **Owner set** on the finding page and in the filters says how it got it

@@ -55,7 +55,7 @@ findings in one file.
 |---|---|
 | 400 | A value is missing or not acceptable; the answer names the field |
 | 401 | No token, or the token is not valid: "Invalid token.", "Token expired." |
-| 403 | Signed in, but not allowed; read-only mode answers 403 too, and without a valid license every request with an API token does *(1.1.21)* |
+| 403 | Signed in, but not allowed; read-only mode answers 403 too, and without a valid license every request with an API token does *(1.1.21)*, as does `POST /api/v2/api-token-auth/` *(1.1.26)* |
 | 404 | Not found, **or** you may not see it |
 | 429 | Too many requests; wait the seconds in the `Retry-After` header |
 
@@ -101,6 +101,19 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 *(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`, and
 so does the list of change plans *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter keys of change
 plans."]}`.
+
+## New in 1.1.26
+
+* **Tokens from a script**: while Yaqiz is view only, `POST /api/v2/api-token-auth/` answers 403 with the code
+  `license_read_only`, like `POST /api/v2/auth/api-token/` since 1.1.21. It is refused before the password is checked,
+  and the user's token is kept; before, the call replaced it with a token that nothing could use
+  ([Tokens from a script](03-api-tokens.md#tokens-from-a-script)).
+* **Finding groups**: while **Finding groups** is off under **Settings › System Settings**,
+  `POST /api/v2/finding-groups/` and `PUT`, `PATCH` and `DELETE /api/v2/finding-groups/{id}/` answer 403: "Finding
+  groups are turned off. An administrator can turn them on under Settings › System Settings." `GET` still lists and
+  reads the groups. `POST /api/v2/findings/bulk/` with a `finding_group` (a group's id, `new:<name>` or `remove`)
+  answers 400 with the same message under `finding_group` and changes nothing, not even the other fields of the
+  request ([Finding groups](../support/03-api-queries.md#finding-groups)).
 
 ## New in 1.1.25
 

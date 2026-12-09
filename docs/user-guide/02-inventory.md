@@ -251,7 +251,8 @@ asset_id,asset_name,organization,parent_name,business_criticality,internet_acces
 An engagement groups the tests run against one asset during one activity. **Inventory › Engagements › Active** shows
 engagements whose status is not **Completed** or **Cancelled**; **Inventory › Engagements › All** shows every one. On
 the page, the buttons **Active**, **Overdue** (active, past the target end) and **All** switch between these views,
-and **Calendar** shows engagements on a calendar.
+and **Calendar** shows engagements on a calendar. *(Changed in 1.1.26)* While the calendar is turned off under
+**Settings › System Settings**, the button opens a page that says "The calendar is turned off".
 
 1. Click **New engagement** (or use **New engagement** on an asset's **Engagements** tab or **…** menu).
 2. Choose the **Asset** (`Web shop`) and enter a **Name** (`Q4 penetration test`).

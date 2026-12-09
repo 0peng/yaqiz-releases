@@ -6,7 +6,7 @@ Connectors link Yaqiz with the tools around it. Upstream connectors pull finding
 report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; downstream
 connectors open tickets for findings in Jira, ServiceDesk Plus and other trackers and keep them in step; notifications
 reach people in the alert bell, by email, in Slack and Teams, and other systems through webhooks. Written for Yaqiz
-1.1.25, which changes nothing in this section; what each release added is marked with its version, such as *(new in
+1.1.26, which changes nothing in this section; what each release added is marked with its version, such as *(new in
 1.1.23)*.
 
 New in 1.1.24: vulnerability routing, on by default, gives the new findings of every sync an owner by their category,

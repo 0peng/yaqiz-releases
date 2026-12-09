@@ -361,7 +361,7 @@ flowchart LR
 
 Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, Shell for
 the installer, upgrades, backups and support tools, and JavaScript for the browser tests that check every form. The
-figures are for Yaqiz 1.1.25.
+figures are for Yaqiz 1.1.26.
 
 ## Quick start
 
@@ -369,7 +369,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=1.1.25
+VERSION=1.1.26
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -419,7 +419,7 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.25
+VERSION=1.1.26
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
@@ -427,9 +427,10 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
 
-Before you upgrade to 1.1.25, check **Settings › License**: if **Issued for** says **Any installation**, install a
-license for your Installation ID first, because 1.1.25 refuses a license that names no installation and the upgrade
-stops before changing anything ([Upgrading to 1.1.25](docs/upgrade-notes.md#upgrading-to-1125)).
+Upgrading from 1.1.24 or earlier? Check **Settings › License** first: if **Issued for** says **Any installation**,
+install a license for your Installation ID before the upgrade, because 1.1.25 and later refuse a license that names no
+installation and the upgrade stops before changing anything
+([Upgrading to 1.1.25](docs/upgrade-notes.md#upgrading-to-1125)).
 
 ## Support
 

@@ -5,16 +5,22 @@
 Yaqiz can do the routine part of vulnerability management for you. Triage rules assign owners, set priorities, open
 tickets and send messages when findings arrive or change. CI/CD pipelines import their scan results on every build. And
 everything you do in the web interface can also be scripted through the REST API with an API token. The pages of this
-section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 1.1.25, which refuses API
-tokens while the installed license names no installation; what each release added is marked with its version, such as
-*(new in 1.1.24)*.
+section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 1.1.26, which gives a
+script no API token while Yaqiz is view only, and changes no finding group while finding groups are turned off; what
+each release added is marked with its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |
 |---|---|
 | [Triage rules](01-triage-rules.md) | The Triage Engine: triggers, conditions (a value is required, *1.1.19*), actions, owners that count as set by hand *(new in 1.1.24)*, scopes (asset type, *new in 1.1.16*; examples and keys, *new in 1.1.23*; owners, *new in 1.1.24*), dry runs, runs and deliveries, rules while Yaqiz is view only *(1.1.21)* |
 | [CI/CD pipelines](02-ci-cd.md) | Imports from pipelines, the import API, the **Automate from CI/CD** card, owners by category for imported findings *(new in 1.1.24)*, refusals without a valid license *(1.1.21)* |
-| [API tokens](03-api-tokens.md) | Personal and service-user tokens, copying a new token *(new in 1.1.23)*, expiry, rotation and revocation, no tokens while Yaqiz is view only *(changed in 1.1.21 and 1.1.25)* |
-| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)* to a license that names no installation *(new in 1.1.25)* |
+| [API tokens](03-api-tokens.md) | Personal and service-user tokens, copying a new token *(new in 1.1.23)*, expiry, rotation and revocation, no tokens while Yaqiz is view only *(changed in 1.1.21, 1.1.25 and 1.1.26)* |
+| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)* to a license that names no installation *(new in 1.1.25)* and the Finding groups switch *(new in 1.1.26)* |
+
+New in 1.1.26: while Yaqiz is view only, `POST /api/v2/api-token-auth/` answers 403 with the code `license_read_only`
+before the password is checked, and the user's token is kept
+([Tokens from a script](03-api-tokens.md#tokens-from-a-script)). While **Finding groups** is turned off under
+**Settings › System Settings**, `/api/v2/finding-groups/` makes, renames and deletes no group (403), and
+`/api/v2/findings/bulk/` refuses a change of `finding_group` (400) ([API overview](04-api.md#new-in-1126)).
 
 New in 1.1.25: a license that names no installation is refused, and while such a license is still installed Yaqiz is
 view only: every request with an API token answers 403 with the code `license_read_only`

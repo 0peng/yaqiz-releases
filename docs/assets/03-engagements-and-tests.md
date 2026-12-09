@@ -26,7 +26,8 @@ Web shop                      asset
 **Inventory › Engagements › Active** shows the engagements whose status is not **Completed** or **Cancelled**;
 **Inventory › Engagements › All** shows every one. The buttons **Active**, **Overdue** (active, past the target end)
 and **All** switch between these views, and **Calendar** shows the engagements on a calendar
-([Calendar](../reports/06-calendar.md)).
+([Calendar](../reports/06-calendar.md)). *(Changed in 1.1.26)* While the calendar is turned off under **Settings ›
+System Settings**, the button opens a page that says "The calendar is turned off".
 
 ### Create an engagement
 

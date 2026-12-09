@@ -34,7 +34,7 @@ Endpoint Central**. Searching for Desktop Central or UEM also finds Endpoint Cen
 * Secrets are stored encrypted and never shown again. Cloud tools need the Yaqiz server to reach their API over HTTPS;
   servers on your network must be allowed under **Settings › System Settings › Outbound connections**.
 
-This list is generated from the connector registry of Yaqiz 1.1.13. Up to 1.1.25, only 1.1.23 adds connectors: *(new
+This list is generated from the connector registry of Yaqiz 1.1.13. Up to 1.1.26, only 1.1.23 adds connectors: *(new
 in 1.1.23)* the group **Asset inventory** is added, and every connector has **Test connection** in its form
 ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)).
 

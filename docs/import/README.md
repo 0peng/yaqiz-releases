@@ -5,10 +5,9 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an import works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how a re-import keeps a test up to
-date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.25, which changes
-nothing in this section; what each release added is marked with its version, such as *(new in 1.1.24)*. To add or
-change endpoints themselves from a spreadsheet, see
-[Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*.
+date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.26; what each release
+added is marked with its version, such as *(new in 1.1.24)*. To add or change endpoints themselves from a spreadsheet,
+see [Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*.
 
 | Page | What it covers |
 |---|---|
@@ -18,6 +17,10 @@ change endpoints themselves from a spreadsheet, see
 | [Universal Parser](04-universal-parser.md) | Teach Yaqiz a CSV, JSON or XML format without code, and who may create and use parsers |
 | [Re-imports and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
 | [Import History](06-import-history.md) | The list of tests, the import timeline, what each count opens |
+
+New in 1.1.26: while **Finding groups** is turned off under **Settings › System Settings**, **Add Findings** offers no
+**Group findings by**, and its section is called **Build and environment**
+([One asset or many assets](02-one-or-many-assets.md#import-into-one-asset)).
 
 New in 1.1.24: vulnerability routing, on by default, gives every new finding of an import, a re-import or a connector
 sync an owner by its category, such as the asset's **Server owner** or **Application owner**

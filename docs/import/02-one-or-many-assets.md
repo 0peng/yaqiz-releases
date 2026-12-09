@@ -50,7 +50,9 @@ Reimport and Many assets, and the CI/CD command](../user-guide/images/03-add-fin
 
 Under **Build, grouping and environment** you find **Group findings by** (creates finding groups), **Environment**
 (Development by default), **Service** (when several applications share one asset; matching and closing then stay
-within that service), **Version**, **Branch / tag**, **Commit hash** and **Build ID**.
+within that service), **Version**, **Branch / tag**, **Commit hash** and **Build ID**. *(Changed in 1.1.26)* While
+**Finding groups** is turned off under **Settings › System Settings**, **Group findings by** is not offered and the
+section is called **Build and environment**.
 
 The **Import complete** card shows the **Created**, **Closed**, **Reactivated** and **Untouched** findings by severity
 and the number of duplicates. **View test**, **Created findings** and **Closed findings** open them. The **Automate
