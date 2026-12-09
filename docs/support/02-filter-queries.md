@@ -2,19 +2,18 @@
 
 Every key that the **Filters (JSON)** boxes understand, what it does and which values it takes, with a cookbook of
 ready-to-paste queries. The same keys filter the Findings page (in its address), dashboard widgets, report blocks,
-report previews and schedules, and the API. Written for **Yaqiz 1.1.25**; what each release added is marked with its
+report previews and schedules, and the API. Written for **Yaqiz 1.1.26**; what each release added is marked with its
 version, such as *(new in 1.1.24)*. 1.1.16 adds no key; it adds the page **Inventory › Endpoints › Vulnerabilities**
 (marked *(new in 1.1.16)*). Later releases add the **Table** widget and the **Owner group** and **Owner**
 groupings *(new in 1.1.20)*; the asset keys `not_asset_type`, `never_scanned`, `last_scanned_after`,
 `last_scanned_before` and `os_family`, the finding keys `application_security` and `asset_os_family`, the widget data
 model `software` and its keys, and the example filters under each **Filters (JSON)** box *(new in 1.1.23)*; the
 category `software`, the finding key `owner_source` and the owner role keys of assets *(new in 1.1.24)*. 1.1.17 to
-1.1.19, 1.1.21, 1.1.22 and 1.1.25 add no key. Every key and every example on this page was run against 1.1.12; the keys
-and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code, those new in 1.1.14 (marked
-*(new in 1.1.14)*) were run against a 1.1.14 test installation with fictional data, and those new in 1.1.15 (marked
-*(new in 1.1.15)*: asset types, endpoints, the software lists) against a 1.1.15 test installation with fictional
-endpoints and software. Where the cookbook's newer queries were run is said at the start of
-[7. Cookbook](#7-cookbook).
+1.1.19, 1.1.21, 1.1.22, 1.1.25 and 1.1.26 add no key. Every key and every example on this page was run against 1.1.12;
+the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code, those new in 1.1.14
+(marked *(new in 1.1.14)*) were run against a 1.1.14 test installation with fictional data, and those new in 1.1.15
+(marked *(new in 1.1.15)*: asset types, endpoints, the software lists) against a 1.1.15 test installation with fictional
+endpoints and software. Where the cookbook's newer queries were run is said at the start of [7. Cookbook](#7-cookbook).
 
 The examples use the fictional sample organizations **Payments Platform** (id 1), **Retail** (id 2), **Data Platform**
 (id 3) and **Internal IT** (id 4), the host `vm.example.com`, and the people alice (user id 2) and bob (user id 3). Your

@@ -62,7 +62,7 @@ For a report that covers many servers, choose **Many assets** under **2. Destina
 | **Active**, **Verified** | **Not specified** keeps what the report says (by default new findings are active and unverified); **Yes** or **No** overrides it. |
 | **Tags** | Tags for the test. Tick **Also tag findings** or **Also tag locations / endpoints** to copy them. |
 | **Close old findings** | Closes findings from earlier imports of the same tool in this engagement that are not in this report. **Across the whole asset** looks in every engagement of the asset. |
-| **Build, grouping and environment** | Click to expand: **Group findings by** (creates [finding groups](04-working-with-findings.md#finding-groups)), **Environment** (default Development), **Service** (when several applications share one asset; matching and closing then stay within that service), **Version**, **Branch / tag**, **Commit hash**, **Build ID**. |
+| **Build, grouping and environment** | Click to expand: **Group findings by** (creates [finding groups](04-working-with-findings.md#finding-groups)), **Environment** (default Development), **Service** (when several applications share one asset; matching and closing then stay within that service), **Version**, **Branch / tag**, **Commit hash**, **Build ID**. *(Changed in 1.1.26)* While **Finding groups** is turned off under **Settings › System Settings**, **Group findings by** is not offered and the section is called **Build and environment**. |
 
 **The result.** An **Import complete** card shows how many findings were **Created**, **Closed**, **Reactivated** and
 **Untouched**, by severity, how many were duplicates of existing findings, and any warnings. Use **View test**,
@@ -671,8 +671,9 @@ Other fields mirror the page: `engagement`, `test_title`, `scan_date`, `minimum_
 untouched counts; 202 means it was queued (reports over 8 MB, `background_import=true`, or the field left out while
 **Background imports from the API** is on in the system settings). Refusals return 400 (a field problem), 403 (not
 allowed) or 404 (target not found). *(New in 1.1.21)* While Yaqiz has no valid license, every request with an API
-token answers 403 (`license_read_only`): pipelines stop until a license is installed. The book icon in the top bar
-opens the full API reference.
+token answers 403 (`license_read_only`): pipelines stop until a license is installed. *(Changed in 1.1.26)* So does a
+request for a token with a user name and password, and the pipeline's stored token is kept. The book icon in the top
+bar opens the full API reference.
 
 For a report that covers many servers, `POST /api/v2/import-scan/split/` puts each server's findings on its own asset
 ([One upload for many assets](#one-upload-for-many-assets)). It returns 200 for a check (`dry_run=true`), 201 after

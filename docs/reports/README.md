@@ -5,11 +5,12 @@
 Yaqiz shows the state of your vulnerability program in several places: the Command Center on Home with its Posture
 Score, six Insights pages that answer standard questions, dashboards you build from widgets, and reports that are
 generated on demand or sent by email on a schedule. Every number counts only the organizations and assets you may see,
-and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.25, which changes nothing in this
-section; what each release added is marked with its version, such as *(new in 1.1.24)*. In 1.1.24, a vulnerability
-with an owner team or an assignee counts only for them in the **Owner** and **Group** filters and the owner groupings,
-installed programs are a **Category** of their own, **Software**, and the filters (JSON) fields have keys and examples
-for the server owner and application owner of assets and for how a vulnerability got its owner *(new in 1.1.24)*.
+and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.26, in which an administrator
+can turn the calendar off for everyone *(new in 1.1.26)*; what each release added is marked with its version, such as
+*(new in 1.1.24)*. 1.1.25 changes nothing in this section. In 1.1.24, a vulnerability with an owner team or an
+assignee counts only for them in the **Owner** and **Group** filters and the owner groupings, installed programs are a
+**Category** of their own, **Software**, and the filters (JSON) fields have keys and examples for the server owner and
+application owner of assets and for how a vulnerability got its owner *(new in 1.1.24)*.
 1.1.23 adds a calendar for the period of Home (**Custom**) and the **Timeframe** of Insights, the **Snapshot** card on
 Home, the starter dashboards **Servers**, **Software** and **Application vulnerabilities**, the widget data model
 `software`, the **Operating system family** grouping, examples and keys under every filters (JSON) field, and an **End
@@ -37,7 +38,7 @@ chart on the end-of-life dashboard).
 | [Dashboards](03-dashboards.md) | Widgets, data models, groupings, filters, **Top records**, starter dashboards, the **Endpoints** dashboard and **Distinct assets** *(new in 1.1.15)*, **Set as my default** on your own dashboards and a wrong filter value refused on **Save widget** *(changed in 1.1.19)*, the **Table** widget, the **Owner group** and **Owner** groupings and the **Ownership** dashboard *(new in 1.1.20)*, view only *(changed in 1.1.21)*, the **Servers**, **Software** and **Application vulnerabilities** dashboards, the `software` data model and the filter examples *(new in 1.1.23)*, the **Software** category, owners by a vulnerability's own owner, and the keys and examples for owner roles and how an owner was set *(new in 1.1.24)* |
 | [End of life dashboard](04-end-of-life-dashboard.md) | The starter dashboard for EOS/EOL servers *(new in 1.1.13)* and their findings *(new in 1.1.14)*; servers only *(new in 1.1.23)*; the end-of-life flag set by hand *(new in 1.1.24)* |
 | [Reports and schedules](05-reports-and-schedules.md) | Templates, blocks, runtime filters, schedules, exports, endpoint columns *(new in 1.1.15)*, filter values and template names checked on save, who may schedule and **Run every (hours)** up to a year *(changed in 1.1.19)*, the **Owner group** and **Owner** groupings *(new in 1.1.20)*, view only *(changed in 1.1.21)*, the filter examples, the **Operating system family** grouping and the runtime key `asset_os_family` *(new in 1.1.23)* |
-| [Calendar](06-calendar.md) | Engagements and tests by month; the engagement types and the month in the address *(fixed in 1.1.19)* |
+| [Calendar](06-calendar.md) | Engagements and tests by month; the engagement types and the month in the address *(fixed in 1.1.19)*; the calendar turned off under **Settings › System Settings** *(new in 1.1.26)* |
 | [Vulnerability aging](07-vulnerability-aging.md) | *(New in 1.1.14)* **Insights › Aging**, age charts, the **Age** filter, **Age range** in dashboards and reports |
 
 ## Related sections
