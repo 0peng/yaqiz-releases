@@ -327,6 +327,13 @@ scan report](03-bringing-in-findings.md#import-a-scan-report)), provided the **F
 
 A finding's group is shown as **Finding group** on its detail page.
 
+*(Changed in 1.1.26)* When an administrator turns **Finding groups** off under **Settings › System Settings**,
+**Inventory › Findings › Groups** leaves the menu and the search, and the page itself, opened from a bookmark or a
+link, says "Finding groups are turned off". Imports offer no **Group findings by**, a finding's page does not show
+its group, and no group can be made, renamed or deleted. The groups made before are kept with their findings, and an
+issue tracker set to **One ticket per finding group** keeps using the group's ticket. Turning the setting on brings
+everything back at once.
+
 ## Finding templates
 
 Finding templates are reusable write-ups for manual findings from penetration tests and reviews: title, severity,

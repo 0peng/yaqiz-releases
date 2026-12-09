@@ -4,10 +4,10 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 1.1.25**. Features new in 1.1.25 are marked *(new in 1.1.25)*; those of 1.1.24, 1.1.23, 1.1.22,
-1.1.21, 1.1.20, 1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and
-operating the server are described in [Installation](installation.md) and in the installation guide in the release
-package; what changes in each version when you upgrade is in the [upgrade notes](upgrade-notes.md).
+Written for **Yaqiz 1.1.26**. Features new in 1.1.26 are marked *(new in 1.1.26)*; those of 1.1.25, 1.1.24, 1.1.23,
+1.1.22, 1.1.21, 1.1.20, 1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing,
+upgrading and operating the server are described in [Installation](installation.md) and in the installation guide in
+the release package; what changes in each version when you upgrade is in the [upgrade notes](upgrade-notes.md).
 
 <table>
   <tr>
@@ -70,7 +70,8 @@ package; what changes in each version when you upgrade is in the [upgrade notes]
       prioritization, the end-of-support list, the aging methodology, the Software Check with NVD data for offline
       servers <em>(new in 1.1.15)</em>, also loaded on the command line <em>(new in 1.1.16)</em>, the license for your
       installation <em>(new in 1.1.21)</em>, which must name that installation <em>(changed in 1.1.25)</em>,
-      vulnerability routing by category <em>(new in 1.1.24)</em> and system status.
+      vulnerability routing by category <em>(new in 1.1.24)</em>, the switches that turn the calendar and finding
+      groups off <em>(changed in 1.1.26)</em> and system status.
     </td>
   </tr>
 </table>
@@ -108,7 +109,7 @@ package; what changes in each version when you upgrade is in the [upgrade notes]
 | Responsible for workstations and laptops | [Endpoints](assets/08-endpoints.md), [Endpoint uploads](assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*, [Insights › Endpoints](reports/02-insights.md#asset-type-and-insights--endpoints), [The Endpoints dashboard](reports/03-dashboards.md#the-endpoints-dashboard) |
 | A team lead or manager | [Insights](reports/02-insights.md), [Vulnerability aging](reports/07-vulnerability-aging.md), [Dashboards](reports/03-dashboards.md), [Reports and schedules](reports/05-reports-and-schedules.md) |
 | Connecting your tools | [Scanner connectors](connectors/02-scanner-connectors.md), [CI/CD pipelines](automation/02-ci-cd.md), [Supported tools](tools/README.md) |
-| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md), [Software Check](administration/09-software-check.md), [Vulnerability routing](administration/10-vulnerability-routing.md) *(new in 1.1.24)*, [License](administration/05-license.md) *(changed in 1.1.25)*, [Support guide](support/README.md) |
+| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md) *(changed in 1.1.26)*, [Software Check](administration/09-software-check.md), [Vulnerability routing](administration/10-vulnerability-routing.md) *(new in 1.1.24)*, [License](administration/05-license.md) *(changed in 1.1.25)*, [Support guide](support/README.md) |
 
 ## Conventions
 

@@ -311,6 +311,9 @@ Use the **Enabled** switch to pause a schedule; **Next run** shows when it runs 
   or hide tests. Colors show the status; the legend is below the calendar.
 * Point at an entry to see its asset, status, dates and lead. Click a day number to list everything on that day, then
   click an entry to open it.
+* *(new in 1.1.26)* An administrator can turn the calendar off with **Calendar** under **Settings › System Settings**.
+  It then leaves the menu and the search, and the page, opened from a bookmark or a link, says "The calendar is
+  turned off".
 
 ## Exporting lists and charts
 

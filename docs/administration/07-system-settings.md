@@ -34,6 +34,17 @@ notifications**.
 reports. The **Landing page** is where users go after signing in, for example `/` (Home) or `/findings`; a link
 someone followed to the sign-in page still wins.
 
+* **Calendar** and **Finding groups** (both on by default) show or hide a part of Yaqiz for everyone *(changed in
+  1.1.26)*. While **Calendar** is off, **Overview › Calendar** is not in the menu, the short menu or the search
+  (Ctrl K), and the page itself, opened from a bookmark, a link or the **Calendar** button of **Inventory ›
+  Engagements**, says "The calendar is turned off". While **Finding groups** is off, **Inventory › Findings › Groups**
+  goes the same way ("Finding groups are turned off"), the import form does not offer **Group findings by**, a finding's
+  page does not show its group, and no group can be made, renamed or deleted, through the API or by a bulk edit of
+  findings. The groups made before are kept with their findings and can still be read through the API, and an issue
+  tracker set to **One ticket per finding group** keeps using the group's ticket. On the page that is turned off, people
+  who may change these settings get a link to them; everyone else reads that an administrator can turn it on under
+  **Settings › System Settings**. Turning a switch on brings everything back at once. Before 1.1.26, **Calendar** did
+  nothing and **Finding groups** only stopped imports from grouping findings.
 * **Read-only mode** (superusers only) blocks changes by everyone else, for example during maintenance. Signing in,
   viewing, exporting and revoking API tokens keep working, and a red banner explains the situation.
 * In **Notifications**, **Recipients for system emails** takes up to 50 addresses. The Slack and Teams URLs are stored

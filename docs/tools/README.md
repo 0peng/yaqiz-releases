@@ -6,9 +6,9 @@ Yaqiz reads the reports of 143 tools and formats, from network and web scanners 
 container scanners, penetration tests and bug bounty programs. It pulls findings or, *(new in 1.1.23)*, assets from 49
 tool APIs, and it collects the report files of every supported tool from web servers, shared folders, S3 buckets and
 CI systems. The pages of this section list them all, with the file types and the settings each one needs. Written for
-Yaqiz 1.1.25, which changes nothing in this section; what each release added is marked with its version, such as
-*(new in 1.1.23)*. The lists are generated from the parser and connector registries of Yaqiz 1.1.13. Up to 1.1.25, no
-release adds a report format, and only 1.1.23 adds connectors, so the lists hold for 1.1.25 too. *(New in 1.1.23:)*
+Yaqiz 1.1.26, which changes nothing in this section; what each release added is marked with its version, such as
+*(new in 1.1.23)*. The lists are generated from the parser and connector registries of Yaqiz 1.1.13. Up to 1.1.26, no
+release adds a report format, and only 1.1.23 adds connectors, so the lists hold for 1.1.26 too. *(New in 1.1.23:)*
 **ManageEngine ServiceDesk Plus** and **ManageEngine Endpoint Central**, in the new group **Asset inventory**, bring
 the API connectors to 49 ([Asset inventory](02-api-connectors.md#asset-inventory)). *(New in 1.1.19:)* a **Shared
 folder** connector refuses a file pattern outside the imports folder when you save it

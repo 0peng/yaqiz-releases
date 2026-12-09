@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 1.1.25**; what each release added is marked with its version, such as *(1.1.25)*.
+one topic). Written for **Yaqiz 1.1.26**; what each release added is marked with its version, such as *(1.1.25)*.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -114,9 +114,9 @@ Gets the new images first (nothing running changes), takes a backup, lets backgr
 
 Add `--license customer.lic` to install a new license in the same step (it must be issued for this installation's
 ID), and `--use-database previous|current` only when the upgrade asks for it. *(1.1.25)* The upgrade stops before
-changing anything when the installed license names no installation, or when the `--license` file is for another
-installation or none. `--license-later` upgrades anyway; Yaqiz is then view only until a license for this installation
-is installed.
+changing anything when the installed license names no installation (on an upgrade from 1.1.24 or earlier), or when the
+`--license` file is for another installation or none. `--license-later` upgrades anyway; Yaqiz is then view only until
+a license for this installation is installed.
 
 ### `status.sh`: status at a glance
 
@@ -233,9 +233,9 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
 
-**1.1.17 to 1.1.25** add no management command. *(1.1.21)* `install_license` gained `--installation-id` and
-`--reset-clock`, which `./deploy/license.sh --id` and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22 and
-1.1.25 change nothing in the database. The database changes of the others are migrations that the `api` service
+**1.1.17 to 1.1.26** add no management command. *(1.1.21)* `install_license` gained `--installation-id` and
+`--reset-clock`, which `./deploy/license.sh --id` and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22, 1.1.25
+and 1.1.26 change nothing in the database. The database changes of the others are migrations that the `api` service
 applies when it starts after the upgrade; `docker compose exec api python manage.py showmigrations core findings
 insights inventory software` lists them:
 

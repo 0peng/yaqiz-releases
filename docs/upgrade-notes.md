@@ -12,6 +12,7 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.26](#upgrading-to-1126) | Nothing to do. **Calendar** and **Finding groups** under **Settings › System Settings** now take effect: while one is off, its page leaves the menu. While Yaqiz is view only, scripts no longer get an API token with a user name and password |
 | [1.1.25](#upgrading-to-1125) | **Before** the upgrade, check **Settings › License**. If **Issued for** says **Any installation**, ask your vendor for a license for your **Installation ID** and install it first, or give it to the upgrade with `--license`: Yaqiz 1.1.25 refuses a license that names no installation. Otherwise nothing to do |
 | [1.1.24](#upgrading-to-1124) | Create the group **Database team** (or choose another team), give owners access with **Assign owner…**, set the **Server owner** and **Application owner** of your assets, then open **Vulnerability routing** and click **Apply**. Add `software` to saved filters on `"category": "application"` |
 | [1.1.23](#upgrading-to-1123) | Give servers whose **Asset type** is empty the type **Server**: the End of life dashboard and the new Servers dashboard count servers only. Run **Test connection** first when you add a ManageEngine connector |
@@ -42,6 +43,37 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.26
+
+No configuration change and no database change: run the upgrade as usual
+([installation guide](installation.md#upgrade)). What is new or works differently after the upgrade:
+
+* **The switches Calendar and Finding groups take effect.** Both are under **Settings › System Settings › General**
+  and on by default. Before, turning **Calendar** off did nothing, and turning **Finding groups** off only stopped
+  imports from grouping findings. Now, while one is off, its page is not in the menu or in the search (Ctrl K):
+  **Overview › Calendar** for **Calendar**, **Inventory › Findings › Groups** for **Finding groups**. The page itself,
+  opened from a bookmark or a link, says "The calendar is turned off" or "Finding groups are turned off". If a switch
+  was turned off before the upgrade, its page disappears after it; turning the switch on brings the page back at once
+  ([System settings](administration/07-system-settings.md)).
+* **While Finding groups is off,** the import form does not offer **Group findings by**, a finding's page does not
+  show its group, the API makes, renames and deletes no group (403 from `/api/v2/finding-groups/`), and a bulk edit of
+  findings that would change their group is refused as a whole (400, naming `finding_group`). The groups made before
+  are kept with their findings and can still be read through the API, and an issue tracker set to **One ticket per
+  finding group** keeps using the group's ticket ([Finding groups](user-guide/04-working-with-findings.md#finding-groups)).
+* **No API token for scripts while view only.** While Yaqiz is view only for lack of a valid license, a script that
+  asks for a token with a user name and password (`POST /api/v2/api-token-auth/`) is refused with 403
+  `license_read_only`, before the password is checked. Before, it got a new token that nothing could use, and the
+  token it had stopped working. That token is now kept, and works again once a valid license is installed
+  ([Tokens from a script](automation/03-api-tokens.md#tokens-from-a-script)).
+* **A new sign-in page and mark.** The sign-in page says what Yaqiz is for, and the Yaqiz mark is a lime ring on a
+  near-black disc, in the sidebar, on the sign-in page and as the browser-tab icon. The posture ring on Home is
+  unchanged ([Sign in](user-guide/01-first-steps.md#sign-in)).
+
+Reload browser tabs that were open during the upgrade: the new mark, the new sign-in page and the menus that follow
+the two switches appear after the reload.
+
+[1.1.26 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.26)
 
 ## Upgrading to 1.1.25
 

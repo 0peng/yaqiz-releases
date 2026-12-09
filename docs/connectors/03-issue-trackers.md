@@ -83,7 +83,7 @@ Medium Medium, Low Low and Info Lowest.
 | **Push mode: Automatic for all matching findings** | Also every open finding in scope, at most 200 per run. |
 | **Push finding notes as comments** | Public notes are added to the ticket; private notes are not. |
 | **Close tickets when findings are mitigated** | Closing a finding closes its ticket; reopening it reopens it. |
-| **One ticket per finding group** | The findings of a finding group share one ticket. |
+| **One ticket per finding group** | The findings of a finding group share one ticket. While **Finding groups** is turned off under **Settings › System Settings**, the groups made before keep their ticket, and findings imported meanwhile belong to no group and get tickets of their own. |
 
 With **Automatic for all matching findings**, Yaqiz creates tickets when you save the mapping and then every 30
 minutes, highest priority first, until every open finding in scope has one.

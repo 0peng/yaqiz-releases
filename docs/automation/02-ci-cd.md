@@ -87,7 +87,7 @@ auto_create_context is not enabled."
 | **201** | Imported: the answer holds the `test` id and the `statistics` (created, closed, duplicates, …) |
 | **202** | Queued as a background import; an alert tells the user when it is done. For a **Many assets** check (`dry_run=true`) of a large report: queued as a background check, with a `check_url` to poll *(new in 1.1.14)* |
 | **400** | A field is missing or wrong; the answer names the field |
-| **403** | The token's user may not import there, or may not create what is missing. *(Since 1.1.21)* Also every call while Yaqiz is view only, without a valid license: the answer has the code `license_read_only` ([API tokens](03-api-tokens.md)) |
+| **403** | The token's user may not import there, or may not create what is missing. *(Since 1.1.21)* Also every call while Yaqiz is view only, without a valid license: the answer has the code `license_read_only` ([API tokens](03-api-tokens.md)). *(Since 1.1.26)* So does a request for a token with a user name and password (`POST /api/v2/api-token-auth/`): keep the stored token |
 | **404** | The engagement or test was not found, or the user may not see it |
 
 A report larger than 8 MB always runs in the background, and so do all API imports when **Background imports from the

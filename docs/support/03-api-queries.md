@@ -1,7 +1,7 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.25, for administrators who script against Yaqiz and for the
-vendor's support engineers. Written for **Yaqiz 1.1.25**; what each release added or changed is marked with its version,
+The REST API calls behind every function of Yaqiz 1.1.26, for administrators who script against Yaqiz and for the
+vendor's support engineers. Written for **Yaqiz 1.1.26**; what each release added or changed is marked with its version,
 such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the permission it needs,
 its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11
 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked
@@ -18,10 +18,10 @@ CVEs (CVE-2099-1001 to CVE-2099-1007). The calls new or changed in 1.1.24 (marke
 routing, the owner roles of assets, the owner team and end of life of findings) were run against a 1.1.24 test
 installation with the fictional assets srv01.example.com, Payroll API, db01.example.com and srv02.example.com, the
 groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2). The other calls and fields new or
-changed from 1.1.18 to 1.1.25 (the Insights menu, finding descriptions, the default SLA configuration and engine, widget
+changed from 1.1.18 to 1.1.26 (the Insights menu, finding descriptions, the default SLA configuration and engine, widget
 tables and owner groupings, short menus, people accounts, view only and the Installation ID, the Home period and
-Snapshot, a license that names no installation) were checked against the code of those versions; their example answers
-show the fields that code returns.
+Snapshot, a license that names no installation, a token for a script while view only, the Finding groups switch) were
+checked against the code of those versions; their example answers show the fields that code returns.
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -126,7 +126,10 @@ Refusals: 400 `Invalid credentials.`; 400 `This account uses MFA: send the curre
 403 `MFA is required: sign in to the web UI once to enroll, then request a token with 'code'.` (two-step verification
 is enforced and the account has not enrolled yet); 403 `Password sign-in is disabled.` (single sign-on only, see
 **Settings › System Settings**); 429 after too many failed attempts (see "Rate limits" below). Single sign-on (OIDC)
-accounts have no password: they create their token under **Profile › API token**.
+accounts have no password: they create their token under **Profile › API token**. *(1.1.26)* While Yaqiz is view only,
+without a valid license, the call answers 403 with the code `license_read_only` before the password is checked, and
+the account's token is kept; it works again once a license is installed. Before 1.1.26 the call replaced the token
+with a new one that nothing could use.
 
 A token cannot create a token for its own account: `POST /auth/api-token/` (the **Create token** button) needs a
 sign-in in the web interface and answers 403 to a token (`An API token cannot create a token for its own account …`).
@@ -229,8 +232,9 @@ configuration or role that is in use.
 
 Objects of other organizations answer 404 exactly like objects that do not exist, so a 404 for an id that exists
 usually means the account lacks the view permission on its asset (check section 2). Three 403 answers carry a `code`:
-`license_read_only` (the license expired, is missing or is for another installation: Yaqiz is view only, and every
-request with an API token is refused, see **Settings › License**),
+`license_read_only` (the license expired, is missing, is for another installation or, *(1.1.25)*, names no installation:
+Yaqiz is view only, every request with an API token is refused and, *(1.1.26)*, so is `POST /api-token-auth/`; see
+**Settings › License**),
 `read_only_mode` (a superuser switched on read-only mode for maintenance in **Settings › System Settings**) and
 `license_limit` (the license allows no more assets or users).
 
@@ -1943,7 +1947,7 @@ date. The same options as **Connect › Import › Add Findings**, whose **Autom
 | `environment`, `version`, `branch_tag`, `commit_hash`, `build_id`, `service`, `source_code_management_uri` | build details recorded on the test |
 | `close_old_findings` | `true`: close the findings of earlier imports of this tool in the engagement that the report no longer lists (default for reimports) |
 | `do_not_reactivate` | `true`: a closed finding found again stays closed |
-| `group_by` | `component_name`, `component_name+component_version`, `file_path` or `finding_title`: put findings in finding groups |
+| `group_by` | `component_name`, `component_name+component_version`, `file_path` or `finding_title`: put findings in finding groups; ignored while **Finding groups** is off under **Settings › System Settings** |
 | `deduplication_on_engagement` | `true`: match only within the engagement |
 | `push_to_tracker` | `true`: open tickets in the mapped issue tracker for the new findings |
 | `background_import` | `true` / `false`: run in the background worker; left out, **Background imports from the API** in **Settings › System Settings** decides. Reports over 8 MB always run in the background (`YQ_SYNC_IMPORT_MB`) |
@@ -2756,7 +2760,7 @@ are skipped and listed with the reason.
 | `tags`, `tags_mode` | a list of tags; `append` (default), `replace` or `remove` |
 | `planned_remediation_date`, `planned_remediation_version` | the fix plan |
 | `risk_accept` | `accept` or `unaccept` (simple risk acceptance) |
-| `finding_group` | a group id, `"new:<name>"` to create one, or `"remove"` (groups stay within one test) |
+| `finding_group` | a group id, `"new:<name>"` to create one, or `"remove"` (groups stay within one test). *(1.1.26)* While **Finding groups** is off under **Settings › System Settings**, the request answers 400 `{"finding_group": "Finding groups are turned off. …"}` and changes nothing, not even its other fields |
 | `review` | `{"reviewers": [<user ids>], "note": "…"}` |
 | `push_to_tracker` | `true`: open or update tickets in the mapped issue tracker |
 | `delete` | `true` to delete the findings |
@@ -2969,6 +2973,12 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 Groups of findings of one test that are handled together, for example one ticket per group (**Inventory › Findings ›
 Groups**). Findings join a group with the bulk action `finding_group` (section 6), or at import with `group_by`.
+
+*(1.1.26)* While **Finding groups** is off under **Settings › System Settings**, `POST /finding-groups/` and `PUT`,
+`PATCH` and `DELETE /finding-groups/{id}/` answer 403 `{"detail": "Finding groups are turned off. An administrator can
+turn them on under Settings › System Settings."}`, and the bulk action `finding_group` answers 400 with the same
+message. `GET` still lists and reads the groups made before, and their findings stay in them. An import with
+`group_by` makes no group, as before 1.1.26.
 
 `GET /finding-groups/` (filter `test`, `q`) · `finding_group.view`; `POST /finding-groups/` with `test` and `name`
 (**changes data**) · `finding_group.add`
@@ -3479,6 +3489,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/calendar/?start_d
 [{"type": "engagement", "id": 23, "title": "Threat Model Review", "start": "2026-12-02", "end": "2026-12-12",
   "status": "Scheduled", "asset": "Marketing Site", "lead": "carol", "url": "/engagements/23"}]
 ```
+
+*(1.1.26)* The **Calendar** switch under **Settings › System Settings** hides the calendar in the web interface only:
+`GET /calendar/` still answers while the switch is off.
 
 ---
 
@@ -4029,9 +4042,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 #### The connector types and the tool catalog
 
-`GET /connectors/registry/` lists the 54 connector types with their fields; `GET /connectors/catalog/` is the tool
-catalog of **Connect › Upstream**: every importable tool with its API connectors and the report-file connectors that
-can bring its reports · `config.connectors`
+`GET /connectors/registry/` lists the 56 connector types (49 API connectors and 7 report-file connectors) with their
+fields; `GET /connectors/catalog/` is the tool catalog of **Connect › Upstream**: every importable tool with its API
+connectors and the report-file connectors that can bring its reports · `config.connectors`
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/connectors/registry/"

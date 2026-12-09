@@ -50,8 +50,8 @@ What keeps the ID, and the license with it:
 as **Issued for: Any installation**) used to work on any server. Now it is not installed (*This license is not issued
 for one installation, and a license works only on the installation it names. Ask your vendor for a license for
 YQI-….*), and if one is still installed, Yaqiz is [view only](#view-only) until a license for this installation is
-installed. Nothing is deleted. Ask your vendor for a license for your Installation ID before you upgrade to 1.1.25: the
-upgrade stops before changing anything while such a license is installed
+installed. Nothing is deleted. Ask your vendor for a license for your Installation ID before you upgrade from 1.1.24
+or earlier to 1.1.25 or later: the upgrade stops before changing anything while such a license is installed
 ([Upgrading to 1.1.25](../upgrade-notes.md#upgrading-to-1125)).
 
 ## Get and install a license
@@ -98,9 +98,12 @@ user why. *(Changed in 1.1.21: before, exports, reports, API tokens and schedule
 | Add, change, delete, import, sync (administrators too) | No: the buttons are not shown, settings pages show their values without **Save** |
 | CSV and Excel exports, generated reports, report previews | No: refused, and the buttons are not shown |
 | Requests with an API token (scripts, CI pipelines), new tokens | No: refused |
+| A token for a script that signs in with a user name and password (`POST /api/v2/api-token-auth/`) *(1.1.26)* | No: refused before the password is checked; the token the user already has is kept |
 | Scheduled jobs: connector syncs, scheduled rules, report e-mails, issue-tracker sync, advisory feeds, enrichment, the daily checks | They wait, and start again on their own once a license is installed |
 
-The API answers 403 with the code `license_read_only`.
+The API answers 403 with the code `license_read_only`. *(Changed in 1.1.26)* Before, a script that asked for a token
+with a user name and password got a new one while Yaqiz was view only: a token nothing could use, which replaced the
+one the script had. Now it is refused, and the existing token works again as soon as a valid license is installed.
 
 ## The server clock *(new in 1.1.21)*
 

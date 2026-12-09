@@ -4,7 +4,7 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 1.1.25**. The walkthrough was first written for 1.1.12; the passages that later releases changed
+Written for **Yaqiz 1.1.26**. The walkthrough was first written for 1.1.12; the passages that later releases changed
 say so, marked *(new in 1.1.x)* or *(changed in 1.1.x)*. What changed since 1.1.12:
 
 * **1.1.13**: the operating system of an asset, the end-of-support list and a finding for each end-of-life server.
@@ -28,6 +28,8 @@ say so, marked *(new in 1.1.x)* or *(changed in 1.1.x)*. What changed since 1.1.
 * **1.1.24**: the **Server owner** and **Application owner** of assets, vulnerability routing by category, whose work a
   finding is, the **Software** category, the owner team in **Assign**, and the end of life set by hand.
 * **1.1.25**: a license must name its installation.
+* **1.1.26**: the new sign-in page and mark, the **Calendar** and **Finding groups** switches that hide their pages,
+  and no API token for scripts while Yaqiz is view only.
 
 Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on, email, backups) is covered by
 the installation guide, `docs/on-prem-installation.md`, in the release package, and summarized in
@@ -72,7 +74,7 @@ dashboards and reports with ready-made queries, the API calls, read-only databas
 | [4. Working with findings](04-working-with-findings.md) | Finding lists and filters (category, end of life, age, owner), what a number opens, the finding page, statuses, risk acceptances, groups, the Vulnerability Explorer, Advisories | Analysts, asset owners |
 | [5. Automation and integrations](05-automation.md) | Triage Engine rules, runs and deliveries, webhook receivers, Jira, ServiceDesk Plus and other issue trackers, Slack and Teams, advisory alerts | Analysts, team leads |
 | [6. Dashboards and reports](06-dashboards-and-reports.md) | Home and the posture score, the **Snapshot** *(new in 1.1.23)*, dashboards, insights with their filters (owner, category, age), Insights pages of your own *(new in 1.1.18)*, cards and charts that open the findings they count, reports and schedules, the calendar | Team leads, managers |
-| [7. Administration](07-administration.md) | Users, groups and roles, sign-in and sign-out after inactivity, resetting two-step verification, the landing page *(new in 1.1.19)*, SLAs and prioritization, the end-of-support list, vulnerability routing *(new in 1.1.24)*, advisory feeds, notifications, license, System Status, audit log, command-line help | Administrators |
+| [7. Administration](07-administration.md) | Users, groups and roles, sign-in and sign-out after inactivity, resetting two-step verification, the landing page *(new in 1.1.19)*, the **Calendar** and **Finding groups** switches *(changed in 1.1.26)*, SLAs and prioritization, the end-of-support list, vulnerability routing *(new in 1.1.24)*, advisory feeds, notifications, license, System Status, audit log, command-line help | Administrators |
 
 New to Yaqiz? Read chapters 1 to 4 in order: after them you can import your first report and work through its
 findings. Administrators setting up a new installation start with [chapter 7](07-administration.md), section
@@ -88,5 +90,6 @@ findings. Administrators setting up a new installation start with [chapter 7](07
 * The screenshots were taken on a test installation filled with fictional sample data: the organizations, people,
   assets and findings in them are made up. Your own installation starts empty and shows only your organization's
   data (the **Advisories** page also lists public advisories from the feeds, once the server can reach them).
-* Many screenshots come from earlier releases. They can show the old logo (a blue square with a "Y", replaced in
-  1.1.23), fewer menu entries and fewer pages than your installation; the text describes 1.1.25.
+* Many screenshots come from earlier releases. They can show an older logo (a blue square with a "Y" before 1.1.23,
+  then a ring in five colors until 1.1.25), fewer menu entries and fewer pages than your installation; the text
+  describes 1.1.26.

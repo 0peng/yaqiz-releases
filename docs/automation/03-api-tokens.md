@@ -85,7 +85,9 @@ expired or read-only mode is on. Deactivating a user also stops their token.
 its grace period) Yaqiz is view only: every request with an API token answers 403 with the code `license_read_only`,
 and no new token can be created (**Create token** and **Replace token** are not shown; **Revoke** is). Scripts and CI
 pipelines work again as soon as a license is installed. *(Changed in 1.1.25)* A license that names no installation is
-not valid any more either, so it leaves Yaqiz view only too. See [License](../administration/05-license.md#view-only).
+not valid any more either, so it leaves Yaqiz view only too. *(Changed in 1.1.26)* A script that asks for a token with
+a user name and password is refused as well ([Tokens from a script](#tokens-from-a-script)). See
+[License](../administration/05-license.md#view-only).
 
 Creating, replacing and revoking tokens is recorded in the audit log, with the token's first characters only.
 
@@ -96,6 +98,11 @@ the previous one stops working, so a pipeline must not call it on every run: cre
 Accounts with two-step verification also send the current code as `code`. Single sign-on accounts have no password and
 create their token in the web interface. See [API queries](../support/03-api-queries.md).
 
+*(Changed in 1.1.26)* While Yaqiz is view only, without a valid license, this call answers 403 with the code
+`license_read_only`, before the password is checked, and the token the user already has is kept. Before 1.1.26 it
+returned a new token that nothing could use, and the token in use stopped working. The script works again with its
+stored token as soon as a license is installed.
+
 ## When a call is refused
 
 | Answer | What to do |
@@ -104,7 +111,7 @@ create their token in the web interface. See [API queries](../support/03-api-que
 | 401 "Token expired." | Replace it, and choose a longer expiry if needed |
 | 401 "User inactive or deleted." | The account was deactivated: ask a user administrator |
 | 403 | The token works, but its user lacks the permission: check the user's roles |
-| 403 with the code `license_read_only` | *(Since 1.1.21)* Yaqiz is view only, without a valid license: an administrator installs one under **Settings › License** |
+| 403 with the code `license_read_only` | *(Since 1.1.21)* Yaqiz is view only, without a valid license: an administrator installs one under **Settings › License**. *(Since 1.1.26)* Also the answer to `POST /api/v2/api-token-auth/`; keep the stored token |
 
 ## Related
 
