@@ -81,7 +81,7 @@ share, SCP).
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
 ```
 
-It must print `OK` (on macOS: `shasum -a 256 -c …`). Extract into the installation folder — keep this folder, upgrades
+It must print `OK` (on your server: `shasum -a 256 -c …`). Extract into the installation folder — keep this folder, upgrades
 are done in the same place:
 
 ```bash
