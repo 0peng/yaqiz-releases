@@ -367,6 +367,39 @@ erDiagram
   USER }o--o{ ASSET : "member (role)"
   USER }o--o{ ORGANIZATION : "member (role)"
 ```
+### Application architecture
+
+```mermaid
+flowchart TB
+  subgraph fe["Frontend: React 18 + TypeScript + Vite + Tailwind"]
+    UI["Pages: Command Center, Findings, Inventory, Insights,<br/>Dashboards, Reports, Triage Engine, Settings"]
+    RQ["TanStack Query API client<br/>(session cookie + CSRF)"]
+    UI --> RQ
+  end
+
+  subgraph be["Backend: Django 5.2 + Django REST Framework"]
+    AUTH["Authentication<br/>session, API token, TOTP MFA, LDAP, OIDC"]
+    RBAC["Authorization (authz)<br/>roles on organizations / assets, config permissions"]
+    subgraph apps["Django apps"]
+      CORE["core<br/>users, roles, groups, settings,<br/>audit log, demo data"]
+      INV["inventory<br/>orgs, assets, engagements, tests,<br/>SLA, engines, locations"]
+      FIND["findings<br/>findings, vulnerabilities, risk acceptance,<br/>status, SLA, scoring, enrichment"]
+      ING["ingest<br/>parsers, import / reimport,<br/>dedupe, universal parser, connectors"]
+      AUTO["automation<br/>triage rules, runs, deliveries,<br/>inbound webhooks"]
+      INS["insights<br/>dashboards, metrics, reports,<br/>search, calendar"]
+      INT["integrations<br/>notifications, issue trackers"]
+    end
+    OUT["Outbound guard<br/>(webhooks, trackers, connectors, feeds)"]
+  end
+
+  RQ -->|"REST /api/v2"| AUTH --> RBAC --> apps
+  AUTO --> OUT
+  INT --> OUT
+  ING --> OUT
+  FIND --> OUT
+  apps --> DB[("PostgreSQL")]
+  apps --> Q[("Redis / Celery")]
+```
 
 ## Built with
 
