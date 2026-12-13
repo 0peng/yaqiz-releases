@@ -45,7 +45,7 @@ tickets, automation and reporting from the engineer to the board.
 
 Yaqiz runs entirely on your own servers, fully air-gapped if you need it: no cloud service, no call-home, one download
 for the whole platform. Your findings, assets and reports stay inside your network and reach only the integrations
-you connect yourself. Built by a vulnerability management practitioner with more than fourteen years in the field, for
+you connect yourself. Built by a vulnerability management Leaders with more than fourteen years in the field, for
 the teams who live this problem every week.
 
 https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
