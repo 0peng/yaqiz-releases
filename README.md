@@ -339,7 +339,25 @@ flowchart LR
   WK -.-> MSG
   WK -.-> FEED
 ```
+### Data model
 
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ ASSET : contains
+  ASSET ||--o{ ASSET : "parent of"
+  ASSET ||--o{ ENGAGEMENT : has
+  ENGAGEMENT ||--o{ TEST : has
+  TEST ||--o{ FINDING : produces
+  FINDING }o--o{ VULNERABILITY : references
+  FINDING }o--o{ LOCATION : "found at"
+  ASSET }o--o{ LOCATION : exposes
+  RISK_ACCEPTANCE }o--o{ FINDING : accepts
+  FINDING ||--o{ NOTE : has
+  ASSET }o--|| SLA_CONFIGURATION : uses
+  ASSET }o--|| PRIORITIZATION_ENGINE : uses
+  USER }o--o{ ASSET : "member (role)"
+  USER }o--o{ ORGANIZATION : "member (role)"
+```
 | Component | Role |
 |---|---|
 | **web** | Serves the application, terminates TLS (HTTPS on 443, redirect from 80) and adds browser security headers |
