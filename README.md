@@ -400,6 +400,15 @@ flowchart TB
   apps --> DB[("PostgreSQL")]
   apps --> Q[("Redis / Celery")]
 ```
+| App | Responsibility |
+|---|---|
+| `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC backends, account lockout, system settings, feature flags, audit log, alerts, demo data seeding (development and beta builds only) and removal, outbound HTTP guard |
+| `inventory` | Organizations, assets, memberships, engagements, tests, test types, environments, import history, SLA configurations, prioritization engines, regulations, custom fields, dedupe pools, locations |
+| `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, finding groups, risk acceptances, templates, mitigation policies; status, SLA, scoring, grading and enrichment services |
+| `ingest` | Parser framework and 143 parsers, import/reimport engine, matching and deduplication, Universal Parser, upstream connectors |
+| `automation` | Triage Engine: rule graphs, node catalog, executor, event dispatch, runs, deliveries, inbound webhook receivers |
+| `insights` | Dashboards and widget engine, insights metrics, Command Center, posture score, My Work, search, calendar, report builder and schedules |
+| `integrations` | Notification routing (in-app, email, Slack, Teams, webhooks), notification rules, issue trackers and ticket links |
 
 ## Built with
 
