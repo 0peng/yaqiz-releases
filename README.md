@@ -339,6 +339,15 @@ flowchart LR
   WK -.-> MSG
   WK -.-> FEED
 ```
+| Component | Role |
+|---|---|
+| **web** | Serves the application, terminates TLS (HTTPS on 443, redirect from 80) and adds browser security headers |
+| **api** | REST API, sign-in (local accounts with MFA, LDAP, single sign-on) and permissions; applies database updates automatically on upgrade |
+| **worker** | Background work: imports, connector syncs, advisory feeds, automation rules, notifications, tickets and reports |
+| **scheduler** | Starts periodic jobs: scheduled connectors and rules, SLA checks, reports, threat-intelligence updates and advisory feeds |
+| **PostgreSQL 19** | All application data, in a Docker volume on the server |
+| **Valkey 9.2** | Job queue and shared cache |
+
 ### Data model
 
 ```mermaid
@@ -358,14 +367,6 @@ erDiagram
   USER }o--o{ ASSET : "member (role)"
   USER }o--o{ ORGANIZATION : "member (role)"
 ```
-| Component | Role |
-|---|---|
-| **web** | Serves the application, terminates TLS (HTTPS on 443, redirect from 80) and adds browser security headers |
-| **api** | REST API, sign-in (local accounts with MFA, LDAP, single sign-on) and permissions; applies database updates automatically on upgrade |
-| **worker** | Background work: imports, connector syncs, advisory feeds, automation rules, notifications, tickets and reports |
-| **scheduler** | Starts periodic jobs: scheduled connectors and rules, SLA checks, reports, threat-intelligence updates and advisory feeds |
-| **PostgreSQL 19** | All application data, in a Docker volume on the server |
-| **Valkey 9.2** | Job queue and shared cache |
 
 ## Built with
 
