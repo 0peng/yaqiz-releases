@@ -87,8 +87,8 @@ curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v
 
 In 1.1.12 and earlier, such a key was ignored and the call returned every finding, as if it were filtered. The check
 covers the findings list, its counts (`/findings/counts/`) and its export, the Vulnerability explorer, Components, and
-the lists of assets, assessments (`/engagements/`) and scans (`/tests/`). Accepted besides the filter keys: `limit`, `offset`, `o` (or `ordering`),
-`format`, and on the export `format_type`.
+the lists of assets, assessments (`/engagements/`) and scans (`/tests/`). Accepted besides the filter keys: `limit`,
+`offset`, `o` (or `ordering`), `format`, and on the export `format_type`.
 
 Scripts that worked before can now get a 400. Typical causes:
 
@@ -105,8 +105,8 @@ plans."]}`.
 
 ## New in 1.1.29
 
-The API does not change in 1.1.29: its paths, field names and stored values stay as they were, so scripts, pipelines
-and connectors keep working. Only the pages use the new words, such as assessment for `engagement`, scan for `test`
+The API does not change in 1.1.29: its paths and field names stay as they were, and values keep their earlier words,
+such as `Not Started`, so scripts, pipelines and connectors keep working. Only the pages use the new words, such as assessment for `engagement`, scan for `test`
 and scanner for `scan_type` ([Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129)). What a script may notice:
 
 * **Scanners**: each scanner has one name, such as `Trivy` or `Generic findings file`, and `GET /api/v2/scan-types/`
@@ -116,8 +116,8 @@ and scanner for `scan_type` ([Upgrading to 1.1.29](../upgrade-notes.md#upgrading
   the earlier ones.
 * **Assessment statuses**: the statuses `Scheduled`, `Blocked` and `Waiting for Resource` are merged. The API still
   accepts them and stores `Not Started` (**Planned**) or `On Hold` (**On hold**).
-* **Custom formats** (`/api/v2/universal-parsers/`) are named "*name* (custom format)" instead of "Universal Parser -
-  *name*". Uploads that send the earlier name keep working.
+* **Custom formats** (`/api/v2/universal-parsers/`): the scanner of a custom format is named "*name* (custom
+  format)" instead of "Universal Parser - *name*". Uploads that send the earlier name keep working.
 
 ## New in 1.1.28
 
@@ -143,8 +143,8 @@ the calls in [API queries](../support/03-api-queries.md).
 * **Handover answers 200.** Deleting a member, a user or a team with `?handover_user=<id>` or `?handover_group=<id>`
   answers 200 `{"handed_over": …, "not_handed_over": …}` instead of 204. Without a handover it still answers 204.
 * **E-mail addresses**: the user details nested in other answers (assignees, members, note authors, risk acceptance
-  owners and approvers, assessment owners in `lead`) leave out the `email` key unless the reader manages users or is that user.
-  Read it with a default.
+  owners and approvers, assessment owners in `lead`) leave out the `email` key unless the reader manages users or is
+  that user. Read it with a default.
 * **Routes to a role need an owner who can see the finding.** A route to the server, database or application owner
   gives a finding only to an owner who can see its asset; otherwise to the route's `fallback` team (for `database`
   without one, the team called **Database team**), if that team can see it, or to nobody. The finding then has no

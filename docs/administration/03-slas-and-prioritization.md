@@ -5,9 +5,9 @@
 Two settings decide what Yaqiz tells your teams to fix first and by when. An **SLA configuration** sets how many days a
 finding may stay open; a **risk model** (called a prioritization engine before 1.1.29) turns severity, exploit data,
 exposure and business context into a priority and a risk band. This page explains both, how to give an asset its own
-configuration and risk model, and the mitigation policies that give teams standard advice on how to fix. How priority, risk and SLA show on a finding is
-described in [Introduction to Findings](../findings/01-introduction.md); the business context of assets in
-[Business context](../assets/06-business-context.md).
+configuration and risk model, and the mitigation policies that give teams standard advice on how to fix. How priority,
+risk and SLA show on a finding is described in [Introduction to Findings](../findings/01-introduction.md); the business
+context of assets in [Business context](../assets/06-business-context.md).
 
 ## Service level agreements
 

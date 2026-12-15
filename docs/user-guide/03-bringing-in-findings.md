@@ -236,9 +236,9 @@ New in Yaqiz 1.1.9:
 * **CISO Assistant** reads the findings and vulnerabilities of CISO Assistant, the JSON that its API returns for
   `/api/findings/` or `/api/vulnerabilities/`. Only open items are uploaded. The CISO Assistant connector pulls the same
   data on a schedule ([Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector)).
-* **Qualys VMDR** (named Qualys Scan before 1.1.29) also reads Qualys CSV exports joined with the CMDB: an **Asset** column with the host's IP address or
-  name instead of the IP and DNS columns, a **Parent** column with the server's host name, and an **Application**
-  column, which is shown with each host in the finding's description.
+* **Qualys VMDR** (named Qualys Scan before 1.1.29) also reads Qualys CSV exports joined with the CMDB: an **Asset**
+  column with the host's IP address or name instead of the IP and DNS columns, a **Parent** column with the server's
+  host name, and an **Application** column, which is shown with each host in the finding's description.
 
 ## Name each finding's asset in an Asset column
 

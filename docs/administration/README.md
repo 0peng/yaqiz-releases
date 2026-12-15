@@ -4,11 +4,12 @@
 
 These pages are for the people who run a Yaqiz installation: who may sign in and what they may do, how deadlines and
 priorities are computed, which operating systems count as end of life, how the age of a vulnerability is counted, how
-the software inventory is checked against NVD, who owns a new vulnerability *(new in 1.1.24)*, the license, the health
-of the installation and the system-wide settings. Most pages are under **Settings** in the sidebar, which appears
-only for superusers and for users who hold at least one configuration permission. Server tasks such as TLS, the mail
-server, backups and upgrades are done on the server: see the [support guide](../support/README.md) for the server
-commands. Written for Yaqiz 1.1.29; what each release added is marked with its version, such as *(new in 1.1.24)*.
+the software inventory is checked against NVD, who owns a new vulnerability *(new in 1.1.24)*, which owners assets get
+by default *(new in 1.1.28)*, the license, the health of the installation and the system-wide settings. Most pages are
+under **Settings** in the sidebar, which appears only for superusers and for users who hold at least one configuration
+permission. Server tasks such as TLS, the mail server, backups and upgrades are done on the server: see the [support
+guide](../support/README.md) for the server commands. Written for Yaqiz 1.1.29; what each release added is marked with
+its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |
 |---|---|
@@ -22,6 +23,7 @@ commands. Written for Yaqiz 1.1.29; what each release added is marked with its v
 | [Vulnerability aging methodology](08-vulnerability-aging.md) | *(New in 1.1.14)* Where age starts, risk-accepted findings, age ranges, aged after |
 | [Software check](09-software-check.md) | *(New in 1.1.15)* Findings from software, NVD lookups, NVD feed files for servers without internet access, also those loaded with the command *(new in 1.1.16)* |
 | [Vulnerability routing](10-vulnerability-routing.md) | *(New in 1.1.24)* Who owns a new vulnerability by its category: the server owner, the application owner or a team; the Database team, Apply, owners set by hand, how a vulnerability got its owner |
+| [Default owners](11-default-owners.md) | *(New in 1.1.28)* Rules that give assets their server, database, application and business owners by organization, asset type, category, operating system and tags; what they never change, when they run, assets a rule could not serve |
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
 
@@ -33,11 +35,11 @@ duplicate settings read **Spot duplicates**, **Prune old duplicates** and **Reme
 **Bundles** ([Users, groups and roles](01-users-groups-roles.md)). Menus and page titles are in sentence case, such as
 **Risk & matching** and **Audit logs**, and the old browser addresses, such as `/settings/engines`, open the new pages.
 
-New in 1.1.26: **Calendar** and **Finding groups** (now **Bundles**) under **Settings › System settings** take
-effect. While one is off, its page is not in anyone's menu or search and says that it is turned off; with **Bundles**
-off, no bundle is made, renamed or deleted, and the bundles made before are kept ([System settings](07-system-settings.md)).
-While Yaqiz is view only, a script that asks for an API token with a user name and password is refused too
-([View only](05-license.md#view-only)).
+New in 1.1.26: **Calendar** and **Finding groups** (now **Bundles**) under **Settings › System settings** take effect.
+While one is off, its page is not in anyone's menu or search and says that it is turned off; with **Bundles** off, no
+bundle is made, renamed or deleted, and the bundles made before are kept ([System settings](07-system-settings.md)).
+While Yaqiz is view only, a script that asks for an API token with a user name and password is refused too ([View
+only](05-license.md#view-only)).
 
 New in 1.1.25: a license works only on the installation it names. **Settings › License** refuses a license that names
 no installation, and Yaqiz is view only while such a license is installed; the upgrade to 1.1.25 checks this before it
