@@ -251,7 +251,7 @@ organizations or assets). Chapters 2 and 3 cover these steps.
 1. Check the counters: **Overdue** (due today or earlier), **Due in 7 days**, **Reviews waiting** and **Waiting on
    others** (reviews you requested). Click a counter to jump to its items.
 2. Narrow the list with the tabs **All**, **Findings**, **Reviews** and **Acceptances**. Items are grouped into
-   **Overdue**, **Due in 7 Days**, **Later** and **No Due Date**; the due date is the finding's SLA date or the
+   **Overdue**, **Due in 7 days**, **Later** and **No due date**; the due date is the finding's SLA date or the
    acceptance's expiration date. Switch between list and grid with the two icons at the top right.
 3. Click the button on an item (**Resolve finding**, **Complete review**, **Review acceptance** or **Approve
    acceptance**) to open it, or **Start triage** to open all your open assigned findings in the findings list.

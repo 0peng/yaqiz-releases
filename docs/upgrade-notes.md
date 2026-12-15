@@ -75,7 +75,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-1.1.30-images.tar.gz
 | Spot duplicates | **Deduplicate findings** |
 | Widget editor and report **Chart** block: **Tool**, **Tool category** | **Scanner**, **Scanner category**, as the lists and filters already said |
 | Report findings table: column **Tool** | Column **Scanner** |
-| **My work**: **Assigned to Me**, **Approval Requested**, **Acceptance Expiring** … | **Assigned to me**, **Approval requested**, **Acceptance expiring** … |
+| **My work**: **Assigned to Me**, **Approval Requested**, **Due in 7 Days** … | **Assigned to me**, **Approval requested**, **Due in 7 days** … |
 
 The other names of 1.1.29 stay, for example **Prune old duplicates**, **Remember false positives** and **Keep at most**.
 A few messages, page titles and breadcrumbs that 1.1.29 missed now use the menu's names too, for example **Settings ›
