@@ -11,13 +11,13 @@ see [Scanner connectors](../connectors/02-scanner-connectors.md). For the report
 
 ## The tool catalog
 
-All connectors start from the **Tool catalog** on **Connect › Upstream**: 143 cards, one per report format,
-in groups such as **Vulnerability management** or **Cloud and containers**. 51 cards are marked
+All connectors start from the **Tool catalog** on **Connect › Upstream**: 143 cards, one per scanner under the
+scanner's name, in groups such as **Vulnerability management** or **Cloud and containers**. 51 cards are marked
 **API**: they have an API connector, and some connectors serve several cards, such as GitHub Advanced Security for code
 scanning and Dependabot alerts. **Connect to the API** opens the connector's form; **Collect report files** opens a
-report-file connector with the card's format already chosen. Three connectors have a card of their own: the Generic
-JSON Feed and, *(new in 1.1.23)* in the group **Asset inventory**, **ManageEngine ServiceDesk Plus** and **ManageEngine
-Endpoint Central**. Searching for Desktop Central or UEM also finds Endpoint Central.
+report-file connector with the card's scanner already chosen as **Report format**. Three connectors have a card of
+their own: the Generic JSON Feed and, *(new in 1.1.23)* in the group **Asset inventory**, **ManageEngine ServiceDesk
+Plus** and **ManageEngine Endpoint Central**. Searching for Desktop Central or UEM also finds Endpoint Central.
 
 ## How to read the entries
 
@@ -26,17 +26,17 @@ Endpoint Central**. Searching for Desktop Central or UEM also finds Endpoint Cen
 * **Optional** are the fields you may leave empty, such as filters that limit what is discovered. **Verify TLS
   certificate** is on unless you turn it off; for an internal CA, the server administrator installs the CA certificate
   instead ([Certificates](../support/05-troubleshooting.md#certificates)).
-* **Imported as** is the scan type of the findings, the same as for a file upload of that format. *(new in 1.1.28)*
-  The findings of SAST, SCA, Secrets, IaC and Container scan types are filed in the category **Application**
-  ([Categories](01-report-formats.md#categories)).
+* **Scanner** is the scanner of the scans the connector creates, the same as for an upload of that tool's report
+  ([Report formats](01-report-formats.md)). *(new in 1.1.28)* The findings of SAST, SCA, Secrets, IaC and Container
+  scanners are filed in the category **Application** ([Categories](01-report-formats.md#categories)).
 * Every connector also has the common settings **Name**, **Sync schedule**, **Minimum severity**, **Default
   organization** and automatic mapping
   ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)). *(new in 1.1.23)* ManageEngine
-  ServiceDesk Plus, which imports no findings, has no **Minimum severity**.
+  ServiceDesk Plus, which brings in no findings, has no **Minimum severity**.
 * Secrets are stored encrypted and never shown again. Cloud tools need the Yaqiz server to reach their API over HTTPS;
-  servers on your network must be allowed under **Settings › System Settings › Outbound connections**.
+  servers on your network must be allowed under **Settings › System settings › Outbound connections**.
 
-This list is generated from the connector registry of Yaqiz 1.1.13. Up to 1.1.28, only 1.1.23 adds connectors: *(new
+This list is generated from the connector registry of Yaqiz 1.1.13. Up to 1.1.29, only 1.1.23 adds connectors: *(new
 in 1.1.23)* the group **Asset inventory** is added, and every connector has **Test connection** in its form
 ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)). *(new in 1.1.28)* ManageEngine
 Endpoint Central has the option **Owner from Endpoint Central** ([below](#manageengine-endpoint-central)).
@@ -63,7 +63,7 @@ per scan task.
 * **Needs**: **gvmd address** (default `https://gvm.example.local:9390`), **Username**, **Password**.
 * **Optional**: **gvmd CA certificate (PEM)**, **Import results**, **Minimum quality of detection (%)**, **Apply
   Greenbone overrides**, **Only tasks whose name contains**.
-* **Imported as**: OpenVAS Scan (catalog card **OpenVAS / Greenbone**).
+* **Scanner**: OpenVAS (Greenbone).
 
 ### ManageEngine Vulnerability Manager Plus
 
@@ -75,7 +75,7 @@ Open vulnerabilities of managed computers from ManageEngine Vulnerability Manage
   (local or Active Directory account). **Records**: one per computer, or one for the whole server.
 * **Optional**: **API auth token**, **Or: technician username**, **Password**, **Sign-in type**, **AD domain (Active
   Directory sign-in)**, **Records**, **Verify TLS certificate**.
-* **Imported as**: ManageEngine Vulnerability Manager Plus (catalog card **ManageEngine Vulnerability Manager Plus**).
+* **Scanner**: ManageEngine Vulnerability Manager Plus.
 
 ### Qualys SSL Labs
 
@@ -84,7 +84,7 @@ vulnerabilities and certificate issues. One record per host name.
 
 * **Needs**: **SSL Labs API URL** (default `https://api.ssllabs.com/api/v4`), **Registered email**, **Host names**.
 * **Optional**: **Use a cached assessment up to (hours)**.
-* **Imported as**: SSL Labs Scan (catalog card **Qualys SSL Labs**).
+* **Scanner**: SSL Labs.
 
 ### Qualys VMDR
 
@@ -94,7 +94,7 @@ details), on Qualys Cloud Platform or a Private Cloud Platform. One record per h
 * **Needs**: **API server URL** (default `https://qualysapi.qualys.com`), **Username**, **Password**.
 * **Optional**: **Records**, **Only hosts in asset groups**, **Potential vulnerabilities**, **API version**, **Verify
   TLS certificate**.
-* **Imported as**: Qualys Scan (catalog card **Qualys VMDR**).
+* **Scanner**: Qualys VMDR.
 
 ### Rapid7 InsightVM / Nexpose
 
@@ -104,7 +104,7 @@ Open vulnerabilities of every site of a Rapid7 InsightVM or Nexpose Security Con
 * **Needs**: **Security Console URL** (default `https://insightvm.example.local:3780`), **Console username**,
   **Password**.
 * **Optional**: **Only sites whose name contains**, **Verify TLS certificate**.
-* **Imported as**: Rapid7 InsightVM Scan (catalog card **Rapid7 InsightVM / Nexpose**).
+* **Scanner**: Rapid7 InsightVM.
 
 ### Tenable Nessus
 
@@ -113,7 +113,7 @@ One record per scan.
 
 * **Needs**: **Server URL** (default `https://nessus.example.local:8834`), **API access key**, **API secret key**.
 * **Optional**: **Only scans in folder**, **Only scans whose name contains**, **Verify TLS certificate**.
-* **Imported as**: Tenable Scan (catalog card **Tenable Nessus / Security Center**).
+* **Scanner**: Tenable (Nessus, Tenable.io, Tenable.sc).
 
 ### Tenable Security Center
 
@@ -122,7 +122,7 @@ file. One record per scan.
 
 * **Needs**: **Server URL** (default `https://securitycenter.example.local`), **API access key**, **API secret key**.
 * **Optional**: **Only scans whose name contains**, **Scan results of the last (days)**, **Verify TLS certificate**.
-* **Imported as**: Tenable Scan (catalog card **Tenable Nessus / Security Center**).
+* **Scanner**: Tenable (Nessus, Tenable.io, Tenable.sc).
 
 ## Endpoint security
 
@@ -133,7 +133,7 @@ host, or one for all hosts.
 
 * **Needs**: **Falcon cloud** (default `https://api.crowdstrike.com`), **API client ID**, **API client secret**.
 * **Optional**: **Member CID (Flight Control only)**, **Records**, **Only hosts matching (FQL)**.
-* **Imported as**: CrowdStrike Falcon Spotlight Scan (catalog card **CrowdStrike Falcon Spotlight**).
+* **Scanner**: CrowdStrike Falcon Spotlight.
 
 ### Microsoft Defender for Endpoint
 
@@ -143,7 +143,7 @@ Open software vulnerabilities of devices from Microsoft Defender for Endpoint / 
 * **Needs**: **API endpoint** (default `https://api.security.microsoft.com`), **Directory (tenant) ID**, **Application
   (client) ID**, **Client secret**.
 * **Optional**: **Records**, **Devices**, **Only devices in device group**.
-* **Imported as**: Microsoft Defender for Endpoint Scan (catalog card **Microsoft Defender for Endpoint**).
+* **Scanner**: Microsoft Defender for Endpoint.
 
 ### Wazuh
 
@@ -153,7 +153,7 @@ Vulnerabilities detected by Wazuh on its agents: from the Wazuh indexer (Wazuh 4
 * **Needs**: **Wazuh indexer or server API URL** (default `https://wazuh-indexer.example.local:9200`), **Username**,
   **Password**.
 * **Optional**: **Read from**, **CA certificate (PEM)**.
-* **Imported as**: Wazuh (catalog card **Wazuh**).
+* **Scanner**: Wazuh.
 
 ## Asset inventory
 
@@ -166,7 +166,7 @@ before you save, and tell your vendor if a field stays empty
 ### ManageEngine ServiceDesk Plus
 
 Computers and servers of the ServiceDesk Plus asset inventory (CMDB), on premises or in the cloud: assigned user,
-department, model, serial number, addresses. One record per asset. It imports no findings. Tickets for findings in
+department, model, serial number, addresses. One record per asset. It brings in no findings. Tickets for findings in
 ServiceDesk Plus are set up in **Connect › Downstream**; the card links there (**Open Downstream**).
 
 * **Needs**: **Server URL** (default `https://sdp.example.local:8080`; in the cloud, the portal URL such as
@@ -181,7 +181,7 @@ ServiceDesk Plus are set up in **Connect › Downstream**; the card links there 
   **Also bring in these product types** (for example `Router, Firewall`; monitors, printers and other assets that are
   not computers are skipped unless named here), **Skip assets in these states** (default `Disposed, Retired`),
   **Organization for servers** (empty: the default organization), **Verify TLS certificate**.
-* **Imported as**: no findings; assets only.
+* **Scanner**: none; it brings in assets only, no findings.
 * *(new in 1.1.28)* It has no option for the business owner: its user fields name the person who uses the device, not
   its owner. The assigned user it fills in is for information only.
 
@@ -200,7 +200,7 @@ installed software and their open vulnerabilities. One record per computer.
   (Vulnerability Manager Plus add-on, build 11.3.2430.01 or later)**), **Organization for servers**, *(new in 1.1.28)*
   **Owner from Endpoint Central** (**Information only (Assigned user)**, the default, or **Business owner**), **Verify
   TLS certificate**.
-* **Imported as**: ManageEngine Vulnerability Manager Plus, for the open vulnerabilities. The installed software goes
+* **Scanner**: ManageEngine Vulnerability Manager Plus, for the open vulnerabilities. The installed software goes
   into **Inventory › Software**.
 * *(new in 1.1.28)* With **Owner from Endpoint Central** set to **Business owner**, the computer's owner in Endpoint
   Central (its e-mail address or user name, never the logged-on user) becomes the asset's business owner when it
@@ -216,7 +216,7 @@ and Acunetix Online. One record per target.
 
 * **Needs**: **Server URL** (default `https://acunetix.example.local:3443`), **API key**.
 * **Optional**: **Only targets whose address or description contains**, **Verify TLS certificate**.
-* **Imported as**: Acunetix Scan (catalog card **Acunetix**).
+* **Scanner**: Acunetix.
 
 ### Burp Suite DAST
 
@@ -225,7 +225,7 @@ its GraphQL API. One record per site; false positives are left out.
 
 * **Needs**: **Server URL** (default `https://burp-dast.example.local:8443`), **API key**.
 * **Optional**: **Only sites in folder**, **Only sites whose name contains**, **Verify TLS certificate**.
-* **Imported as**: Burp Enterprise Scan (catalog card **Burp Suite**).
+* **Scanner**: Burp Suite.
 
 ### Invicti Enterprise
 
@@ -234,7 +234,7 @@ record per website; false positives, fixed, accepted-risk and ignored issues are
 
 * **Needs**: **Server URL** (default `https://www.netsparkercloud.com`), **API user ID**, **API token**.
 * **Optional**: **Only websites in group**, **Only websites whose name or URL contains**, **Verify TLS certificate**.
-* **Imported as**: Invicti Scan (catalog card **Invicti (Netsparker)**).
+* **Scanner**: Invicti (Netsparker).
 
 ### Nuclei (ProjectDiscovery Cloud)
 
@@ -243,7 +243,7 @@ Open Nuclei results of every scan in ProjectDiscovery Cloud Platform, including 
 
 * **Needs**: **API URL** (default `https://api.projectdiscovery.io`), **API key**.
 * **Optional**: **Team id**, **Only scans whose name contains**, **Verify TLS certificate**.
-* **Imported as**: Nuclei Scan (catalog card **Nuclei**).
+* **Scanner**: Nuclei.
 
 ### Qualys Web Application Scanning
 
@@ -253,7 +253,7 @@ or a Private Cloud Platform. One record per web application.
 * **Needs**: **API server URL** (default `https://qualysapi.qualys.com`), **Username**, **Password**.
 * **Optional**: **Only web applications with tag**, **Only web applications whose name or URL contains**, **Sensitive
   content findings**, **Threat, impact and solution text**, **API version**, **Verify TLS certificate**.
-* **Imported as**: Qualys Webapp Scan (catalog card **Qualys Web Application Scanning**).
+* **Scanner**: Qualys WAS.
 
 ### StackHawk
 
@@ -262,7 +262,7 @@ and environment; scans that are still running or failed close nothing.
 
 * **Needs**: **API URL** (default `https://api.stackhawk.com`), **API key**.
 * **Optional**: **Organization id**, **Only environments named**, **Only applications whose name contains**.
-* **Imported as**: StackHawk HawkScan (catalog card **StackHawk**).
+* **Scanner**: StackHawk.
 
 ### ZAP
 
@@ -271,7 +271,7 @@ API, imported like a ZAP report. One record per site; false positives are left o
 
 * **Needs**: **ZAP API URL** (default `http://zap.example.local:8080`), **API key**.
 * **Optional**: **Only sites whose URL contains**, **Verify TLS certificate**.
-* **Imported as**: ZAP Scan (catalog card **ZAP**).
+* **Scanner**: ZAP.
 
 ## Code and dependencies (SAST / SCA)
 
@@ -283,7 +283,7 @@ record per project version.
 * **Needs**: **Server URL** (default `https://blackduck.example.com`), **Access token (user menu › Access Tokens, Read
   scope)**.
 * **Optional**: **Project versions**, **Only projects whose name contains**, **Verify TLS certificate**.
-* **Imported as**: BlackDuck API (catalog card **Black Duck**).
+* **Scanner**: Black Duck.
 
 ### Checkmarx One
 
@@ -294,7 +294,7 @@ or single-tenant. One record per project.
   Management › API Keys)**.
 * **Optional**: **IAM URL (single-tenant only)**, **Branch**, **Only projects whose name contains**, **Verify TLS
   certificate**.
-* **Imported as**: Checkmarx One Scan (catalog card **Checkmarx One**).
+* **Scanner**: Checkmarx One.
 
 ### Checkmarx SAST (CxSAST)
 
@@ -303,14 +303,14 @@ report. One record per project. For Checkmarx One, use the Checkmarx One connect
 
 * **Needs**: **Server URL** (default `https://cxsast.example.com`), **User name**, **Password**.
 * **Optional**: **Only projects whose name contains**, **Verify TLS certificate**.
-* **Imported as**: Checkmarx Scan (catalog card **Checkmarx SAST (CxSAST)**).
+* **Scanner**: Checkmarx SAST.
 
 ### Dependency-Track
 
 SCA findings from Dependency-Track projects.
 
 * **Needs**: **API server URL**, **API key**.
-* **Imported as**: Dependency Track Finding Packaging Format (FPF) Export (catalog card **Dependency-Track**).
+* **Scanner**: Dependency-Track.
 
 ### Fortify Software Security Center
 
@@ -319,15 +319,14 @@ only, without suppressed and 'Not an Issue' ones. One record per application ver
 
 * **Needs**: **SSC URL** (default `https://ssc.example.local:8443/ssc`), **SSC token (CIToken)**.
 * **Optional**: **Only applications whose name contains**, **Inactive versions**, **Verify TLS certificate**.
-* **Imported as**: Fortify Scan (catalog card **Fortify Static Code Analyzer**).
+* **Scanner**: Fortify Static Code Analyzer.
 
 ### GitHub Advanced Security
 
 Code scanning and Dependabot alerts for every repository of an organization.
 
 * **Needs**: **API URL** (default `https://api.github.com`), **Personal access token**, **Organization**.
-* **Imported as**: GitHub Code Scanning Alerts, GitHub Dependabot Alerts (catalog cards **GitHub code scanning**,
-  **GitHub Dependabot**).
+* **Scanner**: GitHub code scanning and GitHub Dependabot, each with a card of its own.
 
 ### GitLab vulnerabilities
 
@@ -336,9 +335,9 @@ scanning, DAST, secret detection ...), GitLab.com or Self-Managed. One record pe
 
 * **Needs**: **GitLab URL** (default `https://gitlab.com`), **Access token (read_api)**.
 * **Optional**: **Group path**, **Include subgroups**, **Or: project paths**, **Verify TLS certificate**.
-* **Imported as**: Generic Findings Import (catalog cards **GitLab API Fuzzing**, **GitLab Container Scanning**,
-  **GitLab Dependency Scanning**, **GitLab Dynamic Application Security Testing (DAST)**, **GitLab Secret Detection**,
-  **GitLab Static Application Security Testing (SAST)**).
+* **Scanner**: Generic findings file. The connector is offered on the catalog cards **GitLab API fuzzing**,
+  **GitLab container scanning**, **GitLab dependency scanning**, **GitLab DAST**, **GitLab secret detection** and
+  **GitLab SAST**.
 
 ### HCL AppScan on Cloud / AppScan 360°
 
@@ -347,7 +346,7 @@ per application.
 
 * **Needs**: **AppScan URL** (default `https://cloud.appscan.com`), **API Key ID**, **API Key Secret**.
 * **Optional**: **Only applications whose name contains**, **Verify TLS certificate**.
-* **Imported as**: HCL AppScan Scan (catalog card **HCL AppScan**).
+* **Scanner**: HCL AppScan.
 
 ### JFrog Xray
 
@@ -357,7 +356,7 @@ One record per watch.
 * **Needs**: **JFrog Platform URL** (default `https://jfrog.example.com`), **Access token (Administration › User
   Management › Access Tokens)**.
 * **Optional**: **Watches**, **Verify TLS certificate**.
-* **Imported as**: JFrog Xray Unified Scan (catalog card **JFrog Xray**).
+* **Scanner**: JFrog Xray.
 
 ### Kiuwan
 
@@ -367,7 +366,7 @@ Security defects (vulnerabilities) of the last analysis of every Kiuwan applicat
 * **Needs**: **Kiuwan URL** (default `https://api.kiuwan.com`), **User name**, **Password**.
 * **Optional**: **Corporate domain ID (single sign-on accounts only)**, **Defects**, **Only applications whose name
   contains**, **Verify TLS certificate**.
-* **Imported as**: Kiuwan Scan (catalog card **Kiuwan**).
+* **Scanner**: Kiuwan.
 
 ### Mend SCA
 
@@ -377,21 +376,21 @@ One record per project, or one per product.
 * **Needs**: **Mend URL** (default `https://saas.mend.io`), **User email**, **User key (Profile › User Keys)**.
 * **Optional**: **Organization API key (optional; Settings › Integrate)**, **Records**, **Only products whose name
   contains**, **Verify TLS certificate**.
-* **Imported as**: Mend Scan (catalog card **Mend (WhiteSource)**).
+* **Scanner**: Mend (WhiteSource).
 
 ### Semgrep
 
 SAST, supply-chain and secrets findings from Semgrep AppSec Platform.
 
 * **Needs**: **API URL** (default `https://semgrep.dev`), **API token**, **Deployment slug**.
-* **Imported as**: Semgrep JSON Report (catalog card **Semgrep**).
+* **Scanner**: Semgrep.
 
 ### Snyk
 
 Open source, container and code issues from Snyk projects.
 
 * **Needs**: **API URL** (default `https://api.snyk.io`), **API token**, **Organization id**.
-* **Imported as**: Snyk Scan (catalog card **Snyk**).
+* **Scanner**: Snyk Open Source and Container.
 
 ### SonarQube
 
@@ -399,7 +398,7 @@ Open vulnerability issues from SonarQube / SonarCloud projects (security hotspot
 
 * **Needs**: **Server URL**, **User token**.
 * **Optional**: **Organization (SonarCloud only)**.
-* **Imported as**: SonarQube Scan (catalog card **SonarQube / SonarCloud**).
+* **Scanner**: SonarQube.
 
 ### Sonatype Nexus IQ
 
@@ -409,7 +408,7 @@ choose. One record per application.
 * **Needs**: **IQ Server URL** (default `https://iq.example.com`), **User token code (or user name)**, **User token
   passcode (or password)**.
 * **Optional**: **Evaluation stage**, **Only applications whose name contains**, **Verify TLS certificate**.
-* **Imported as**: Sonatype Application Scan (catalog card **Sonatype Nexus IQ**).
+* **Scanner**: Sonatype Nexus IQ.
 
 ### Veracode
 
@@ -419,7 +418,7 @@ profile, and optionally of its sandboxes (Veracode REST APIs). One record per ap
 * **Needs**: **API URL** (default `https://api.veracode.com`), **API ID**, **API secret key**.
 * **Optional**: **Findings**, **Sandboxes**, **Only sandboxes whose name contains**, **Only applications whose name
   contains**.
-* **Imported as**: Veracode Scan (catalog card **Veracode**).
+* **Scanner**: Veracode.
 
 ## Cloud and containers
 
@@ -431,7 +430,7 @@ per resource type.
 
 * **Needs**: **AWS partition**, **Regions**, **Access key ID**, **Secret access key**.
 * **Optional**: **Session token**, **Endpoints**, **Records**.
-* **Imported as**: AWS Inspector2 Scan (catalog card **Amazon Inspector**).
+* **Scanner**: Amazon Inspector.
 
 ### Anchore Enterprise
 
@@ -440,7 +439,7 @@ Anchore Engine with API v1). One record per repository.
 
 * **Needs**: **API URL**, **User name**, **Password**.
 * **Optional**: **Account**, **Tag**, **Will-not-fix vulnerabilities**, **Verify TLS certificate**.
-* **Imported as**: Anchore Enterprise Scan (catalog card **Anchore Engine / Enterprise**).
+* **Scanner**: Anchore Enterprise.
 
 ### Aqua Security
 
@@ -452,7 +451,7 @@ Vulnerabilities of the images scanned by Aqua (Aqua Enterprise self-hosted, or A
   and secret (Aqua SaaS).
 * **Optional**: **Sign in with**, **User name or email**, **Password**, **API key (SaaS)**, **API key secret (SaaS)**,
   **Role of the API token (SaaS)**, **Only registry**, **Tag**, **Verify TLS certificate**.
-* **Imported as**: Aqua Scan (catalog card **Aqua Security**).
+* **Scanner**: Aqua Security.
 
 ### AWS Security Hub
 
@@ -461,7 +460,7 @@ product) for every account the access key sees. One record per account and Regio
 
 * **Needs**: **AWS partition**, **Regions**, **Access key ID**, **Secret access key**.
 * **Optional**: **Session token**, **Endpoints**, **Records**, **Leave out products**.
-* **Imported as**: AWS Security Hub Scan (catalog card **AWS Security Hub**).
+* **Scanner**: AWS Security Hub.
 
 ### Google Cloud Security Command Center
 
@@ -471,7 +470,7 @@ project.
 
 * **Needs**: **Service account key (JSON)**, **Records**.
 * **Optional**: **Organization, folder or project IDs**.
-* **Imported as**: Google Cloud Security Command Center Scan (catalog card **Google Cloud Security Command Center**).
+* **Scanner**: Google Security Command Center.
 
 ### Harbor
 
@@ -480,7 +479,7 @@ repository. One record per repository.
 
 * **Needs**: **Harbor URL** (default `https://harbor.example.local`), **Robot account name**, **Robot account secret**.
 * **Optional**: **Only projects**, **Tag**, **Verify TLS certificate**.
-* **Imported as**: Harbor Vulnerability Scan (catalog card **Harbor**).
+* **Scanner**: Harbor.
 
 ### Microsoft Defender for Cloud
 
@@ -490,7 +489,7 @@ for Cloud. One record per subscription.
 * **Needs**: **Cloud** (default `https://management.azure.com`), **Directory (tenant) ID**, **Application (client) ID**,
   **Client secret**.
 * **Optional**: **Only these subscriptions**.
-* **Imported as**: Microsoft Defender for Cloud Scan (catalog card **Microsoft Defender for Cloud**).
+* **Scanner**: Microsoft Defender for Cloud.
 
 ### Prisma Cloud Compute
 
@@ -500,7 +499,7 @@ Compute (formerly Twistlock), SaaS or self-hosted Console. One record per image 
 * **Needs**: **Console URL**, **User name or access key ID**, **Password or secret key**.
 * **Optional**: **Import**, **Tag (registry images)**, **Compliance issues**, **API version**, **Verify TLS
   certificate**.
-* **Imported as**: Prisma Cloud Compute Scan (catalog card **Prisma Cloud Compute (Twistlock)**).
+* **Scanner**: Prisma Cloud Compute (Twistlock).
 
 ### Sysdig Secure
 
@@ -509,7 +508,7 @@ scans. One record per workload or host, or per image repository.
 
 * **Needs**: **Sysdig Secure URL** (default `https://secure.sysdig.com`), **Sysdig Secure API token**.
 * **Optional**: **Import**, **Tag (registry and pipeline)**, **Verify TLS certificate**.
-* **Imported as**: Sysdig Vulnerability Report (catalog card **Sysdig Secure**).
+* **Scanner**: Sysdig.
 
 ### Trivy Operator
 
@@ -518,7 +517,7 @@ read from the Kubernetes API. One record per namespace.
 
 * **Needs**: **Kubernetes API server URL** (default `https://kubernetes.example.local:6443`), **Service account token**.
 * **Optional**: **Cluster CA certificate (PEM)**, **Import**, **Only these namespaces**.
-* **Imported as**: Trivy Operator Scan (catalog card **Trivy Operator**).
+* **Scanner**: Trivy Operator.
 
 ### Wiz
 
@@ -528,7 +527,8 @@ project, or one for the whole tenant.
 * **Needs**: **API endpoint URL** (default `https://api.us17.app.wiz.io/graphql`), **Authentication endpoint**,
   **Service account client ID**, **Service account client secret**.
 * **Optional**: **Records**, **Import**, **Verify TLS certificate**.
-* **Imported as**: Wiz Scan, Wiz Issues Scan (catalog card **Wiz**).
+* **Scanner**: Wiz, for the vulnerabilities and the issues. The issues go to a scan of their own, named like the
+  record's scan followed by "(Wiz Issues Scan)", so that neither part closes the other's findings.
 
 ## Mobile
 
@@ -539,7 +539,7 @@ One record per app (platform and package name or bundle id); zipped source code 
 
 * **Needs**: **MobSF URL** (default `https://mobsf.example.com`), **REST API key**.
 * **Optional**: **Only apps whose name or package contains**, **Verify TLS certificate**.
-* **Imported as**: MobSF Scan (catalog card **MobSF**).
+* **Scanner**: MobSF.
 
 ## Platforms and report feeds
 
@@ -550,7 +550,7 @@ Assistant, the open-source GRC platform. One record per CISO Assistant asset.
 
 * **Needs**: **Server URL** (default `https://ciso-assistant.example.com`), **Personal access token**.
 * **Optional**: **Only domain**, **Pull**, **Verify TLS certificate**.
-* **Imported as**: CISO Assistant (catalog card **CISO Assistant**).
+* **Scanner**: CISO Assistant.
 
 ### Generic JSON Feed
 
@@ -558,14 +558,14 @@ Any HTTP endpoint returning findings in the generic JSON format (one URL per rec
 
 * **Needs**: **Feed URL (use {record} for per-project feeds)**.
 * **Optional**: **Records (comma separated; empty = single feed)**, **Bearer token**.
-* **Imported as**: Generic Findings Import (a catalog card of its own in **Platforms and report feeds**).
+* **Scanner**: Generic findings file (a catalog card of its own in **Platforms and report feeds**).
 
 ## Report files
 
-Report-file connectors collect the files that a scanner or a pipeline writes and import them with the parser of the
-chosen **Report format**: any of the formats in [Report formats](01-report-formats.md). Each line of the connector's
-list becomes a record, and each sync imports that record's newest file again. In the **Tool catalog** they are offered
-by **Collect report files** on every card, under the names below; files larger than the upload limit are not imported.
+Report-file connectors collect the files that a scanner or a pipeline writes and read them as reports of the chosen
+**Report format**: any of the scanners in [Report formats](01-report-formats.md). Each line of the connector's list
+becomes a record, and each sync reads that record's newest file again. In the **Tool catalog** they are offered by
+**Collect report files** on every card, under the names below; files larger than the upload limit are not imported.
 
 ### Web server (URL)
 
@@ -579,8 +579,8 @@ exports that a script publishes. Its page calls it **Report from URL**. One reco
 
 ### Shared folder
 
-Imports the files that a scanner or a script writes into `imports/` in the installation folder of the Yaqiz server.
-One record per file pattern; each sync imports the newest matching file.
+Collects the files that a scanner or a script writes into `imports/` in the installation folder of the Yaqiz server.
+One record per file pattern; each sync reads the newest matching file.
 
 * **Needs**: **File patterns**, one per line, relative to the folder, such as `trivy/*.json` or
   `nightly/**/openvas-*.xml`; **Report format**.
@@ -592,8 +592,8 @@ One record per file pattern; each sync imports the newest matching file.
 
 ### S3 bucket
 
-Imports report files from an S3-compatible bucket: AWS S3, MinIO, Ceph or Wasabi. Its page calls it **S3-compatible
-bucket**. One record per key prefix; each sync imports the newest object under it.
+Collects report files from an S3-compatible bucket: AWS S3, MinIO, Ceph or Wasabi. Its page calls it **S3-compatible
+bucket**. One record per key prefix; each sync reads the newest object under it.
 
 * **Needs**: **Endpoint URL** (AWS: `https://s3.<region>.amazonaws.com`), **Region**, **Bucket**, **Access key ID**
   and **Secret access key** of a key that may only list and read the bucket, **Key prefixes** (one per line, such as
@@ -603,7 +603,7 @@ bucket**. One record per key prefix; each sync imports the newest object under i
 
 ### GitLab CI artifacts
 
-Imports a file that a GitLab CI job keeps as an artifact, from the latest successful pipeline of a branch or tag. One
+Collects a file that a GitLab CI job keeps as an artifact, from the latest successful pipeline of a branch or tag. One
 record per project, branch, job and file.
 
 * **Needs**: **API URL** (`https://gitlab.com/api/v4` or your GitLab's `/api/v4`), **Access token (read_api)**,
@@ -613,7 +613,7 @@ record per project, branch, job and file.
 
 ### GitHub Actions artifacts
 
-Imports a file from the newest GitHub Actions artifact of a name that has not expired. One record per repository,
+Collects a file from the newest GitHub Actions artifact of a name that has not expired. One record per repository,
 artifact and file.
 
 * **Needs**: **API URL** (`https://api.github.com`, or your GitHub Enterprise Server's `/api/v3`), **Access token**
@@ -623,7 +623,7 @@ artifact and file.
 
 ### Azure Pipelines artifacts
 
-Imports a file from an artifact of the latest successful run of an Azure DevOps pipeline. Its page calls it **Azure
+Collects a file from an artifact of the latest successful run of an Azure DevOps pipeline. Its page calls it **Azure
 DevOps pipeline artifacts**. One record per pipeline, artifact and file.
 
 * **Needs**: **Organization URL** (`https://dev.azure.com/<organization>`, or the collection URL of Azure DevOps
@@ -633,7 +633,7 @@ DevOps pipeline artifacts**. One record per pipeline, artifact and file.
 
 ### Jenkins build artifacts
 
-Imports a file that a Jenkins job archives, from its last successful or unstable build. Its page calls it
+Collects a file that a Jenkins job archives, from its last successful or unstable build. Its page calls it
 **Jenkins**. One record per job and artifact.
 
 * **Needs**: **Jenkins URL**, **User name** and its **API token** (a user that may read the jobs), **Artifacts** (one

@@ -2,15 +2,15 @@
 
 [Documentation](../README.md) › [Administration](README.md)
 
-Two pages tell administrators how the installation is doing and who did what. **System Status** checks that Yaqiz is
+Two pages tell administrators how the installation is doing and who did what. **System status** checks that Yaqiz is
 configured and healthy; the **audit log** records every change and sign-in. This page explains both, how to send a test
 email, and the alerts and notifications that reach administrators. Fixes on the server are described in the
 [support guide](../support/README.md); routing notifications to Slack, Teams and email in
 [Notifications](../connectors/04-notifications.md).
 
-## System Status
+## System status
 
-**Settings › System Status** answers one question: is this installation configured and healthy? Superusers and holders
+**Settings › System status** answers one question: is this installation configured and healthy? Superusers and holders
 of **Edit system settings** can open it.
 
 Each check shows a green (**OK**), grey (**Information**), amber (**Warning**) or red (**Problem**) icon, a one-line
@@ -20,7 +20,7 @@ fix.
 
 | Check | What it tells you |
 |---|---|
-| **Background jobs** | The worker and scheduler run; without them imports, rules, emails and syncs stop |
+| **Background jobs** | The worker and scheduler run; without them background uploads, rules, emails and syncs stop |
 | **Database** | The database is reachable, its version and size |
 | **Disk space** | Free space on the data disk: amber below 15% or 10 GB, red below 5% or 2 GB |
 | **Backups** | The last backup, its encryption and location, and the copy to another server |
@@ -38,16 +38,16 @@ Backups are amber when none is recorded, after 36 hours without one or when the 
 after 7 days. They are grey when they are kept only on the server's own disk, where one disk failure takes them with
 the data. On the server, `./deploy/status.sh` shows the same checks with the services and recent errors.
 
-**Owners and routing** *(new in 1.1.28)*. After a change that can give an asset other owners (a new asset, an import,
+**Owners and routing** *(new in 1.1.28)*. After a change that can give an asset other owners (a new asset, an upload,
 an edit, a change of access), Yaqiz applies the [default owner rules](11-default-owners.md) to the asset and routes
 its vulnerabilities ([Vulnerability routing](10-vulnerability-routing.md)); for large changes this runs in the
 background. The check is amber when assets have waited more than an hour for it: "12 assets have waited more than an
 hour for their owners and vulnerability routing." The usual cause is a stopped background worker: check **Background
 jobs** and start it again. The nightly ownership check, which runs after the end-of-life check, takes these assets up.
 When nothing waits, the check reads "Owners and vulnerability routing are up to date." **Inventory › Assets › Data
-Quality** shows what the owners look like ([Data quality](../assets/09-data-quality.md)).
+quality** shows what the owners look like ([Data quality](../assets/09-data-quality.md)).
 
-![System Status with two warnings listed first](../user-guide/images/07-system-status.png)
+![System status with two warnings listed first](../user-guide/images/07-system-status.png)
 
 **Send a test email.** In the **Send a test email** card, enter a **Recipient** (your own address by default) and click
 **Send test email**. The card shows what the mail server answered: accepted, or the reason it refused. This is the
@@ -62,7 +62,7 @@ When a check is amber or red, superusers and holders of **Edit system settings**
 
 ## Audit log
 
-**Settings › Audit Logs** (page **Audit log**) records who changed what, and when. Entries cannot be changed or
+**Settings › Audit logs** (page **Audit log**) records who changed what, and when. Entries cannot be changed or
 deleted. Opening the page needs **View audit logs** (`config.audit`).
 
 1. Search with **Search object, actor…**, or filter by **Action** (**Create**, **Update**, **Delete**, **Login**,
@@ -93,7 +93,7 @@ owner ([Vulnerability routing](10-vulnerability-routing.md)).
   whom), and one entry for each vulnerability and each asset owner a handover changed ([When someone loses
   access](01-users-groups-roles.md#when-someone-loses-access-new-in-1128));
 * the business owners a connector set or released ("Business owners set by connector …"), and the vulnerabilities
-  that **Give them an owner** on **Inventory › Assets › Data Quality** gave an owner.
+  that **Give them an owner** on **Inventory › Assets › Data quality** gave an owner.
 
 Owners changed on an asset's page, with **Bulk edit** or a change plan are recorded as changes of the asset. For
 long-term retention or reporting, read the log through the API ([API queries](../support/03-api-queries.md)).
@@ -107,17 +107,17 @@ Some events reach administrators without any setup:
   ([Sign-in](02-sign-in.md#sign-in-protection)).
 * **The license.** Superusers see a banner while the license is in trial, expiring or in its grace period. Without a
   valid license every user sees a red banner: Yaqiz is view only ([License](05-license.md)).
-* **The admin banner** of System Status, above.
+* **The admin banner** of System status, above.
 
 Others are notification events that you route under **Settings › Notifications › System** (needs **Manage system
 notifications**): for each event, tick the channels **Email**, **Slack**, **Teams** or **Webhooks**, then click
 **Save**. The **Channel status** line at the top shows which channels are enabled. Events useful to
-administrators include **Connector failure**, **Rule run failed**, **Scan imported with no findings** and **Report
-generated**. The channels themselves are set up in **Settings › System Settings**, section **Notifications**
+administrators include **Connector failure**, **Rule run failed**, **Scan uploaded with no findings** and **Report
+generated**. The channels themselves are set up in **Settings › System settings**, section **Notifications**
 ([System settings](07-system-settings.md)). Each person chooses their own alerts under **Settings › Notifications ›
 Personal**.
 
-*(New in 1.1.28)* **Asset added** is now sent when a connector run or an import creates assets: one notification per
+*(New in 1.1.28)* **Asset added** is now sent when a connector run or an upload creates assets: one notification per
 asset for up to 10, otherwise one per organization ("N assets added to …"). Assets created with **New asset**, through
 the assets API or by a change plan are not announced. A rule for **Asset added** saved before 1.1.28 starts sending;
 check yours after the upgrade ([Notifications](../connectors/04-notifications.md)).

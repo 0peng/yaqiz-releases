@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › [Model Your Assets](README.md)
 
-*(New in 1.1.28)* **Inventory › Assets › Data Quality** checks the asset inventory and its owners: assets without an
+*(New in 1.1.28)* **Inventory › Assets › Data quality** checks the asset inventory and its owners: assets without an
 owner, owners who cannot see what they own, open vulnerabilities without an owner, possible duplicates and missing
 facts. Each check counts what is wrong, and each count opens the list it counts, so you can work through it. This page
 explains every check, the fixes administrators can run, the **ownership problems** button of the asset list, the
@@ -89,10 +89,10 @@ owner](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its
 | **Possible duplicates** | Medium | "Assets of one organization that share a name, a serial number, a MAC address or an IP address: the same device recorded twice?" ([below](#possible-duplicates)) |
 | **Asset type missing** | Low | "Assets with no asset type." |
 | **Operating system missing** | Low | "Servers and endpoints with no operating system." |
-| **Priority data missing** | Low | "Assets without business criticality, user records or revenue (the Needs Attention list)." ([Business context](06-business-context.md)) |
+| **Priority data missing** | Low | "Assets without business criticality, records held or revenue (the Needs Attention list)." ([Business context](06-business-context.md)) |
 | **Applications without a server** | Low | "Applications not placed on the server they run on. For information: they need their own owners." |
-| **Never scanned** | Low | "Assets no scan or import has reported yet." |
-| **Not seen for 30 days** | Low | "Assets no scan, import or connector has reported for 30 days." Assets never reported count too |
+| **Never scanned** | Low | "Assets no scan or upload has reported yet." |
+| **Not seen for 30 days** | Low | "Assets no scan, upload or connector has reported for 30 days." Assets never reported count too |
 
 These are always shown. Each opens the asset list with the matching filter, such as **Missing information** set to
 **Asset type**, **Never scanned**, or **Not seen in last N days (or never)** set to 30.
@@ -101,7 +101,7 @@ These are always shown. Each opens the asset list with the matching filter, such
 
 | Check | Severity | What it counts | Shown to |
 |---|---|---|---|
-| **Default owner rules that need attention** | Medium | "Rules a deletion turned off, and rules whose owner is inactive or cannot see assets they match, so that no rule gave those assets an owner." | Holders of **Edit system settings** (`config.settings`). Opens **Settings › Risk & Matching › Default owners** ([Default owners](../administration/11-default-owners.md)) |
+| **Default owner rules that need attention** | Medium | "Rules a deletion turned off, and rules whose owner is inactive or cannot see assets they match, so that no rule gave those assets an owner." | Holders of **Edit system settings** (`config.settings`). Opens **Settings › Risk & matching › Default owners** ([Default owners](../administration/11-default-owners.md)) |
 | **Connector records left to map** | Medium | "Records a connector found that are not mapped to an asset yet (new, or refused by automatic mapping)." | Holders of **Manage upstream and downstream connectors** (`config.connectors`). One card per connector, named on the card; opens its records under **New** |
 | **Owners a connector could not give** | Low | "Records whose owner in the tool could not be made the asset's business owner." | The same. One card per connector; opens its records under **Owner problems** ([Owner from Endpoint Central](../connectors/02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)) |
 
@@ -134,7 +134,7 @@ srv01 (Same host name)", with **All possible duplicates** ([Owners and members](
 The filter **Possible duplicate** set to **Yes** lists the assets pair by pair, until you sort by a column.
 
 When two records are the same device, correct the one that is wrong (its name, serial number or addresses), or delete
-it. Deleting an asset deletes its engagements, tests and findings ([Delete
+it. Deleting an asset deletes its assessments, scans and findings ([Delete
 assets](02-hierarchy-and-change-plans.md#delete-assets)).
 
 ## Fixes
@@ -163,11 +163,11 @@ the page shows "Updating owners…" until it is done, then the result under **La
 vulnerabilities got an owner; 3 still have none (1 routed to Nobody, 2 nobody can take)". One owner update runs at a
 time: while one runs, the fix buttons are greyed out with "An owner update is running: wait until it is done." The
 lists and counts are refreshed when it ends. If owner updates seem not to finish, check **Owners and routing** under
-**Settings › System Status** ([System status](../administration/06-system-status-and-audit.md#system-status)).
+**Settings › System status** ([System status](../administration/06-system-status-and-audit.md#system-status)).
 
 ### Work through the checks
 
-After an upgrade, or after a large import, this order works well:
+After an upgrade, or after a large upload, this order works well:
 
 1. **Owners who cannot see their assets**: give each owner access, or choose another
    ([Give access…](04-owners-and-members.md#give-access-a-role-on-many-assets-at-once)).

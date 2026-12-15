@@ -95,7 +95,7 @@ user why. *(Changed in 1.1.21: before, exports, reports, API tokens and schedule
 | Your own profile, password and two-step sign-in | Yes |
 | Revoke API tokens | Yes |
 | Install a license (**Settings › License**, superusers) | Yes |
-| Add, change, delete, import, sync (administrators too) | No: the buttons are not shown, settings pages show their values without **Save** |
+| Add, change, delete, upload, sync (administrators too) | No: the buttons are not shown, settings pages show their values without **Save** |
 | CSV and Excel exports, generated reports, report previews | No: refused, and the buttons are not shown |
 | Requests with an API token (scripts, CI pipelines), new tokens | No: refused |
 | A token for a script that signs in with a user name and password (`POST /api/v2/api-token-auth/`) *(1.1.26)* | No: refused before the password is checked; the token the user already has is kept |
@@ -108,8 +108,8 @@ one the script had. Now it is refused, and the existing token works again as soo
 ## The server clock *(new in 1.1.21)*
 
 License dates are judged by the server clock. Turning the clock back does not bring an expired license back: Yaqiz also
-goes by the latest date it has seen and by its newest records (audit log, imports, sign-ins). While the clock is behind
-those, the **Status** message and **Settings › System Status** say so, and dates are judged by the latest date seen.
+goes by the latest date it has seen and by its newest records (audit log, uploads, sign-ins). While the clock is behind
+those, the **Status** message and **Settings › System status** say so, and dates are judged by the latest date seen.
 
 If the clock was set too far ahead by mistake:
 

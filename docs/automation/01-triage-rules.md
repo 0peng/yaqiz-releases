@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › [Automation & API](README.md)
 
-The Triage Engine runs rules that react to new findings, finished imports, asset changes, schedules and inbound
+The triage engine runs rules that react to new findings, finished uploads, asset changes, schedules and inbound
 webhooks. A rule can change findings and assets, open tickets and send messages for you. This page explains how a rule
 is built, its triggers, scopes, conditions and actions, how to test it with a dry run, and how to check its runs and
 deliveries. For the statuses a rule can set, see [Finding statuses and triage](../findings/02-statuses.md). For the
@@ -10,9 +10,9 @@ issue trackers behind **Create a Ticket**, see [Issue trackers](../connectors/03
 
 ## Before you start
 
-**Act › Triage Engine** (**Rules**, **Runs**, **Deliveries**, **Webhook Receivers**) appears in the menu only when:
+**Act › Triage engine** (**Rules**, **Runs**, **Deliveries**, **Webhook receivers**) appears in the menu only when:
 
-* the **Triage Engine** feature flag is on under **Settings › Feature Flags** (it is by default, marked Beta), and
+* the **Triage Engine** feature flag is on under **Settings › Feature flags** (it is by default, marked Beta), and
 * you hold the configuration permission **Manage triage rules** (`config.rules`). Only a superuser can grant it,
   through a global role ([Users, groups and roles](../administration/01-users-groups-roles.md)).
 
@@ -33,7 +33,7 @@ the connections may not form a loop, and a change made by a rule does not start 
 | Trigger | Starts when |
 |---|---|
 | **On Finding Event** | Findings are created, updated, closed or reopened (**Event**) |
-| **When a Scan Has Landed** | An import or re-import finishes (**Scan types**, **Emit**) |
+| **When a Scan Has Landed** | A scan upload or a scan update finishes (**Scanners**, **Emit**) |
 | **On Asset Event** | Assets are created or updated |
 | **On a Schedule** | Every N minutes, from 15 to 525,600; due rules are picked up every 15 minutes |
 | **Manual Run** | Someone clicks **Run now** |
@@ -44,13 +44,13 @@ The other nodes, by palette group:
 * **Logic**: **If / Filter** sends items that match its **Conditions** to `true` and the others to `false`
   (**Match**: **All conditions** or **Any condition**). **Limit** passes at most N items, highest priority first.
 * **Findings**: Set Severity, Set a Field, Set Status, Add Tags, Remove Tags, Add a Note, **Assign**, **Set Owner
-  Team**, Request Review, Accept Risk, Set Mitigation Policy, Change Priority, Set Risk, Set Planned Remediation Date.
+  Team**, Request Review, Accept Risk, Set Mitigation Policy, Change Priority, Set Risk, Set Planned Fix Date.
   **Assign** and **Set Owner Team** change only open findings that the user or the team can see; *(changed in 1.1.28)*
   **Set Owner Team** now skips closed vulnerabilities too, as **Assign** does. *(new in 1.1.24)* An owner they give
   counts as set by hand, even when it is the owner that vulnerability routing chose: routing by category never changes
   it. See [Rules and owners](#rules-and-owners).
-* **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Prioritization
-  Engine. *(new in 1.1.28)* When **Set an Asset Field** changes the `asset_type`, or **Add Asset Tags** gives an asset a
+* **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Risk Model.
+  *(new in 1.1.28)* When **Set an Asset Field** changes the `asset_type`, or **Add Asset Tags** gives an asset a
   new tag, the default owner rules run again for that asset, as they do after an edit by hand
   ([Default owners](../administration/11-default-owners.md)). A dry run does not.
 * **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,
@@ -76,7 +76,7 @@ counts days as the aging methodology does
 standard type: `Workstation` becomes `endpoint`.
 
 The **Asset scope** says which assets the rule considers: on **On Asset Event**, and on **On a Schedule** and **Manual
-Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Grade**, **Business criticality**,
+Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Health band**, **Business criticality**,
 **Internet accessible**, **Not scanned in last N days**, **Has open findings** and **Tags (any)**, and, in the group
 **Operating system** *(new in 1.1.13)*:
 
@@ -85,7 +85,7 @@ Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Gr
 
 See [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md). *(new in 1.1.15)* In **Raw
 JSON**, an asset scope also takes the asset keys of endpoints, for example `{"asset_type": "endpoint",
-"not_seen_past_days": "30"}` for the endpoints that no scan, import or connector has reported for 30 days
+"not_seen_past_days": "30"}` for the endpoints that no scan, upload or connector has reported for 30 days
 ([Filter queries](../support/02-filter-queries.md#41-asset-keys)).
 
 *(new in 1.1.16)* The asset scope has an **Asset type** field in the group **Asset**: choose **Server**, **Endpoint**,
@@ -99,7 +99,7 @@ to fill in the scope, or a key to add it. A key that does not exist says what to
 filter: severty. Did you mean severity?" ([Filters (JSON)](../reports/03-dashboards.md#examples-and-keys-new-in-1123)),
 and adds "A rule skips keys it does not know.": the rule can still be saved, but such a key does not narrow its scope.
 The finding scope also offers **Asset operating system (Windows, Unix/Linux …)** and **Application security
-(applications and app-sec tools)**. In **Raw JSON**, an asset scope also takes `os_family` (`windows`, `unix`, `other`,
+(applications and app-sec scanners)**. In **Raw JSON**, an asset scope also takes `os_family` (`windows`, `unix`, `other`,
 `unknown`) and `never_scanned`.
 
 *(new in 1.1.24, changed in 1.1.28)* The asset scope has a group **Owners**: **Has a server owner**, **Has a database
@@ -120,7 +120,7 @@ over the servers without a server owner, for example, takes `{"asset_type": "ser
   ([The asset category](../assets/01-introduction.md#the-asset-category-new-in-1128)).
 * **Never scanned** and **Not seen in last N days (or never)** in the group **Scanning** (`never_scanned`,
   `not_seen_past_days`).
-* A group **Data quality**, with the checks of **Inventory › Assets › Data Quality**: **Missing owner**
+* A group **Data quality**, with the checks of **Inventory › Assets › Data quality**: **Missing owner**
   (`missing_owner`: **Server owner**, **Database owner**, **Application owner** or **Business owner**), **An owner
   cannot see it** (`owner_without_access`), **Missing information** (`missing`: **Asset type** or **Operating system
   (servers and endpoints)**) and **Owner left empty on purpose** (`owner_set_to_nobody`)
@@ -154,7 +154,7 @@ of. **A rule whose scope uses them now matches fewer vulnerabilities**: open it,
 **Considered** with earlier runs ([Owners and members](../assets/04-owners-and-members.md)).
 
 **Assign** and **Set Owner Team** set the owner by hand: vulnerability routing never changes it later, and rules run
-after an import, so on an imported vulnerability the rule wins over the route of its category
+after an upload, so on an uploaded vulnerability the rule wins over the route of its category
 ([Vulnerability routing](../administration/10-vulnerability-routing.md)). They skip findings that the user, or the team
 through its own access, cannot see; the run lists them under its warnings, for example "Set Owner Team (n3): skipped
 for items they cannot see: Database team (4)." A team gets that access through a membership on the organization or
@@ -165,10 +165,10 @@ the assets, or a global role.
 routing will not change it", and **Rule overview** lists the warning. The node's settings say "This rule's scope picks
 vulnerabilities without an owner. Assigning them here sets the owner by hand, and routing will not change it later. To
 catch vulnerabilities nobody can take, choose a fallback team in Vulnerability routing instead." The rule can still be
-saved. In most cases the better choice is an **If nobody can take it** team under **Settings › Risk & Matching ›
+saved. In most cases the better choice is an **If nobody can take it** team under **Settings › Risk & matching ›
 Vulnerability routing**: routing then still moves those vulnerabilities to the right owner once their asset has one.
 
-To give assets their owners, use default owner rules under **Settings › Risk & Matching › Default owners** rather than
+To give assets their owners, use default owner rules under **Settings › Risk & matching › Default owners** rather than
 a triage rule ([Default owners](../administration/11-default-owners.md)). A triage rule changes vulnerabilities, not
 the owners of assets.
 
@@ -176,7 +176,7 @@ the owners of assets.
 
 This rule gives every new end-of-life finding on a Windows server to the Windows server team and opens a ticket.
 
-1. Open **Act › Triage Engine › Rules** and click **New rule**. The editor opens with an **On Finding Event** trigger.
+1. Open **Act › Triage engine › Rules** and click **New rule**. The editor opens with an **On Finding Event** trigger.
    A new rule starts in **Dry run** mode.
 2. Enter a **Name**, for example `End-of-life Windows findings to the server team`.
 3. Select the trigger. Set **Event** to **Created**. Under **Scope**, add **End-of-life software (EOS/EOL)** = **Yes**
@@ -197,7 +197,7 @@ without a value, or a user, group or risk acceptance that does not exist. Follow
 changes asks "This rule has unsaved changes. Leave and discard them?" first.
 
 The "Unsupported operating system" findings that Yaqiz creates for end-of-life servers *(new in 1.1.13)* start
-**On Finding Event** like imported findings, so this rule picks them up too.
+**On Finding Event** like uploaded findings, so this rule picks them up too.
 
 To work on the servers themselves, use **On a Schedule** with **Entity** set to **Assets**, an **Asset scope** of
 **End of life (EOS/EOL)** = **Yes**, and an asset action such as **Add Asset Tags**. **On Asset Event** starts when
@@ -227,7 +227,7 @@ and secrets masked), and **Import** reads one back, disabled.
 
 ## Runs
 
-**Act › Triage Engine › Runs** lists every execution with its trigger, **Status**, mode, duration and the counts
+**Act › Triage engine › Runs** lists every execution with its trigger, **Status**, mode, duration and the counts
 **Considered**, **Changed** and **Unchanged**. Click a run for its **Flow** (items in and out per node), its
 **Changes** (each linked to its finding or asset), **Node statistics** and the **Deliveries** it produced.
 
@@ -248,7 +248,7 @@ they cannot see", the user or team it names needs access to those assets.
 
 ## Deliveries
 
-**Act › Triage Engine › Deliveries** lists every message your rules produced, by channel (Slack, Microsoft Teams,
+**Act › Triage engine › Deliveries** lists every message your rules produced, by channel (Slack, Microsoft Teams,
 Email, Webhook, In-app alert, Ticket), with the status **Sent**, **Failed** or **Dry run**. Click a row to see its
 **Payload** and **Result**: the HTTP status, the mail server's reply code, or why the message was not delivered. What
 the receiver sends back is not stored. Common reasons for **Failed** are an email server that is not configured, a
@@ -258,9 +258,9 @@ wrong webhook URL (the result shows the HTTP status), and a finding whose asset 
 
 A webhook receiver gives another system, such as a SIEM, an endpoint that starts one of your rules.
 
-1. Build a rule with the trigger **On an Inbound Webhook**: set **Find findings by** (**Finding id**, **Unique ID from
-   tool** or **Vulnerability id**) and **Value path in payload**, for example `finding_id`.
-2. Open **Act › Triage Engine › Webhook Receivers**, click **New receiver**, enter a **Name**, choose the **Rule** and,
+1. Build a rule with the trigger **On an Inbound Webhook**: set **Find findings by** (**Finding id**, **Tool's finding
+   ID** or **Vulnerability id**) and **Value path in payload**, for example `finding_id`.
+2. Open **Act › Triage engine › Webhook receivers**, click **New receiver**, enter a **Name**, choose the **Rule** and,
    optionally, a **Shared secret** that callers send in the `X-Yaqiz-Secret` header.
 3. Click **Create receiver** and copy the **Endpoint URL** at once: it holds a token and is not shown in full again.
 

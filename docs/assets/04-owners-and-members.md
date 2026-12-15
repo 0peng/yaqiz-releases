@@ -13,11 +13,11 @@ a team's work, and how the contacts of an asset differ from its owners. Users, g
 managed by administrators ([Users, groups and roles](../administration/01-users-groups-roles.md)). Which category of
 vulnerability goes to which owner is set under [Vulnerability routing](../administration/10-vulnerability-routing.md),
 the owners of new assets by [Default owners](../administration/11-default-owners.md) *(new in 1.1.28)*, and
-**Inventory › Assets › Data Quality** lists the owners that are missing ([Data quality](09-data-quality.md)).
+**Inventory › Assets › Data quality** lists the owners that are missing ([Data quality](09-data-quality.md)).
 
 ## Who sees what
 
-You see an organization, asset, engagement, test or finding only when one of these gives you a role on it:
+You see an organization, asset, assessment, scan or finding only when one of these gives you a role on it:
 
 | Role given by | Applies to |
 |---|---|
@@ -38,8 +38,8 @@ this asset; they are not its owners".
 | Role | May |
 |---|---|
 | **Reader** | View everything in scope |
-| **API_Importer** | View, import and reimport scans (for CI/CD service users) |
-| **Writer** | View, import, triage and edit findings, engagements and tests |
+| **API_Importer** | View, upload and update scans (for CI/CD service users) |
+| **Writer** | View, upload scans, triage and edit findings, assessments and scans |
 | **Maintainer** | Writer, plus edit assets, delete objects, give and remove access, and choose the owners of assets |
 | **Owner** | Maintainer, plus delete assets, edit and delete organizations, and give and remove the **Owner** role |
 
@@ -248,7 +248,7 @@ its vulnerabilities in two ([Possible duplicates](09-data-quality.md#possible-du
 ### One asset
 
 **Edit** the asset. *(Changed in 1.1.28)* The form opens for those who may edit the asset, change its SLA
-configuration and prioritization engine, or choose its owners (`asset.edit`, `asset.configure` or `member.manage` on
+configuration and risk model, or choose its owners (`asset.edit`, `asset.configure` or `member.manage` on
 the asset); without `asset.edit`, an amber note says what you may still change
 ([Edit or move an asset](01-introduction.md#edit-or-move-an-asset)).
 
@@ -281,8 +281,8 @@ Same as the server: Server team (team), the server owner of srv01.example.com; A
 role](../images/asset-owner-roles.png)
 
 *(Changed in 1.1.28)* The section **People** is now **Contacts (information only)**, "Who to contact about this asset;
-they are not its owners": **Technical contact**, **Team manager** and **Asset manager**
-([Contacts, owners and assignees](#asset-manager-and-assignee)).
+they are not its owners": **Technical contact**, **Team lead** and **Service manager**
+([Contacts, owners and assignees](#service-manager-and-assignee)).
 
 Click **Save changes**. *(New in 1.1.28)* When a server, database or application owner changes and that moves open
 vulnerabilities, the dialog **Save the owners** first says how many, for example "4 vulnerabilities move to a new
@@ -311,9 +311,10 @@ edit them.
 
 * **Change plans**: the columns `server_owner` and `application_owner`, and *(new in 1.1.28)* `database_owner` and
   `business_owner` (also `accountable_owner`), set the owners by hand; `null` clears one and keeps it empty on purpose
-  ([Owner columns](02-hierarchy-and-change-plans.md#owner-columns)). *(Changed in 1.1.28)* The column `asset_owner` still sets
-  the **Asset manager**, a contact, and the review warns that it will mean the business owner in a later release.
-* **Default owner rules** *(new in 1.1.28)*: under **Settings › Risk & Matching › Default owners**, rules such as
+  ([Owner columns](02-hierarchy-and-change-plans.md#owner-columns)). *(Changed in 1.1.28)* The column `asset_owner`
+  still sets the **Service manager** (`asset_manager`), a contact, and the review warns that it will mean the business
+  owner in a later release.
+* **Default owner rules** *(new in 1.1.28)*: under **Settings › Risk & matching › Default owners**, rules such as
   "Linux servers → Linux team" give owners to the assets that have none, new assets included
   ([Default owners](../administration/11-default-owners.md)).
 * **Connectors** *(new in 1.1.28)*: **ManageEngine Endpoint Central** can make the owner it knows the business owner
@@ -359,17 +360,17 @@ access](../administration/01-users-groups-roles.md#when-someone-gains-access-new
 
 These updates run in the background ("Owners are being updated in the background.").
 A nightly check catches what they missed. Owners stored before 1.1.28 who cannot see their vulnerabilities are left
-as they were: **Inventory › Assets › Data Quality** counts them, and its **Check owners** removes them
+as they were: **Inventory › Assets › Data quality** counts them, and its **Check owners** removes them
 ([Data quality](09-data-quality.md)).
 
 ## Owners on the asset list
 
 *(Changed in 1.1.28)* **Inventory › Assets › All** shows the **Server owner**, **Application owner** and **Business
-owner** columns by default; **Columns** adds the **Database owner** and the **Asset manager**, a contact that is now
+owner** columns by default; **Columns** adds the **Database owner** and the **Service manager**, a contact that is now
 hidden by default. A warning icon marks an owner who cannot see the asset or its vulnerabilities, or is inactive, for
 example "The Server owner cannot see this asset or its vulnerabilities, or is inactive. Open the asset to see why."
 While there are ownership problems, an amber button such as **3 ownership problems** opens **Inventory › Assets ›
-Data Quality** ([The asset list](01-introduction.md#the-asset-list)).
+Data quality** ([The asset list](01-introduction.md#the-asset-list)).
 
 The filters of the **Ownership** group find assets by owner:
 
@@ -427,7 +428,7 @@ With the default routes, after **Apply**:
 * Had db01 no database owner, the SQL Server finding would still go to Database team, as the team that takes
   **Database** when nobody can: "Routed: Database team (no database owner can take it on db01.example.com)".
 * The OpenSSH finding gets its owner as soon as someone sets srv02's **Server owner**: the change routes its open
-  findings again. **Inventory › Assets › Data Quality** lists srv02 under **Assets without a server owner** and the
+  findings again. **Inventory › Assets › Data quality** lists srv02 under **Assets without a server owner** and the
   finding under **Vulnerabilities without an owner** ([Data quality](09-data-quality.md)).
 * Who may see the findings does not change: Server team still sees the Log4j finding, through its role on the
   organization. But it does not own it: the finding has its own owner, Alex Morgan
@@ -461,26 +462,28 @@ Who may see a finding does not change. Once a team owns assets' roles, or is ass
 up ([Insights](../reports/02-insights.md), [Filters and saved views](../findings/06-filters-and-views.md)). The same
 rules count everywhere: *(new in 1.1.20)* the **Owner group** and **Owner** groupings of dashboards, so a **Table**
 shows every team or person at once, a column per severity, with the starter dashboard **Ownership** ([The Ownership
-dashboard](../reports/03-dashboards.md#the-ownership-dashboard)); report schedules, triage-rule scopes and **My Work**
+dashboard](../reports/03-dashboards.md#the-ownership-dashboard)); report schedules, triage-rule scopes and **My work**
 *(new in 1.1.24)*. *(Changed in 1.1.28)* What nobody owns stands out: Home shows **Critical / High, no owner** (no
 owner team and no assignee; [Snapshot](../reports/01-home-and-posture.md#snapshot)), the **Ownership** dashboard **No
-owner — Critical and High**, and **My Work** lists **Urgent findings without an owner** and, under **Unclaimed team
-work**, what your teams own and nobody has taken yet ([My Work](../reports/01-home-and-posture.md#my-work)).
+owner — Critical and High**, and **My work** lists **Urgent findings without an owner** and, under **Unclaimed team
+work**, what your teams own and nobody has taken yet ([My work](../reports/01-home-and-posture.md#my-work)).
 
-## Asset manager and assignee
+<a name="asset-manager-and-assignee"></a>
+
+## Service manager and assignee
 
 These look alike but do different things:
 
 | Field | Where | What it does |
 |---|---|---|
-| **Asset manager**, **Technical contact**, **Team manager** | **Contacts (information only)** in the asset form *(called **People** before 1.1.28)*; **Details** on the asset page | Name the people to contact about the asset. Own nothing, give no access |
+| **Service manager**, **Technical contact**, **Team lead** | **Contacts (information only)** in the asset form *(called **People** before 1.1.28)*; **Details** on the asset page | Name the people to contact about the asset. Own nothing, give no access |
 | Member | **Members** tab, **Give access…** | Gives access and a role. Owns nothing *(changed in 1.1.28)* |
 | **Server owner**, **Database owner** *(new in 1.1.28)*, **Application owner** | **Owners** in the asset form and on the asset page | Receive the asset's vulnerabilities by category. Give no access |
 | **Business owner** *(new in 1.1.28)* | **Owners** in the asset form and on the asset page | One person accountable for the asset's risk. Receives no vulnerabilities |
-| **Assignee** | A finding | The person who works on this finding and owns it; it appears in their **My Work** |
+| **Assignee** | A finding | The person who works on this finding and owns it; it appears in their **My work** |
 | **Owner team** | A finding | The group responsible for this finding, which owns it |
 
-The contacts give no access and assign no finding. An asset manager who should see the asset's findings also needs a
+The contacts give no access and assign no finding. A service manager who should see the asset's findings also needs a
 membership. To hand findings to someone, assign them, by hand or with a triage rule
 ([Triage rules](../automation/01-triage-rules.md)), or make them the server, database or application owner of the
 asset so that its vulnerabilities are routed to them. To make someone accountable for the asset without sending them

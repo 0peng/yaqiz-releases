@@ -1,15 +1,15 @@
-# Software Check
+# Software check
 
 [Documentation](../README.md) › [Administration](README.md)
 
 *(new in 1.1.15)* The [software inventory](../assets/07-software-inventory.md) compares the versions of your software
-with the affected versions that NVD lists for each CVE. **Settings › Risk & Matching › Software Check** decides
+with the affected versions that NVD lists for each CVE. **Settings › Risk & matching › Software check** decides
 whether those matches become findings, whether Yaqiz looks products up in NVD online, and, on servers without internet
 access, which NVD feed files it has loaded. This page explains each setting, where the NVD data comes from, how to load
 NVD feed files on an offline server, and what to check after the upgrade. *(New in 1.1.16)* NVD feed files loaded on
 the server with `import_nvd_files` are listed and counted like the files loaded on this page.
 
-![Settings › Risk & Matching › Software Check: the card Findings with Create findings from software matches off and the
+![Settings › Risk & matching › Software check: the card Findings with Create findings from software matches off and the
 rules of those findings, the card Checks against NVD with Look products up in NVD on, 18 CVEs with version data, 18
 affected-version criteria, 1 NVD feed file loaded and the last check, and the card NVD feed files with
 nvdcve-2.0-2025.json.gz loaded](../images/settings-software-check.png)
@@ -37,7 +37,7 @@ SLAs, triage rules, tickets, Insights and reports include them.
 
 * Each finding is one CVE on one asset: "CVE-2024-38476 in Apache Software Foundation HTTP Server 2.4.57", with the
   severity and CVSS from NVD and the software as its component.
-* The findings are made by the test type **Yaqiz software check**, in an engagement of that name on each asset (test
+* The findings are made by the scanner **Yaqiz software check**, in an assessment of that name on each asset (scan
   **Installed software**).
 * A finding closes by itself when the software is upgraded to a version the CVE does not affect, or removed from the
   asset, and reopens if it is affected again.
@@ -48,7 +48,7 @@ SLAs, triage rules, tickets, Insights and reports include them.
 * Only affected software makes findings: **May be affected (version unknown)** never does.
 * Switching the setting off closes the findings it made.
 
-The findings of an asset are brought up to date after every check, after its software changes, and after every import
+The findings of an asset are brought up to date after every check, after its software changes, and after every upload
 into the asset. Before switching it on, check the software matched **By name** on **Inventory › Software › All**
 (filter **Matched by** › **Name (to confirm)**): a wrong name match would become findings.
 
@@ -56,7 +56,7 @@ into the asset. Before switching it on, check the software matched **By name** o
 
 Yaqiz keeps, for each CVE it knows, the versions that NVD lists as affected. The data comes three ways:
 
-1. **The NVD advisory feed** (**Settings › Risk & Matching › Advisory Feeds**, polled every hour) brings the affected
+1. **The NVD advisory feed** (**Settings › Risk & matching › Advisory feeds**, polled every hour) brings the affected
    versions of new and changed CVEs ([Advisory feeds and the watchlist](07-system-settings.md#advisory-feeds-and-the-watchlist)).
 2. **Online lookups**: with **Look products up in NVD** on, each product of the inventory is looked up in the NVD CVE
    API, which brings the older CVEs of that product too.
@@ -72,7 +72,7 @@ when a version or CPE name changes, when new NVD data or KEV entries arrive, and
 
 ## Online lookups
 
-* Lookups use the address and the API key of the **NVD** feed in **Settings › Risk & Matching › Advisory Feeds**. The
+* Lookups use the address and the API key of the **NVD** feed in **Settings › Risk & matching › Advisory feeds**. The
   feed must exist and be on: otherwise no lookup runs, and software without NVD data says why.
 * At most 200 products are looked up per run, 6 seconds apart without an NVD API key (NVD's limit) and 1 second apart
   with one. A product is looked up again after 7 days, and after 1 hour when its lookup failed. Thousands of products
@@ -91,7 +91,7 @@ data feeds page. Download them on a computer with internet access, then load the
 
 **In the web interface**, for files up to 200 MB:
 
-1. On **Settings › Risk & Matching › Software Check**, card **NVD feed files (servers without internet access)**,
+1. On **Settings › Risk & matching › Software check**, card **NVD feed files (servers without internet access)**,
    choose the file (`.json` or `.json.gz`) and click **Load file**.
 2. "File received. It is loaded in the background; the software is checked again afterwards." The table lists the
    last ten loads with **File**, **Status** (**Queued**, **Loading**, **Loaded** or **Failed** with the reason),

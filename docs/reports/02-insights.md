@@ -3,8 +3,8 @@
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
 **Overview › Insights** has six pages that answer standard questions about your vulnerability program: how the
-posture is overall, where risk concentrates, how productive the program is, whether remediation keeps up, how old the
-backlog is *(new in 1.1.14)*, and what each tool contributes. This page explains the pages, the filter bar they share,
+posture is overall, where risk concentrates, how productive the program is, whether fixes keep up, how old the
+backlog is *(new in 1.1.14)*, and what each scanner contributes. This page explains the pages, the filter bar they share,
 with the **Timeframe** calendar *(new in 1.1.23)*, the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar
 *(new in 1.1.14)*, what the **EOS / EOL**
 filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every number opens the findings behind it.
@@ -17,21 +17,24 @@ ones you do not use *(new in 1.1.18, [below](#changing-the-insights-menu))*, and
 
 | Page | Question | What it shows |
 |---|---|---|
-| **Executive** | How is our posture overall? | Summary strip, findings over time, past SLA, MTTR, age, category |
-| **Priority** | Where does risk concentrate? | Risk bands, priority, top assets, components and hosts |
-| **Program** | Is the program productive? | Findings fixed, noise removed, tests performed, assets tested |
-| **Remediation** | Are we keeping up? | Open backlog, **Velocity**, MTTR, risk accepted, past SLA |
+| **Leadership** | How is our posture overall? | Summary strip, findings over time, past SLA, MTTR, age, category |
+| **Risk** | Where does risk concentrate? | Risk bands, priority, top assets, components and hosts |
+| **Coverage** | Is the program productive? | Findings fixed, noise removed, scans run, assets scanned |
+| **Fix progress** | Are we keeping up? | Open backlog, **Velocity**, MTTR, risk accepted, past SLA |
 | **Aging** *(new in 1.1.14)* | How old is the backlog? | Open findings by severity and age range, average and median age, aged findings, the oldest findings |
-| **Tool** | What does each tool contribute? | Severity, false positives and EPSS by tool, monthly counts |
+| **Sources** | What does each scanner contribute? | Severity, false positives and EPSS by scanner, monthly counts |
 
-* **Executive** also has the tables **Organizations** and **Assets** with open findings per severity, Urgent and Needs
-  Action, **Past SLA**, **SLA %**, **Mitigated** and **MTTR (d)**.
-* **Remediation** has the cards **Total Open Findings**, **Critical & High Open Findings**, **Mitigated** (closed in
-  the timeframe), **Mitigated Within SLA**, **Highly Exploitable Findings** (EPSS 20% or more, or known exploited) and
-  **Open Past SLA**.
+* **Leadership** also has the tables **Organizations** and **Assets** with **Open** findings per severity, **Urgent**
+  and **Needs Action**, **Past SLA**, **SLA %**, **Fixed** and **MTTR (d)**; the **Assets** table also shows each
+  asset's **Health**.
+* **Fix progress** has the cards **Total Open Findings**, **Critical & High Open Findings**, **Fixed** (closed in the
+  timeframe), **Fixed Within SLA**, **Highly Exploitable Findings** (EPSS 20% or more, or known exploited) and **Open
+  Past SLA**.
+* Before 1.1.29 these pages were called **Executive**, **Priority**, **Program**, **Remediation** and **Tool**
+  ([Built-in pages](#built-in-pages)); **Aging** and **Endpoints** keep their names.
 * **Aging** is described in [Vulnerability aging](07-vulnerability-aging.md#insights--aging).
 
-![Executive Insights with the filter bar and the summary strip](../user-guide/images/06-insights-executive.png)
+![Leadership insights with the filter bar and the summary strip](../user-guide/images/06-insights-executive.png)
 
 ## The filter bar
 
@@ -47,12 +50,12 @@ place when you switch between the pages, and a banner below the bar repeats them
 | **Category** | What the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Application**, **Software** *(new in 1.1.24)*, **Database**, … ([Categories](../findings/01-introduction.md#categories)) |
 | **EOS / EOL** | **All findings**, **On end-of-life servers** *(new in 1.1.14)*, **End-of-life software** or **Without end-of-life software** ([below](#end-of-life-findings-and-end-of-life-servers)) |
 | **Age** | A quick range of ages, or the days the findings were found, on a calendar ([below](#age)) |
-| **Tool**, **Tool category** | Findings of these tools, or tool categories such as SAST or Infrastructure |
+| **Scanner**, **Scanner category** | Findings of these scanners, or scanner categories such as SAST or Infrastructure |
 | **Tags** | Findings with these tags on the finding or on its asset |
 
-**Tests performed** and **Assets tested** follow the **Organization**, **Asset**, **Owner**, **Group**, **Tool** and
-**Tool category** filters only, and **EOS / EOL › On end-of-life servers** *(new in 1.1.14)* and **Asset type** *(new in
-1.1.15)*.
+**Scans run** and **Assets scanned** follow the **Organization**, **Asset**, **Owner**, **Group**, **Scanner** and
+**Scanner category** filters only, and **EOS / EOL › On end-of-life servers** *(new in 1.1.14)* and **Asset type**
+*(new in 1.1.15)*.
 
 ## Timeframe
 
@@ -81,13 +84,13 @@ resources**, **Containers** or **Repositories** ([Endpoints](../assets/08-endpoi
 says, for example, "Asset type: **Endpoints**", and every link opens the findings list with `asset_type`. The filter
 stays when you switch between the pages.
 
-**Insights › Endpoints** in the sidebar opens **Executive Insights** with **Asset type** **Endpoints**, so the
+**Insights › Endpoints** in the sidebar opens **Leadership insights** with **Asset type** **Endpoints**, so the
 vulnerabilities of workstations and laptops can be followed on their own: their open findings, SLA compliance,
 remediation and age. The **Insights** button on **Inventory › Endpoints › All** does the same.
 
-![Insights › Endpoints, Executive Insights with Asset type Endpoints: the filter bar, the banner Last 90 days · Asset
-type: Endpoints, and the cards Active findings 19 (High 13, Medium 5, Low 1), Risk bands, SLA compliance 78.9% (15
-within SLA, 4 outside) and Remediation with Tests performed 8 and Assets tested 6](../images/insights-asset-type.png)
+![Insights › Endpoints, Leadership insights with Asset type Endpoints: the filter bar, the banner Last 90 days · Asset
+type: Endpoints, and the cards Open findings 19 (High 13, Medium 5, Low 1), Risk bands, SLA compliance 78.9% (15
+within SLA, 4 outside) and Fix progress with Scans run 8 and Assets scanned 6](../images/insights-asset-type.png)
 
 ## Age
 
@@ -104,7 +107,7 @@ were found, for example those of one quarter:
 ![The Age filter open: quick ranges on the left, the calendars of November and December 2026 with 2 to 20 November
 picked, and the buttons Clear and Apply](../images/insights-age-calendar.png)
 
-* A quick range keeps findings by their age, as **Settings › Risk & Matching › Vulnerability Aging** counts it
+* A quick range keeps findings by their age, as **Settings › Risk & matching › Vulnerability aging** counts it
   ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). When your administrator changes
   the age ranges, the quick ranges follow.
 * Picked days are the dates the findings were found, both days included. A link then opens the findings list with
@@ -144,8 +147,8 @@ are not shown, **Download CSV** is refused, and superusers get no ⋮ button to 
   patch, an outdated Java runtime or a web application flaw on a Windows Server 2012 R2 host all count, and so do the
   findings of the applications whose server it is
   ([Findings on end-of-life servers](../assets/05-operating-system-and-end-of-life.md#findings-on-end-of-life-servers)).
-  Every number, chart and table of the page covers them, and the **Organizations** and **Assets** tables, **Tests
-  performed** and **Assets tested** cover the end-of-life servers and their applications. The banner says **EOS /
+  Every number, chart and table of the page covers them, and the **Organizations** and **Assets** tables, **Scans
+  run** and **Assets scanned** cover the end-of-life servers and their applications. The banner says **EOS /
   EOL: on end-of-life servers**.
 * **End-of-life software** (called **Only end of life** in 1.1.13) keeps the findings flagged **End of life
   (EOS/EOL)**: findings about software past its end of life, such as a scanner's "Unsupported Version Detection", and
@@ -156,12 +159,12 @@ are not shown, **Download CSV** is refused, and superusers get no ⋮ button to 
   on the servers; the tag is no longer needed. To see the servers themselves, open the
   [End of life dashboard](04-end-of-life-dashboard.md).
 
-The **Executive** page also charts **Open findings by category**, with the end-of-life findings stacked on top of each
+The **Leadership** page also charts **Open findings by category**, with the end-of-life findings stacked on top of each
 category, and **Open findings by age**: one bar per age range of the aging methodology, stacked by severity *(the
 ranges follow the methodology since 1.1.14)*. A bar opens the findings of its range
 ([Vulnerability aging](07-vulnerability-aging.md#open-findings-by-age-and-average-age)).
 
-![Executive charts: open findings by category and by age](../user-guide/images/06-insights-categories.png)
+![Leadership charts: open findings by category and by age](../user-guide/images/06-insights-categories.png)
 
 ## Changing the Insights menu
 
@@ -208,12 +211,18 @@ this gives executives a simple menu with the pages meant for them.
 
 ### Built-in pages
 
-**Executive**, **Priority**, **Program**, **Remediation**, **Aging**, **Tool** and **Endpoints** keep their content.
+**Leadership**, **Risk**, **Coverage**, **Fix progress**, **Aging**, **Sources** and **Endpoints** keep their content.
 A superuser can rename them, give them a description of your own (shown under the title instead of the built-in one;
 empty keeps it), move them and remove them. A removed page is kept for **Restore**, and an upgrade does not bring it
 back. *(Fixed in 1.1.19)* When another page of the menu has its name by then, **Restore** asks you to rename that page
 first: "The Insights menu already has a page named “Aging”. Rename that page first, then restore this one." Someone
 who opens the address of a removed page, from a bookmark for example, sees that it was removed from Insights.
+
+*(Renamed in 1.1.29)* **Leadership**, **Risk**, **Coverage**, **Fix progress** and **Sources** were called
+**Executive**, **Priority**, **Program**, **Remediation** and **Tool** before 1.1.29. The upgrade renames a built-in
+page only while it still has its old name: a name a superuser gave it is kept. The addresses of the pages stay the same
+(`/insights/executive`, `/insights/priority`, `/insights/program`, `/insights/remediation` and `/insights/tool`), so
+bookmarks keep working.
 
 ### Pages of widgets
 
@@ -223,7 +232,7 @@ dashboards. The page is added at the end of the menu and opens; an empty page op
 A page of widgets works like a [dashboard](03-dashboards.md): **Edit page** adds widgets from the same catalog, and
 lets you move, resize and configure them; **Save** keeps the changes for everyone, **Cancel** drops them. The Insights
 filters of the page (**Organization**, **Asset**, **Asset type**, **Owner**, **Group**, **Category**, **EOS / EOL**,
-**Age**, **Tool**, **Tool category** and **Tags**) narrow every widget, and every number and chart opens what it
+**Age**, **Scanner**, **Scanner category** and **Tags**) narrow every widget, and every number and chart opens what it
 counts with those filters. A widget sets its own dates, so these pages have no **Timeframe**. **Export as PDF** prints
 the page.
 
@@ -235,7 +244,7 @@ operating system 1, and the charts Open findings on endpoints by severity and Mo
 **Delete page** deletes a page you added and its widgets for everyone. It cannot be undone; the dashboard it started
 from is not changed.
 
-Every change to the menu is recorded in **Settings › Audit Logs** (object type *insightspage*). The menu holds at most
+Every change to the menu is recorded in **Settings › Audit logs** (object type *insightspage*). The menu holds at most
 50 pages, removed built-in pages included.
 
 ## Related

@@ -5,7 +5,7 @@
 Assets can have child assets: the servers of a platform, the services of an application. This page shows how to set
 a parent, how to read the hierarchy tree, and how change plans create, move, change and delete many assets at once
 from a CSV or Excel file, with a review before anything is written. A plan also records the IP addresses, host names
-and members of each server and the applications running on it *(new in 1.1.14)*, so that imports find them, and the
+and members of each server and the applications running on it *(new in 1.1.14)*, so that uploads find them, and the
 owners and the category of each asset *(changed in 1.1.28)*. Endpoints have an upload of their own *(new in 1.1.16)*,
 described in [Endpoints](08-endpoints.md#inventory--endpoints--uploads). Single assets are added and edited as
 described in [Organizations and assets](01-introduction.md).
@@ -29,7 +29,7 @@ the servers srv01.example.com and srv02.example.com under **HR System**.
 ## The hierarchy tree
 
 **Inventory › Assets › Hierarchy** shows each organization, its top-level assets and their child assets, with
-**Grade**, **Open** and **Critical** per row. An organization row adds up all of its assets, and a parent row shows
+**Health**, **Open** and **Critical** per row. An organization row adds up all of its assets, and a parent row shows
 how many open findings its children have, for example **2 children · +32 open below**. Type in **Find an asset** to
 filter the tree, and use **Expand all** and **Collapse all**.
 
@@ -37,7 +37,7 @@ filter the tree, and use **Expand all** and **Collapse all**.
 
 ## Change plans
 
-**Inventory › Assets › Change Plans** changes many assets from one spreadsheet. Nothing is written when you upload:
+**Inventory › Assets › Change plans** changes many assets from one spreadsheet. Nothing is written when you upload:
 Yaqiz first shows every effect for review, and an applied plan can be undone. You can create plans if you may edit,
 configure or add assets somewhere, or create organizations; each row is still checked against your permissions on
 its own asset. The list shows the plans you created or applied (superusers and global Owners see all).
@@ -67,16 +67,20 @@ The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_n
 `asset_manager`, `owner`, `owner_group` *(new in 1.1.14, see [below](#addresses-owners-and-applications))*,
 `server_owner`, `application_owner` *(new in 1.1.24)*, `database_owner`, `business_owner` *(new in 1.1.28, see
 [below](#owner-columns))*, `ip_addresses`, `hostnames`, `ports`, `urls` *(new in 1.1.14)*, `tags_add`, `tags_remove`
-and `delete`.
+and `delete`. The columns keep the names of the API: `user_records` is **Records held**, `external_audience` **Used
+by customers**, `prioritization_engine` the **Risk model**, `lifecycle` the **Stage**, `team_manager` the **Team lead**
+and `asset_manager` the **Service manager**.
 
 * An empty cell changes nothing; `null` clears a value. `null` in `parent_id` or `parent_name` makes the asset
   top-level.
-* Contacts (`technical_contact`, `team_manager`, `asset_manager`) are usernames, engines and SLA configurations are
-  names, tags are comma-separated, and yes/no columns take `true` or `false`. Contacts give no access and own no
-  vulnerabilities.
-* *(Changed in 1.1.28)* A column named `asset_owner` still sets the asset manager, and the review warns "asset_owner
-  will mean business_owner in a later release; rename the column to asset_manager or business_owner." A column named
-  `accountable_owner` sets the business owner ([Owner columns](#owner-columns)).
+* Contacts (`technical_contact`, `team_manager`, `asset_manager`) are usernames, risk models (`prioritization_engine`)
+  and SLA configurations are names, tags are comma-separated, and yes/no columns take `true` or `false`. Contacts give
+  no access and own no vulnerabilities.
+* `business_criticality` takes `very high`, `high`, `medium`, `low`, `very low` or `none`, or the name on screen in any
+  letter case: **Mission critical**, **High**, **Moderate**, **Low**, **Minimal** or **No business impact**.
+* *(Changed in 1.1.28)* A column named `asset_owner` still sets the **Service manager** (`asset_manager`), and the
+  review warns "asset_owner will mean business_owner in a later release; rename the column to asset_manager or
+  business_owner." A column named `accountable_owner` sets the business owner ([Owner columns](#owner-columns)).
 * Changing `organization` moves the asset and its children. A row without `asset_id` whose `asset_name` does not exist
   yet, with an `organization`, becomes a new asset.
 * `operating_system` sets the operating system, so scans no longer change it; `null` clears it and lets scans fill it
@@ -94,9 +98,9 @@ and `delete`.
   ([The asset category](01-introduction.md#the-asset-category-new-in-1128)).
 * The endpoint columns *(new in 1.1.15)*: `assigned_user` (a name or an e-mail address), `department`, `device_model`,
   `serial_number`, and `last_seen` as a date (`2026-11-30`) or a date and time (`2026-11-30T08:15:00Z`; without a time
-  zone, the server's), not in the future. Scans, imports and connectors move **Last seen** forward afterwards
+  zone, the server's), not in the future. Scans, uploads and connectors move **Last seen** forward afterwards
   ([Endpoints](08-endpoints.md#last-seen)).
-* `yes` in `delete` deletes the asset with its engagements, tests and findings; its other cells are ignored and its
+* `yes` in `delete` deletes the asset with its assessments, scans and findings; its other cells are ignored and its
   child assets become top-level. Deleting needs `asset.delete` on the asset; of the built-in roles, only **Owner** has
   it.
 
@@ -150,7 +154,7 @@ owns the asset and its vulnerabilities is set with the [owner columns](#owner-co
   added it. An empty cell changes nothing. To remove a value, undo the plan that added it, or use the API (fields
   ending in `_remove`, see [API queries](../support/03-api-queries.md)).
 * **Addresses are stored when the plan runs.** They become the asset's locations, marked **Inventory** on the asset
-  page and its **Locations** tab, and **Many assets** imports and connector syncs match the server by them: "IP
+  page and its **Locations** tab, and **Many assets** uploads and connector syncs match the server by them: "IP
   address (asset inventory)" ([How hosts are matched](../import/02-one-or-many-assets.md#how-hosts-are-matched)).
 * *(Changed in 1.1.28)* **`owner` and `owner_group` give access only.** The people and groups become members of the
   asset with the built-in **Owner** role, exactly as **Give access…** on the asset list gives it: they can see the
@@ -167,7 +171,7 @@ owns the asset and its vulnerabilities is set with the [owner columns](#owner-co
 **Applications on a server.** A row whose `asset_type` is `application` and that has a parent (`parent_name` or
 `parent_id`, or a parent the asset already has) is an application on that server. Its `ports`, `hostnames`,
 `ip_addresses` and `urls` are not addresses of its own but the identifiers that tell it apart on the server:
-**Many assets** imports and connector syncs send each finding of the server to the application whose port, host name
+**Many assets** uploads and connector syncs send each finding of the server to the application whose port, host name
 or URL path it was found on, and keep the other findings on the server
 ([Applications on a server](../import/02-one-or-many-assets.md#applications-on-a-server)). The server's own addresses
 go on the server's row. An application needs no address: it is found through its server.
@@ -189,7 +193,7 @@ can still run; fix the file if you can:
 
 | Warning | Means | Fix |
 |---|---|---|
-| "192.0.2.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only." | Two assets would have the same address or host name (as an address, a name, or the host name of an application) | Keep the address on one asset only |
+| "192.0.2.21 is also an IP address of srv02.example.com: scan uploads and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only." | Two assets would have the same address or host name (as an address, a name, or the host name of an application) | Keep the address on one asset only |
 | "Payroll API and Timesheets on 'srv01.example.com' are both identified by port 8443: findings there cannot be told apart and stay on the server. Give each application its own port, host name or URL path." | Two applications of one server have the same identifier | Give each its own port, host name or URL path |
 | "… is an address or name of the server '…': the application is found through its server, so it is not kept for the application. Identify the application by ports, host names or URLs." | An application was given its server's own address or name | Use a port, a virtual host or a URL path instead |
 
@@ -212,7 +216,7 @@ again unchanged: such an upload is an empty plan. Addresses that only scans repo
 
 **After upgrading to 1.1.14.** Asset inventories imported earlier often kept a server's address in its
 **Description** ("IP address: 192.0.2.20"). The upgrade made every IPv4 address in a description an address of that
-asset, marked **Inventory**, so imports match the server by it at once. Left as they were, and still matched through
+asset, marked **Inventory**, so uploads match the server by it at once. Left as they were, and still matched through
 the description: an address written in the descriptions of several assets, an address that is already an IP address
 of another asset, and addresses that are no host's (loopback, multicast, reserved such as `255.255.255.0`).
 
@@ -284,7 +288,7 @@ Payroll API,alex.morgan,,,,alex.morgan,
   can leave open vulnerabilities with an owner who can no longer see them; the review of the undo says how many. Review
   it and run it. Organizations the plan created are kept, and assets deleted in the meantime are left out.
   Deleted assets cannot be restored, not even by Undo.
-* **Stale** means the hierarchy changed after your review, for example findings were imported into an asset the plan
+* **Stale** means the hierarchy changed after your review, for example findings were uploaded into an asset the plan
   deletes, so the plan did not run. Click **Re-run dry run** to review the current state in a new plan.
 * **Discard** abandons a draft; **Review again** rebuilds a **Failed** plan.
 
@@ -292,7 +296,7 @@ Payroll API,alex.morgan,,,,alex.morgan,
 
 * One asset: on the asset page, **…** › **Delete asset**, and confirm.
 * Several assets: tick them on **Inventory › Assets › All** and click **Delete…**. A change plan opens and shows, for
-  each asset, how many engagements, tests and findings go with it and which child assets become top-level. Run it to
+  each asset, how many assessments, scans and findings go with it and which child assets become top-level. Run it to
   delete.
 
 ## Related

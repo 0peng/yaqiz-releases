@@ -6,7 +6,7 @@
 starter dashboards, and you can build your own. This page explains how to choose and copy a dashboard, the
 **Endpoints** dashboard *(new in 1.1.15)*, the **Ownership** dashboard *(new in 1.1.20)*, the **Servers**, **Software**
 and **Application vulnerabilities** dashboards *(new in 1.1.23)*, how to add and configure widgets, the data models and
-groupings, the `software` data model and the **Operating system family** grouping *(new in 1.1.23)*, the **Owner
+groupings, the **Software** data model and the **Operating system family** grouping *(new in 1.1.23)*, the **Owner
 group** and **Owner** groupings *(new in 1.1.20)*, **Count** with **Distinct assets** *(new in 1.1.15)*, the **Filters
 (JSON)** box with its examples and keys *(new in 1.1.23)*, the **Table** widget *(new in 1.1.20)*, the **Top records**
 widget with **Color** and **Large numbers** *(new in 1.1.13)*, the **Age range** grouping *(new in 1.1.14)*, and what a
@@ -22,7 +22,7 @@ The starter dashboards are listed by their names *(new in 1.1.17; before, each h
 
 | Starter dashboard | Shows |
 |---|---|
-| **Default Dashboard** | Headline counts, findings by severity, risk, tool and month, best and worst graded assets |
+| **Default Dashboard** | Headline counts, findings by severity, risk, tool and month, the healthiest and least healthy assets |
 | **Risk & Exploitability** | Urgent and Needs Action findings, known exploited, EPSS, top CWEs, categories |
 | **End of life (EOS/EOL)** | End-of-life servers and their findings *(new in 1.1.13; every finding on them, new in 1.1.14)* |
 | **Endpoints** | Vulnerabilities from the endpoint perspective *(new in 1.1.15)*: [below](#the-endpoints-dashboard) |
@@ -36,6 +36,12 @@ starter dashboards. Only superusers can change them: they see **Customize**, eve
 which creates "*name* (my copy)" and opens it in edit mode. A missing starter dashboard is created when Yaqiz starts;
 dashboards that you made are never changed by an upgrade. Dashboards that you create are yours: other users do not see
 them.
+
+*(1.1.29)* The upgrade gives the widgets of **Default Dashboard** and **Risk & Exploitability** the new words where a
+widget's title is still as shipped: **Active Engagements** became **Active Assessments**, **Active Critical Findings**
+(and High, Medium, Low) became **Open Critical Findings** …, **Top 10 Graded Assets** and **Bottom 10 Graded Assets**
+became **Healthiest 10 Assets** and **Least Healthy 10 Assets**, and **Mitigated per Week** became **Fixed per Week**.
+A widget a superuser renamed, and your copies, keep their titles.
 
 The dashboard menu (⋮) offers **New dashboard** and **Duplicate** and, on your own dashboards only, **Set as my
 default** *(only there since 1.1.19)* and **Delete**. The round-arrow button refreshes every widget; widgets keep their
@@ -144,7 +150,7 @@ servers](../images/dashboard-servers.png)
 ## The Software dashboard
 
 *(new in 1.1.23)* **Software**: "The software your organizations run: what CVEs affect, the vendors and products with
-the most CVEs, and the findings of the software check." Its widgets use the `software` data model
+the most CVEs, and the findings of the software check." Its widgets use the **Software** data model
 ([below](#data-models)) and show only the software that the **Software** pages show you
 ([Software inventory](../assets/07-software-inventory.md)).
 
@@ -165,7 +171,7 @@ the most CVEs, and the findings of the software check." Its widgets use the `sof
 | **Software check findings by severity** (donut), **Assets with the most software check findings (top 10)** (stacked bar) | Open findings of the software check, by severity and per asset | Those findings |
 
 The software check creates findings only when **Create findings from software matches** is on under **Settings › Risk
-& Matching › Software Check** ([Software check](../administration/09-software-check.md)). Until then, the widgets of
+& matching › Software check** ([Software check](../administration/09-software-check.md)). Until then, the widgets of
 software check findings stay at 0.
 
 ## The Application vulnerabilities dashboard
@@ -214,10 +220,13 @@ A dashboard holds at most 100 widgets. In edit mode, the widget menu (⋮) also 
 
 ## Data models
 
-The **Data model** decides what a widget counts and which filter keys it takes: `finding`, `asset`, `engagement`,
-`test` or *(new in 1.1.23)* `software`. **Top records** ranks `asset`, `finding`, `engagement` or `software`.
+The **Data model** decides what a widget counts and which filter keys it takes: **Findings**, **Assets**,
+**Assessments**, **Scans** or *(new in 1.1.23)* **Software**. **Top records** ranks **Assets**, **Findings**,
+**Assessments** or **Software**. A widget stores the model by its API name: `finding`, `asset`, `engagement` (an
+assessment), `test` (a scan) or `software` ([A widget as stored](../support/02-filter-queries.md#a-widget-as-stored));
+before 1.1.29 the list showed these names.
 
-*(new in 1.1.23)* `software` counts the items of the software inventory. Its widgets show only the software that the
+*(new in 1.1.23)* **Software** counts the items of the software inventory. Its widgets show only the software that the
 **Software** pages show the viewer. On an Insights page, the page's organization narrows them, and its asset filters
 narrow them to the software installed on those assets.
 
@@ -227,18 +236,23 @@ narrow them to the software installed on those assets.
 
 | Data model | **Group by** |
 |---|---|
-| `finding` | **Severity**, **Risk**, **Status**, **Tool**, **Category**, **Tool category**, **Asset**, … |
-| `asset` | **Organization**, **Business criticality**, **Grade**, **Platform**, **Lifecycle**, **Origin**, … |
-| `engagement` | **Status**, **Engagement type**, **Asset**, **Organization**, **Created**, **Target start** |
-| `test` | **Tool**, **Tool category**, **Asset**, **Environment**, **Created** |
-| `software` *(new in 1.1.23)* | **Vendor**, **Product**, **Organization**, **Worst severity** |
+| **Findings** | **Severity**, **Risk**, **Status**, **Tool**, **Category**, **Tool category**, **Asset**, … |
+| **Assets** | **Organization**, **Business criticality**, **Score band**, **Runs on**, **Stage**, **Built by**, … |
+| **Assessments** | **Status**, **Assessment type**, **Asset**, **Organization**, **Created**, **Starts** |
+| **Scans** | **Tool**, **Tool category**, **Asset**, **Environment**, **Created** |
+| **Software** *(new in 1.1.23)* | **Vendor**, **Product**, **Organization**, **Worst severity** |
 
-* Findings also group by **Organization**, **Engagement**, **CWE**, **Component**, **Assignee**, **Reachability**,
+* Findings also group by **Organization**, **Assessment**, **CWE**, **Component**, **Assignee**, **Reachability**,
   **Known exploited (KEV)**, **Exploit maturity**, **Environment**, **Tags**, **Business criticality**, **Date
-  discovered**, **Created** and **Mitigated**.
+  discovered**, **Created** and **Fixed on**.
+* *(1.1.29)* The groups show the new words: a finding's **Status** is **Open**, **Fixed**, **In review**, **Risk
+  accepted** …; **Business criticality** runs from **Mission critical** to **No business impact**; an assessment's
+  **Status** is **Planned**, **In progress**, **On hold**, **Done** or **Cancelled**, and its type **Manual** or
+  **Pipeline**. **Score band** groups assets by the colour band of their health score (A to F, as **Settings ›
+  System settings** sets the bands); assets without a health score form the group **No health score**.
 * **Category** groups findings by vulnerability category (Windows OS, Web, Application, …); **Tool category** groups
-  them by the category of the tool (SAST, Infrastructure, …). Both since 1.1.12. *(New in 1.1.24)* Installed programs
-  form the group **Software**, and **Application** keeps your own code and its libraries.
+  them by the category of the scanner (SAST, Infrastructure, …). Both since 1.1.12. *(New in 1.1.24)* Installed
+  programs form the group **Software**, and **Application** keeps your own code and its libraries.
 * **Age range** *(new in 1.1.14)* groups findings by the age ranges of the aging methodology, in range order (by
   default 0–30 days to Over 365 days). It covers the findings the filters select, so add `{"is_open": "true"}` for the
   open backlog. As **Split series by** it stacks another grouping by age range
@@ -273,7 +287,7 @@ narrow them to the software installed on those assets.
   group, named after the most frequent spelling), **Organization** and **Worst severity**: the worst severity of the
   CVEs that affect the item, or **None or not scored**.
 * **Split series by** splits each group by a second field, for example **Organization** split by **Severity** in a
-  **Stacked bar**. *(Fixed in 1.1.20)* Groups that share a name, such as engagements named "Nov" on several assets, add
+  **Stacked bar**. *(Fixed in 1.1.20)* Groups that share a name, such as assessments named "Nov" on several assets, add
   up in a split chart too; before, it showed the counts of one of them.
 * **Time bucket (for date groupings)**: **Default (day)**, **Day**, **Week** or **Month**. Date groupings are shown in
   date order.
@@ -388,13 +402,13 @@ Other tables that answer common questions:
 
 | Question | **Data model**, **Rows** × **Columns**, filters |
 |---|---|
-| Open findings per team, by severity | `finding`, **Owner group** × **Severity**, `{"is_open": "true"}` |
-| Open findings per person, by severity | `finding`, **Owner** × **Severity**, `{"is_open": "true"}` |
-| Overdue work per team | `finding`, **Owner group** × **Severity**, `{"is_open": "true", "outside_of_sla": "true"}` |
-| Age of each team's backlog | `finding`, **Owner group** × **Age range**, `{"is_open": "true"}` |
-| Assets with Critical or High findings per team | `finding`, **Owner group** × —, **Count** **Distinct assets**, `{"is_open": "true", "severity": "Critical,High"}` |
-| Open findings per organization, by severity | `finding`, **Organization** × **Severity**, `{"is_open": "true"}` |
-| Open findings per tool, by status | `finding`, **Tool** × **Status** |
+| Open findings per team, by severity | **Findings**, **Owner group** × **Severity**, `{"is_open": "true"}` |
+| Open findings per person, by severity | **Findings**, **Owner** × **Severity**, `{"is_open": "true"}` |
+| Overdue work per team | **Findings**, **Owner group** × **Severity**, `{"is_open": "true", "outside_of_sla": "true"}` |
+| Age of each team's backlog | **Findings**, **Owner group** × **Age range**, `{"is_open": "true"}` |
+| Assets with Critical or High findings per team | **Findings**, **Owner group** × —, **Count** **Distinct assets**, `{"is_open": "true", "severity": "Critical,High"}` |
+| Open findings per organization, by severity | **Findings**, **Organization** × **Severity**, `{"is_open": "true"}` |
+| Open findings per tool, by status | **Findings**, **Tool** × **Status** |
 
 ## Top records
 
@@ -402,37 +416,42 @@ A **Top records** widget ranks records:
 
 | **Data model** | **Rank by** |
 |---|---|
-| `asset` | `numeric_grade`, `open_findings`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)* |
-| `finding` | `priority`, `risk_score`, `epss_score`, `cvssv3_score` |
-| `engagement` | `open` (open findings) |
-| `software` *(new in 1.1.23)* | `cve_count` (CVEs), `kev_count` (known exploited CVEs), `highest_cvss`, `installations` |
+| **Assets** | **Health**, **Open findings**, **Records held**, **Revenue**, **End of support date** *(new in 1.1.13)*, **Last seen** *(new in 1.1.15)* |
+| **Findings** | **Priority**, **Risk score**, **EPSS score**, **CVSS v3 score** |
+| **Assessments** | **open** (open findings) |
+| **Software** *(new in 1.1.23)* | **CVEs**, **Known exploited CVEs**, **Highest CVSS**, **Installations** |
 
-* *(Fixed in 1.1.19)* Choosing **Top records** as the **Widget type** starts with **Data model** `asset`, **Rank by**
-  `numeric_grade`, **Lowest first** and **Limit** 10, and empties the filters of a widget of another data model, so the
+* Since 1.1.29 **Rank by** shows these names; a widget stores the keys `numeric_grade`, `open_findings`, `user_records`,
+  `revenue`, `end_of_support_date`, `last_seen`, `priority`, `risk_score`, `epss_score`, `cvssv3_score`, `open`,
+  `cve_count`, `kev_count`, `highest_cvss` and `installations`
+  ([Rank by](../support/02-filter-queries.md#rank-by-top-records)).
+* *(Fixed in 1.1.19)* Choosing **Top records** as the **Widget type** starts with **Data model** **Assets**, **Rank by**
+  **Health**, **Lowest first** and **Limit** 10, and empties the filters of a widget of another data model, so the
   widget can be saved.
 * **Order**: **Highest first** or **Lowest first**. Records without a value come last in both orders.
 * **Limit**: the rows shown, 1 to 100 (10 by default).
-* Asset rows show the organization and, when known, the operating system. Ranked by `end_of_support_date`, the value
-  is the date, in red for an end-of-life asset. Ranked by `last_seen` *(new in 1.1.15)*, **Lowest first** puts the
-  assets not seen for the longest first; assets never seen come last.
+* Asset rows show the organization, the operating system when known, and the asset's health score (— while it has
+  none). Ranked by **End of support date**, the value is the date, in red for an end-of-life asset. Ranked by **Last
+  seen** *(new in 1.1.15)*, **Lowest first** puts the assets not seen for the longest first; assets never seen come
+  last.
 
 *(new in 1.1.13)* **Color** and **Large numbers** make a ranked table read like the count tiles next to it. **Color**
 takes the colors of count tiles (`critical`, `high`, `medium`, `low`, `green`, `red`, `amber`, `blue`); **Large
 numbers** (**Show the values as big numbers**) shows the values in large type. Finding rows show their risk band
-instead of a value, so these two options matter for asset and engagement rankings.
+instead of a value, so these two options matter for asset and assessment rankings.
 
 ![Two count tiles next to a Top records widget with large orange numbers](../images/dashboard-top-records-large.png)
 
 ## What a click opens
 
-* A **count tile** of findings, assets or engagements opens the list with the widget's own filters.
+* A **count tile** of findings, assets or assessments opens the list with the widget's own filters.
 * A bar, point or slice of a **finding** chart opens the findings of that group, with the widget's filters. A bar of
   an **Age range** chart opens the findings of that range *(new in 1.1.14)*. A bar of an **Asset type**, **Title** or
   **Vulnerability ID (CVE)** chart opens the findings of that asset type, with exactly that title, or with exactly that
   vulnerability ID *(new in 1.1.15)*.
 * *(new in 1.1.13)* A bar or slice of an **asset** chart opens the matching assets when grouped by **Organization**,
-  **End of life**, **Operating system version**, **Operating system**, **Business criticality**, **Grade**, and *(new in
-  1.1.15)* **Asset type** or **Department**. Other asset groupings do not link.
+  **End of life**, **Operating system version**, **Operating system**, **Business criticality**, **Score band**, and
+  *(new in 1.1.15)* **Asset type** or **Department**. Other asset groupings do not link.
 * *(new in 1.1.20)* A cell of a **Table** of findings opens the findings of its row and column, a row total those of
   its row, and the grand total all the findings of the widget. A bar of an **Owner group** or **Owner** chart opens the
   findings that group or person owns (`owned_by_group=…` or `owned_by=…`).
@@ -441,7 +460,7 @@ instead of a value, so these two options matter for asset and engagement ranking
 * *(new in 1.1.23)* A count tile or chart of **software** opens what it counted: the Software list for software, the
   installed software items for **Installations**, and **Software › Vulnerabilities** for **Distinct CVEs**. A bar of
   **Vendor** or **Product** opens the software of exactly that vendor or product.
-* A row of **Top records** opens the asset, finding, engagement or *(new in 1.1.23)* software item.
+* A row of **Top records** opens the asset, finding, assessment or *(new in 1.1.23)* software item.
 
 The widget menu (⋮) offers **Refresh**, and **Download CSV** for charts and tables.
 
