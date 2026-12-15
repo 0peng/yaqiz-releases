@@ -6,8 +6,14 @@ Connectors link Yaqiz with the tools around it. Upstream connectors pull finding
 report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; downstream
 connectors open tickets for findings in Jira, ServiceDesk Plus and other trackers and keep them in step; notifications
 reach people in the alert bell, by email, in Slack and Teams, and other systems through webhooks. Written for Yaqiz
-1.1.28, which also contains the changes of 1.1.27; what each release added is marked with its version, such as *(new in
-1.1.23)*. 1.1.27 changes nothing in this section.
+1.1.29; 1.1.28 also contains the changes of 1.1.27. What each release added is marked with its version, such as *(new
+in 1.1.23)*. 1.1.27 changes nothing in this section.
+
+New in 1.1.29: the pages use Yaqiz's own words. A connector puts its findings in the assessment "Connector - *name*",
+in one scan per record; an issue tracker offers **Close tickets when findings are fixed** and **One ticket per bundle**
+([Issue trackers](03-issue-trackers.md)); and the notification events read **Assessment added**, **Scan added**,
+**Scan uploaded**, **Scan uploaded with no findings**, **Assessment finished** and **Upcoming assessment**
+([Notifications](04-notifications.md)). Connector settings and the API do not change.
 
 New in 1.1.28: an asset that a connector creates gets its owners from the default owner rules before its findings are
 routed ([Default owners](../administration/11-default-owners.md)), and new findings go to an owner only when that owner
@@ -21,7 +27,7 @@ records are left to map and how many owner values could not be applied, and "N c
 as **Application** ([Categories](../findings/01-introduction.md#categories)).
 
 New in 1.1.24: vulnerability routing, on by default, gives the new findings of every sync an owner by their category,
-as for any import ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
+as for any upload ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
 
 New in 1.1.21: people see only the buttons they may use. Without "Manage upstream and downstream connectors",
 **Connect › Downstream** says that you can only view it, and offers no **Test connection**. While Yaqiz is view only
@@ -56,6 +62,6 @@ tracker forms say what each tracker uses, and GitHub issues that Yaqiz closes ge
 ## Related sections
 
 * [Supported Tools](../tools/README.md): every API connector with the settings it needs, and every report format.
-* [Import Data](../import/README.md): how imports and re-imports treat findings, which connectors use too.
+* [Upload data](../import/README.md): how uploads and scan updates treat findings, which connectors use too.
 * [Automation & API](../automation/README.md): triage rules that open tickets and send messages.
 * [Administration](../administration/README.md): outbound connections, feature flags and permissions.

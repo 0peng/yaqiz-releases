@@ -108,6 +108,9 @@ field names and values in 1.1.29. Earlier scanner names still upload: `scan_type
 `/api/v2/scan-types/` lists the new names. The finding status filters (`status_any` and the others) accept both the
 earlier and the new words. A triage rule condition written with an earlier scanner name still matches.
 
+**One export changes.** The **CSV (page)** export of the asset list has a `health` column (the score, 0–100) in place
+of `grade` (the letter A–F). Update anything that reads that file. The API still returns `grade` and `grade_numeric`.
+
 ## Upgrading to 1.1.28
 
 1.1.28 also brings the changes of 1.1.27, which was not released on its own: the asset category, and renaming,

@@ -179,7 +179,7 @@ Three of them receive the asset's vulnerabilities, by category; the fourth is ac
 
 Otherwise the change is refused, for example "Database team has no access to srv02.example.com. Give them access first
 with Give access… on the asset list.", or "alice is inactive." for the business owner. Give access first
-([Give access…](#give-access-a-role-on-many-assets-at-once)). For a new asset, the test is access to its organization
+([Give access…](#give-access-a-role-on-many-assets-at-once)). For a new asset, the check is access to its organization
 or to everything.
 
 Giving, changing or clearing any of the four needs `member.manage` on the asset (**Maintainer** or **Owner**), as

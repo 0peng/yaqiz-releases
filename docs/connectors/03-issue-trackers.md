@@ -13,7 +13,7 @@ For connectors in general, see [Introduction to connectors](01-introduction.md).
 **Connect › Downstream** has three tabs: **Issue trackers** (the connections), **Mappings** (which assets go to which
 project) and **Tickets** (every ticket Yaqiz created). Everyone can view the page. Adding and changing trackers and
 mappings needs "Manage upstream and downstream connectors" (`config.connectors`). A tracker on your internal network
-must be allowed under **Settings › System Settings › Outbound connections**
+must be allowed under **Settings › System settings › Outbound connections**
 ([System settings](../administration/07-system-settings.md)).
 
 *(new in 1.1.21)* Without that permission, the page says "You can view this configuration, but changing it requires
@@ -79,11 +79,11 @@ Medium Medium, Low Low and Info Lowest.
 | Setting | What it does |
 |---|---|
 | **Push mode: Manual** | Tickets only when someone or something asks for one (see below). |
-| **Push mode: Automatic for new findings** | Also every new finding of an import or sync at or above the minimum. |
+| **Push mode: Automatic for new findings** | Also every new finding of an upload or sync at or above the minimum. |
 | **Push mode: Automatic for all matching findings** | Also every open finding in scope, at most 200 per run. |
 | **Push finding notes as comments** | Public notes are added to the ticket; private notes are not. |
-| **Close tickets when findings are mitigated** | Closing a finding closes its ticket; reopening it reopens it. |
-| **One ticket per finding group** | The findings of a finding group share one ticket. While **Finding groups** is turned off under **Settings › System Settings**, the groups made before keep their ticket, and findings imported meanwhile belong to no group and get tickets of their own. |
+| **Close tickets when findings are fixed** | Closing a finding closes its ticket; reopening it reopens it. |
+| **One ticket per bundle** | The findings of a bundle share one ticket. While **Bundles** is turned off under **Settings › System settings**, the bundles made before keep their ticket, and findings uploaded meanwhile belong to no bundle and get tickets of their own. |
 
 With **Automatic for all matching findings**, Yaqiz creates tickets when you save the mapping and then every 30
 minutes, highest priority first, until every open finding in scope has one.
@@ -92,7 +92,7 @@ Tickets are also created, whatever the push mode, by:
 
 * **Push to issue tracker** in a finding's action menu, or the bulk action of the same name on the findings list;
 * the **Create a Ticket** node of a triage rule ([Triage rules](../automation/01-triage-rules.md));
-* an API import with `push_to_tracker=true`, for the new findings at or above the minimum severity.
+* an upload through the API with `push_to_tracker=true`, for the new findings at or above the minimum severity.
 
 ![Downstream integrations, Mappings tab with two Jira mappings: the organization Retail to the project SEC and the
 asset Web shop to the project SHOP](../user-guide/images/05-downstream-mappings.png)
@@ -100,15 +100,15 @@ asset Web shop to the project SHOP](../user-guide/images/05-downstream-mappings.
 ## What a ticket holds
 
 A ticket has the finding's title, severity, risk, priority, asset, vulnerability IDs, CWE, location, description,
-mitigation and a link back to Yaqiz. Jira and GitLab tickets get the label `yaqiz` besides the mapping's labels; GitHub
-issues get a `severity:` label such as `severity:high`. A ticket for a finding group lists the group's findings (up
-to 100), and its severity is the highest of the group. Automatic pushes skip duplicates and closed findings.
+how to fix and a link back to Yaqiz. Jira and GitLab tickets get the label `yaqiz` besides the mapping's labels; GitHub
+issues get a `severity:` label such as `severity:high`. A ticket for a bundle lists the bundle's findings (up
+to 100), and its severity is the highest of the bundle. Automatic pushes skip duplicates and closed findings.
 
 ## Closing and reopening tickets
 
-With **Close tickets when findings are mitigated**, a finding that is closed, marked false positive or marked out of
+With **Close tickets when findings are fixed**, a finding that is closed, marked false positive or marked out of
 scope closes its ticket, and a reopened finding reopens it. This follows every change: the finding page, bulk actions,
-rules and re-imports. A group ticket closes when every finding of the group is closed.
+rules and scan updates. A bundle ticket closes when every finding of the bundle is closed.
 
 Every 30 minutes Yaqiz reads the status of each ticket from its tracker and shows it under **Status**. This is for
 information only: a ticket closed in the tracker does not close the finding. Webhook-type trackers (ServiceNow,

@@ -1,19 +1,20 @@
 # Excel, Word and CSV findings
 
-[Documentation](../README.md) › [Import Data](README.md)
+[Documentation](../README.md) › [Upload Data](README.md)
 
-The scan type **Generic Findings Import** reads findings that do not come from a supported scanner: penetration test
-reports, audit results, lists you keep yourself. It takes Excel (`.xlsx`), Word (`.docx`), CSV and JSON files. This
-page covers the templates, the columns Yaqiz reads, how rows name their host or asset, and the scanner exports that
-belong to another scan type. To import the file, see [One asset or many assets](02-one-or-many-assets.md). For a
-recurring format of your own that you cannot change, see [Universal Parser](04-universal-parser.md).
+The scanner **Generic findings file** (called Generic Findings Import until 1.1.28) reads findings that do not come
+from a supported scanner: penetration test reports, audit results, lists you keep yourself. It takes Excel (`.xlsx`),
+Word (`.docx`), CSV and JSON files. This page covers the templates, the columns Yaqiz reads, how rows name their host
+or asset, and the scanner exports that belong to another scanner. To upload the file, see
+[One asset or many assets](02-one-or-many-assets.md). For a recurring format of your own that you cannot change, see
+[Custom formats](04-universal-parser.md).
 
 ## Start from a template
 
-1. Go to **Connect › Import › Add Findings** and choose the scan type **Generic Findings Import**.
-2. In the box that describes the scan type, click **Excel**, **Word** or **CSV** next to **Templates:**. The template
-   has the headers and instructions only, so an untouched template imports nothing.
-3. Fill in one finding per row (or per table in Word) and import the file.
+1. Go to **Connect › Upload › Upload scan** and choose the scan type **Generic findings file**.
+2. In the box that describes the scanner, click **Excel**, **Word** or **CSV** next to **Templates:**. The template
+   has the headers and instructions only, so an untouched template brings in nothing.
+3. Fill in one finding per row (or per table in Word) and upload the file.
 
 The Excel template has a **Findings** sheet with a Severity drop-down and an **Instructions** sheet that explains
 every column. The Word template contains both Word layouts (see below).
@@ -23,7 +24,9 @@ every column. The Word template contains both Word layouts (see below).
 **Title** and **Severity** are required; every other cell may stay empty. Rows without a title are skipped. Severity is
 one of Critical, High, Medium, Low or Info; common words such as Moderate or Informational and scores from 0 to 10 are
 understood too, and a value that is not understood becomes Info. Column names are not case sensitive, and spaces and
-punctuation are ignored: "Component Name" works as well as "ComponentName".
+punctuation are ignored: "Component Name" works as well as "ComponentName". The column names stay as they are in
+1.1.29, even where the finding page uses other words: **Mitigation** fills **How to fix**, **Active** and **Verified**
+fill **Open** and **Confirmed**, and **UniqueIdFromTool** fills **Tool's finding ID**.
 
 | Column | What it holds |
 |---|---|
@@ -36,9 +39,9 @@ punctuation are ignored: "Component Name" works as well as "ComponentName".
 | **ComponentName**, **ComponentVersion** | The affected library or package and its version. |
 | **FilePath**, **Line** | The affected source file and line. |
 | **Date** | The date found, as YYYY-MM-DD. |
-| **UniqueIdFromTool** | Your own stable ID of the finding. Re-imports can match on it. |
+| **UniqueIdFromTool** | Your own stable ID of the finding. Scan updates can match on it. |
 | **Tags** | Tags, comma separated. |
-| **Active**, **Verified**, **FalsePositive**, **Mitigated** | true, yes, y, 1 or x. A mitigated row comes in closed. |
+| **Active**, **Verified**, **FalsePositive**, **Mitigated** | true, yes, y, 1 or x. A mitigated row comes in fixed. |
 | **VulnerabilityIds**, **VulnIdFromTool**, **Service** | More vulnerability IDs, the tool's rule ID, the service. |
 
 Reports written by people use other words. When a standard column is missing, these are read in its place:
@@ -81,9 +84,9 @@ finding's asset in an **Asset** column instead:
   as **Asset: *name***, or, with **Create an asset for each one in organization**, gets a new asset of that name.
 * A name that several assets share is listed under **More than one possible asset**. Choose one organization under
   **Only these organizations** to make it unique.
-* An upload to a single asset (**Import** or **Reimport**) ignores the column.
+* An upload to a single asset (**New scan** or **Update scan**) ignores the column.
 
-![Preview of a Many assets import of a penetration test spreadsheet into the engagement Q4 application pentest: 5
+![Preview of a Many assets upload of a penetration test spreadsheet into the assessment Q4 application pentest: 5
 findings will go to 4 assets, all matched by Asset column, and Asset: Partner Portal under No matching
 asset](../user-guide/images/03-many-assets-asset-column.png)
 
@@ -112,32 +115,33 @@ Other keys follow the column names: `mitigation`, `impact`, `references`, `cwe`,
 `file_path`, `line`, `component_name`, `component_version`, `vuln_id_from_tool`, `tags`, `active`, `verified`,
 `false_p`, `is_mitigated`, `date`.
 
-## Scanner exports belong to their own scan type
+## Scanner exports belong to their own scanner
 
-*(new in 1.1.13)* A CSV or Excel export of a scanner that Yaqiz reads directly is refused as Generic Findings Import,
+*(new in 1.1.13)* A CSV or Excel export of a scanner that Yaqiz reads directly is refused as Generic findings file,
 because it would lose its hosts and the scanner's severity levels:
 
 | The file has | Recognised as | Choose instead |
 |---|---|---|
-| a **QID** column | a Qualys export | **Qualys Scan** |
-| a **Plugin ID** column (or **Plugin** and **Plugin Name**) | a Tenable or Nessus export | **Tenable Scan** |
+| a **QID** column | a Qualys export | **Qualys VMDR** |
+| a **Plugin ID** column (or **Plugin** and **Plugin Name**) | a Tenable or Nessus export | **Tenable (Nessus, Tenable.io, Tenable.sc)** |
 
-The message names the scan type, for example: "This looks like a Qualys export (it has a QID column). Choose the scan
-type Qualys Scan: it reads each row's host and the tool's own severity levels, which Generic Findings Import does
+The message names the scanner, for example: "This looks like a Qualys export (it has a QID column). Upload it with the
+scanner 'Qualys VMDR': it reads each row's host and the tool's own severity levels, which 'Generic findings file' does
 not." In 1.1.12 such a file was imported as generic findings. See [Report formats](../tools/01-report-formats.md) for
-the files each scan type takes.
+the files each scanner takes.
 
-## Re-importing a corrected report
+## Updating the scan with a corrected report
 
-A re-import recognizes a Generic Findings Import finding by its **Title**, **CWE**, **Line**, **File path** and
-**Description**. If you change those between two versions of the report, the finding counts as new and the old one
-is closed. To keep findings stable while you edit their text, give each one a **UniqueIdFromTool** and ask an
-administrator to match on it under **Settings › Risk & Matching › Matching Configuration**. The **Matching policy** card
-on the test page shows the rule in use ([Re-imports and closing fixed findings](05-reimport.md)).
+An update of the scan recognizes a Generic findings file finding by its **Title**, **CWE**, **Line**, **File path**
+and **Description**. If you change those between two versions of the report, the finding counts as new and the old
+one is closed. To keep findings stable while you edit their text, give each one a **UniqueIdFromTool** and ask an
+administrator to match on it (**Tool's finding ID**) under **Settings › Risk & matching › Matching configuration**. The
+**Matching policy** card on the scan page shows the rule in use
+([Updating a scan and closing fixed findings](05-reimport.md)).
 
 ## Related
 
 * [One asset or many assets](02-one-or-many-assets.md)
-* [Universal Parser](04-universal-parser.md)
+* [Custom formats](04-universal-parser.md)
 * [Creating findings by hand](../findings/05-creating-findings.md)
-* [Troubleshooting imports](../support/05-troubleshooting.md#imports)
+* [Troubleshooting uploads](../support/05-troubleshooting.md#imports)
