@@ -8,7 +8,7 @@ the software inventory is checked against NVD, who owns a new vulnerability *(ne
 by default *(new in 1.1.28)*, the license, the health of the installation and the system-wide settings. Most pages are
 under **Settings** in the sidebar, which appears only for superusers and for users who hold at least one configuration
 permission. Server tasks such as TLS, the mail server, backups and upgrades are done on the server: see the [support
-guide](../support/README.md) for the server commands. Written for Yaqiz 1.1.29; what each release added is marked with
+guide](../support/README.md) for the server commands. Written for Yaqiz 1.1.30; what each release added is marked with
 its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |
@@ -27,13 +27,19 @@ its version, such as *(new in 1.1.24)*.
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
 
+New in 1.1.30: under **Settings › System settings**, the section **SLA & grading** is back, with **Asset grading**
+(grades A–F) and **Grade thresholds (minimum score)**, and the first duplicate setting reads **Deduplicate findings**
+again ([System settings](07-system-settings.md)). More page titles and breadcrumbs use sentence case, such as **End
+of support (EOS/EOL)**, **Service level agreements**, **Vulnerability aging** and **Dedupe pools**.
+
 New in 1.1.29: the pages use Yaqiz's own words. **Prioritization engines** are now **Risk models**, **Test types**
 are **Scanners**, **Note types** are **Comment types**, and the switch **Finding groups** is **Bundles**. Under
-**Settings › System settings**, **SLA & grading** is **SLA & health** (**Asset health**, **Score bands**), and the
-duplicate settings read **Spot duplicates**, **Prune old duplicates** and **Remember false positives**
-([System settings](07-system-settings.md)). **Settings › Roles** names the objects **Assessments**, **Scans** and
-**Bundles** ([Users, groups and roles](01-users-groups-roles.md)). Menus and page titles are in sentence case, such as
-**Risk & matching** and **Audit logs**, and the old browser addresses, such as `/settings/engines`, open the new pages.
+**Settings › System settings**, the duplicate settings read **Prune old duplicates**, **Keep at most** and **Remember
+false positives** (1.1.29 also renamed **Deduplicate findings** and the section **SLA & grading**; 1.1.30 brought both
+names back) ([System settings](07-system-settings.md)). **Settings › Roles** names the objects **Assessments**,
+**Scans** and **Bundles** ([Users, groups and roles](01-users-groups-roles.md)). Menus and page titles are in sentence
+case, such as **Risk & matching** and **Audit logs**, and the old browser addresses, such as `/settings/engines`, open
+the new pages.
 
 New in 1.1.26: **Calendar** and **Finding groups** (now **Bundles**) under **Settings › System settings** take effect.
 While one is off, its page is not in anyone's menu or search and says that it is turned off; with **Bundles** off, no

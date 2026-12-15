@@ -89,7 +89,7 @@ owner](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its
 | **Possible duplicates** | Medium | "Assets of one organization that share a name, a serial number, a MAC address or an IP address: the same device recorded twice?" ([below](#possible-duplicates)) |
 | **Asset type missing** | Low | "Assets with no asset type." |
 | **Operating system missing** | Low | "Servers and endpoints with no operating system." |
-| **Priority data missing** | Low | "Assets without business criticality, records held or revenue (the Needs Attention list)." ([Business context](06-business-context.md)) |
+| **Priority data missing** | Low | "Assets without business criticality, records held or revenue (the Needs attention list)." ([Business context](06-business-context.md)) |
 | **Applications without a server** | Low | "Applications not placed on the server they run on. For information: they need their own owners." |
 | **Never scanned** | Low | "Assets no scan or upload has reported yet." |
 | **Not seen for 30 days** | Low | "Assets no scan, upload or connector has reported for 30 days." Assets never reported count too |

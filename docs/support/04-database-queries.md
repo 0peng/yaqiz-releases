@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 1.1.26 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 1.1.30 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -15,13 +15,16 @@ were run on a 1.1.15 test database (PostgreSQL 16) with fictional data. 1.1.16 a
 changes were written from the 1.1.16 migrations and models. 1.1.17 to 1.1.28 add the tables and columns listed in
 section 1.4 (the Insights menu, short menus, the Installation ID, MAC addresses, vulnerability routing, the owner roles
 of assets, the `software` category, end of life set by hand, the asset category and the default owner rules); those
-changes, and section 3.9, were written from the migrations and models of those versions. Written for **Yaqiz 1.1.26**;
+changes, and section 3.9, were written from the migrations and models of those versions. Written for **Yaqiz 1.1.30**;
 what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL that PostgreSQL 14 to
 19 support.
 
 *(1.1.29)* 1.1.29 gives the screens Yaqiz's own words (assessments, scans, scanners, **Open**, **Fixed** …) and keeps
 every table and column name. It rewrites a few stored values: the scanner names, the assessment statuses and the
 status words of a finding's history ([Conventions](#conventions), section 1.4). The text below uses the new words.
+
+*(1.1.30)* 1.1.30 keeps every table and column name and gives the asset grade (A to F) its name back. A location's
+link to an asset can now have the `source` `manual` ([Conventions](#conventions), sections 1.4 and 2.12).
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -104,9 +107,9 @@ positive and not out of scope.
 **Names.** Table and column names are those of the database, which are not always the words on screen: an asset is
 `inventory_asset`, an assessment `inventory_engagement`, a scan `inventory_test`, a scanner `inventory_testtype`, an
 upload (a scan's upload history) `inventory_testimport`, a bundle `findings_findinggroup`, a "Global role"
-`core_user.global_role_id`. An asset's health score is `grade_numeric` (0 to 100) and its score band `grade` (`A` to
-`F`). The column names keep the earlier words (`engagement_id`, `test_id`, `is_mitigated`, `verified`); 1.1.29 renames
-none of them.
+`core_user.global_role_id`. An asset's grade is `grade` (`A` to `F`) and its score `grade_numeric` (0 to 100; 1.1.29
+showed it as the health score). The column names keep the earlier words (`engagement_id`, `test_id`, `is_mitigated`,
+`verified`); 1.1.29 and 1.1.30 rename none of them.
 
 **Stored values that changed in 1.1.29.** The upgrade rewrites these values, so a query that compares them with a
 fixed text needs the new one:
@@ -124,6 +127,11 @@ fixed text needs the new one:
 
 Choice values such as the business criticality (`very high` … `none`), the assessment type (`Interactive`, `CI/CD`) and
 the import type (`import`, `reimport`) are stored as before; only their labels changed.
+
+**A stored value added in 1.1.30.** The `source` of `inventory_locationassetreference` (how a location came to an asset)
+can also be `manual`: a location added to the asset through the API (`POST /api/v2/locations/`) since 1.1.30. `inventory` is a location from the asset
+inventory, and empty is a location a finding reported (and, before 1.1.30, also one added through the API). Deleting findings
+removes only empty-source links that no remaining finding of the asset reports (section 2.12).
 
 **Secrets.** No query below reads password hashes, token digests, two-step verification secrets or recovery codes,
 or the encrypted credentials of connectors, issue trackers, webhooks, rules and advisory feeds. Do not add those
@@ -221,7 +229,7 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.29 the Yaqiz parts show these latest migrations:
+On 1.1.30 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
@@ -230,12 +238,20 @@ On 1.1.29 the Yaqiz parts show these latest migrations:
 | `core` | `0019_own_names` |
 | `findings` | `0015_risk_decision_words` |
 | `ingest` | `0006_scanner_names` |
-| `insights` | `0012_own_names` |
+| `insights` | `0014_software_starter_text` |
 | `integrations` | `0006_own_names` |
-| `inventory` | `0017_own_names` |
+| `inventory` | `0018_location_link_manual` |
 | `software` | `0002_softwareitem_source_connector` |
 
 1.1.17, 1.1.20, 1.1.22, 1.1.25 and 1.1.26 add none: 1.1.25 and 1.1.26 show the same as 1.1.24.
+
+*(1.1.30)* 1.1.30 adds no table or column. Its migrations `insights 0013_grade_titles` (the two asset tables of the
+starter dashboard get back the titles **Top 10 Graded Assets** and **Bottom 10 Graded Assets**, where they are still as
+1.1.29 named them), `insights 0014_software_starter_text` (the description of the starter dashboard **Software**
+writes "Settings › Software check" for "Settings › Software Check", unless it was changed) and
+`inventory 0018_location_link_manual` (the value `manual` of the `source` of `inventory_locationassetreference`, for a
+location added to an asset through the API; no data changes) are the latest of their parts on 1.1.30. On 1.1.29 the latest were
+`insights 0012_own_names` and `inventory 0017_own_names`; the others as on 1.1.30.
 
 *(1.1.29)* 1.1.29 adds no table or column. Its migrations `findings 0014_own_names` (the status history in the new
 words), `ingest 0006_scanner_names` (one scanner per parser, and the scans, findings and saved filters of the merged
@@ -707,7 +723,8 @@ SELECT o.name AS organization,
        a.name AS asset,
        l.location_type AS type,
        l.value,
-       CASE WHEN r.source = 'inventory' THEN 'asset inventory' ELSE 'scan or by hand' END AS source
+       CASE r.source WHEN 'inventory' THEN 'asset inventory' WHEN 'manual' THEN 'by hand'
+                     ELSE 'a finding (or by hand before 1.1.30)' END AS source
 FROM inventory_locationassetreference r
 JOIN inventory_location l ON l.id = r.location_id
 JOIN inventory_asset a ON a.id = r.asset_id
@@ -718,9 +735,34 @@ ORDER BY o.name, a.name, l.location_type, l.value;
 ```
 
 `asset inventory` rows come from the `ip_addresses`, `hostnames` and `urls` columns of change plans, or from an IP
-address of the asset's description at the upgrade to 1.1.14. Scanners often write an IP address as a `host` location;
-both kinds match. To check one server, add `AND a.name = 'srv01.example.com'` to the `WHERE` clause (in brackets with
-the conditions above).
+address of the asset's description at the upgrade to 1.1.14. *(1.1.30)* `by hand` rows were added to the asset by hand
+since 1.1.30 ([Add a location to an asset](03-api-queries.md#add-a-location-to-an-asset-changes-data)); one added by
+hand before 1.1.30 shows as `a finding`. Scanners often write an IP address as a `host` location; both kinds match. To
+check one server, add `AND a.name = 'srv01.example.com'` to the `WHERE` clause (in brackets with the conditions
+above).
+
+*(new in 1.1.30)* The links that no finding of the asset reports any more: before 1.1.30, deleting a scan or an
+assessment left them behind. These are the links that `manage.py prune_location_links` lists
+([1. Server commands](01-server-commands.md), section 3):
+
+```sql
+SELECT o.name AS organization,
+       a.name AS asset,
+       l.location_type AS type,
+       l.value
+FROM inventory_locationassetreference r
+JOIN inventory_location l ON l.id = r.location_id
+JOIN inventory_asset a ON a.id = r.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+WHERE r.source = ''
+  AND NOT EXISTS (SELECT 1 FROM findings_locationfindingreference fr
+                  JOIN findings_finding f ON f.id = fr.finding_id
+                  WHERE fr.location_id = r.location_id AND f.asset_id = r.asset_id)
+ORDER BY o.name, a.name, l.location_type, l.value;
+```
+
+Since 1.1.30, deleting findings, scans and assessments removes these links, so new ones do not appear. A location added
+by hand before 1.1.30 is in this list too: it cannot be told apart from a leftover.
 
 ### 2.13 Addresses and host names of more than one asset
 
@@ -1027,13 +1069,13 @@ With the example data of this reference the result looks like this:
 (4 rows)
 ```
 
-The same per asset, with its health score and score band:
+The same per asset, with its grade and grade score:
 
 ```sql
 SELECT o.name AS organization,
        a.name AS asset,
-       a.grade_numeric AS health,
-       a.grade AS score_band,
+       a.grade,
+       a.grade_numeric AS grade_score,
        count(*) FILTER (WHERE f.severity = 'Critical') AS critical,
        count(*) FILTER (WHERE f.severity = 'High') AS high,
        count(*) FILTER (WHERE f.severity = 'Medium') AS medium,
@@ -1052,9 +1094,10 @@ ORDER BY o.name, a.name;
 
 These numbers must match **Inventory › Findings › Open** filtered by organization or asset, for a user who sees
 everything (a superuser). A user who sees fewer assets sees smaller numbers. An asset with `0` open findings is listed
-too. `health` (`grade_numeric`, 0 to 100) and its `score_band` (`grade`, **A** to **F**) are recalculated after uploads
-and by the hourly job; they are empty for an asset that has never been scanned, which Yaqiz shows as **No health
-score** (—). *(1.1.29)* The screens show the health score; before 1.1.29 they showed the grade A to F.
+too. `grade` (**A** to **F**) and its `grade_score` (`grade_numeric`, 0 to 100, shown when you point at the grade) are
+recalculated after uploads and by the hourly job; they are empty for an asset that has never been scanned, which Yaqiz
+shows as **Not graded** (—). *(1.1.30)* 1.1.29 showed the score as a health score, with score bands; 1.1.30 shows
+the grade A to F again.
 
 ### 3.2 Findings per scanner
 
@@ -1824,7 +1867,7 @@ ORDER BY u.is_active DESC, u.username;
 
 A superuser or a user with a global role still sees data. Anyone else here signs in to an empty Yaqiz: typically a
 new LDAP or single sign-on user whom nobody has given access yet (see **Default group** in **Settings › System
-Settings**).
+settings**).
 
 ### 5.6 API tokens
 
@@ -2122,7 +2165,7 @@ Someone who says they get no notifications and has no rows here has no personal 
 
 ### 9.1 Expiring in the next 30 days
 
-Purpose: active risk acceptances that end within 30 days (**Act › Risk acceptances**; **Acceptance Expiring** in
+Purpose: active risk acceptances that end within 30 days (**Act › Risk acceptances**; **Acceptance expiring** in
 **Overview › My work** of their owner).
 
 ```sql
@@ -2463,7 +2506,7 @@ service) and run out on their own. Lift every lock at once with
 |---|---|
 | Is a background upload queued or running? | `docker compose exec worker celery -A yaqiz inspect active`, `docker compose exec redis valkey-cli llen celery` ([1. Server commands](01-server-commands.md), section 6) |
 | Why did a scan upload, or an upload through the API, fail? | The error shown to the user or returned by the API; `docker compose logs --since 1h api worker \| grep -i -e error -e traceback` |
-| Was a notification email sent? | `docker compose logs --since 1h worker api`; with `YQ_EMAIL_BACKEND` set to the console backend, emails are only printed there. Test with `manage.py system_status --test-email you@company.com` |
+| Was a notification email sent? | `docker compose logs --since 1h worker api`; with `YQ_EMAIL_BACKEND` set to the console backend, emails are only printed there. Test with `manage.py system_status --test-email you@example.com` |
 | Is an account locked right now? | Not stored: the counters are in the cache. `manage.py unlock_account <username>` lifts the locks |
 | Who is signed in? | Sessions are not meant to be read; use the audit log's `login` and `logout` entries (11.1 with `l.action IN ('login', 'logout')`) |
 | License, backups, disk, TLS | `./deploy/status.sh`, `./deploy/license.sh`, **Settings › System status** |

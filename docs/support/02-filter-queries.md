@@ -2,24 +2,26 @@
 
 Every key that the **Filters (JSON)** boxes understand, what it does and which values it takes, with a cookbook of
 ready-to-paste queries. The same keys filter the Findings page (in its address), dashboard widgets, report blocks,
-report previews and schedules, and the API. Written for **Yaqiz 1.1.26**; what each release added is marked with its
+report previews and schedules, and the API. Written for **Yaqiz 1.1.30**; what each release added is marked with its
 version, such as *(new in 1.1.24)*. 1.1.16 adds no key; it adds the page **Inventory › Endpoints › Vulnerabilities**
 (marked *(new in 1.1.16)*). Later releases add the **Table** widget and the **Owner group** and **Owner**
 groupings *(new in 1.1.20)*; the asset keys `not_asset_type`, `never_scanned`, `last_scanned_after`,
 `last_scanned_before` and `os_family`, the finding keys `application_security` and `asset_os_family`, the widget data
 model `software` and its keys, and the example filters under each **Filters (JSON)** box *(new in 1.1.23)*; the
-category `software`, the finding key `owner_source` and the owner role keys of assets *(new in 1.1.24)*. 1.1.17 to
-1.1.19, 1.1.21, 1.1.22, 1.1.25 and 1.1.26 add no key. Every key and every example on this page was run against 1.1.12;
-the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code, those new in 1.1.14
-(marked *(new in 1.1.14)*) were run against a 1.1.14 test installation with fictional data, and those new in 1.1.15
-(marked *(new in 1.1.15)*: asset types, endpoints, the software lists) against a 1.1.15 test installation with fictional
-endpoints and software. Where the cookbook's newer queries were run is said at the start of [7. Cookbook](#7-cookbook).
+category `software`, the finding key `owner_source` and the owner role keys of assets *(new in 1.1.24)*; the keys
+marked *(new in 1.1.28)*. 1.1.17 to 1.1.19, 1.1.21, 1.1.22, 1.1.25, 1.1.26, 1.1.29 and 1.1.30 add no key. Every key
+and every example on this page was run against 1.1.12; the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*)
+were checked against the 1.1.13 code, those new in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test
+installation with fictional data, and those new in 1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the
+software lists) against a 1.1.15 test installation with fictional endpoints and software. Where the cookbook's newer
+queries were run is said at the start of [7. Cookbook](#7-cookbook).
 
 *(1.1.29)* The screens name things in Yaqiz's own words since 1.1.29: assessments (`engagement` in the keys), scans
-(`test`), scanners (`test_type`), bundles (`finding_group`), **Open**, **Confirmed** and **Fixed** findings, and the
-health of assets. The keys, the API names and the stored values keep their names, so every query on this page works as
-before. The status keys also take the new status words, and the scanner keys the new scanner names (`Trivy`, `ZAP` …);
-the earlier words and names still work ([what was renamed](../upgrade-notes.md#upgrading-to-1129)).
+(`test`), scanners (`test_type`), bundles (`finding_group`), and **Open**, **Confirmed** and **Fixed** findings. The
+keys, the API names and the stored values keep their names, so every query on this page works as before. The status
+keys also take the new status words, and the scanner keys the new scanner names (`Trivy`, `ZAP` …); the earlier words
+and names still work ([what was renamed](../upgrade-notes.md#upgrading-to-1129)). *(1.1.30)* The asset **Grade** (A to
+F, `grade`) has its name back: 1.1.29 showed it as a health score from 0 to 100 with score bands.
 
 The examples use the fictional sample organizations **Payments Platform** (id 1), **Retail** (id 2), **Data Platform**
 (id 3) and **Internal IT** (id 4), the host `vm.example.com`, and the people alice (user id 2) and bob (user id 3). Your
@@ -78,10 +80,12 @@ time (AND); the values of one key are alternatives (OR).
 * **Dates** are `YYYY-MM-DD`. The `_after` and `_before` keys include the day itself.
 * **Day counts** (`_past_days`, `age_gte`, `sla_days_remaining_…`) are whole numbers from -36500 to 36500.
 * **Choice values** (severity, risk, status, category, scanner category, criticality, reachability, …) are matched in
-  any case: `"critical"` works. An unknown choice is refused. **Names** (scanner names, tags, score bands) must be
+  any case: `"critical"` works. An unknown choice is refused. **Names** (scanner names, tags, grades) must be
   written exactly, in the same case; an unknown name matches nothing.
-* **`me`** stands for the person who looks at the page: allowed in `assignee`, `reviewer` and `owned_by`. In a scheduled
-  report it is the schedule's owner. **`none`** (no assignee) is allowed in `assignee` only.
+* **`me`** stands for the person who looks at the page: allowed in `assignee`, `reviewer`, `owned_by`, the people of
+  owner roles (`server_owner_user` …, *1.1.24*) and business owners (`business_owner`, `asset_business_owner`,
+  *1.1.28*). In a scheduled report it is the schedule's owner. **`none`** is allowed in `assignee` (no
+  assignee) and, since 1.1.28, in `owned_by` and `owned_by_group` (no owner).
 * **An empty value** (`""` or `null`) means "no filter" for that key.
 * **Size limits** of a stored query (widget, report block, runtime filters): at most 100 keys, 500 values per list and
   2,000 characters per text.
@@ -146,8 +150,9 @@ the runtime filters on top, so both hold. A block never shows more than it would
 * **Assets table** and a **Chart** of assets take the runtime keys that have an asset equivalent: `organization` (or
   `prod_type`), `asset` (or `product`, with `include_child_assets`), `asset_name`, `asset_tags` (the asset's own tags),
   `business_criticality`, `internet_accessible`, *(new in 1.1.14)* `asset_end_of_life` (the end-of-life servers and
-  their applications, as the asset key `on_end_of_life_server`) and *(new in 1.1.15)* `asset_type`. The other runtime
-  keys do not apply to them.
+  their applications, as the asset key `on_end_of_life_server`), *(new in 1.1.15)* `asset_type`, *(new in 1.1.23)*
+  `asset_os_family` (as `os_family`) and *(new in 1.1.28)* `asset_category` (as `category`). The other runtime keys do
+  not apply to them.
 
 Who the report is for: **Preview** shows what you may view. A generated or scheduled report covers only the assets on
 which its requester (for a schedule: its owner) holds the **Generate reports** permission.
@@ -199,9 +204,10 @@ Since 1.1.13 the `GET` lists answer 400 to a parameter that is neither one of th
 
 ## 2. Finding filter keys
 
-The backend accepts 121 finding keys (*1.1.14 adds `aged` and `asset_end_of_life`*). The tables follow the groups of the
-**Add filter** menu of the Findings page; the label is what the chip shows. Keys marked *(no chip)* work in the address,
-the JSON boxes and the API, but the **Add filter** menu does not offer them and no chip shows them.
+The backend accepts 129 finding keys (*1.1.14 adds `aged` and `asset_end_of_life`; later releases the keys marked with
+their version*). The tables follow the groups of the **Add filter** menu of the Findings page; the label is what the
+chip shows. Keys marked *(no chip)* work in the address, the JSON boxes and the API, but the **Add filter** menu does
+not offer them and no chip shows them.
 
 ### Triage
 
@@ -469,7 +475,7 @@ CVE) match neither `"true"` nor `"false"`.
 
 **Category of the vulnerability or of the scanner.** `category` is what the vulnerability is about (Windows OS, Web, …),
 both as a filter key and as the chart setting **Group by** **Category**. The category of the scanner (SAST, Container,
-…) is the filter key `test_type_category` (chip **Scanner category**) and **Group by** **Tool category**. In 1.1.11 and
+…) is the filter key `test_type_category` (chip **Scanner category**) and **Group by** **Scanner category** (**Tool category** before 1.1.30). In 1.1.11 and
 earlier, **Group by** `category` grouped by the tool category. See [Group by values](#group-by-values).
 
 **Discovered, created and age.** `date_*` use the discovery date reported by the scan; `created_*` the day Yaqiz stored
@@ -538,7 +544,7 @@ The rules of [the JSON](#rules-for-the-json) are the same.
 | `organization` | **Organization** | Organization ids | `{"organization": "2"}` |
 | `has_parent` | **Is a child asset** | `true` / `false` | `{"has_parent": "true"}` |
 | `tags` | **Tags (any)** | Asset tag names, exact; a list keeps any | `{"tags": "payments,customer"}` |
-| `grade` | **Health band** | The score band of the asset's health score: `A` (**Green (top band)**), `B` (**Lime**), `C` (**Yellow**), `D` (**Orange**), `F` (**Red (below the bands)**), in capitals. An asset that has never been scanned has no health score (**No health score**, shown as —) and matches none. *(1.1.29)* The chip was **Grade** (A to F) before | `{"grade": "D,F"}` |
+| `grade` | **Grade** | `A`, `B`, `C`, `D`, `F` (capitals). An asset that has never been scanned has no grade (**Not graded**, shown as —) and matches none. *(1.1.30)* 1.1.29 called this chip **Health band**, with the bands **Green** to **Red**; the values were the same | `{"grade": "D,F"}` |
 | `last_scanned_past_days` | **Scanned in last N days** | Days | `{"last_scanned_past_days": "90"}` |
 | `not_scanned_past_days` | **Not scanned in last N days** | Days; never-scanned assets included | `{"not_scanned_past_days": "30"}` |
 | `has_open_findings` | **Has open findings** | `true` / `false` (open as `is_open`) | `{"has_open_findings": "true"}` |
@@ -576,6 +582,21 @@ The rules of [the JSON](#rules-for-the-json) are the same.
 | `application_owner_group` *(new in 1.1.24)* | **Application owner (team)** | Group ids | `{"application_owner_group": "3"}` |
 | `application_owner_user` *(new in 1.1.24)* | **Application owner (person)** | User ids or `me` | `{"application_owner_user": "me"}` |
 | `os_family` *(new in 1.1.23)* | **Operating system family** | `windows`, `unix` (**Unix/Linux**), `other`, `unknown`; a list keeps any. Read from the **Operating system** in any letter case: `windows` when it names Windows; `unix` for a Linux distribution (Ubuntu, Debian, Red Hat, CentOS, SUSE …), a Unix (AIX, Solaris, HP-UX), a BSD or macOS; `other` for any other operating system (VMware ESXi, Cisco IOS …); `unknown` when it is empty or says it is not known (`unknown`, `n/a`, `none`, `-`) | `{"asset_type": "server", "os_family": "unix"}` |
+| `category` *(new in 1.1.28)* | **Category** | The asset's category, in the category keys of findings (`windows_os`, `unix_os`, `application`, `software`, `web`, `database`, `network`, `tls_config`, `other`); a list keeps any | `{"category": "database"}` |
+| `category_manual` *(new in 1.1.28)* | **Category set by hand** | `true`: the category was set by hand; `false`: it is worked out from the asset type and operating system | `{"category_manual": "true"}` |
+| `has_database_owner` *(new in 1.1.28)* | **Has a database owner** | `true` / `false`, as `has_server_owner` for the **Database owner** role | `{"category": "database", "has_database_owner": "false"}` |
+| `database_owner_group` *(new in 1.1.28)* | **Database owner (team)** | Group ids | `{"database_owner_group": "2"}` |
+| `database_owner_user` *(new in 1.1.28)* | **Database owner (person)** | User ids or `me` | `{"database_owner_user": "me"}` |
+| `has_business_owner` *(new in 1.1.28)* | **Has a business owner** | `true` / `false`: the asset has a **Business owner** (one person, never taken from its server) | `{"has_business_owner": "false"}` |
+| `business_owner` *(new in 1.1.28)* | **Business owner** | User ids or `me` | `{"business_owner": "me"}` |
+| `owned_by` *(new in 1.1.28)* | **Owned by person (owner role or open vulnerability)** | User ids, `me` or `none`: the assets on which the person holds an owner role they can serve, or owns an open finding, as an Insights page scoped by **Owner** counts assets (never the business owner). `none`: the assets of the open findings no person owns | `{"owned_by": "me"}` |
+| `owned_by_group` *(new in 1.1.28)* | **Owned by team (owner role or open vulnerability)** | Group ids or `none`: the same for teams | `{"owned_by_group": "2"}` |
+| `missing_owner` *(new in 1.1.28)* | **Missing owner** | `server_owner`, `database_owner`, `application_owner`, `business_owner`; a list keeps any: the assets where that owner is expected and nobody who can serve the asset holds it, leaving out an owner set to **Nobody** on purpose (the owner checks of **Data quality**) | `{"missing_owner": "server_owner"}` |
+| `owner_set_to_nobody` *(new in 1.1.28)* | **Owner left empty on purpose** | The same owner names: the assets where that owner was set to **Nobody** by hand | `{"owner_set_to_nobody": "business_owner"}` |
+| `owner_without_access` *(new in 1.1.28)* | **An owner cannot see it** | `true`: an owner or the business owner cannot see the asset; `false`: all other assets | `{"owner_without_access": "true"}` |
+| `missing` *(new in 1.1.28)* | **Missing information** | `asset_type`, `operating_system` (servers and endpoints only), `business_criticality`; a list keeps any: the fact is missing | `{"missing": "operating_system"}` |
+| `possible_duplicate` *(new in 1.1.28)* | **Possible duplicate** | `true`: assets that may be the same as another asset you can see, each pair together; `false`: the others | `{"possible_duplicate": "true"}` |
+| `created_after` *(new in 1.1.28)* | **Added on or after (date or time)** | A day (`YYYY-MM-DD`) or a date and time (`2026-12-08T02:00:00Z`): assets added then or later | `{"created_after": "2026-12-01"}` |
 
 *(new in 1.1.13)* The seven keys from `end_of_life` to `end_of_support_next_days` come from the asset's **Operating
 system** and the end-of-support list (**Settings › Risk & matching › End of support (EOS/EOL)**). They work in the asset
@@ -603,10 +624,18 @@ server_owner_user or has_server_owner?". The examples under **Filters (JSON)** o
 owner", "Applications without an application owner" and "Where I am the server owner" ([Server owner and Application
 owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
 
+*(new in 1.1.28)* `category`, `category_manual` and the owner keys of the database owner, the business owner and
+`owned_by` / `owned_by_group` are in **Add filter** › **Ownership**; `missing_owner`, `owner_set_to_nobody`,
+`owner_without_access`, `missing` and `possible_duplicate` in **Add filter** › **Data quality**, and
+**Inventory › Assets › Data quality** opens the asset list with them ([Data quality
+filters](../assets/09-data-quality.md#data-quality-filters)). They work in widgets whose **Data model** is `asset`, in
+an **Assets table** and in a report **Chart** of assets too.
+
 The Assets list sorts with `o`: `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`,
 `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, `id`, and *(new in 1.1.15)*
-`asset_type`, `assigned_user`, `department`, `device_model`, `last_seen` (with `-` for descending). Assets never seen
-come last in both orders (`o=last_seen` and `o=-last_seen`), as assets without an end-of-support date do.
+`asset_type`, `assigned_user`, `department`, `device_model`, `last_seen`, *(new in 1.1.28)* `category` (with `-` for
+descending). Assets never seen come last in both orders (`o=last_seen` and `o=-last_seen`), as assets without an
+end-of-support date do.
 
 ### 4.2 Assessment keys
 
@@ -723,7 +752,7 @@ acceptances, grouped by `workflow_state`, `asset` or `created`; it takes no filt
 
 ### Group by values
 
-The editor lists the groups of the chosen **Data model** by their labels (**Category**, **Tool category**, **Exploit
+The editor lists the groups of the chosen **Data model** by their labels (**Category**, **Scanner category**, **Exploit
 maturity**, …); the API takes the keys below. Pick **Group by** again after changing the **Data model**: otherwise the
 widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 
@@ -732,9 +761,9 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | finding | `severity` | Critical to Info, in that order | `severity=…` |
 | finding | `risk` | Urgent, Needs Action, Medium, Low, Unscored, in that order | `risk=…` |
 | finding | `status` | The one status a finding shows: Duplicate, False positive, Out of scope, Risk accepted, Fixed, In review, Open or Inactive (first that applies; before 1.1.29: False Positive, Out Of Scope, Risk Accepted, Mitigated, Under Review and Active) | The matching yes/no keys |
-| finding | `test_type` (**Tool**) | The scanner of the scan | `test_type=…` |
+| finding | `test_type` (**Scanner**) | The scanner of the scan | `test_type=…` |
 | finding | `category` (**Category**) | The vulnerability category: Windows OS, Unix / Linux OS, Application, Software *(new in 1.1.24)*, Web, Database, Network / hardware, TLS & configuration, Other | `category=…` |
-| finding | `test_type_category` (**Tool category**) | The category of the scan's scanner (SAST, Container, …) | `test_type_category=…` |
+| finding | `test_type_category` (**Scanner category**) | The category of the scan's scanner (SAST, Container, …) | `test_type_category=…` |
 | finding | `asset` | Asset name | `asset=<id>` |
 | finding | `organization` | Organization name | `organization=<id>` |
 | finding | `engagement` (**Assessment**) | Assessment name (assessments with the same name share a bar; with **Split series by** too since 1.1.20) | `engagement=<ids>` |
@@ -754,19 +783,26 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | finding | `vulnerability_id` (**Vulnerability ID (CVE)**) *(new in 1.1.15)* | Each CVE or other id of the findings (a finding with two ids counts in both); "None" for findings without one | `vulnerability_id_exact=…`; "None" has no link |
 | finding | `owner_group` (**Owner group**) *(new in 1.1.20)* | Each group that owns the findings, as the **Group** filter of Insights decides: *(changed in 1.1.28)* its **Owner team** findings, and those assigned to its members while no team owns them. A finding owned by two groups counts in both; "No group" for findings nobody owns, last | `owned_by_group=<id>`; *(changed in 1.1.28)* "No group" links with `owned_by_group=none`; no row links when the widget's filters already have `owned_by_group` |
 | finding | `owner` (**Owner**) *(new in 1.1.20)* | Each person who owns the findings, as the **Owner** filter decides: *(changed in 1.1.28)* assigned to them, or owned by one of their groups while nobody is assigned; "No person" (called "No owner" before 1.1.28) last | `owned_by=<id>`; *(changed in 1.1.28)* "No person" links with `owned_by=none`; no row links when the widget's filters already have `owned_by` |
-| asset | `organization`, `business_criticality`, `grade` (**Score band**: A to F; assets without a health score: "No health score") | As named | The asset list: `/assets?organization=<ids>`, `business_criticality=…`, `grade=…` (since 1.1.13) |
+| finding | `asset_os_family` (**Operating system family**) *(new in 1.1.23)* | The operating system family of the finding's asset: Windows, Unix/Linux, Other, Unknown, in that order | `asset_os_family=…` |
+| finding | `asset_category` (**Asset category**) *(new in 1.1.28)* | The category of the finding's asset: Windows OS, Application, Database … | `asset_category=…` |
+| finding | `owner_source` (**Owner set**) *(new in 1.1.28)* | Routed by category, Set by hand, Not set; the **Group by** only, never the split | `owner_source=…` (`none` for Not set) |
+| asset | `organization`, `business_criticality`, `grade` (**Grade**: A to F; assets without a grade: "Not graded") | As named | The asset list: `/assets?organization=<ids>`, `business_criticality=…`, `grade=…` (since 1.1.13) |
 | asset | `asset_type` (**Asset type**) | Server, Endpoint, Application …, a custom type as it is stored | `/assets?asset_type=…` *(new in 1.1.15)* |
 | asset | `department` (**Department**) *(new in 1.1.15)* | The department of each asset, exactly; "None" for assets without one | `/assets?department_exact=…`; "None" has no link |
 | asset | `platform` (**Runs on**), `lifecycle` (**Stage**), `origin` (**Built by**), `created` | As named | — |
 | asset | `operating_system` (**Operating system**) *(new in 1.1.13)* | The exact operating system text of each asset, so every spelling is its own group; "None" for assets without one | `/assets?operating_system_exact=…`; "None" has no link |
 | asset | `end_of_support_entry` (**Operating system version**) *(new in 1.1.13)* | The matched entry of the end-of-support list, such as "Windows Server 2012 R2", so all spellings of one version make one group; "None" for assets that match no entry or have no operating system | `/assets?end_of_support_entry=<id>`; "None" has no link |
 | asset | `end_of_life` (**End of life**) *(new in 1.1.13)* | End of life, Not end of life | `/assets?end_of_life=true` or `false` |
+| asset | `os_family` (**Operating system family**) *(new in 1.1.23)* | Windows, Unix/Linux, Other, Unknown, in that order | `/assets?os_family=…` |
+| asset | `category` (**Category**) *(new in 1.1.28)* | The asset's category: Windows OS, Application, Database … | `/assets?category=…` |
+| asset | `server_owner`, `database_owner`, `application_owner`, `business_owner` (**Server owner** …, **Business owner**) *(new in 1.1.28)* | Each team ("<name> (team)") or person that holds the role (an application without its own holder counts under its server's) or is the business owner; "No server owner set" … last. The **Group by** only, never the split | `/assets?server_owner_group=<id>` (or `…_user=<id>`, `business_owner=<id>`); the last row `has_server_owner=false` … |
 | engagement | `status` (by its label: **Planned** …), `engagement_type` (**Assessment type**: **Manual**, **Pipeline**), `asset`, `organization`, `created`, `target_start` (**Starts**) | As named | — |
-| test | `test_type`, `category` (**Tool category**), `asset`, `environment`, `created` | As named | — |
+| test | `test_type`, `category` (**Scanner category**), `asset`, `environment`, `created` | As named | — |
 
 "None" collects the findings (or assets) without a value. Groups are sorted by value, largest first, except severity,
-risk and age range (fixed order) and date groups (oldest first). A click on an asset chart keeps the widget's filters,
-for example `/assets?end_of_life=true&organization=2`; it opens a link only without **Split series by**.
+risk, age range and operating system family (fixed order) and date groups (oldest first). A click on an asset chart
+keeps the widget's filters, for example `/assets?end_of_life=true&organization=2`; it opens a link only without **Split
+series by**.
 
 *(new in 1.1.20)* `owner_group` and `owner` are the **Group by** only, never the **Split series by** ("series_by: Owner
 can only be the Group by field, not the split."), and they count findings or distinct assets: a sum or average by
@@ -776,8 +812,8 @@ owners, the groups can add up to more than the findings; the answer says `"overl
 ### Split series by, Time bucket and Limit
 
 * **Split series by** splits each group by a second field: any **Group by** value of the same model except the dates,
-  `owner_group` and `owner`. Example: **Group by** `organization`, **Split series by** `severity`. Use a **Stacked
-  bar** or a **Table** *(new in 1.1.20)* to show it.
+  `owner_group`, `owner` and *(1.1.28)* `owner_source` and the owners of assets. Example: **Group by**
+  `organization`, **Split series by** `severity`. Use a **Stacked bar** or a **Table** *(new in 1.1.20)* to show it.
 * **Time bucket (for date groupings)**: **Default (day)**, `day`, `week` (weeks start on Monday) or `month`. It applies
   to `date`, `created`, `mitigated` and `target_start`, which are always shown in date order, one bar per day by
   default.
@@ -788,15 +824,15 @@ owners, the groups can add up to more than the findings; the answer says `"overl
 
 | **Data model** | **Rank by** | Value shown |
 |---|---|---|
-| **Assets** (`asset`) | **Health** (`numeric_grade`), **Open findings** (`open_findings`), **Records held** (`user_records`), **Revenue** (`revenue`), **End of support date** (`end_of_support_date`) *(new in 1.1.13)*, **Last seen** (`last_seen`) *(new in 1.1.15)* | The health score, open findings, user records or revenue; an asset without a health score shows —. `end_of_support_date` shows the date, in red for an end-of-life asset (unless the widget has a **Color**); **Lowest first** puts the longest unsupported first, and assets without a date come last. `last_seen` shows the day the asset was last seen; **Lowest first** puts the endpoints not seen for the longest first, and assets never seen come last |
+| **Assets** (`asset`) | **Grade score** (`numeric_grade`), **Open findings** (`open_findings`), **Records held** (`user_records`), **Revenue** (`revenue`), **End of support date** (`end_of_support_date`) *(new in 1.1.13)*, **Last seen** (`last_seen`) *(new in 1.1.15)* | The grade score (0 to 100), open findings, user records or revenue; an asset without a grade shows —. `end_of_support_date` shows the date, in red for an end-of-life asset (unless the widget has a **Color**); **Lowest first** puts the longest unsupported first, and assets without a date come last. `last_seen` shows the day the asset was last seen; **Lowest first** puts the endpoints not seen for the longest first, and assets never seen come last |
 | **Findings** (`finding`) | **Priority** (`priority`), **Risk score** (`risk_score`), **EPSS score** (`epss_score`), **CVSS v3 score** (`cvssv3_score`) | The finding with its severity and risk |
 | **Assessments** (`engagement`) | **open** (`open`) | The number of **open** findings |
 | **Software** (`software`) *(new in 1.1.23)* | **CVEs** (`cve_count`), **Known exploited CVEs** (`kev_count`), **Highest CVSS** (`highest_cvss`), **Installations** (`installations`) | The number or score it is ranked by |
 
 **Order** is **Highest first** or **Lowest first**; **Limit** sets the rows, 1 to 100 (10 by default). Records without a
-value (a finding without an EPSS or CVSS score, an asset without a health score) come last in both orders. To leave them
+value (a finding without an EPSS or CVSS score, an asset without a grade) come last in both orders. To leave them
 out, add `"epss_score_gte": "0"` (or `"cvssv3_score_gte": "0"`). Asset rows also show the organization, the operating
-system when known and *(1.1.29)* the health score.
+system when known and *(1.1.29)* the grade (A to F, with its score when you point at it; the health score in 1.1.29).
 
 *(new in 1.1.13)* **Color** and **Large numbers** make a ranked table read like the count tiles next to it. **Color**
 takes the colors of count tiles: `critical`, `high`, `medium`, `low`, `green`, `red`, `amber` or `blue` (or
@@ -808,7 +844,7 @@ change no number.
 ### Sums and averages
 
 The editor counts. Widgets saved through the API can instead sum, average, or take the largest or smallest value of a
-number: for findings `priority`, `risk_score`, `epss_score` or `cvssv3_score`; for assets `grade_numeric` (the health
+number: for findings `priority`, `risk_score`, `epss_score` or `cvssv3_score`; for assets `grade_numeric` (the grade
 score), `user_records` or `revenue`. In the widget's `query`, set `"aggregation"` to `"sum"`, `"avg"`, `"max"` or
 `"min"` and `"metric"` to the number, for example `"aggregation": "avg", "metric": "risk_score"`; the chart data comes
 from `/api/v2/widget-data/aggregate/`.
@@ -892,8 +928,8 @@ has no header setting.
 ### Chart
 
 A bar chart of findings or, *(new in 1.1.13)* with **Chart of** **Assets**, of assets. **Group findings by** offers:
-**Severity**, **Risk**, **Asset**, **Organization**, **Assessment**, **Tool**, **Category** (the vulnerability
-category), **Tool category**, **CWE**, **Component**, **Assignee**, **Reachability**, **Known exploited (KEV)**,
+**Severity**, **Risk**, **Asset**, **Organization**, **Assessment**, **Scanner**, **Category** (the vulnerability
+category), **Scanner category**, **CWE**, **Component**, **Assignee**, **Reachability**, **Known exploited (KEV)**,
 **Status**, **Date discovered**, **Created**, **Fixed on**, **Environment**, **Tags**, **Business criticality**,
 **Exploit maturity**, **Age range** *(new in 1.1.14)*, and *(new in 1.1.15)* **Asset type**, **Title** and
 **Vulnerability ID (CVE)**. They group as in [Group by values](#group-by-values). **Time
@@ -901,7 +937,7 @@ bucket** (**Default**, **Day**, **Week**, **Month**) appears for the dates; the 
 default. **Maximum bars**: 1 to 1,000, "empty = all groups". A chart block has no series split.
 
 **Group assets by** offers the asset groupings of [Group by values](#group-by-values): **Organization**, **Business
-criticality**, **Score band**, **Operating system version** (`end_of_support_entry`), **Operating system**, **End of
+criticality**, **Grade**, **Operating system version** (`end_of_support_entry`), **Operating system**, **End of
 life**, **Asset type**, **Department** *(new in 1.1.15)* and the others of the `asset` model. Its **Filters (JSON)**
 take [asset keys](#41-asset-keys) and refuse finding keys; of the runtime filters, only those with an asset equivalent
 apply. In the API the block's `query` names the model:
@@ -935,7 +971,7 @@ sorted by priority, highest first.
 | `kev` | KEV | "yes" when known exploited | — |
 | `component` | Component | Name and version | — |
 | `location` | Location | File path and line | — |
-| `tool` | Tool | The scanner of the finding's scan | — |
+| `tool` | Scanner *(Tool before 1.1.30)* | The scanner of the finding's scan | — |
 | `assignee` | Assignee | User name | — |
 | `asset_os` | Asset OS | The operating system of the finding's asset *(new in 1.1.13)* | — |
 | `asset_type` | Asset type | The type of the finding's asset: Server, Endpoint …, a custom type as it is stored *(new in 1.1.15)* | — |
@@ -948,7 +984,7 @@ allowed to see notes on that asset. Sorted by priority, highest first.
 
 ### Assets table
 
-By default the columns **Asset**, **Organization**, **Health**, **Critical**, **High** and **Open** (open findings, as
+By default the columns **Asset**, **Organization**, **Grade**, **Critical**, **High** and **Open** (open findings, as
 `is_open`), sorted by name, at most 1,000 assets. *(new in 1.1.13)* **Columns** chooses others, as for the
 **Findings table**:
 
@@ -956,7 +992,7 @@ By default the columns **Asset**, **Organization**, **Health**, **Critical**, **
 |---|---|---|---|
 | `name` | Asset (in HTML; Name in the editor, CSV, Excel and JSON) | The asset name | 1st |
 | `organization` | Organization | | 2nd |
-| `grade` | Health | The health score, 0 to 100, colored by its score band in HTML; — (**No health score**) for an asset never scanned. *(1.1.29)* Before: **Grade**, A to F | 3rd |
+| `grade` | Grade | The grade, A to F, colored in HTML; for an asset never scanned — in HTML and **Not graded** in CSV, Excel and JSON. *(1.1.30)* 1.1.29: **Health**, the score 0 to 100 | 3rd |
 | `critical`, `high`, `open` | Critical, High, Open | Open findings | 4th to 6th |
 | `operating_system` | Operating system | The asset's operating system | — |
 | `end_of_life` | End of life | `yes` or `no` | — |
@@ -972,9 +1008,9 @@ By default the columns **Asset**, **Organization**, **Health**, **Critical**, **
 It takes [asset keys](#41-asset-keys), for example `{"organization": "1", "grade": "F", "tags": "pci"}` or
 `{"end_of_life": "true"}`, and refuses finding keys. Runtime filters narrow it through their keys with an asset
 equivalent (`organization`, `asset`, `asset_name`, `asset_tags`, `business_criticality`, `internet_accessible`, and
-*(new in 1.1.14)* `asset_end_of_life`, which keeps the end-of-life servers and their applications, and *(new in
-1.1.15)* `asset_type`). In the
-API: `{"type": "assets_table", "header": "End-of-life servers", "filters": {"end_of_life": "true"}, "columns": ["name",
+*(new in 1.1.14)* `asset_end_of_life`, which keeps the end-of-life servers and their applications, *(new in 1.1.15)*
+`asset_type`, *(new in 1.1.23)* `asset_os_family` and *(new in 1.1.28)* `asset_category`). In the API:
+`{"type": "assets_table", "header": "End-of-life servers", "filters": {"end_of_life": "true"}, "columns": ["name",
 "organization", "operating_system", "end_of_support_date", "open"]}`.
 
 ### Limits
@@ -1415,7 +1451,7 @@ Sample result: 28.
 | 49 | Findings by status, last 90 days | **Pie** | **Group by** `status` | `{"date_past_days": "90"}` | Fixed 186, Open 79, Duplicate 13, In review 7, False positive 6, Risk accepted 2 |
 | 50 | Open findings by assignee | **Horizontal bar** | **Group by** `assignee` | `{"is_open": "true"}` | None 128, admin 34, alice 6, bob 6 |
 | 51 | Fixed per week | **Line** | **Group by** `mitigated` (**Fixed on**), **Time bucket** `week` | `{"status_any": "Fixed", "mitigated_past_days": "90"}` | One point per week |
-| 52 | Open findings by scanner category | **Pie** | **Group by** `test_type_category` (**Tool category**) | `{"is_open": "true"}` | Container 92, SAST 40, DAST 21, Secrets 13, Infrastructure 8 |
+| 52 | Open findings by scanner category | **Pie** | **Group by** `test_type_category` (**Scanner category**) | `{"is_open": "true"}` | Container 92, SAST 40, DAST 21, Secrets 13, Infrastructure 8 |
 
 The same charts work as report **Chart** blocks (**Group findings by**, **Time bucket**, **Maximum bars**), without the
 series split.
@@ -1426,12 +1462,12 @@ series split.
 |---|---|---|---|---|
 | 53 | Highest-priority open findings of one organization | **Top records**, `finding`, **Rank by** `priority`, **Highest first** | `{"is_open": "true", "organization": "2"}` | Spring4Shell on Web shop first |
 | 54 | Open findings most likely to be exploited | **Top records**, `finding`, **Rank by** `epss_score`, **Highest first** | `{"is_open": "true", "epss_score_gte": "0"}` | Log4Shell findings first (0.975) |
-| 55 | Least healthy assets of one organization | **Top records**, `asset`, **Rank by** `numeric_grade`, **Lowest first** | `{"organization": "2"}` | Checkout API and Storefront (20) first |
+| 55 | Worst-graded assets of one organization | **Top records**, `asset`, **Rank by** `numeric_grade`, **Lowest first** | `{"organization": "2"}` | Checkout API and Storefront (20) first |
 | 56 | Assets with the most open findings | **Top records**, `asset`, **Rank by** `open_findings`, **Highest first** | `{}` | Payment Gateway 22, Payments API 21, … |
 | 57 | Assessments with the most open findings | **Top records**, `engagement`, **Rank by** `open`, **Highest first** | `{"organization": "2"}` | CI/CD Pipeline on Web shop 19 |
-| 58 | Failing assets (score bands D and F) | **Count tile**, `asset` | `{"grade": "D,F"}` | 10, as the starter tile **Failing Assets** |
+| 58 | Failing assets (grade D or F) | **Count tile**, `asset` | `{"grade": "D,F"}` | 10, as the starter tile **Failing Assets** |
 | 59 | Assets not scanned in 30 days | **Count tile**, `asset` | `{"not_scanned_past_days": "30"}` | 0 |
-| 60 | Assets of one organization by score band | **Pie**, `asset`, **Group by** `grade` | `{"organization": "2"}` | F 4, A 1 |
+| 60 | Assets of one organization by grade | **Pie**, `asset`, **Group by** `grade` | `{"organization": "2"}` | F 4, A 1 |
 | 61 | Overdue assessments | **Count tile**, `engagement` | `{"overdue": "true"}` | 0 |
 | 62 | Running assessments by status | **Bar**, `engagement`, **Group by** `status` | `{"active": "true"}` | In progress 18, Planned 4 |
 | 63 | Scans of the last 30 days by scanner | **Bar**, `test`, **Group by** `test_type` | `{"created_past_days": "30"}` | Trivy 18, Gitleaks 11, … |
@@ -1454,7 +1490,7 @@ runtime filters `{"organization": "2"}`: they narrow every block, the **Assets t
 | 8 | **Heading** | "What needs a decision" | — |
 | 9 | **Findings table** | "Critical and High findings past SLA", **Maximum rows** 50, columns ID, Severity, Title, Organization, Asset, Age (days), SLA date, Assignee | `{"is_open": "true", "outside_of_sla": "true", "severity": "Critical,High"}` |
 | 10 | **Findings table** | "Known exploited vulnerabilities", **Maximum rows** 50, columns ID, Severity, Title, Asset, Vulnerability IDs, EPSS, KEV, SLA date | `{"is_open": "true", "known_exploited": "true"}` |
-| 11 | **Assets table** | "Assets in score bands D and F" | `{"grade": "D,F"}` |
+| 11 | **Assets table** | "Assets graded D or F" | `{"grade": "D,F"}` |
 
 The same blocks as the API's `blocks` list:
 
@@ -1470,14 +1506,14 @@ The same blocks as the API's `blocks` list:
   {"type": "heading", "text": "What needs a decision"},
   {"type": "findings_table", "header": "Critical and High findings past SLA", "filters": {"is_open": "true", "outside_of_sla": "true", "severity": "Critical,High"}, "columns": ["id", "severity", "title", "organization", "asset", "age", "sla", "assignee"], "limit": 50},
   {"type": "findings_table", "header": "Known exploited vulnerabilities", "filters": {"is_open": "true", "known_exploited": "true"}, "columns": ["id", "severity", "title", "asset", "vulnerability_ids", "epss", "kev", "sla"], "limit": 50},
-  {"type": "assets_table", "header": "Assets in score bands D and F", "filters": {"grade": "D,F"}}
+  {"type": "assets_table", "header": "Assets graded D or F", "filters": {"grade": "D,F"}}
 ]
 ```
 
 Sample result (preview without runtime filters): **Metrics** Critical 40, High 63, Medium 53, Low 14, Info 4, Past SLA
-101, Known exploited 15; the past-SLA table full at 50 rows; 15 known exploited findings; 10 assets in score bands D and
-F. With the runtime filters `{"organization": "2"}`: Critical 19, High 22, 29 past-SLA Critical and High findings, 5
-known exploited findings and Retail's 4 assets in score bands D and F.
+101, Known exploited 15; the past-SLA table full at 50 rows; 15 known exploited findings; 10 assets graded D or F. With
+the runtime filters `{"organization": "2"}`: Critical 19, High 22, 29 past-SLA Critical and High findings, 5
+known exploited findings and Retail's 4 assets graded D or F.
 
 ### 7.13 An asset owner's weekly report
 
@@ -1500,7 +1536,7 @@ or, for everything the schedule's owner owns (`me` is the owner in a schedule):
 | 2 | **Metrics** | — | *(empty)* |
 | 3 | **Findings table** | "Due in the next 7 days", columns ID, Severity, Title, Asset, SLA date, Assignee | `{"is_open": "true", "sla_days_remaining_less_than_equal_to": "7", "sla_days_remaining_greater_than_equal_to": "0"}` |
 | 4 | **Findings table** | "Past SLA", columns ID, Severity, Title, Asset, Age (days), SLA date, Assignee | `{"is_open": "true", "outside_of_sla": "true"}` |
-| 5 | **Findings table** | "New this week", columns ID, Severity, Title, Asset, Tool, Status | `{"created_past_days": "7"}` |
+| 5 | **Findings table** | "New this week", columns ID, Severity, Title, Asset, Scanner, Status | `{"created_past_days": "7"}` |
 | 6 | **Findings table** | "Fixed this week", columns ID, Severity, Title, Asset | `{"status_any": "Fixed", "mitigated_past_days": "7"}` |
 | 7 | **Chart** | "Open findings by component", **Group findings by** component, **Maximum bars** 10 | `{"is_open": "true", "has_component": "true"}` |
 | 8 | **Finding details** | "Critical and High findings to fix", **Maximum findings** 20 | `{"is_open": "true", "severity": "Critical,High"}` |
@@ -1941,10 +1977,11 @@ filter keys of assets." (or assessments, scans; before 1.1.29 engagements, tests
 unknown there.
 
 **An asset chart's bar opens nothing.** Asset charts link only when grouped by **Organization**, **Business
-criticality**, **Score band**, **Operating system**, **Operating system version**, **End of life**, and *(new in
-1.1.15)* **Asset type** or **Department**, and not with **Split series by**. The "None" group (no operating system, no
-matching end-of-support entry, no department) has no link: the asset list cannot select it. Likewise the "None" bar of a
-finding chart grouped by **Vulnerability ID (CVE)**.
+criticality**, **Grade**, **Operating system**, **Operating system version**, **End of life**, *(new in 1.1.15)*
+**Asset type** or **Department**, *(new in 1.1.23)* **Operating system family**, *(new in 1.1.28)* **Category** or an
+owner of assets, and not with **Split series by**. The "None" group (no operating system, no matching end-of-support
+entry, no department) has no link: the asset list cannot select it. Likewise the "None" bar of a finding chart grouped
+by **Vulnerability ID (CVE)**.
 
 **A widget shows "Counting distinct assets works for findings only."** *(1.1.15)* **Count** › **Distinct assets**
 (`"aggregation": "distinct_assets"`) counts the assets of findings. Set the **Data model** back to `finding`, or choose
@@ -1969,8 +2006,8 @@ meaning is unclear (`service`, `app`, `mobile`, `network`) and custom types are 
 * Insights' **Tags** is `any_tags` on the Findings page, and its **Timeframe** adds a date window.
 * Widgets keep their data for a minute: click **Refresh**.
 
-**A ranking ends with findings or assets without a value.** Records without a value (no EPSS or CVSS score, no health
-score) come last in both orders. Add `"epss_score_gte": "0"` or `"cvssv3_score_gte": "0"` to leave unscored findings
+**A ranking ends with findings or assets without a value.** Records without a value (no EPSS or CVSS score, no grade)
+come last in both orders. Add `"epss_score_gte": "0"` or `"cvssv3_score_gte": "0"` to leave unscored findings
 out.
 
 **Numbers changed after upgrading to 1.1.12.** These filters now select what they name:
@@ -1979,12 +2016,12 @@ out.
   `"missing_priority_data": "false"` and `"overdue": "false"` work the same way.
 * `needs_attention` counts open findings only. `outside_of_sla` leaves out risk-accepted, false positive, out-of-scope,
   duplicate and inactive findings.
-* A chart grouped by **Category** (`category`) shows vulnerability categories; choose **Tool category** for SAST,
+* A chart grouped by **Category** (`category`) shows vulnerability categories; choose **Scanner category** for SAST,
   Container, ….
 * Runtime filters narrow every block, the **Assets table** included, and no longer replace a block's value.
 * `test_type_category` matches any letter case (a lower-case value matched nothing).
-* An asset never scanned is "Not graded" (it showed as A, 100; since 1.1.29 **No health score**) and comes last in a
-  ranking.
+* An asset never scanned is "Not graded" (it showed as A, 100; 1.1.29 called it **No health score**) and comes last
+  in a ranking.
 * `import_id` with `import_action` lists each finding once.
 
 **Numbers changed after upgrading to 1.1.13.** Open finding counts rise by one per end-of-life server once its operating
@@ -2022,11 +2059,11 @@ changes while the setting is off, as it is after the upgrade.
 * Vulnerability routing does not change counts by itself, but **Apply** gives open findings an owner team or an
   assignee, and so moves them between the rows of the owner tables.
 
-**Charts after upgrading to 1.1.29.** The counts stay the same; the words change. A chart grouped by **Tool** shows one
+**Charts after upgrading to 1.1.29.** The counts stay the same; the words change. A chart grouped by **Tool** (**Scanner** since 1.1.30) shows one
 bar per scanner, under its new name (**Trivy**, **Tenable (Nessus, Tenable.io, Tenable.sc)** …), where a scanner with
 several report formats had a bar per format. A chart grouped by **Status** shows **Open**, **Fixed**, **In review** …,
-and assets group by **Score band**. Saved filters with the earlier words (`"status_any": "Mitigated"`,
-`"test_type": "Trivy Scan"`) keep working.
+and assets group by **Score band** (**Grade** again since 1.1.30). Saved filters with the earlier words
+(`"status_any": "Mitigated"`, `"test_type": "Trivy Scan"`) keep working.
 
 **A chart grouped by Age range shows "Starts in the future".** Some findings have a start date after today: a discovered
 date in the future (a wrong scan date), or, with **Age starts at** set to another date, that date. Correct the

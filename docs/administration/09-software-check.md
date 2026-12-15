@@ -80,7 +80,7 @@ when a version or CPE name changes, when new NVD data or KEV entries arrive, and
 * The server must reach `services.nvd.nist.gov` over HTTPS. When NVD cannot be reached, the run stops, and the
   software list, the software pages and this page
   show "NVD cannot be reached from this server (…). Software without NVD data shows why instead of "no CVEs". Allow the
-  address in Settings › System Settings › Outbound connections, or load NVD feed files (Settings › Software Check)."
+  address in Settings › System settings › Outbound connections, or load NVD feed files (Settings › Software check)."
 * Switch lookups off on servers that cannot reach NVD, so that the software says "Online NVD lookups are switched off"
   instead of reporting a failed lookup, and load NVD feed files instead.
 

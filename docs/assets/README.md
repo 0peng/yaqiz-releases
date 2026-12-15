@@ -12,7 +12,7 @@ and the business owner *(new in 1.1.28)*, then business context, the operating s
 end-of-life state *(new in 1.1.13)*, the software inventory with its CVEs, asset types and endpoints *(new in 1.1.15)*,
 with their own uploads and vulnerabilities *(new in 1.1.16)*, also brought in from your asset inventory without
 duplicate assets *(new in 1.1.23)*, and the data quality checks of the inventory and its owners *(new in 1.1.28)*.
-Written for Yaqiz 1.1.29, with the names its screens use since 1.1.29 ([what was
+Written for Yaqiz 1.1.30, with the names its screens use since 1.1.29 ([what was
 renamed](../upgrade-notes.md#upgrading-to-1129)); 1.1.28 also brings the changes of 1.1.27. What each release added is
 marked with its version, such as *(new in 1.1.28)*. Buttons and bulk actions follow your permissions, and without a
 valid license Yaqiz is view only *(changed in 1.1.21)*.
@@ -24,17 +24,21 @@ valid license Yaqiz is view only *(changed in 1.1.21)*.
 | [Assessments and scans](03-engagements-and-tests.md) | Assessments for a pentest or a pipeline, and their scans, the end-of-life check assessment *(new in 1.1.13)*, **New assessment** only for those who may create assessments *(changed in 1.1.21)*, the **Calendar** button while the calendar is turned off *(changed in 1.1.26)* |
 | [Owners and members](04-owners-and-members.md) | Who sees what, roles, members who can see an asset but do not own it *(changed in 1.1.28)*, removing a member with a handover *(new in 1.1.28)*, [Give access…](04-owners-and-members.md#give-access-a-role-on-many-assets-at-once) and **Remove access** *(changed in 1.1.28, formerly **Assign owner…**)*, [the four owners of an asset](04-owners-and-members.md#the-four-owners-of-an-asset): server owner and application owner *(new in 1.1.24)*, database owner and business owner, who can be an owner, where an owner came from, the **Owners** card, setting owners by hand, in bulk, by rule or by connector, and what happens when someone loses or gains access *(new in 1.1.28)*; [an example](04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124) *(new in 1.1.24)*, whose work a finding is *(changed in 1.1.28)*, contacts, owners and assignees, the **Members** tab without **Add member** for those who may not manage members *(changed in 1.1.21)* |
 | [Operating system and end of life](05-operating-system-and-end-of-life.md) | EOS/EOL servers *(new in 1.1.13)*, all the findings on them *(new in 1.1.14)*, the operating system from inventory connectors and uploads, which value wins, and the **Operating system family** filter *(new in 1.1.23)*, the owner of the end-of-life finding by category and the end-of-life flag set by hand *(new in 1.1.24)* |
-| [Business context](06-business-context.md) | Criticality, exposure, **Needs attention**, priority drivers, asset health, [regulations](06-business-context.md#regulations) by country *(new in 1.1.16)* |
+| [Business context](06-business-context.md) | Criticality, exposure, **Needs attention**, priority drivers, [grades](06-business-context.md#grades), [regulations](06-business-context.md#regulations) by country *(new in 1.1.16)* |
 | [Software inventory and CVE matching](07-software-inventory.md) | *(New in 1.1.15)* Upload your software, CVEs by exact version (versions ending in "v" *(fixed in 1.1.16)*), **Software** tab, findings from software; installed software from ManageEngine Endpoint Central and the filters **Vendor (exactly)**, **Product (exactly)** and **Version known** *(new in 1.1.23)*; the owner of each finding by category *(new in 1.1.24)* |
 | [Endpoints](08-endpoints.md) | *(New in 1.1.15)* Asset types, **Inventory › Endpoints › All**, assigned user, department, last seen; [Vulnerabilities](08-endpoints.md#inventory--endpoints--vulnerabilities) and [Uploads](08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*; endpoints from ManageEngine ServiceDesk Plus and Endpoint Central, the **MAC address**, and connectors that reuse existing assets *(new in 1.1.23)* |
 | [Data quality](09-data-quality.md) | *(New in 1.1.28)* **Inventory › Assets › Data quality**: assets without an owner, owners who cannot see their assets or vulnerabilities, vulnerabilities without an owner, [possible duplicates](09-data-quality.md#possible-duplicates) and missing facts; the fixes **Apply default owner rules**, **Give them an owner** and **Check owners**; the **ownership problems** button, the **Data quality** filters and the API |
 
-New in 1.1.29: the pages use Yaqiz's own words. Engagements are now **assessments** and tests are **scans**, an asset
-shows its **health**, a score from 0 to 100, instead of a grade from A to F
-([Asset health](06-business-context.md#asset-health)), and the business context reads **Records held**, **Used by
-customers**, **Runs on**, **Stage** and **Built by**. The contacts are the **Team lead** and the **Service manager**,
-and prioritization engines are **risk models**. Menus and page titles are in sentence case, such as **Inventory ›
-Assets › Needs attention**. The API keeps its names, such as `engagement`, `test` and `grade`.
+New in 1.1.30: an asset shows its grade from **A** to **F** again, with its score from 0 to 100 when you point at it,
+as before 1.1.29 ([Grades](06-business-context.md#grades)). Deleting findings, also with their scan or assessment,
+removes the locations on the asset's **Locations** tab that no other finding of the asset reports; locations from the
+asset inventory and those added by hand stay ([The asset page](01-introduction.md#the-asset-page)).
+
+New in 1.1.29: the pages use Yaqiz's own words. Engagements are now **assessments** and tests are **scans**, and the
+business context reads **Records held**, **Used by customers**, **Runs on**, **Stage** and **Built by**. The contacts
+are the **Team lead** and the **Service manager**, and prioritization engines are **risk models**. Menus and page
+titles are in sentence case, such as **Inventory › Assets › Needs attention**. The API keeps its names, such as
+`engagement`, `test` and `grade`.
 
 New in 1.1.28: every asset has four owners, and a vulnerability is owned by its owner team and its assignee, never by
 the members of its asset ([Owners and members](04-owners-and-members.md)). Default owner rules give assets their owners

@@ -135,6 +135,11 @@ one possible asset** and none of its findings is uploaded. So that your servers 
 and host names with a change plan, name each server's asset after its host name or IP address, or write the IP
 address in its **Description** ([chapter 2](02-inventory.md#assets)).
 
+*(Changed in 1.1.30)* Deleting a scan, an assessment or findings also removes from the asset the locations that no
+other finding of the asset reports (locations from a change plan or added by hand stay). So once you delete a scan
+uploaded into the wrong asset, its hosts no longer match that asset as **Existing location**
+([chapter 2](02-inventory.md#locations-and-components)).
+
 **Applications on a server** *(new in 1.1.14)*. A server can have applications of its own: assets of type
 `application` whose parent is the server, told apart by a port, a host name or a URL, recorded with a change plan
 ([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).

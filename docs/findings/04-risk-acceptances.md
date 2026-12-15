@@ -65,7 +65,7 @@ Feature flags**), a new risk acceptance starts as **Pending approval**. Its page
 findings are not accepted until it is approved.
 
 1. People who subscribed to the **Risk acceptance requested** notification are alerted, and the request appears on
-   the **My work** page of those who may approve it, under **Approval Requested**.
+   the **My work** page of those who may approve it, under **Approval requested**.
 2. The approver opens the risk acceptance, reads the decision and the findings, and clicks **Approve**, or **Reject**
    with a **Reason**.
 
@@ -82,7 +82,7 @@ expiry.
 
 * **Before.** The **Risk acceptance expiring/expired** notification goes out some days before the expiration date: 10
   by default (**Notify before expiration**, section **Risk acceptance** of the system settings). **My work** lists it
-  for its owner under **Acceptance Expiring** from 30 days ahead.
+  for its owner under **Acceptance expiring** from 30 days ahead.
 * **On the date.** The risk acceptance becomes **Expired**. With **Reactivate findings on expiry**, its findings are
   open again and their SLA clock resumes; with **Restart SLA on expiry**, the clock starts again from that day.
   Without **Reactivate findings on expiry**, the findings stay risk accepted.

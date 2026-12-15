@@ -65,12 +65,14 @@ assets, assessments, scans and findings.
 
 ## Assets
 
-**Inventory › Assets › All** lists your assets with organization, parent, criticality, health (a score from 0 to 100,
-from open findings weighted by severity; **—** for an asset that has no health score yet), finding counts, service
-manager and last scan date. **Add filter** offers, among others, **Organization**, **Business criticality**, **Internet
-accessible**, **Not scanned in last N days** and **Missing priority data**; *(new in 1.1.23)* also **Never scanned**,
-**Asset type is not**, **Last scanned on or after** and **Last scanned on or before**, which the **Snapshot** on Home
-links to. **CSV (page)** downloads the rows on the current page (if you may export assets).
+**Inventory › Assets › All** lists your assets with organization, parent, criticality, grade (**A** to **F**, from
+open findings weighted by severity; point at it to see the score out of 100; **—** for an asset that is not graded
+yet), finding counts, owners and last scan date. **Add filter** offers, among others, **Organization**, **Business
+criticality**, **Grade**, **Internet accessible**, **Not scanned in last N days** and **Missing priority data**;
+*(new in 1.1.23)* also **Never scanned**, **Asset type is not**, **Last scanned on or after** and **Last scanned on or
+before**, which the **Snapshot** on Home links to. **CSV (page)** downloads the rows on the current page (if you may
+export assets); *(changed in 1.1.30)* its `grade` column holds the grade (A to F) again, in place of the `health`
+column of 1.1.29.
 
 Since 1.1.15, **Inventory › Endpoints** shows the same list for laptops and desktops, with the person who uses each
 device, their department and when it was last seen ([Endpoints](../assets/08-endpoints.md)), and **Inventory ›
@@ -127,11 +129,12 @@ Since 1.1.14 the **Overview** of a server also shows its **Addresses and host na
 server** with their open findings; an application shows the server it **Runs on**. The **Overview** shows tiles
 (**Open**, **Past SLA**, **Known exploited**, **Fixed**, **Assessments**, **Scans**; each tile opens the findings or
 items it counts, and **Fixed** counts the findings closed as fixed, not false positives or out-of-scope findings),
-the health score under **Posture** (**No health score** until the asset has been scanned), the **Priority drivers**
-(how each business field changes the priority of the asset's findings), **Child assets** and all **Details**. At the
-top, **Upload scan** uploads a report straight into this asset and **Edit** opens the form. The **…** menu offers **New
-assessment**, **New risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete asset**. Deleting an asset
-deletes its assessments, scans and findings; its child assets are kept and become top-level.
+the grade and its score out of 100 under **Posture** (**Not graded** until the asset has been scanned), the
+**Priority drivers** (how each business field changes the priority of the asset's findings), **Child assets** and all
+**Details**. At the top, **Upload scan** uploads a report straight into this asset and **Edit** opens the form. The
+**…** menu offers **New assessment**, **New risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete
+asset**. Deleting an asset deletes its assessments, scans and findings; its child assets are kept and become
+top-level.
 
 To change many assets at once, tick them in the list, click **Bulk edit…**, set **Business criticality**, **Internet
 accessible**, **Used by customers** or **Add tags**, since 1.1.13 the **Operating system** and since 1.1.15 the **Asset
@@ -174,11 +177,11 @@ findings are scored as if that field had no weight.
 ## The asset hierarchy
 
 **Inventory › Assets › Hierarchy** shows a tree: each organization, its top-level assets and their child assets, with
-**Health**, **Open** and **Critical** per row. An organization row adds up all of its assets, and a parent row shows
+**Grade**, **Open** and **Critical** per row. An organization row adds up all of its assets, and a parent row shows
 how many open findings its children have (for example **2 children · +32 open below**). Type in **Find an asset** to
 filter the tree, and use **Expand all** and **Collapse all**.
 
-![Asset hierarchy tree with Corporate Finance, Data Platform and Retail expanded, Retail showing Web shop with its child assets Checkout API and Storefront, and a Health column](images/02-asset-hierarchy.png)
+![Asset hierarchy tree with Corporate Finance, Data Platform and Retail expanded, Retail showing Web shop with its child assets Checkout API and Storefront, and a Grade column](images/02-asset-hierarchy.png)
 
 A parent and its child always belong to the same organization. Set a parent in the asset form (**Parent asset**,
 which needs `asset.edit` on the parent) or with a change plan.
@@ -291,6 +294,14 @@ the assessment** and **Delete scan**. Chapter 3 explains uploads and scan update
 default) lists where findings live: URLs, hosts, IP addresses, domains, dependencies, source code, container images,
 cloud resources and certificates. Several assets can share a location. Narrow the list with the type tabs; open a
 location to see the **Assets** that reference it and its findings. Each asset also has a **Locations** tab.
+
+*(Changed in 1.1.30)* Deleting findings (one, several selected, or with their scan or assessment) also removes from the
+asset the locations that none of its other findings report. Locations from a change plan and locations you added to
+the asset yourself stay, and merging findings is unchanged. Locations that deletes before 1.1.30 left on assets stay
+until a server administrator lists them with `docker compose exec api python manage.py prune_location_links` and
+removes them by running it again with `--apply` (add `--asset <id>` for one asset; see
+[Command-line help](07-administration.md#command-line-help)). Check the list first: a location added by hand before
+1.1.30 looks the same as a leftover.
 
 **Inventory › Components** lists the third-party packages that software composition (SCA) and container scans
 reported, across all assets you can see, with **Open** and **Total** findings, **Assets** and **Max priority** per

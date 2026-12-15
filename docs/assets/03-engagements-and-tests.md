@@ -63,6 +63,9 @@ The page shows tiles, **Details** and the tabs **Scans** and **Findings**.
 * **Finish** asks "Mark … as done?" and, with **Finish assessment**, sets the status to **Done** without changing its
   findings; **Reopen** sets it to **In progress**.
 * The **…** menu offers **Open in scan list** and **Delete assessment**, which deletes its scans and findings too.
+  *(Changed in 1.1.30)* It also removes the locations on the asset's **Locations** tab that only those findings
+  reported; locations from the asset inventory and those added through the API stay
+  ([The asset page](01-introduction.md#the-asset-page)).
 
 <a name="tests"></a>
 
@@ -77,7 +80,9 @@ policy** used for deduplication, and the tabs **Findings** and **Upload history*
 upload created, closed and reactivated ([Scan history](../import/06-import-history.md)).
 
 * **Update scan** loads a newer report of the same scan into this scan ([Update a scan](../import/05-reimport.md)).
-* The **…** menu offers **Upload a new scan into the assessment** and **Delete scan**.
+* The **…** menu offers **Upload a new scan into the assessment** and **Delete scan**, which deletes its findings
+  too. *(Changed in 1.1.30)* Like **Delete assessment**, it also removes the asset's locations that only those findings
+  reported.
 
 <a name="the-end-of-life-check-engagement"></a>
 

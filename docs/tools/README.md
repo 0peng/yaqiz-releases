@@ -6,10 +6,10 @@ Yaqiz reads the reports of 143 tools and formats, from network and web scanners 
 container scanners, penetration tests and bug bounty programs. It pulls findings or, *(new in 1.1.23)*, assets from 49
 tool APIs, and it collects the report files of every supported tool from web servers, shared folders, S3 buckets and CI
 systems. The pages of this section list them all, with the file types and the settings each one needs. Written for Yaqiz
-1.1.29, with the names its screens use since 1.1.29 ([what was renamed](../upgrade-notes.md#upgrading-to-1129)), and
+1.1.30, with the names its screens use since 1.1.29 ([what was renamed](../upgrade-notes.md#upgrading-to-1129)), and
 with the changes of 1.1.28 and 1.1.27; what each release added is marked with its version, such as *(new in 1.1.23)*.
-The lists are generated from the parser and connector registries of Yaqiz 1.1.13. Up to 1.1.29, no release adds a report
-format, and only 1.1.23 adds connectors, so the lists hold for 1.1.29 too. *(New in 1.1.29:)* each tool is one scanner
+The lists are generated from the parser and connector registries of Yaqiz 1.1.13. Up to 1.1.30, no release adds a report
+format, and only 1.1.23 adds connectors, so the lists hold for 1.1.30 too. *(New in 1.1.29:)* each tool is one scanner
 with one name, such as **Trivy**, **ZAP**, **Tenable (Nessus, Tenable.io, Tenable.sc)** or **Generic findings file**, in
 the **Scan type** picker and on the scans. The names that 1.1.28 used still work in uploads, pipelines and connectors:
 `scan_type=Trivy Scan` lands on **Trivy** ([Report formats](01-report-formats.md#how-to-use-this-list)). *(New in

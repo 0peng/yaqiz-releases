@@ -6,7 +6,7 @@ The same vulnerability matters more on a payment gateway open to the internet th
 Yaqiz weighs every finding by the business context of its asset: how critical it is, how much data and revenue
 depend on it, and who can reach it. This page explains these fields, the regulations an asset falls under, the
 **Needs attention** list of assets that miss them, the **Priority drivers** card that shows their effect, and the
-asset's health. How priorities and SLA dates are calculated is described in
+asset's grade. How priorities and SLA dates are calculated is described in
 [SLAs and prioritization](../administration/03-slas-and-prioritization.md).
 
 ## The fields
@@ -182,27 +182,27 @@ priority**. The risk model and its maximum priority are named at the top, and th
 **Missing**, and the card offers **Complete business context**. How much each factor counts in the end also depends on
 the asset's risk model ([SLAs and prioritization](../administration/03-slas-and-prioritization.md)).
 
-<a name="grades"></a>
+<a name="asset-health"></a>
 
-## Asset health
+## Grades
 
-Each asset has a health score from 0 to 100 that summarizes its open findings, shown in the colour of its score band.
-Before 1.1.29 it was shown as a grade from **A** to **F**. It appears in the asset list (**Health**), the hierarchy,
-the asset page (**Posture**, such as **Health 87 / 100**), Insights, dashboards and reports.
+Each asset has a grade from **A** to **F** that summarizes its open findings. It appears in the asset list (**Grade**),
+the hierarchy, the asset page (**Posture**), Insights, dashboards and reports. Point at a grade to see its score from 0
+to 100, for example "Grade B, score 84/100". *(Changed in 1.1.30)* 1.1.29 showed the score as the asset's health,
+coloured by its band; 1.1.30 shows the grade again, as before 1.1.29.
 
 * The score starts at 100. The most severe open finding caps it: Critical at 40, High at 60, Medium at 80, Low at 95.
   Every further open finding takes off a few points (Critical more than Low), less and less as the backlog grows.
 * Only open findings count: risk-accepted, false positive, out-of-scope, duplicate and closed findings do not.
-* The colour follows the **Score bands** under **Settings › System settings › SLA & health**: by default green from
-  90, lime from 80, yellow from 70, orange from 60, and red below. An administrator can also switch on **Only confirmed
-  findings count towards health**.
-* **No health score** (shown as —): an asset that has never been scanned has no score. It is not shown as 100, and the
-  **Health band** filter does not match it. Since 1.1.12.
-* The **Health band** filter of the asset list and of triage rules offers **Green (top band)**, **Lime**, **Yellow**,
-  **Orange** and **Red (below the bands)**. The API keeps its names: `grade_numeric` is the score, and `grade` the
-  band, from `A` (green) to `D` (orange), and `F` (red).
+* The letter follows the **Grade thresholds (minimum score)** under **Settings › System settings › SLA & grading**: by
+  default **A** from 90, **B** from 80, **C** from 70, **D** from 60, and **F** below. An administrator can also switch
+  on **Only confirmed findings count towards grades**.
+* **Not graded** (shown as —): an asset that has never been scanned has no grade. It is not shown as an A, and the
+  **Grade** filter does not match it. Since 1.1.12.
+* The **Grade** filter of the asset list and of triage rules offers **A**, **B**, **C**, **D** and **F**. The API
+  keeps its names: `grade` is the letter and `grade_numeric` the score.
 
-The score changes after an upload, when findings are triaged, and when the end-of-life check adds or closes a finding
+The grade changes after an upload, when findings are triaged, and when the end-of-life check adds or closes a finding
 *(new in 1.1.13)*.
 
 ## Related

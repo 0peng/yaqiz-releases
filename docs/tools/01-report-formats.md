@@ -25,7 +25,7 @@ reads and the names it had until 1.1.28. To upload a report, see
 * The picker's search box finds a scanner by its name, an earlier name, its category, a word of its description or a
   file extension, and shows how many scan types exist.
 
-This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 1.1.29, with the scanner names of
+This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 1.1.30, with the scanner names of
 1.1.29. The same 143 scanners are the tools of the **Tool catalog** on **Connect › Upstream**, which groups them a
 little differently (see [Catalog groups](#catalog-groups)).
 

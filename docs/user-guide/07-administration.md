@@ -187,8 +187,8 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 | Section | Key options |
 |---|---|
 | **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Calendar** and **Bundles** (*changed in 1.1.26*: now take effect, see below), **Read-only mode** (superusers only: blocks changes by everyone else) |
-| **Deduplication** | **Spot duplicates**, **Prune old duplicates**, **Keep at most**, **Remember false positives** |
-| **SLA & health** | **Finding SLAs**, **Notify on SLA breach**, **Asset health** (a score from 0 to 100), **Only confirmed findings count towards health**, **Score bands** (the lowest score of each color) |
+| **Deduplication** | **Deduplicate findings**, **Prune old duplicates**, **Keep at most**, **Remember false positives** |
+| **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading** (grades A to F from the open findings), **Only confirmed findings count towards grades**, **Grade thresholds (minimum score)** (the lowest score of grades A to D; scores below the D threshold are graded F) |
 | **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** (superusers included since 1.1.14) |
 | **Assessments** | **Auto-finish assessments** and its **Days after the end date** |
 | **Uploads** | **Background uploads from the UI** (since 1.1.14 it switches **Run in background** on for uploads on **Upload scan**), **Background uploads from the API**, **Background threshold** |
@@ -241,7 +241,7 @@ connections**:
 * Every destination is checked when it is saved and again when the connection is made, so a name that later resolves
   to a different address is caught.
 * A refused destination says how to allow it, for example: *Requests to jira.example.com are not allowed: it is an
-  internal address. A superuser can allow it under Settings › System Settings › Outbound connections.*
+  internal address. A superuser can allow it under Settings › System settings › Outbound connections.*
 * The server administrator can also list destinations in `.env` (`YQ_OUTBOUND_ALLOW`); the card shows them under
   **From the server configuration**, and names an entry there that is broader than allowed (it is ignored).
 * The upgrade to 1.1.10 allowed the internal servers your integrations already used (*Allowed the internal
@@ -469,7 +469,9 @@ recorded too.
 ## Command-line help
 
 Some tasks are done on the server rather than in the web interface: installing, upgrading, backups and restores,
-logs, and recovering access, for example with `reset_mfa`. Run the commands on the Yaqiz server, in the installation
+logs, and recovering access, for example with `reset_mfa`. *(New in 1.1.30)* `prune_location_links` lists the
+locations that deletes before 1.1.30 left on assets, and removes them with `--apply`
+([chapter 2](02-inventory.md#locations-and-components)). Run the commands on the Yaqiz server, in the installation
 folder (`/opt/yaqiz` by default), as `root` or with `sudo`.
 
 * `./deploy/help.sh` prints every command for operating and troubleshooting the server. `./deploy/help.sh <topic>`
