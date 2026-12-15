@@ -223,11 +223,12 @@ the page points to **Inventory › Endpoints › Uploads**, which has a template
    optionally, a **Plan name**. Leave **Create assets that don't exist yet** on; switch on **Create organizations that
    don't exist yet** only if unknown organization names should become new organizations. Click **Create plan for
    review**.
-4. Review the plan. The tiles count **Operations**, **With changes**, **Assets created**, **Assets moved**,
-   **Parents changed**, **Fields changed**, **Organizations created**, **Assets deleted** (when the plan deletes)
-   and **Errors**; the cards below list each change. **Assets deleted** shows, for each asset, how many assessments,
-   scans and findings go with it and which child assets become top-level; a red banner repeats the totals. Watch **Parent links removed** (a parent and child must stay in one organization) and **Recalculation**
-   (findings that will be rescored). **Export as CSV** downloads the review.
+4. Review the plan. The tiles count **Operations**, **With changes**, **Assets created**, **Assets moved**, **Parents
+   changed**, **Fields changed**, **Organizations created**, **Assets deleted** (when the plan deletes) and **Errors**;
+   the cards below list each change. **Assets deleted** shows, for each asset, how many assessments, scans and findings
+   go with it and which child assets become top-level; a red banner repeats the totals. Watch **Parent links removed**
+   (a parent and child must stay in one organization) and **Recalculation** (findings that will be rescored). **Export
+   as CSV** downloads the review.
 5. If there are **Errors**, fix the file and import it again: a plan with errors cannot run. Otherwise click **Run
    plan** and confirm (**Run plan and delete** when the plan deletes assets). The status changes to **Applying** and
    then **Applied**. Deleted assets cannot be restored, not even by Undo.
@@ -312,7 +313,8 @@ What you may do depends on the role. The built-in roles are:
 * **API_Importer**: view, plus upload and update scans (for CI/CD service users).
 * **Writer**: view, upload scans, triage and edit findings, assessments and scans.
 * **Maintainer**: Writer, plus edit assets, delete objects and manage members.
-* **Owner**: full control, including deleting assets and managing owners.
+* **Owner**: full control of the asset, including deleting it and choosing its owners. Membership is access, not
+  ownership.
 
 As global roles, Maintainer and Owner can also create organizations. Administrators can define more roles under
 **Settings › Roles**. To give a colleague or a team access:

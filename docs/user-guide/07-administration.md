@@ -1,7 +1,7 @@
 # 7. Administration
 
 This chapter is for administrators. It starts with what to set up in the first week, then describes each page under
-**Settings**, **Risk & Matching**, **Data Model**, **Notifications** and **Audit Logs**. Server tasks such as TLS, the
+**Settings**, **Risk & matching**, **Data model**, **Notifications** and **Audit logs**. Server tasks such as TLS, the
 mail server (SMTP), the LDAP server, backups and upgrades are covered in the installation guide
 (`docs/on-prem-installation.md` in the release package); [Command-line help](#command-line-help) shows where to find
 the commands for operating the server.
@@ -11,29 +11,29 @@ In this chapter:
 * [Your first week](#your-first-week)
 * [Users, groups and roles](#users-groups-and-roles)
 * [Sign-in methods](#sign-in-methods)
-* [System Settings](#system-settings)
+* [System settings](#system-settings)
 * [Outbound connections](#outbound-connections)
-* [Feature Flags](#feature-flags)
+* [Feature flags](#feature-flags)
 * [License](#license)
-* [System Status](#system-status)
-* [Risk & Matching](#risk--matching)
-* [Advisory Feeds](#advisory-feeds)
-* [Data Model](#data-model)
+* [System status](#system-status)
+* [Risk & matching](#risk--matching)
+* [Advisory feeds](#advisory-feeds)
+* [Data model](#data-model)
 * [Notifications](#notifications)
-* [Audit Logs](#audit-logs)
+* [Audit logs](#audit-logs)
 * [Command-line help](#command-line-help)
 
 The **Settings** part of the menu appears only for superusers and for users who hold at least one configuration
 permission. Users who may configure assets (`asset.configure`) but hold no configuration permission see only
-**Settings › Risk & Matching › Dedupe Pools**.
+**Settings › Risk & matching › Dedupe pools**.
 
 ## Your first week
 
-1. **Settings › System Status**: fix every red and amber check, then send a test email. Under **Backups**, check that
+1. **Settings › System status**: fix every red and amber check, then send a test email. Under **Backups**, check that
    the nightly backup ran and that it is not kept only on the server's own disk.
 2. **Settings › License**: send the **Installation ID** to your vendor and install the license file you receive
    (superusers only). Until then Yaqiz is view only.
-3. **Settings › System Settings**: set the **Team name** and, if people should not start on Home, the **Landing
+3. **Settings › System settings**: set the **Team name** and, if people should not start on Home, the **Landing
    page**; under **Notifications** turn on **Email** and set the recipients and the Slack or Teams URLs; under
    **Users** choose the **Default group**, decide on **Require two-step verification** and set **Sign out after
    inactivity** (30 minutes by default); add a **Login banner** if your policy needs one. Click **Save settings**.
@@ -41,15 +41,15 @@ permission. Users who may configure assets (`asset.configure`) but hold no confi
 5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in. Create a
    service user for each CI/CD pipeline.
 6. Grant access where people work: on an organization or asset, open the **Members** tab and add users or groups.
-7. **Settings › Risk & Matching**: choose the default **Service Level Agreements** configuration and
-   **Prioritization Engine**, and check that **Finding Enrichment** loads EPSS and KEV data. *(New in 1.1.24)* Check
-   the routes of **Vulnerability routing**, and set the server owner and application owner of your assets
-   ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
-8. **Settings › Risk & Matching › Advisory Feeds**: turn on the vendor feeds you use, put the products and vendors you
+7. **Settings › Risk & matching**: choose the default configuration under **Service level agreements** and the
+   default risk model under **Risk models**, and check that **Finding enrichment** loads EPSS and KEV data. *(New in
+   1.1.24)* Check the routes of **Vulnerability routing**, and set the server owner and application owner of your
+   assets ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+8. **Settings › Risk & matching › Advisory feeds**: turn on the vendor feeds you use, put the products and vendors you
    run on the watchlist, and check under **Last poll** that the enabled feeds poll without errors.
 9. **Settings › Notifications › System**: choose which events go to Slack, Teams, email and webhooks, among them the
    advisory alerts. Users set their own alerts under **Settings › Notifications › Personal**.
-10. **Settings › Feature Flags**: switch on or off the optional modules.
+10. **Settings › Feature flags**: switch on or off the optional modules.
 
 ## Users, groups and roles
 
@@ -63,10 +63,10 @@ A **role** is a set of permissions. You grant a role in three ways:
 | Built-in role | What it allows |
 |---|---|
 | **Reader** | View everything in scope. |
-| **API_Importer** | View, plus import and reimport scans (for CI/CD service users). |
-| **Writer** | View, import, triage and edit findings, engagements and tests; generate reports and export. |
+| **API_Importer** | View, plus upload and update scans (for CI/CD service users). |
+| **Writer** | View, upload scans, triage and edit findings, assessments and scans; generate reports and export. |
 | **Maintainer** | Writer, plus edit assets, delete objects and manage members. As a global role, also creates organizations. |
-| **Owner** | Full control, including deleting assets and managing owners. As a global role, also creates organizations. |
+| **Owner** | Full control of the asset, including deleting it and choosing its owners. Membership is access, not ownership. As a global role, also creates organizations. |
 
 **Configuration permissions** control the administration pages. They apply only through a global role, and only
 superusers can grant them.
@@ -74,31 +74,36 @@ superusers can grant them.
 | Permission | Code | Pages |
 |---|---|---|
 | Manage users, groups, roles | `config.users`, `config.groups`, `config.roles` | Settings › Users, Groups, Roles |
-| Edit system settings | `config.settings` | System Settings, System Status, End of Support (EOS/EOL), Vulnerability Aging, Vulnerability routing, Software Check, Matching Configuration, Dedupe Pools, Mitigation Policies, Finding Enrichment sources, Advisory Feeds, Custom Fields, Asset Attributes, Regulations, Note Types |
-| Manage SLA configurations | `config.sla` | Service Level Agreements |
-| Manage prioritization engines | `config.engines` | Prioritization Engines |
-| Manage test types, environments | `config.test_types`, `config.environments` | Test Types, Environments |
+| Edit system settings | `config.settings` | System settings, System status, End of support (EOS/EOL), Vulnerability aging, Vulnerability routing, Software check, Matching configuration, Dedupe pools, Mitigation policies, Finding enrichment sources, Advisory feeds, Custom fields, Asset attributes, Regulations, Comment types |
+| Manage SLA configurations | `config.sla` | Service level agreements |
+| Manage risk models | `config.engines` | Risk models |
+| Manage scanners, environments | `config.test_types`, `config.environments` | Scanners, Environments |
 | Manage upstream and downstream connectors | `config.connectors` | Connect › Upstream, Downstream |
-| Manage triage rules | `config.rules` | Act › Triage Engine |
+| Manage triage rules | `config.rules` | Act › Triage engine |
 | Manage system notifications | `config.notifications` | Notifications › System, Webhooks |
-| Manage universal parsers | `config.parsers` | Connect › Import › Universal Parser |
-| View audit logs | `config.audit` | Audit Logs |
-| Manage finding and report templates | `config.templates` | Finding templates, report templates |
+| Manage custom formats | `config.parsers` | Connect › Upload › Custom formats |
+| View audit logs | `config.audit` | Audit logs |
+| Manage write-ups and report templates | `config.templates` | Write-ups, report templates |
+
+The codes did not change in 1.1.29: `config.engines` is **Manage risk models**, `config.test_types` **Manage
+scanners**, `config.parsers` **Manage custom formats** and `config.templates` **Manage write-ups and report
+templates**.
 
 **Custom roles.** Built-in roles are read-only. On **Settings › Roles**, select a role and click **Clone**, or click
 **New custom role** and choose **Start from**. In **Object permissions**, click a cell to toggle view, add, edit or
 delete for an object; click a row or column header to toggle all of it. Add **Special permissions** such as **Approve
-or reject risk acceptances** or **Generate reports**, then click **Save**. **Owner role** marks roles whose holders can
-manage owners (superusers only). A role that is still assigned cannot be deleted.
+or reject risk acceptances** or **Generate reports**, then click **Save**. **Owner access role** marks roles that only
+holders of **Give and remove owner access roles** may give or remove as a membership; only superusers can set it. Such a
+role gives access, not ownership. A role that is still assigned cannot be deleted.
 
 ![Roles page with a custom role selected](images/07-roles.png)
 
 **Short menu** *(new in 1.1.21)*. Switch on **Short menu** on a custom role for people who only read, such as
 executives: when every role they hold has it, their menu shows only **Home**, **Dashboards**, **Insights**,
 **Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). *(Since 1.1.26)*
-**Calendar** is left out while it is turned off under **Settings › System Settings**. It changes the menu only; the
+**Calendar** is left out while it is turned off under **Settings › System settings**. It changes the menu only; the
 role's permissions still decide what they see and do. Since 1.1.21 everyone sees only the buttons their roles allow, so
-people who only read get no **Edit**, **Delete** or **Import** buttons. See
+people who only read get no **Edit**, **Delete** or **Upload scan** buttons. See
 [Short menu](../administration/01-users-groups-roles.md#short-menu-new-in-1121), with an example for executives.
 
 **Users.** On **Settings › Users**, click **New user** and fill in **Username**, the names, **Email**, **Password** and
@@ -127,7 +132,7 @@ the command lists them and asks for the exact name.
 
 **Service users and API tokens.** A service user (checkbox **Service user**) is meant for CI/CD. It cannot sign in to
 the web interface and does not need two-step verification. Give it the **API_Importer** role on the organizations it
-imports into. To give a pipeline its token, open the service user under **Settings › Users** and click **Create
+uploads to. To give a pipeline its token, open the service user under **Settings › Users** and click **Create
 token** on its **API token** card: the token is shown once, to you, so copy it into the CI system's secrets.
 **Replace token** stops the old one at once, and **Revoke** deletes it; a leaked token can be revoked even while the
 license has expired or read-only mode is on (since 1.1.21, without a valid license no API token works at all).
@@ -149,14 +154,14 @@ installation guide. In the web interface you then see:
 * With LDAP on, the sign-in page asks for the directory account. With single sign-on on, it shows a **Sign in with
   …** button.
 * Directory and single sign-on accounts are created at their first sign-in, without permissions. They join the
-  **Default group** with its role, if you set one under **System Settings** (section **Users**). Otherwise, grant
+  **Default group** with its role, if you set one under **System settings** (section **Users**). Otherwise, grant
   roles by hand.
 * The user's page shows the **Sign-in** source: **Local password**, **Directory (LDAP)** or **Single sign-on**.
 * **Require two-step verification** (section **Users**) makes local and LDAP users enroll an authenticator app at
   their next sign-in. Single sign-on users rely on the identity provider's MFA.
 * **Require two-step verification for administrators** (section **Users**) does the same for superusers and for users
   whose global role manages users, roles or system settings; nobody is locked out. It is on for new installations and
-  off after an upgrade from 1.1.9: switch it on when your administrators are ready. **Settings › System Status** warns
+  off after an upgrade from 1.1.9: switch it on when your administrators are ready. **Settings › System status** warns
   while administrators sign in with a password alone.
 * Only a superuser can switch either two-step verification option **off**; any settings administrator can switch them
   on.
@@ -168,35 +173,35 @@ installation guide. In the web interface you then see:
 * Once everyone uses single sign-on or LDAP, turn off **Allow password sign-in**. Superusers can always sign in with a
   password as a break-glass path.
 
-## System Settings
+## System settings
 
-**Settings › System Settings** holds instance-wide behavior in sections; use **Filter sections** to find one. Change
+**Settings › System settings** holds instance-wide behavior in sections; use **Filter sections** to find one. Change
 values, then click **Save settings**, or **Discard**. All sections need **Edit system settings**; the
 **Notifications** section can also be changed with **Manage system notifications**.
 
 | Section | Key options |
 |---|---|
-| **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Calendar** and **Finding groups** (*changed in 1.1.26*: now take effect, see below), **Read-only mode** (superusers only: blocks changes by everyone else) |
-| **Deduplication** | **Deduplicate findings**, **Delete excess duplicates**, **Maximum duplicates**, **False positive history** |
-| **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading**, grade thresholds A to D |
+| **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Calendar** and **Bundles** (*changed in 1.1.26*: now take effect, see below), **Read-only mode** (superusers only: blocks changes by everyone else) |
+| **Deduplication** | **Spot duplicates**, **Prune old duplicates**, **Keep at most**, **Remember false positives** |
+| **SLA & health** | **Finding SLAs**, **Notify on SLA breach**, **Asset health** (a score from 0 to 100), **Only confirmed findings count towards health**, **Score bands** (the lowest score of each color) |
 | **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** (superusers included since 1.1.14) |
-| **Engagements** | **Auto-close engagements** and its **Grace period** |
-| **Imports** | Background imports from the UI (since 1.1.14 it switches **Run in background** on for imports on **Add Findings**) and the API, **Background threshold** |
+| **Assessments** | **Auto-finish assessments** and its **Days after the end date** |
+| **Uploads** | **Background uploads from the UI** (since 1.1.14 it switches **Run in background** on for uploads on **Upload scan**), **Background uploads from the API**, **Background threshold** |
 | **Notifications** | **Email** and **Recipients for system emails**, **Slack** and its URL, **Microsoft Teams** and its URL, **Webhooks** and **Webhook timeout** |
 | **Enrichment** | **EPSS scores**, **CISA KEV catalog** and their feed URLs |
 | **Banners** | **Announcement** with style, **Login banner**, **Report disclaimer** |
 | **Users** | **Default group**, **Role in the default group**, **Minimum password length**, **Sign out after inactivity**, **Require two-step verification**, **Require two-step verification for administrators**, **Allow password sign-in**, sign-in protection |
 | **Outbound connections** | **Allowed internal destinations** (superusers only); see [Outbound connections](#outbound-connections) |
 
-![System Settings, Notifications section](images/07-system-settings.png)
+![System settings, Notifications section](images/07-system-settings.png)
 
-*(Changed in 1.1.26)* **Calendar** and **Finding groups** (section **General**, both on by default) now do what their
-names say. While **Calendar** is off, **Overview › Calendar** is not in anyone's menu or search, and the page, opened
-from a bookmark or a link, says "The calendar is turned off". While **Finding groups** is off, the same goes for
-**Inventory › Findings › Groups** ("Finding groups are turned off"); the import form does not offer **Group findings
-by**, a finding's page does not show its group, and no group can be made, renamed or deleted. The groups made before
-are kept with their findings. Turning a switch on brings everything back at once
-([System settings](../administration/07-system-settings.md)).
+*(Changed in 1.1.26)* **Calendar** and **Bundles** (section **General**, both on by default; **Bundles** was called
+**Finding groups** before 1.1.29) now do what their names say. While **Calendar** is off, **Overview › Calendar** is
+not in anyone's menu or search, and the page, opened from a bookmark or a link, says "The calendar is turned off".
+While **Bundles** is off, the same goes for **Inventory › Findings › Bundles** ("Bundles are turned off"); the
+**Upload scan** page does not offer **Bundle findings by**, a finding's page does not show its bundle, and no bundle
+can be made, renamed or deleted. The bundles made before are kept with their findings. Turning a switch on brings
+everything back at once ([System settings](../administration/07-system-settings.md)).
 
 ### Sign out after inactivity
 
@@ -206,7 +211,7 @@ out. Set the time in **Sign out after inactivity** (section **Users**) and click
 default, from 5 to 1440 minutes (24 hours); 0 turns it off. A minute before, the person sees **Still there?** with
 **Stay signed in**. API tokens (scripts, CI/CD) are not affected.
 
-![The Users section of System Settings with Sign out after inactivity set to 30 minutes](images/07-sign-out-inactivity.png)
+![The Users section of System settings with Sign out after inactivity set to 30 minutes](images/07-sign-out-inactivity.png)
 
 Whatever the activity, a session also ends after its maximum length: 12 hours after sign-in by default. This maximum
 is set on the server (`YQ_SESSION_AGE_SECONDS` in `.env`; installation guide, section 9). An open page notices within a
@@ -216,7 +221,7 @@ minute that its session ended, also when you deactivate the account, and shows t
 
 Yaqiz connects only to public addresses. Webhooks, Slack and Teams, issue trackers, upstream connectors, the
 report-file connectors and the advisory feeds reach a server on your internal network (such as 10.x.x.x,
-172.16.x.x–172.31.x.x and 192.168.x.x) only once a superuser lists it under **Settings › System Settings › Outbound
+172.16.x.x–172.31.x.x and 192.168.x.x) only once a superuser lists it under **Settings › System settings › Outbound
 connections**:
 
 1. In **Allowed internal destinations**, enter one entry per line: a host name (`jira.example.com`), an IP address
@@ -224,7 +229,7 @@ connections**:
    allowed.
 2. Click **Save settings**. The change is recorded in the audit log.
 
-![The Outbound connections card in System Settings with the list of allowed internal destinations](images/07-outbound-connections.png)
+![The Outbound connections card in System settings with the list of allowed internal destinations](images/07-outbound-connections.png)
 
 * Loopback, link-local and cloud metadata addresses (169.254.169.254 and its IPv6 counterparts) and Yaqiz's own
   services are always refused, even when listed.
@@ -237,13 +242,13 @@ connections**:
 * The upgrade to 1.1.10 allowed the internal servers your integrations already used (*Allowed the internal
   destinations of existing integrations* in the audit log). Review the list and remove what you no longer need.
 
-## Feature Flags
+## Feature flags
 
-**Settings › Feature Flags** turns optional modules on or off for every user at once. Only superusers can change
+**Settings › Feature flags** turns optional modules on or off for every user at once. Only superusers can change
 them. These flags have a visible effect:
 
 * **Locations**, **Upstream Connectors**, **Triage Engine** and **Root Cause Correlation** show or hide the menu entries
-  **Inventory › Locations**, **Connect › Upstream**, **Act › Triage Engine** and **Act › Root Causes**. **Upstream
+  **Inventory › Locations**, **Connect › Upstream**, **Act › Triage engine** and **Act › Root causes**. **Upstream
   Connectors** also shows or hides the **Upstream connectors** numbers of the **Snapshot** on Home *(new in 1.1.23)*.
 * **Risk Acceptance Approvals** (off by default, Beta) makes new risk acceptances wait for approval.
 
@@ -267,9 +272,9 @@ be changed, exported or reported, API tokens are refused, no new token is issued
 script that asks for one with a user name and password) and scheduled jobs wait. Nothing is deleted. Limits only block
 creating more assets or users than licensed. See [License](../administration/05-license.md).
 
-## System Status
+## System status
 
-**Settings › System Status** answers one question: is this installation configured and healthy? Superusers and
+**Settings › System status** answers one question: is this installation configured and healthy? Superusers and
 holders of **Edit system settings** can open it. Each check shows a green (OK), grey (information), amber (warning) or
 red (problem) icon, a one-line summary and, for warnings and problems, **How to fix**. A line at the top counts the
 problems and warnings, for example "2 warnings need attention", and the checks follow in that order: problems,
@@ -278,7 +283,7 @@ server; the installation guide explains them.
 
 | Check | What it tells you |
 |---|---|
-| **Background jobs** | The worker and scheduler run. If not, background imports, rules, emails, syncs, reports and SLA checks stop. |
+| **Background jobs** | The worker and scheduler run. If not, background scan uploads, triage rules, emails, connector syncs, reports and SLA checks stop. |
 | **Database** | The database is reachable, its version and size. Amber when an external database server is newer than PostgreSQL 19, which the backup cannot dump. |
 | **Disk space** | Free space on the data disk. Amber below 15% or 10 GB, red below 5% or 2 GB. |
 | **Backups** | When the last backup ran and its size, whether it is encrypted, the folder or mounted share it is in, and whether it was copied to another server. Amber when no backup is recorded, after 36 hours without one, or when the copy to the other server failed; red after 7 days. Grey when the backups are only on the server's own disk, where a disk failure, a lost server or ransomware takes them together with the data. |
@@ -302,50 +307,53 @@ answer: accepted, or the reason it was refused. The button is off while email is
 bar on every other page: "This installation needs attention: …". It is red for problems and amber for warnings. Click
 **View system status**, or **Dismiss** to hide it until the counts change.
 
-![System Status with 2 warnings listed first, Email and a self-signed TLS certificate, then Backups and Time zone and clock as information, then Background jobs, Database and Disk space as OK](images/07-system-status.png)
+![System status with 2 warnings listed first, Email and a self-signed TLS certificate, then Backups and Time zone and clock as information, then Background jobs, Database and Disk space as OK](images/07-system-status.png)
 
-## Risk & Matching
+## Risk & matching
 
-These pages are under **Settings › Risk & Matching**.
+These pages are under **Settings › Risk & matching**.
 
-* **Service Level Agreements** (`config.sla`): remediation deadlines. Yaqiz ships **Default**, **PCI DSS 6.3.3**,
+* **Service level agreements** (`config.sla`): remediation deadlines. Yaqiz ships **Default**, **PCI DSS 6.3.3**,
   **FedRAMP Rev 5**, **FedRAMP VDR**, **Risk based** and **No SLA Enforced**. Click **New SLA configuration**, choose
   the **Basis** (severity or risk band), the days per severity or band and **SLA starts on** (**Detection date**,
   **Vulnerability publish date**, **Fix available date** or **Earliest known date**). Options: **Default
   configuration**, **Restart on reactivation**, **Cap by KEV due date** and **VDR tiering**. Saving recomputes the
   due dates. Assign a configuration to an asset in the asset's **SLA configuration** field (needs `asset.configure`).
-* **Prioritization Engines** (`config.engines`): how severity, exploitability, exposure and business context become
-  a priority. Yaqiz ships **Default** and **Exploit-driven**. **Multipliers** run from 0 (ignored) through 1.0 (default)
-  to 2. **Risk bands** set the score thresholds (0 to 100) between Low, Medium, Needs Action and Urgent. **Actively
-  exploited floor**, **Reachable floor** and **Unreachable ceiling** bound the band. Use **Try it** to score a
-  hypothetical finding, **Save**, then **Recalculate** to rescore the findings of the engine's assets.
-* **End of Support (EOS/EOL)** (`config.settings`, new in 1.1.13): operating systems and the day their vendor stops
+* **Risk models** (`config.engines`; called **Prioritization Engines** before 1.1.29): how severity, exploitability,
+  exposure and business context become a priority. Yaqiz ships **Default** and **Exploit-driven**; **New risk model**
+  adds one. **Multipliers** run from 0 (ignored) through 1.0 (default) to 2. **Risk bands** set the score thresholds
+  (0 to 100) between Low, Medium, Needs Action and Urgent. **Actively exploited floor**, **Reachable floor** and
+  **Unreachable ceiling** bound the band. Use **Try it** to score a hypothetical finding, **Save**, then
+  **Recalculate** to rescore the findings of the risk model's assets.
+* **End of support (EOS/EOL)** (`config.settings`, new in 1.1.13): operating systems and the day their vendor stops
   supporting them. An asset whose operating system matches an enabled entry is end of life from that day on and gets
   one "Unsupported operating system" finding. Add entries for firmware and appliances, change a date or a severity, or
   test a text with **Check an operating system**; see
   [End-of-support list](../administration/04-end-of-support-list.md).
-* **Vulnerability Aging** (`config.settings`, new in 1.1.14): how the age of a finding is counted: **Age starts at**
+* **Vulnerability aging** (`config.settings`, new in 1.1.14): how the age of a finding is counted: **Age starts at**
   (**Discovered date** by default), **Include risk-accepted findings in aging**, the **Age ranges** and **Aged after
   (days)** per severity. Every age, age filter and age chart follows it; see
   [Vulnerability aging methodology](../administration/08-vulnerability-aging.md).
-* **Matching Configuration** (`config.settings`): per tool, how findings count as the same: **Same tool**, **Cross
-  tool** and **Reimport**. Set the **Algorithm** and the **Hash code fields**; **Rehash existing findings** applies new
-  fields to old findings. **Changed from defaults only** shows your customizations; **Reset to default** undoes one.
-* **Dedupe Pools**: groups of assets whose findings deduplicate against each other (**Kind**: **Same tool** or **Cross
-  tool**). Adding or removing an asset needs `asset.configure` on it.
-* **Mitigation Policies** (`config.settings`): standard remediation guidance with a **Title**, the **Policy** text and
+* **Matching configuration** (`config.settings`): per scanner, how findings count as the same: **Same scanner**,
+  **Across scanners** and **Update scan**. Set the **Algorithm** (such as **Fingerprint**, **Tool's finding ID**,
+  **Tool's finding ID, then fingerprint** or **Title, severity and location**) and the **Fingerprint fields**;
+  **Recompute fingerprints** applies new fields to old findings. **Changed from defaults only** shows your
+  customizations; **Reset to default** undoes one.
+* **Dedupe pools**: groups of assets whose findings deduplicate against each other (**Kind**: **Same scanner** or
+  **Across scanners**). Adding or removing an asset needs `asset.configure` on it.
+* **Mitigation policies** (`config.settings`): standard remediation guidance with a **Title**, the **Policy** text and
   an optional **Default policy**. Attach a policy to findings by hand or with a rule's **Set Mitigation Policy** node.
-* **Finding Enrichment**: shows **CVEs tracked**, **Known exploited (KEV)** and **Last enriched**. Under **Sources**,
+* **Finding enrichment**: shows **CVEs tracked**, **Known exploited (KEV)** and **Last enriched**. Under **Sources**,
   turn **EPSS lookup** and **CISA KEV lookup** on or off and optionally set an internal mirror in **EPSS feed URL**
   and **KEV feed URL**; an empty URL uses the public feed. Enrichment runs daily; superusers can click **Run
   enrichment now**. Without internet access, a server administrator loads feed files on the server (installation
-  guide, section 4). KEV status raises risk through each engine's **Actively exploited floor** and can cap SLAs.
-* **Advisory Feeds** (`config.settings`): the feeds and the watchlist of the **Advisories** page; see
-  [Advisory Feeds](#advisory-feeds).
-* **Software Check** (`config.settings`, new in 1.1.15): whether the software inventory's CVE matches become findings,
+  guide, section 4). KEV status raises risk through each risk model's **Actively exploited floor** and can cap SLAs.
+* **Advisory feeds** (`config.settings`): the feeds and the watchlist of the **Advisories** page; see
+  [Advisory feeds](#advisory-feeds).
+* **Software check** (`config.settings`, new in 1.1.15): whether the software inventory's CVE matches become findings,
   whether products are looked up in NVD, and the NVD feed files of servers without internet access. Since 1.1.16 the
   files loaded on the server with `import_nvd_files` are listed too, with **By** **Command line**, and counted in **NVD
-  feed files loaded**; see [Software Check](../administration/09-software-check.md).
+  feed files loaded**; see [Software check](../administration/09-software-check.md).
 * **Vulnerability routing** (`config.settings`, new in 1.1.24): who owns a new finding, by its category: the asset's
   **Server owner**, its **Application owner**, a team or nobody. **Route vulnerabilities by category** turns it on or
   off; it is on after the upgrade. The **Open vulnerabilities** card shows how many open findings would get a new
@@ -353,14 +361,14 @@ These pages are under **Settings › Risk & Matching**.
   **Database team**: create it with **Create Database team** (also needs `config.groups`) and give it access to the
   database assets. See [Vulnerability routing](../administration/10-vulnerability-routing.md).
 
-![The Default prioritization engine with its multipliers for vulnerability, exposure and business context](images/07-prioritization-engine.png)
+![The Default risk model with its multipliers for vulnerability, exposure and business context](images/07-prioritization-engine.png)
 
-## Advisory Feeds
+## Advisory feeds
 
-**Settings › Risk & Matching › Advisory Feeds** (page **Advisory feeds**) decides where the **Advisories** page
-(**Act › Advisories**, [chapter 4](04-working-with-findings.md#advisories)) gets new CVEs, exploited vulnerabilities
-and vendor advisories, and which of them alert people. Changing it needs **Edit system settings** (`config.settings`);
-without it, the page shows the watchlist and the alerts but not the feeds.
+**Settings › Risk & matching › Advisory feeds** decides where the **Advisories** page (**Act › Advisories**,
+[chapter 4](04-working-with-findings.md#advisories)) gets new CVEs, exploited vulnerabilities and vendor advisories, and
+which of them alert people. Changing it needs **Edit system settings** (`config.settings`); without it, the page shows
+the watchlist and the alerts but not the feeds.
 
 ![Advisory feeds with the three built-in feeds turned on and polled, the four vendor RSS feeds turned off and never polled, the watchlist and the Alerts card](images/07-advisory-feeds.png)
 
@@ -392,26 +400,26 @@ over all findings. A feed's first successful poll fills the list without alerts,
 same event in one poll arrive as one summary.
 
 A new **CISA KEV** entry also marks the matching findings as known exploited within the hour, without waiting for the
-daily enrichment (when **CISA KEV lookup** is on under **Finding Enrichment**).
+daily enrichment (when **CISA KEV lookup** is on under **Finding enrichment**).
 
 **Network.** The server needs to reach the feeds over HTTPS: `www.cisa.gov`, `services.nvd.nist.gov`,
 `api.github.com`, and the host of every RSS feed you turn on. A feed that cannot be reached shows its error under
 **Last poll**; when no feed can be reached, the **Advisories** page stays empty. On a server without internet access,
 turn the feeds off, or point their **Feed URL** at an internal mirror. With an empty **Feed URL**, the **CISA KEV**
-feed uses the **KEV feed URL** of **Finding Enrichment**, so one mirror serves both.
+feed uses the **KEV feed URL** of **Finding enrichment**, so one mirror serves both.
 
-## Data Model
+## Data model
 
-These pages are under **Settings › Data Model**.
+These pages are under **Settings › Data model**.
 
 | Page | Purpose and fields |
 |---|---|
-| **Custom Fields** | Typed fields on **Assets**, **Findings** or **Engagements**: **Type** (Text, Integer, Decimal, Boolean, Date, Single select, Multi select, URL), **Label**, **Key**, **Options**, **Help text**, **Order**, **Required**. |
-| **Test Types** | The scanners and assessment types that imports record. **Category**, **Active**, **Static tool**, **Dynamic tool**. Needs `config.test_types`. |
-| **Environments** | Where tested code runs, with a **Production mapping**. Needs `config.environments`. |
-| **Asset Attributes** | Option lists for an asset's platform, lifecycle and origin: **Label**, **Value**, **Icon**, **Order**. |
+| **Custom fields** | Typed fields on **Assets**, **Findings** or **Assessments** (**Applies to**): **Type** (Text, Integer, Decimal, Boolean, Date, Single select, Multi select, URL), **Label**, **Key**, **Options**, **Help text**, **Order**, **Required**. |
+| **Scanners** | The scanners and kinds of testing that scans and uploads are recorded as: **Category**, and **Active** (inactive scanners are hidden from the upload forms). *(Changed in 1.1.29)* The **Static tool** and **Dynamic tool** check boxes are gone: each scanner keeps its setting, and its category says what kind of tool it is. Needs `config.test_types`. |
+| **Environments** | Where scanned code runs, with a **Production mapping**. Needs `config.environments`. |
+| **Asset attributes** | Option lists for an asset's **Runs on**, **Stage** and **Built by** fields: **Label**, **Value**, **Icon**, **Order**. |
 | **Regulations** | Compliance frameworks for assets (PCI DSS, GDPR, ISO 27001, NIS2 and others are built in). Since 1.1.16, 40 are built in, among them the cybersecurity and data protection regulations of the UAE, Saudi Arabia and Egypt, each with a **Jurisdiction**, a description and a link. Filter the list by **Jurisdiction** (a country includes its emirates and free zones) and **Category**; the asset form groups the regulations by country ([Regulations](../assets/06-business-context.md#regulations)). |
-| **Note Types** | Categories for finding notes. **Single** allows one note of the type per finding; **Mandatory** requires one. *(Changed in 1.1.19)* The rules now apply: a second note of a **Single** type is refused, and someone who closes a finding, marks it a false positive or puts it out of scope must first add a note of each **Mandatory** type. Imports and connectors are not held back. |
+| **Comment types** | Categories for the notes on findings (the **Notes** tab of a finding). **Single** allows one note of the type per finding; **Mandatory** requires one. *(Changed in 1.1.19)* The rules now apply: a second note of a **Single** type is refused, and someone who closes a finding, marks it a false positive or puts it out of scope must first add a note of each **Mandatory** type. Uploads and connectors are not held back. |
 
 Pages without another permission named here need **Edit system settings**.
 
@@ -421,24 +429,24 @@ These pages are under **Settings › Notifications**.
 
 * **Personal** (**My notifications**): every user chooses which events reach them as an **In-app alert** (the bell)
   and by **Email**, then clicks **Save**. Email needs an address in the user's profile and email enabled under
-  **System Settings**. Users without the **Settings** menu open the page with **Search** (Ctrl K), entry
+  **System settings**. Users without the **Settings** menu open the page with **Search** (Ctrl K), entry
   **Notifications › Personal**.
 * **System**: routes events instance-wide to **Slack**, **Teams**, **Email** and **Webhooks**. Chips at the top show
-  which channels are enabled; a disabled channel delivers nothing. Configure the channels under **System Settings**
+  which channels are enabled; a disabled channel delivers nothing. Configure the channels under **System settings**
   (section **Notifications**). Needs **Manage system notifications**.
 * **Webhooks**: click **New webhook** and enter a **Name**, a **URL** and optionally **Auth header name** and **Auth
   header value** (write-only). Events arrive as JSON POST requests with an `X-Yaqiz-Event` header. Use **Send test
   event** in the row menu. After failed deliveries a webhook can become **Temporarily inactive**; when errors go on
   for more than a day it becomes **Inactive**. Fix the receiver, then click **Activate** in the row menu.
 
-Events include asset added, scan imported, finding added, closed or reopened, SLA breached or approaching, risk
+Events include asset added, scan uploaded, finding added, closed or reopened, SLA breached or approaching, risk
 acceptance requested, approved or expiring, review requested, user mentioned, connector failure, rule run failed,
 report generated, and the advisory alerts **New exploited vulnerability (CISA KEV)**, **New advisory matching the
-watchlist** and **New advisory affecting your findings** (see [Advisory Feeds](#advisory-feeds)).
+watchlist** and **New advisory affecting your findings** (see [Advisory feeds](#advisory-feeds)).
 
-## Audit Logs
+## Audit logs
 
-**Settings › Audit Logs** records who changed what, and when; entries cannot be changed. The page needs **View audit
+**Settings › Audit logs** records who changed what, and when; entries cannot be changed. The page needs **View audit
 logs** (`config.audit`). Search by object or actor, and filter by **Action** (**Create**, **Update**, **Delete**,
 **Login**, **Logout**, **Action**), **Type** and **Actor**. Click an entry to see its changes. Failed sign-ins are
 recorded too.
@@ -455,7 +463,7 @@ folder (`/opt/yaqiz` by default), as `root` or with `sudo`.
 * `docs/cli-reference.md`, in the release package and in the installation folder, explains each deployment script and
   management command, what it changes, and the command that solves each common problem.
 * Every script in `deploy/` shows its options with `--help` without changing anything.
-* `./deploy/status.sh` shows the services, the checks of **Settings › System Status**, whether a nightly backup is
+* `./deploy/status.sh` shows the services, the checks of **Settings › System status**, whether a nightly backup is
   scheduled and the errors of the last 30 minutes: start there when something does not work.
 
 How to install, upgrade, back up and restore Yaqiz is described in the installation guide

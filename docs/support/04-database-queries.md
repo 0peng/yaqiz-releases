@@ -18,6 +18,10 @@ of assets, the `software` category and end of life set by hand); those changes, 
 migrations and models of those versions. Written for **Yaqiz 1.1.26**; what each release added is marked with its
 version, such as *(1.1.24)*. The queries use only SQL that PostgreSQL 14 to 19 support.
 
+*(1.1.29)* 1.1.29 gives the screens Yaqiz's own words (assessments, scans, scanners, **Open**, **Fixed** …) and keeps
+every table and column name. It rewrites a few stored values: the scanner names, the assessment statuses and the
+status words of a finding's history ([Conventions](#conventions), section 1.4). The text below uses the new words.
+
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
 that writes. Yaqiz keeps history, notes, audit entries, scores and tickets in step with every change it makes itself;
@@ -33,7 +37,7 @@ In this reference:
 * [1. Database](#1-database)
 * [2. Organizations and assets](#2-organizations-and-assets)
 * [3. Findings](#3-findings)
-* [4. Imports](#4-imports)
+* [4. Uploads](#4-uploads)
 * [5. Users and access](#5-users-and-access)
 * [6. Automation](#6-automation)
 * [7. Connectors](#7-connectors)
@@ -81,23 +85,44 @@ paging. Long texts (errors, descriptions) are cut to 200 characters in the queri
 ## Conventions
 
 **Open findings.** Yaqiz counts a finding as open when it is active and none of duplicate, false positive, out of
-scope, risk accepted or mitigated (the `is_open` filter of the findings list, **Inventory › Findings › Open**, and
-the counts on Home and Insights). Every query below that says "open" uses exactly this condition:
+scope, risk accepted or fixed (`is_mitigated`; the `is_open` filter of the findings list, **Inventory › Findings ›
+Open**, and the counts on Home and Insights). Every query below that says "open" uses exactly this condition:
 
 ```text
 f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope AND NOT f.risk_accepted AND NOT f.is_mitigated
 ```
 
-A false positive or out-of-scope finding also has `is_mitigated` set and a `mitigated` date. "Mitigated" in Yaqiz
-(the **Mitigated** list and the Insights pages) therefore means `is_mitigated` and not false positive and not out of
-scope.
+A false positive or out-of-scope finding also has `is_mitigated` set and a `mitigated` date. "Fixed" in Yaqiz (the
+**Fixed** list and the Insights pages; **Mitigated** before 1.1.29) therefore means `is_mitigated` and not false
+positive and not out of scope.
 
 **Today.** Yaqiz works out "today" (age, SLA, "past SLA") in its own time zone, `YQ_TIME_ZONE` in `.env` (default
 `UTC`). The queries use the database session's time zone: `SHOW TimeZone;` shows it. If it differs, run
 `SET TIME ZONE 'Asia/Dubai';` (with the value of `YQ_TIME_ZONE`) first; this is allowed in read-only mode.
 
 **Names.** Table and column names are those of the database, which are not always the words on screen: an asset is
-`inventory_asset`, a "tool" is a test type (`inventory_testtype`), a "Global role" is `core_user.global_role_id`.
+`inventory_asset`, an assessment `inventory_engagement`, a scan `inventory_test`, a scanner `inventory_testtype`, an
+upload (a scan's upload history) `inventory_testimport`, a bundle `findings_findinggroup`, a "Global role"
+`core_user.global_role_id`. An asset's health score is `grade_numeric` (0 to 100) and its score band `grade` (`A` to
+`F`). The column names keep the earlier words (`engagement_id`, `test_id`, `is_mitigated`, `verified`); 1.1.29 renames
+none of them.
+
+**Stored values that changed in 1.1.29.** The upgrade rewrites these values, so a query that compares them with a
+fixed text needs the new one:
+
+* The scanners: one row of `inventory_testtype` per scanner, named as the screens name it (`Trivy`, `ZAP`,
+  `Tenable (Nessus, Tenable.io, Tenable.sc)`, `Generic findings file` …); the rows of its other names were merged into
+  it, and the `scan_type` of its scans holds the new name. A custom format is named `<name> (custom format)`.
+* The status of an assessment (`inventory_engagement.status`): `Scheduled` became `Not Started`, `Blocked` and
+  `Waiting for Resource` became `On Hold`. The five stored values (`Not Started`, `In Progress`, `On Hold`,
+  `Completed`, `Cancelled`) show as **Planned**, **In progress**, **On hold**, **Done** and **Cancelled**.
+* The status history of findings (`from_status` and `to_status` of `findings_findingstatushistory`): `Open`, `Fixed`,
+  `In review`, `False positive`, `Out of scope` and `Risk accepted`, where 1.1.28 wrote `Active`, `Mitigated`,
+  `Under Review`, `False Positive`, `Out Of Scope` and `Risk Accepted`.
+* The titles of new in-app alerts about background uploads (section 4.4).
+
+Choice values such as the business criticality (`very high` … `none`), the assessment type (`Interactive`, `CI/CD`) and
+the import type (`import`, `reimport`) are stored as before; only their labels changed.
 
 **Secrets.** No query below reads password hashes, token digests, two-step verification secrets or recovery codes,
 or the encrypted credentials of connectors, issue trackers, webhooks, rules and advisory feeds. Do not add those
@@ -133,7 +158,7 @@ ORDER BY pg_total_relation_size(relid) DESC
 LIMIT 15;
 ```
 
-On most installations the findings (`findings_finding`), their status history, notes, locations, import history
+On most installations the findings (`findings_finding`), their status history, notes, locations, upload history
 (`inventory_testimport`, `inventory_testimportfindingaction`), in-app alerts (`core_alert`) and the audit log
 (`core_auditlog`) are the largest. `estimated_rows` comes from the statistics and can lag behind; 1.3 counts exactly.
 
@@ -178,8 +203,8 @@ UNION ALL SELECT 'audit log entries', count(*) FROM core_auditlog;
 
 Compare `assets` and active users with the license (`./deploy/license.sh`). The difference between all and open
 findings is the closed history, which Yaqiz keeps. *(1.1.15)* `CVEs with NVD version data` and `NVD affected-version
-criteria` are the first two counts of the card **Checks against NVD** (**Settings › Risk & Matching › Software
-Check**); both are `0` until the NVD feed has refreshed, a lookup has run or an NVD feed file is loaded.
+criteria` are the first two counts of the card **Checks against NVD** (**Settings › Risk & matching › Software
+check**); both are `0` until the NVD feed has refreshed, a lookup has run or an NVD feed file is loaded.
 
 ### 1.4 Applied migrations (the schema version)
 
@@ -210,6 +235,13 @@ On 1.1.26 the Yaqiz parts show these latest migrations:
 | `software` | `0002_softwareitem_source_connector` |
 
 1.1.17, 1.1.20, 1.1.22, 1.1.25 and 1.1.26 add none: 1.1.25 and 1.1.26 show the same as 1.1.24.
+
+*(1.1.29)* 1.1.29 adds no table or column. Its migrations `findings 0014_own_names` (the status history in the new
+words), `ingest 0006_scanner_names` (one scanner per parser, and the scans, findings and saved filters of the merged
+names moved to it), `inventory 0017_own_names` (the merged assessment statuses, and the assets of the platform
+"web service" moved to "API or web service"), `core 0019_own_names`, `findings 0015_risk_decision_words`,
+`insights 0012_own_names` and `integrations 0006_own_names` (labels and texts) are the latest of their parts on 1.1.29;
+`advisories`, `automation` and `software` show the same as in the table.
 
 *(1.1.24)* 1.1.24 added four: `findings 0008_owner_routing` (the table `findings_ownerrouting`, which holds the routes of
 **Vulnerability routing**; on `findings_finding` the columns `owner_source`, `routing` for an owner given by routing,
@@ -305,7 +337,7 @@ An organization with `0` assets is empty; it still appears in lists and can be d
 
 ### 2.2 Assets never scanned
 
-Purpose: assets that have no test and no finding: nothing was ever imported into them.
+Purpose: assets that have no scan and no finding: nothing was ever uploaded to them.
 
 ```sql
 SELECT o.name AS organization,
@@ -324,7 +356,7 @@ ORDER BY o.name, a.name;
 
 Such an asset was created by hand, by a CSV of assets or by a connector mapping, and no scan has reached it yet. An
 asset can also have been scanned long ago: the **Not scanned in last N days** filter of **Inventory › Assets › All**
-uses `last_scanned`, which every import sets. The same check for 30 days:
+uses `last_scanned`, which every upload sets. The same check for 30 days:
 
 ```sql
 SELECT o.name AS organization, a.name AS asset, a.last_scanned
@@ -403,10 +435,10 @@ WHERE a.business_criticality IS NULL OR a.user_records IS NULL OR a.revenue IS N
 ORDER BY o.name, a.name;
 ```
 
-The asset page of each warns "Prioritization is using incomplete business context", and the missing fields carry no
+The asset page of each warns "The risk model is using incomplete business context", and the missing fields carry no
 weight in the risk score of its findings. `0` is a value: only empty fields count as missing. **Internet accessible**
-and **External audience** are yes/no and never missing; they are shown because they are set in the same
-**Business context** dialog.
+and **Used by customers** (`external_audience`) are yes/no and never missing; they are shown because they are set in the
+same **Business context** dialog.
 
 With the example data, three child assets have no business context yet:
 
@@ -434,10 +466,10 @@ HAVING count(*) > 1
 ORDER BY 1;
 ```
 
-Asset names are unique only with the exact spelling. An import that names its asset (API `asset_name` with
-`auto_create_context`) creates a second asset when the case differs. A **Many assets** import matches asset names
+Asset names are unique only with the exact spelling. An upload that names its asset (API `asset_name` with
+`auto_create_context`) creates a second asset when the case differs. A **Many assets** upload matches asset names
 (the **Asset** column of a findings spreadsheet) in any case, so such a name is ambiguous there and its findings are
-not imported. Rename one of the assets in Yaqiz so that the names differ. Organization names behave the same way:
+not uploaded. Rename one of the assets in Yaqiz so that the names differ. Organization names behave the same way:
 
 ```sql
 SELECT lower(name) AS name_in_any_case,
@@ -449,9 +481,10 @@ HAVING count(*) > 1
 ORDER BY 1;
 ```
 
-### 2.6 Asset manager of each asset
+### 2.6 Service manager of each asset
 
-Purpose: the **People** of each asset: **Asset manager**, **Team manager** and **Technical contact**.
+Purpose: the **People** of each asset: **Service manager** (`asset_manager_id`), **Team lead** (`team_manager_id`) and
+**Technical contact** (*1.1.29*: before, **Asset manager** and **Team manager**).
 
 ```sql
 SELECT o.name AS organization,
@@ -468,12 +501,12 @@ LEFT JOIN core_user tc ON tc.id = a.technical_contact_id
 ORDER BY o.name, a.name;
 ```
 
-An empty `asset_manager` means nobody is set; the asset lists and the Insights "past SLA by asset" table show the
-asset without a manager. Deleting a user empties these fields; deactivating keeps them (see `note`).
+An empty `asset_manager` means no service manager is set; the asset lists and the Insights "past SLA by asset" table
+show the asset without a manager. Deleting a user empties these fields; deactivating keeps them (see `note`).
 
 ### 2.7 IP addresses written in asset descriptions
 
-Purpose: the IPv4 addresses that a **Many assets** import finds in the **Description** of assets to match hosts.
+Purpose: the IPv4 addresses that a **Many assets** upload finds in the **Description** of assets to match hosts.
 
 ```sql
 SELECT ip.address,
@@ -492,7 +525,7 @@ ORDER BY assets DESC, ip.address;
 
 Each row is an address and the assets whose description holds it. An address written on more than one asset
 (`assets` above 1) matches none of them: the hosts with that address are reported as ambiguous and their findings are
-not imported. Keep each address on one asset only. A name or host location of the asset is stronger evidence than the
+not uploaded. Keep each address on one asset only. A name or host location of the asset is stronger evidence than the
 description.
 
 *(1.1.14)* The upgrade made each address that only one asset's description holds an IP address of that asset (source
@@ -501,7 +534,7 @@ should therefore also be in 2.12. Addresses written on several assets were left 
 
 ### 2.8 End-of-support entries and the daily check
 
-Purpose: *(new in 1.1.13)* the end-of-support list (**Settings › Risk & Matching › End of Support (EOS/EOL)**), with
+Purpose: *(new in 1.1.13)* the end-of-support list (**Settings › Risk & matching › End of support (EOS/EOL)**), with
 the assets each entry matches.
 
 ```sql
@@ -531,7 +564,7 @@ counts here cover every asset, not only those you may view.
 The asset stores the result of the matching (migration `inventory 0005`): `operating_system` (empty: none),
 `operating_system_source` (`scan`, `manual` or empty), `operating_system_scan_type`, `operating_system_updated`,
 `end_of_support_entry_id` (the matched entry, also when its date is still to come), `end_of_support_date` and
-`end_of_life`. Yaqiz works them out when the operating system or the list changes, after every import into the asset,
+`end_of_life`. Yaqiz works them out when the operating system or the list changes, after every upload to the asset,
 and once a day. The day of the last daily run:
 
 ```sql
@@ -623,7 +656,7 @@ ORDER BY o.name, a.name;
 ```
 
 Applications, services and components have no operating system and belong in this list too: read `asset_type` and the
-names. For a server, import a scan that reports its operating system (Nessus and Tenable, Qualys, Rapid7 InsightVM,
+names. For a server, upload a scan that reports its operating system (Nessus and Tenable, Qualys, Rapid7 InsightVM,
 OpenVAS / Greenbone, Microsoft Defender for Endpoint, CrowdStrike Spotlight), or set it with **Inventory › Assets ›
 Bulk edit…**. A scan that names only the family (`Windows`, `Linux`) sets nothing. Count per organization:
 
@@ -664,8 +697,8 @@ the conditions above).
 
 ### 2.13 Addresses and host names of more than one asset
 
-Purpose: *(new in 1.1.14)* the IP addresses and host names that several assets have. **Many assets** imports and
-connector syncs cannot tell which of them a finding of such a host belongs to; the change plan review and the import
+Purpose: *(new in 1.1.14)* the IP addresses and host names that several assets have. **Many assets** uploads and
+connector syncs cannot tell which of them a finding of such a host belongs to; the change plan review and the upload
 preview warn about them.
 
 ```sql
@@ -708,7 +741,7 @@ JOIN inventory_organization o ON o.id = a.organization_id
 ORDER BY o.name, srv.name, a.name, ai.kind, ai.value;
 ```
 
-A row whose `server` is empty is an application without a parent: imports cannot route to it. Set its parent with a
+A row whose `server` is empty is an application without a parent: uploads cannot route to it. Set its parent with a
 change plan (`parent_name`). Applications of one server with the same identifier cannot be told apart, and the
 findings there stay on the server:
 
@@ -752,7 +785,7 @@ like any other type. To give those assets a standard type, edit them or use a ch
 
 ### 2.16 Endpoints not seen in the last 30 days
 
-Purpose: *(new in 1.1.15)* the endpoints that no import or connector has reported for 30 days, or ever: the assets of
+Purpose: *(new in 1.1.15)* the endpoints that no upload or connector has reported for 30 days, or ever: the assets of
 the filter **Not seen in last N days (or never)** (`not_seen_past_days=30`), and of the tile **Endpoints not seen in 30
 days** of the starter dashboard **Endpoints**.
 
@@ -771,8 +804,8 @@ ORDER BY a.last_seen NULLS LAST, o.name, a.name;
 ```
 
 The longest unseen come first and the endpoints never seen last, as on the dashboard's table **Endpoints not seen in
-30 days (longest first)**. An empty `last_seen` (**Never** on the pages) means that no import or connector has
-reported the endpoint and nobody has set the date. Every import into an asset moves `last_seen` forward, and Microsoft
+30 days (longest first)**. An empty `last_seen` (**Never** on the pages) means that no upload or connector has
+reported the endpoint and nobody has set the date. Every upload to an asset moves `last_seen` forward, and Microsoft
 Defender for Endpoint and CrowdStrike Falcon Spotlight give the time they last saw the device. Yaqiz never removes an
 endpoint that stops reporting: decide whether it was retired, and delete it or keep it.
 
@@ -967,12 +1000,13 @@ With the example data of this reference the result looks like this:
 (4 rows)
 ```
 
-The same per asset, with its grade:
+The same per asset, with its health score and score band:
 
 ```sql
 SELECT o.name AS organization,
        a.name AS asset,
-       a.grade,
+       a.grade_numeric AS health,
+       a.grade AS score_band,
        count(*) FILTER (WHERE f.severity = 'Critical') AS critical,
        count(*) FILTER (WHERE f.severity = 'High') AS high,
        count(*) FILTER (WHERE f.severity = 'Medium') AS medium,
@@ -985,18 +1019,19 @@ LEFT JOIN findings_finding f
        ON f.asset_id = a.id
       AND f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
       AND NOT f.risk_accepted AND NOT f.is_mitigated
-GROUP BY o.name, a.name, a.grade
+GROUP BY o.name, a.name, a.grade_numeric, a.grade
 ORDER BY o.name, a.name;
 ```
 
 These numbers must match **Inventory › Findings › Open** filtered by organization or asset, for a user who sees
 everything (a superuser). A user who sees fewer assets sees smaller numbers. An asset with `0` open findings is listed
-too. `grade` (**A** to **F**) is recalculated after imports and by the hourly job; it is empty for an asset that has
-never been scanned, which Yaqiz shows as "Not graded" (—).
+too. `health` (`grade_numeric`, 0 to 100) and its `score_band` (`grade`, **A** to **F**) are recalculated after uploads
+and by the hourly job; they are empty for an asset that has never been scanned, which Yaqiz shows as **No health
+score** (—). *(1.1.29)* The screens show the health score; before 1.1.29 they showed the grade A to F.
 
-### 3.2 Findings per tool
+### 3.2 Findings per scanner
 
-Purpose: open and all findings per tool, that is the test type of the test the finding belongs to.
+Purpose: open and all findings per scanner, that is the scanner (test type) of the scan the finding belongs to.
 
 ```sql
 SELECT tt.name AS tool,
@@ -1016,9 +1051,10 @@ GROUP BY tt.name, tt.category
 ORDER BY open_findings DESC, tt.name;
 ```
 
-A tool is the scan type chosen at import (`Trivy Scan`, `Nessus Scan`, `Generic Findings Import`, a connector's
-type ...). Many duplicates for one tool usually mean that the same reports reach Yaqiz twice, for example by upload
-and by a connector.
+The scanner is the one chosen at upload, or a connector's (`Trivy`, `Tenable (Nessus, Tenable.io, Tenable.sc)`,
+`Generic findings file` …; *1.1.29*: before, `Trivy Scan`, `Nessus Scan`, `Generic Findings Import`, and one row per
+report format). Many duplicates for one scanner usually mean that the same reports reach Yaqiz twice, for example by
+upload and by a connector.
 
 ### 3.3 Open findings past their SLA
 
@@ -1096,7 +1132,7 @@ ORDER BY f.kev_due_date NULLS LAST, o.name, a.name, f.id;
 `known_exploited` is copied onto each finding from its CVE when the CISA KEV feed is loaded (daily, or with
 `manage.py enrich`). If this list is empty while you expect entries, check `kev` in
 `SELECT feeds FROM core_operationsstate;` (time and result of the last EPSS and KEV refresh) and
-**Settings › System Status**.
+**Settings › System status**.
 
 ### 3.5 Aging of open findings
 
@@ -1177,14 +1213,14 @@ SELECT count(*) FILTER (WHERE duplicate) AS duplicates,
 FROM findings_finding;
 ```
 
-Duplicates are never open. When an original is deleted (alone, or with its test, engagement or asset), the oldest of
+Duplicates are never open. When an original is deleted (alone, or with its scan, assessment or asset), the oldest of
 its duplicates becomes the original, with the note "The original finding #… was deleted: this finding is now the
 original", and the others become its duplicates. The last two columns should be `0`. The upgrade to 1.1.12 repaired
 the duplicates that earlier versions left without an original; each new original got a note "… (repaired by the upgrade
-to 1.1.12)". With **Delete excess duplicates** on (**Settings › System Settings**, **Deduplication**), the hourly job
-deletes the duplicates of an original beyond **Maximum duplicates**.
+to 1.1.12)". With **Prune old duplicates** on (**Settings › System settings**, **Deduplication**), the hourly job
+deletes the duplicates of an original beyond **Keep at most**.
 
-### 3.7 Mitigated in the last 30 days
+### 3.7 Fixed in the last 30 days
 
 Purpose: findings fixed in the last 30 days, per organization and asset, and how many were fixed within their SLA.
 
@@ -1204,11 +1240,11 @@ GROUP BY o.name, a.name
 ORDER BY mitigated DESC, o.name, a.name;
 ```
 
-False positives and out-of-scope findings are left out, as on the **Mitigated** list and in Insights. Findings closed
-by a reimport ("closed" in the import history) and by hand are both counted. `mitigated_within_sla` is `true` when the
-finding was mitigated on or before its SLA date; it is empty for findings without an SLA date and for false positives
-and out-of-scope findings. Yaqiz recomputes it when the SLA date changes; the upgrade to 1.1.12 recomputed it for
-existing findings.
+False positives and out-of-scope findings are left out, as on the **Fixed** list and in Insights. Findings closed by a
+scan update ("closed" in the upload history) and by hand are both counted. `mitigated_within_sla` is `true` when the
+finding was fixed on or before its SLA date; it is empty for findings without an SLA date and for false positives and
+out-of-scope findings. Yaqiz recomputes it when the SLA date changes; the upgrade to 1.1.12 recomputed it for existing
+findings.
 
 ### 3.8 Open findings without an assignee
 
@@ -1255,7 +1291,7 @@ The categories are `windows_os`, `unix_os`, `application`, `web`, `database`, `n
 (**Windows OS**, **Unix / Linux OS**, **Application**, **Web (servers, CMS, web apps)**, **Database**,
 **Network / hardware**, **TLS & configuration**, **Other**), and since 1.1.24 `software` (**Software**: installed
 programs, which were `application` before). Yaqiz works the category out from the title, component, description and
-tool on every save, unless it was set by hand (`category_set_by_hand`). Up to 1.1.23 `end_of_life` is always worked
+scanner on every save, unless it was set by hand (`category_set_by_hand`). Up to 1.1.23 `end_of_life` is always worked
 out from the title; since 1.1.24 it can be set by hand too, and the column `end_of_life_manual` is then true.
 
 ### 3.10 Open findings on end-of-life servers
@@ -1291,8 +1327,8 @@ findings flagged **End of life (EOS/EOL)** (`f.end_of_life`): the "Unsupported o
 findings about end-of-life software, which the findings filter `end_of_life` keeps. The sum of `open_findings` is the
 count of the starter tile **Open findings on end-of-life servers**.
 
-The "Unsupported operating system" finding of each server and its state. Yaqiz creates it under the tool
-`Yaqiz end-of-life check`, in an engagement of that name, with `unique_id_from_tool` `eos:<entry>`:
+The "Unsupported operating system" finding of each server and its state. Yaqiz creates it under the scanner
+`Yaqiz end-of-life check`, in an assessment of that name, with `unique_id_from_tool` `eos:<entry>`:
 
 ```sql
 SELECT o.name AS organization,
@@ -1326,7 +1362,7 @@ of life is closed by it: if that does not happen, see
 
 ### 3.11 The aging methodology
 
-Purpose: *(new in 1.1.14)* how Yaqiz counts the age of findings (**Settings › Risk & Matching › Vulnerability Aging**).
+Purpose: *(new in 1.1.14)* how Yaqiz counts the age of findings (**Settings › Risk & matching › Vulnerability aging**).
 
 ```sql
 SELECT age_start,
@@ -1338,16 +1374,16 @@ FROM findings_agingmethodology;
 ```
 
 No row means that nobody has saved the settings yet: the defaults apply (`discovered`, risk-accepted findings not
-included, ranges `[30, 60, 90, 180, 365]`, aged after 30, 60, 90 and 180 days, Info never). `age_start` is
-`discovered` (the finding's `date`), `imported` (the day of `created`), `published` (`publish_date`, else `date`) or
-`sla_start` (`sla_start_date`, else `date`). An empty `aged_after_…` means never. Who changed it, and when, is in the
-audit log (section 11, `model_name` `agingmethodology`).
+included, ranges `[30, 60, 90, 180, 365]`, aged after 30, 60, 90 and 180 days, Info never). `age_start` is `discovered`
+(the finding's `date`), `imported` (**First uploaded to Yaqiz**: the day of `created`), `published` (`publish_date`,
+else `date`) or `sla_start` (`sla_start_date`, else `date`). An empty `aged_after_…` means never. Who changed it, and
+when, is in the audit log (section 11, `model_name` `agingmethodology`).
 
 ### 3.12 Findings from the software check
 
 Purpose: *(new in 1.1.15)* the findings that the software inventory made, with their state. They exist only while,
-or after, **Create findings from software matches** was on (**Settings › Risk & Matching › Software Check**). Yaqiz
-creates them under the tool `Yaqiz software check`, in an engagement of that name and the test **Installed
+or after, **Create findings from software matches** was on (**Settings › Risk & matching › Software check**). Yaqiz
+creates them under the scanner `Yaqiz software check`, in an assessment of that name and the scan **Installed
 software**, with `unique_id_from_tool` `sw:<CVE>` and the software as the component:
 
 ```sql
@@ -1404,15 +1440,18 @@ no longer affected is closed at the asset's next check: **Check now** on the sof
 
 ---
 
-## 4. Imports
+<a name="4-imports"></a>
 
-Every upload, reimport, API import and connector sync that completes is recorded in the import history
-(`inventory_testimport`, **Connect › Import › Import History**). An import that fails is rolled back completely and
-leaves no row: look for it in the logs (see [What is not in the database](#what-is-not-in-the-database)).
+## 4. Uploads
 
-### 4.1 Last import per tool and asset
+Every scan upload, scan update, upload through the API and connector sync that completes is recorded in the upload
+history (`inventory_testimport`, **Connect › Upload › Scan history** and the scan's page). An upload that fails is
+rolled back completely and leaves no row: look for it in the logs (see [What is not in the
+database](#what-is-not-in-the-database)).
 
-Purpose: when each tool last delivered results for each asset, and what that import changed.
+### 4.1 Last upload per scanner and asset
+
+Purpose: when each scanner last delivered results for each asset, and what that upload changed.
 
 ```sql
 SELECT * FROM (
@@ -1439,12 +1478,13 @@ ORDER BY a.id, tt.id, ti.created DESC
 ORDER BY organization, asset, tool;
 ```
 
-A tool that stopped reporting for an asset shows an old `last_import`. `imported_by` is the account that uploaded, the
-service user of a pipeline, or the user who ran a connector sync by hand; it is empty for scheduled syncs.
+A scanner that stopped reporting for an asset shows an old `last_import`. `imported_by` is the account that uploaded,
+the service user of a pipeline, or the user who ran a connector sync by hand; it is empty for scheduled syncs.
 
-### 4.2 Imports in the last 7 days
+### 4.2 Uploads in the last 7 days
 
-Purpose: every import and reimport of the last 7 days with what it created and closed.
+Purpose: every scan upload and scan update of the last 7 days with what it created and closed. `import_type` is
+`import` for an upload and `reimport` for an update (**Update scan**).
 
 ```sql
 SELECT ti.created,
@@ -1485,14 +1525,14 @@ GROUP BY 1
 ORDER BY 1 DESC;
 ```
 
-`created` counts new findings, including those then marked as duplicates (`duplicates`). A reimport that closes many
+`created` counts new findings, including those then marked as duplicates (`duplicates`). A scan update that closes many
 findings at once usually received a partial report: the findings come back (`reactivated`) at the next complete
 report. The details per finding are in `inventory_testimportfindingaction` (`action` = `created`, `closed`,
 `reactivated`, `untouched`).
 
-### 4.3 Tests with no findings
+### 4.3 Scans with no findings
 
-Purpose: tests that never had a finding: empty reports, or reports that the parser could not read.
+Purpose: scans that never had a finding: empty reports, or reports that the parser could not read.
 
 ```sql
 SELECT o.name AS organization,
@@ -1511,17 +1551,17 @@ WHERE NOT EXISTS (SELECT 1 FROM findings_finding f WHERE f.test_id = t.id)
 ORDER BY t.created DESC;
 ```
 
-A clean scan is a good result. Repeated empty tests from a tool that normally finds something point to a wrong
-**Scan type** or a report in another format. A test whose findings were all fixed still has its (closed) findings and
+A clean scan is a good result. Repeated empty scans from a scanner that normally finds something point to a wrong
+**Scan type** or a report in another format. A scan whose findings were all fixed still has its (closed) findings and
 is not listed.
 
-### 4.4 Background imports
+### 4.4 Background uploads
 
-Background import jobs are not stored in the database: a queued or running job lives in the queue (Valkey) and the
+Background upload jobs are not stored in the database: a queued or running job lives in the queue (Valkey) and the
 worker; see section 6 of [1. Server commands](01-server-commands.md) (`celery -A yaqiz inspect active`, `llen celery`).
-When a background import finishes or fails, Yaqiz sends an in-app alert to the person who started it, which is stored:
+When a background upload finishes or fails, Yaqiz sends an in-app alert to the person who started it, which is stored:
 
-Purpose: the outcome of background imports of the last 7 days, from those alerts.
+Purpose: the outcome of background uploads of the last 7 days, from those alerts.
 
 ```sql
 SELECT al.created,
@@ -1531,13 +1571,16 @@ SELECT al.created,
        al.read
 FROM core_alert al
 JOIN core_user u ON u.id = al.user_id
-WHERE (al.title LIKE 'Background import%' OR al.title LIKE 'Import finished:%')
+WHERE (al.title LIKE 'Background scan %' OR al.title LIKE 'Upload finished:%'
+       OR al.title LIKE 'Background import%' OR al.title LIKE 'Import finished:%')
   AND al.created >= now() - interval '7 days'
 ORDER BY al.created DESC;
 ```
 
-"Background import failed" alerts carry the reason in `details`. A completed background import also appears in 4.2. An
-import that is queued but never produces an alert is still in the queue, or was lost when the worker restarted:
+"Background scan upload failed" and "Background scan update failed" alerts carry the reason in `details`. A completed
+background upload also appears in 4.2. *(1.1.29)* The titles were "Background import finished", "Background import
+failed" and "Import finished:" before 1.1.29; the query finds both, as older alerts keep their titles. An upload that is
+queued but never produces an alert is still in the queue, or was lost when the worker restarted:
 `docker compose logs --since 2h worker`.
 
 ### 4.5 Background checks of matches
@@ -1570,7 +1613,7 @@ itself is in the column `result` (JSON): leave it out of the query, it can be la
 ### 4.6 Software uploads
 
 Purpose: *(new in 1.1.15)* the software lists uploaded on **Inventory › Software › Upload**, their review and what
-applying them changed. They are not imports of findings and are not in 4.1 or 4.2.
+applying them changed. They are not scan uploads and are not in 4.1 or 4.2.
 
 ```sql
 SELECT up.id,
@@ -1668,7 +1711,7 @@ ORDER BY u.mfa_enabled, u.is_superuser DESC, u.username;
 ```
 
 The first query shows **Require two-step verification**, **Require two-step verification for administrators** and
-**Allow password sign-in** of **Settings › System Settings**. Single sign-on users (`oidc`) use their identity
+**Allow password sign-in** of **Settings › System settings**. Single sign-on users (`oidc`) use their identity
 provider's verification and service users need none. Administrators are superusers and users whose global role (their
 own or a group's) manages users, roles or system settings. Someone who lost the authenticator is helped with
 **Reset MFA** or `manage.py reset_mfa <username>`.
@@ -1793,7 +1836,7 @@ SELECT count(*) AS old_tokens FROM authtoken_token;
 
 ### 6.1 Triage rules
 
-Purpose: each rule of **Act › Triage Engine** with owner, state, last run and the result of its latest run.
+Purpose: each rule of **Act › Triage engine** with owner, state, last run and the result of its latest run.
 
 ```sql
 SELECT r.name AS rule,
@@ -1828,7 +1871,7 @@ shown: they can hold encrypted secrets.
 
 ### 6.2 Failed rule runs in the last 7 days
 
-Purpose: runs that ended with an error, were skipped or never finished (**Act › Triage Engine › Runs**).
+Purpose: runs that ended with an error, were skipped or never finished (**Act › Triage engine › Runs**).
 
 ```sql
 SELECT x.started,
@@ -1968,9 +2011,9 @@ WHERE tl.sync_error <> ''
 ORDER BY tl.last_synced DESC NULLS LAST;
 ```
 
-Tickets of a finding group have an empty `finding_id`. Every 30 minutes Yaqiz reads the status of the tickets back;
+Tickets of a bundle have an empty `finding_id`. Every 30 minutes Yaqiz reads the status of the tickets back;
 the error clears at the next successful update or read-back. Errors that name only the host, such as
-"Connection timed out (jira.example.com)", are network problems: see **Settings › System Settings › Outbound
+"Connection timed out (jira.example.com)", are network problems: see **Settings › System settings › Outbound
 connections** and section 7 of [1. Server commands](01-server-commands.md).
 
 ---
@@ -1984,7 +2027,7 @@ notification webhooks, and in-app alerts.
 ### 8.1 Pending or failed rule deliveries
 
 Purpose: messages from rules (email, Slack, Teams, webhook, ticket, alert) of the last 7 days that were not sent
-(**Act › Triage Engine › Deliveries**).
+(**Act › Triage engine › Deliveries**).
 
 ```sql
 SELECT d.created,
@@ -2004,7 +2047,7 @@ ORDER BY d.created DESC;
 ```
 
 For URL destinations `destination` holds only the host, because the URL is a credential. The newest failed email
-delivery is what **Settings › System Status** reports under **Email** once email is set up. A reason such as "Email is
+delivery is what **Settings › System status** reports under **Email** once email is set up. A reason such as "Email is
 not configured" means that `YQ_EMAIL_BACKEND` still points to the console: set up the mail server with
 `./deploy/install.sh --smtp-host` (installation guide, section 2). Deliveries with status `dry_run` were never meant
 to be sent.
@@ -2052,8 +2095,8 @@ Someone who says they get no notifications and has no rows here has no personal 
 
 ### 9.1 Expiring in the next 30 days
 
-Purpose: active risk acceptances that end within 30 days (**Act › Risk Acceptances**; **Acceptance Expiring** in
-**Overview › My Work** of their owner).
+Purpose: active risk acceptances that end within 30 days (**Act › Risk acceptances**; **Acceptance Expiring** in
+**Overview › My work** of their owner).
 
 ```sql
 SELECT ra.id,
@@ -2077,7 +2120,7 @@ WHERE ra.workflow_state = 'active'
 ORDER BY ra.expiration_date;
 ```
 
-A number of days before the end (**Notify before expiration** in **Settings › System Settings**), Yaqiz sends the
+A number of days before the end (**Notify before expiration** in **Settings › System settings**), Yaqiz sends the
 **Risk acceptance expiring/expired** notification to the users who follow that event and can see the asset;
 `warned` is when it did. On expiry the findings are reopened when `reactivate_expired` is true.
 
@@ -2119,7 +2162,7 @@ acceptance page shows "keep findings accepted" under **On expiry**): reopen them
 
 ### 10.1 Feeds: last fetch and error
 
-Purpose: each feed of **Settings › Risk & Matching › Advisory Feeds** with its last poll, last success and error.
+Purpose: each feed of **Settings › Risk & matching › Advisory feeds** with its last poll, last success and error.
 
 ```sql
 SELECT s.name,
@@ -2173,7 +2216,7 @@ same CVE can appear once per feed (KEV, NVD, GitHub). An advisory without a matc
 ### 10.3 NVD data: affected versions per source
 
 Purpose: *(new in 1.1.15)* the CVEs whose affected versions Yaqiz holds for the software inventory, and where they came
-from (the card **Checks against NVD** of **Settings › Risk & Matching › Software Check**).
+from (the card **Checks against NVD** of **Settings › Risk & matching › Software check**).
 
 ```sql
 SELECT c.source,
@@ -2253,7 +2296,7 @@ has been added yet.
 
 ### 10.5 NVD feed files and the software checks
 
-Purpose: *(new in 1.1.15)* the NVD feed files loaded on **Settings › Risk & Matching › Software Check**, and the state
+Purpose: *(new in 1.1.15)* the NVD feed files loaded on **Settings › Risk & matching › Software check**, and the state
 of the software checks.
 
 ```sql
@@ -2305,7 +2348,7 @@ scheduler (`beat`) is not running.
 
 ## 11. Audit log
 
-**Settings › Audit Logs** shows the same entries. They cannot be changed in Yaqiz.
+**Settings › Audit logs** shows the same entries. They cannot be changed in Yaqiz.
 
 ### 11.1 Latest changes
 
@@ -2391,11 +2434,11 @@ service) and run out on their own. Lift every lock at once with
 
 | Question | Where to look |
 |---|---|
-| Is a background import queued or running? | `docker compose exec worker celery -A yaqiz inspect active`, `docker compose exec redis valkey-cli llen celery` ([1. Server commands](01-server-commands.md), section 6) |
-| Why did an upload or API import fail? | The error shown to the user or returned by the API; `docker compose logs --since 1h api worker \| grep -i -e error -e traceback` |
+| Is a background upload queued or running? | `docker compose exec worker celery -A yaqiz inspect active`, `docker compose exec redis valkey-cli llen celery` ([1. Server commands](01-server-commands.md), section 6) |
+| Why did a scan upload, or an upload through the API, fail? | The error shown to the user or returned by the API; `docker compose logs --since 1h api worker \| grep -i -e error -e traceback` |
 | Was a notification email sent? | `docker compose logs --since 1h worker api`; with `YQ_EMAIL_BACKEND` set to the console backend, emails are only printed there. Test with `manage.py system_status --test-email you@company.com` |
 | Is an account locked right now? | Not stored: the counters are in the cache. `manage.py unlock_account <username>` lifts the locks |
 | Who is signed in? | Sessions are not meant to be read; use the audit log's `login` and `logout` entries (11.1 with `l.action IN ('login', 'logout')`) |
-| License, backups, disk, TLS | `./deploy/status.sh`, `./deploy/license.sh`, **Settings › System Status** |
+| License, backups, disk, TLS | `./deploy/status.sh`, `./deploy/license.sh`, **Settings › System status** |
 | Report files, attachments, uploaded reports | The `media` volume (`/app/media` in the `api` and `worker` containers); the database holds only their names |
-| Which end-of-support entry would an operating system text match? | **Check an operating system** on **Settings › Risk & Matching › End of Support (EOS/EOL)**, or `manage.py recompute_end_of_life --check "<text>"`: the patterns are Python regular expressions, not PostgreSQL ones |
+| Which end-of-support entry would an operating system text match? | **Check an operating system** on **Settings › Risk & matching › End of support (EOS/EOL)**, or `manage.py recompute_end_of_life --check "<text>"`: the patterns are Python regular expressions, not PostgreSQL ones |

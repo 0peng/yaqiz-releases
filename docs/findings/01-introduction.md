@@ -138,10 +138,10 @@ system of its host and the kind of scanner. **Edit › Category** sets it by han
 | **TLS & configuration** | Certificates, ciphers and protocols, and service settings such as SMB signing, SNMP and default passwords |
 | **Other** | Everything else |
 
-*(New in 1.1.24)* **Software** was split out of **Application**. For an **Application** finding, the kind of scanner wins:
-an OpenJDK finding of a container scan is **Application**, while Java installed on a server is **Software**. The upgrade
-moves existing **Application** findings that are installed programs to **Software**; a category set by hand is kept.
-The category decides who owns a new finding
+*(New in 1.1.24)* **Software** was split out of **Application**. For an **Application** finding, the kind of scanner
+wins: an OpenJDK finding of a container scan is **Application**, while Java installed on a server is **Software**. The
+upgrade moves existing **Application** findings that are installed programs to **Software**; a category set by hand is
+kept. The category decides who owns a new finding
 ([Vulnerability routing](../administration/10-vulnerability-routing.md#the-defaults)).
 
 ## The findings lists

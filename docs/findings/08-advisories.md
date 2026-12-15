@@ -8,7 +8,7 @@ of your open findings each one affects and which match your watchlist, and lets 
 covers the user side: reading the page, going from an advisory to your findings, reviewing and alerts. Choosing the
 feeds and keeping the watchlist is an administrator task, see
 [System settings](../administration/07-system-settings.md).
-To see the vulnerabilities your findings already carry, use the [Vulnerability Explorer](07-vulnerability-explorer.md).
+To see the vulnerabilities your findings already carry, use the [Vulnerability explorer](07-vulnerability-explorer.md).
 
 ## Where advisories come from
 
@@ -61,7 +61,7 @@ Yaqiz compares the CVEs of each advisory with the vulnerability IDs of the open 
 
 The counts include only the findings you may see, so a colleague in another team can see other numbers for the same
 advisory. An advisory about a product you run, with no finding yet, is a reason to scan that product: see
-[Introduction to importing](../import/01-introduction.md).
+[Introduction to uploading](../import/01-introduction.md).
 
 ## Mark an advisory reviewed
 
@@ -89,13 +89,13 @@ these events to Slack, Teams, email and webhooks; see [Notifications](../connect
 ## When the page is empty
 
 **No advisories yet** means no feed has delivered anything so far. The feeds are polled every hour, and the server must
-be able to reach them. Ask your administrator to check **Last poll** under **Settings › Risk & Matching › Advisory
-Feeds**. *(Since 1.1.21)* Without a valid license Yaqiz is view only and the feeds are not polled; they start again on
+be able to reach them. Ask your administrator to check **Last poll** under **Settings › Risk & matching › Advisory
+feeds**. *(Since 1.1.21)* Without a valid license Yaqiz is view only and the feeds are not polled; they start again on
 their own once a license is installed ([License](../administration/05-license.md#view-only)).
 
 ## Related
 
-* [Vulnerability Explorer](07-vulnerability-explorer.md)
+* [Vulnerability explorer](07-vulnerability-explorer.md)
 * [Filters and saved views](06-filters-and-views.md)
 * [System settings](../administration/07-system-settings.md): advisory feeds and the watchlist
 * [Notifications](../connectors/04-notifications.md)
