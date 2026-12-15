@@ -1,6 +1,6 @@
 # 5. Automation and integrations
 
-The Triage Engine runs rules that react to new findings, finished imports, asset changes, schedules and inbound
+The Triage engine runs rules that react to new findings, finished uploads, asset changes, schedules and inbound
 webhooks. A rule can change findings and assets, open tickets and send messages for you. This chapter shows how to
 build, test and monitor a rule, how to check what it sent, and how to connect issue trackers (among them ManageEngine
 ServiceDesk Plus) and chat tools. It ends with the alerts about new advisories, which reach people through the
@@ -23,9 +23,9 @@ In this chapter:
 
 ## Before you start
 
-**Act › Triage Engine** appears in the menu only when both of these are true:
+**Act › Triage engine** appears in the menu only when both of these are true:
 
-* The **Triage Engine** module is on under **Settings › Feature Flags**. It is on by default and marked Beta.
+* The **Triage Engine** module is on under **Settings › Feature flags**. It is on by default and marked Beta.
 * You hold the **Manage triage rules** (`config.rules`) configuration permission. Only a superuser can grant it,
   through a global role (see [chapter 7](07-administration.md#users-groups-and-roles)).
 
@@ -42,33 +42,35 @@ again.
 
 | Trigger (palette name) | Starts when | Settings |
 |---|---|---|
-| **On Finding Event** | An import or connector sync creates findings, or findings are updated, closed or reopened | **Event**, **Scope** |
-| **When a Scan Has Landed** | An import or reimport finishes | **Scan types**, **Emit**, **Scope** |
+| **On Finding Event** | An upload or connector sync creates findings, or findings are updated, closed or reopened | **Event**, **Scope** |
+| **When a Scan Has Landed** | An upload or scan update finishes | **Scanners**, **Emit**, **Scope** |
 | **On Asset Event** | Assets are created or updated | **Event**, **Asset scope** |
 | **On a Schedule** | Every N minutes (15 to 525,600). Yaqiz checks for due rules every 15 minutes | **Every (minutes)**, **Entity**, scope |
 | **Manual Run** | Someone clicks **Run now** | **Entity**, scope |
 | **On an Inbound Webhook** | A [webhook receiver](#webhook-receivers) gets a payload | **Find findings by**, **Value path in payload** |
 
 An upload with **Many assets** ([chapter 3](03-bringing-in-findings.md#one-upload-for-many-assets)) counts as one
-import per asset: **When a Scan Has Landed** starts once for each asset's import, and **On Finding Event** for the
+upload per asset: **When a Scan Has Landed** starts once for each asset's upload, and **On Finding Event** for the
 findings that each of them creates.
 
 **Scope** uses the same filters as the findings list. Click **Add filter**, or switch to **Raw JSON**. Since Yaqiz
 1.1.8 they include **Category**, **End of life (EOS/EOL)** (since 1.1.14 **End-of-life software (EOS/EOL)**, next to
 **On end-of-life server (EOS/EOL)** and **Aged (past the aging threshold)**) and **Age at most (days)**
 ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)), and the ownership filters
-**Owned by user ID (or me)** and **Owned by group ID** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)).
-In a rule's scope, enter a user ID: `me` matches nobody there. *(New in 1.1.24)* **Owner set** keeps the findings by
-how they got their owner: **Routed by category**, **Set by hand** or **No owner**. *(New in 1.1.23)* Under **Raw
-JSON**, ready-made examples are listed below the box: click one to use it. The keys the scope accepts are listed as
-buttons too; click one to add it, then type its value.
+**Owned by user ID (or none)** and **Owned by group ID (or none)**, which *(changed in 1.1.28)* count only the owner
+team and the assignee ([chapter 2](02-inventory.md#give-access-to-many-assets)). In a rule's scope, enter a user ID:
+`me` matches nobody there. *(New in 1.1.24)* **Owner set** keeps the findings by how they got their owner: **Routed by
+category**, **Set by hand** or **Not set** (**No owner** before 1.1.28). *(New in 1.1.23)* Under **Raw JSON**,
+ready-made examples are listed below the box: click one to use it. The keys the scope accepts are listed as buttons
+too; click one to add it, then type its value.
 
 The **Asset scope** of **On Asset Event**, and of **On a Schedule** and **Manual Run** when **Entity** is **Assets**,
 uses the asset filters, such as **Name contains**, **Business criticality** and **Not scanned in last N days**. Since
 1.1.16 it has an **Asset type** field: choose **Server**, **Endpoint** or another type, one or several
 ([Triage rules](../automation/01-triage-rules.md#scope-and-asset-scope)). *(New in 1.1.24)* The group **Owners** keeps
-the assets by their server owner and application owner, for example **Has a server owner** = **No** for the servers
-that nobody owns yet ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+the assets by their server owner and application owner, and *(new in 1.1.28)* database owner and business owner, for
+example **Has a server owner** = **No** for the servers that nobody owns yet
+([chapter 2](02-inventory.md#the-owners-of-an-asset)).
 
 The other nodes are grouped in the palette:
 
@@ -76,12 +78,11 @@ The other nodes are grouped in the palette:
   `false`. Set **Match** to **All conditions** or **Any condition**. **Limit** passes at most N items, highest
   priority first.
 * **Findings**: Set Severity, Set a Field, Set Status, Add Tags, Remove Tags, Add a Note, Assign, Set Owner Team,
-  Request Review, Accept Risk, Set Mitigation Policy, Change Priority, Set Risk, Set Planned Remediation Date.
+  Request Review, Accept Risk, Set Mitigation Policy, Change Priority, Set Risk, Set Planned Fix Date.
   *(Changed in 1.1.24)* An owner that **Assign** or **Set Owner Team** gives counts as set by hand: vulnerability
-  routing by category never changes it. Rules run after the routing of an import, so a rule wins
+  routing by category never changes it. Rules run after the routing of an upload, so a rule wins
   ([Vulnerability routing](../administration/10-vulnerability-routing.md#an-owner-set-by-hand-is-never-changed)).
-* **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Prioritization
-  Engine.
+* **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Risk Model.
 * **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,
   Raise an In-App Alert.
 
@@ -100,9 +101,9 @@ finding, opens a Jira issue, emails the asset owner and posts to a Microsoft Tea
 * The asset, or its organization, is mapped to a Jira project under **Connect › Downstream** (see
   [Downstream issue trackers](#downstream-issue-trackers)).
 * You have a Teams webhook URL for the channel, or an administrator has set one under
-  **Settings › System Settings** (section **Notifications**).
+  **Settings › System settings** (section **Notifications**).
 
-1. Open **Act › Triage Engine › Rules** and click **New rule**. The editor opens with an **On Finding Event** trigger
+1. Open **Act › Triage engine › Rules** and click **New rule**. The editor opens with an **On Finding Event** trigger
    on the canvas. A new rule starts in **Dry run** mode.
 2. In **Name**, enter `Critical internet-facing findings`. Explain the purpose in **Description**.
 3. Select the trigger node. In the settings panel on the right, set **Event** to **Created**.
@@ -171,7 +172,7 @@ The rules list shows each rule's trigger, number of nodes, version, mode and las
 
 ## Runs: what a rule did and why
 
-**Act › Triage Engine › Runs** lists every execution with its trigger, **Status**, mode, duration and the counts
+**Act › Triage engine › Runs** lists every execution with its trigger, **Status**, mode, duration and the counts
 **Considered**, **Changed** and **Unchanged**. Filter by **Rule**, **Status** or **Dry run**, or choose **Run history**
 in a rule's menu. Click a run to open its details:
 
@@ -199,7 +200,7 @@ If a rule changed nothing, check these points in order:
 
 ## Deliveries: what was sent
 
-**Act › Triage Engine › Deliveries** lists every message that your rules produced: Slack, Microsoft Teams, Email,
+**Act › Triage engine › Deliveries** lists every message that your rules produced: Slack, Microsoft Teams, Email,
 Webhook, In-app alert and Ticket. Superusers see the deliveries of all rules. Filter by **Channel** or **Status**,
 and click a row to see its **Payload** and **Result**. For URL destinations only the host is shown, because
 webhook URLs contain credentials. The **Result** is the HTTP status, the mail server's reply code, or why the message
@@ -215,7 +216,7 @@ Common reasons for **Failed**:
 
 * **Email is not configured**: the result starts with "Email is not configured, so nothing was sent". Since 1.1.5
   Yaqiz records such an email as not delivered instead of reporting it as sent. Ask an administrator to set up the mail
-  server and send a test email under **Settings › System Status** (see
+  server and send a test email under **Settings › System status** (see
   [chapter 7](07-administration.md#system-status)). The **Send an Email** node shows the same warning under
   **Recipients**.
 * **The mail server refused the message**: the result quotes the server's error, for example a refused recipient.
@@ -225,7 +226,7 @@ Common reasons for **Failed**:
   mapping minimum". Fix the mapping under **Connect › Downstream**.
 
 If no delivery appears at all, no item reached the node, or the node had nothing to send to. A Slack or Teams node
-with an empty **Webhook URL** and no URL in **System Settings** sends nothing, and an email node without recipients
+with an empty **Webhook URL** and no URL in **System settings** sends nothing, and an email node without recipients
 does the same.
 
 ![Deliveries list with the drawer of a failed email delivery](images/05-deliveries.png)
@@ -235,10 +236,10 @@ does the same.
 A webhook receiver gives another system, such as a SIEM or a CI pipeline, an endpoint that starts one of your rules.
 The rule finds findings from values in the posted JSON.
 
-1. Build a rule with the trigger **On an Inbound Webhook**. Set **Find findings by** (**Finding id**, **Unique ID
-   from tool** or **Vulnerability id**) and **Value path in payload**, for example `finding_id` or `data.finding.id`.
+1. Build a rule with the trigger **On an Inbound Webhook**. Set **Find findings by** (**Finding id**, **Tool's
+   finding ID** or **Vulnerability id**) and **Value path in payload**, for example `finding_id` or `data.finding.id`.
    Save it and set **Mode** to **Live** when you are ready.
-2. Open **Act › Triage Engine › Webhook Receivers** and click **New receiver**.
+2. Open **Act › Triage engine › Webhook receivers** and click **New receiver**.
 3. Enter a **Name** and choose the **Rule**. You can only attach rules that you own.
 4. Optionally enter a **Shared secret**. Callers must then send it in the `X-Yaqiz-Secret` header.
 5. Click **Create receiver**. The dialog shows the **Endpoint URL** and an example request. Copy the URL now: it
@@ -277,15 +278,15 @@ and downstream connectors** (`config.connectors`) permission.
 
 | Setting | What happens |
 |---|---|
-| **Push mode: Manual** | Tickets only from **Push to issue tracker** in a finding's action menu (or the bulk action of the same name), from an import with the push option, or from a rule's **Create a Ticket** node, as in the [example rule](#build-your-first-rule). |
-| **Push mode: Automatic for new findings** | Also every new finding of an import or connector sync at or above the minimum severity. |
+| **Push mode: Manual** | Tickets only from **Push to issue tracker** in a finding's action menu (or the bulk action of the same name), from an upload with the push option, or from a rule's **Create a Ticket** node, as in the [example rule](#build-your-first-rule). |
+| **Push mode: Automatic for new findings** | Also every new finding of an upload or connector sync at or above the minimum severity. |
 | **Push mode: Automatic for all matching findings** | Also every open finding already in scope: when you save the mapping, then every 30 minutes, at most 200 tickets per run. |
 | **Push finding notes as comments** | Public notes on the finding are added to its ticket. Private notes are not. |
-| **Close tickets when findings are mitigated** | Closing a finding, or marking it false positive or out of scope, closes its ticket; reopening the finding reopens it. This follows every change: the finding page, bulk actions, rules and re-imports. |
-| **One ticket per finding group** | The findings of a [finding group](04-working-with-findings.md#finding-groups) share one ticket, which closes when every finding of the group is closed. |
+| **Close tickets when findings are fixed** | Closing a finding, or marking it false positive or out of scope, closes its ticket; reopening the finding reopens it. This follows every change: the finding page, bulk actions, rules and scan updates. |
+| **One ticket per bundle** | The findings of a [bundle](04-working-with-findings.md#bundles) share one ticket, which closes when every finding of the bundle is closed. |
 
 A ticket contains the finding title, severity, risk, priority, asset, vulnerability IDs, CWE, location, description,
-mitigation and a link back to Yaqiz. Jira issues also get the label `yaqiz`. The ServiceNow and Linear types send the
+how to fix and a link back to Yaqiz. Jira issues also get the label `yaqiz`. The ServiceNow and Linear types send the
 same JSON events as **Generic webhook** (`ticket.create`, `ticket.close`, `ticket.reopen`, `ticket.comment`) to the
 URL that you enter.
 
@@ -342,11 +343,11 @@ the fields mean:
 
 **What Yaqiz creates and keeps in sync**
 
-* One request per finding, or one per finding group with **One ticket per finding group**. Its subject is the finding
-  title (for a group, the group's name and its number of findings), its description holds the same details as any
-  ticket, and the severity (for a group, the highest) sets its priority. The ticket key links to the request in
+* One request per finding, or one per bundle with **One ticket per bundle**. Its subject is the finding title (for a
+  bundle, the bundle's name and its number of findings), its description holds the same details as any ticket, and the
+  severity (for a bundle, the highest) sets its priority. The ticket key links to the request in
   ServiceDesk Plus.
-* With **Close tickets when findings are mitigated**, a finding that is closed, or marked false positive or out of
+* With **Close tickets when findings are fixed**, a finding that is closed, or marked false positive or out of
   scope, sets its request to the `close_state` status, with a resolution and closure comments saying that the finding
   is fixed, a false positive or out of scope (and the `closure_code`, if set). Reopening the finding sets the request
   to `reopen_state`.
@@ -360,9 +361,9 @@ the fields mean:
 
 * **In rules**: **Send a Slack Message** and **Send a Microsoft Teams Message** post to the **Webhook URL** in the
   node. When that field is empty, they use **Slack incoming webhook URL** or **Teams webhook URL** from
-  **Settings › System Settings** (section **Notifications**). **Call a Webhook** posts JSON to any URL, with an
+  **Settings › System settings** (section **Notifications**). **Call a Webhook** posts JSON to any URL, with an
   optional **Bearer secret**.
-* **Platform events**, such as imports, SLA breaches, risk acceptances and new advisories
+* **Platform events**, such as uploads, SLA breaches, risk acceptances and new advisories
   ([Advisory alerts](#advisory-alerts)), are routed to Slack, Teams, email and notification webhooks under
   **Settings › Notifications › System**. JSON receivers for those events are set up under **Settings › Notifications ›
   Webhooks**. See [chapter 7](07-administration.md#notifications).
@@ -371,7 +372,7 @@ the fields mean:
 
 The **Advisories** page ([chapter 4](04-working-with-findings.md#advisories)) lists new CVEs, exploited
 vulnerabilities and vendor advisories as the advisory feeds deliver them. Its alerts are notification events, not rule
-triggers: no Triage Engine rule starts on a new advisory. The three events are in the **Advisories** group of
+triggers: no Triage engine rule starts on a new advisory. The three events are in the **Advisories** group of
 **Settings › Notifications**:
 
 * **New exploited vulnerability (CISA KEV)**: a new entry in the CISA catalog of known exploited vulnerabilities.
@@ -391,6 +392,6 @@ Who receives them:
   poll arrive as one summary.
 
 Administrators choose the feeds, keep the watchlist and set each feed's minimum severity for watchlist alerts under
-**Settings › Risk & Matching › Advisory Feeds** ([chapter 7](07-administration.md#advisory-feeds)).
+**Settings › Risk & matching › Advisory feeds** ([chapter 7](07-administration.md#advisory-feeds)).
 
 Next: [6. Dashboards and reports](06-dashboards-and-reports.md)

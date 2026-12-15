@@ -15,13 +15,14 @@ operating systems and dates ([End-of-support list](../administration/04-end-of-s
 The **Operating system** is in the **Classification** card of the asset form. Below it, **End of life (EOS/EOL)** shows
 the state that the operating system gives. You cannot type the state: Yaqiz works it out.
 
-![Classification card: Operating system from a scan, End of life since 2020](../images/assets-classification-os.png)
+![Classification card of fin-legacy-01.example.com: Operating system Windows Server 2012 R2 Standard from an upload, End
+of life since Oct 10, 2023](../images/assets-classification-os.png)
 
 The line under the field says where the value comes from:
 
 | Hint | Meaning |
 |---|---|
-| **From a scan (Tenable Scan)** | A scan set it; the next scan that states another operating system updates it |
+| **From a scan (Tenable (Nessus, Tenable.io, Tenable.sc))** | A scan set it; the scanner is named in brackets; the next scan that states another operating system updates it |
 | **From an upload** *(new in 1.1.23)* | A change plan or an endpoint upload set it; scans leave it alone, an inventory connector may replace it |
 | **From ManageEngine Endpoint Central** *(new in 1.1.23)* | An inventory connector set it ("From an inventory connector"); its next sync updates it, scans leave it alone |
 | **Set by hand** | Someone typed it, or set it with **Bulk edit…** or the API; scans and connectors never change it. Values that a change plan set before 1.1.23 also stay **Set by hand** |
@@ -40,14 +41,14 @@ The **End of life (EOS/EOL)** line reads one of these (dates appear in your brow
 ## Where the operating system comes from
 
 **Scans.** These scanners state the operating system of each host, and so do their connectors: Nessus and Tenable,
-Qualys, Rapid7 InsightVM, OpenVAS / Greenbone, Microsoft Defender for Endpoint and CrowdStrike Spotlight. An import
+Qualys, Rapid7 InsightVM, OpenVAS / Greenbone, Microsoft Defender for Endpoint and CrowdStrike Spotlight. An upload
 sets the asset's operating system only when the report gives one clear answer for it:
 
-* an import into one asset: every host of the report states an operating system, and it is the same one;
+* an upload into one asset: every host of the report states an operating system, and it is the same one;
 * **Many assets**: the same rule over the hosts matched to each asset
   ([One asset or many assets](../import/02-one-or-many-assets.md));
 * a report that names only the family, such as `Windows` or `Linux`, sets nothing;
-* a re-import keeps the value current when the server was upgraded.
+* **Update scan** with a newer report keeps the value current when the server was upgraded.
 
 **Inventory connectors** *(new in 1.1.23)*. ManageEngine Endpoint Central reads the operating system on each computer
 through its agent. Its value replaces one from a scan or an upload, never one set by hand
@@ -72,6 +73,15 @@ through its agent. Its value replaces one from a scan or an upload, never one se
 **A scan never overwrites a value set by hand.** To let scans take over again, clear the field: an empty value is
 filled in by the next scan that states one.
 
+*(New in 1.1.28)* **A new operating system also changes what follows from it**, whoever sets it:
+
+* The [asset category](01-introduction.md#the-asset-category-new-in-1128) is worked out again: a server reinstalled
+  with Windows Server instead of CentOS becomes **Windows OS**. A category set by hand stays.
+* The default owner rules look at the asset again, since a rule can match the operating system or the category, and
+  may choose other owners for those not set by hand ([Default owners](../administration/11-default-owners.md)).
+* Only when an owner changes are the asset's open vulnerabilities routed again. A change of facts that changes no owner
+  routes nothing ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
+
 *(new in 1.1.23)* **Which value wins:**
 
 | The value now | A scan | An inventory connector | A person, **Bulk edit…** or the API | A change plan |
@@ -84,7 +94,7 @@ filled in by the next scan that states one.
 
 ## How Yaqiz decides end of life
 
-The end-of-support list, under **Settings › Risk & Matching › End of Support (EOS/EOL)**, holds operating systems with
+The end-of-support list, under **Settings › Risk & matching › End of support (EOS/EOL)**, holds operating systems with
 the date their vendor stops supporting them. It ships with 28 built-in entries, from Windows Server 2003 to 2016,
 Windows XP to 10, CentOS, Red Hat Enterprise Linux, Ubuntu, Debian and SUSE Linux Enterprise Server. Administrators
 add their own entries (network firmware, appliances), change a date or the finding's severity, and switch entries off
@@ -109,21 +119,23 @@ Every end-of-life asset gets one finding, for example:
 
 * Its severity is the entry's **Finding severity**, **High** by default. Its category is **Windows OS** or **Unix /
   Linux OS**, and it is flagged **End of life (EOS/EOL)**.
-* Its tool is **Yaqiz end-of-life check**, in an engagement of that name on the asset
-  ([Engagements and tests](03-engagements-and-tests.md#the-end-of-life-check-engagement)).
-* The description names the operating system, the entry, the date and where the operating system came from. The
-  mitigation is to upgrade or retire the server.
+* Its scanner is **Yaqiz end-of-life check**, in an assessment of that name on the asset
+  ([Assessments and scans](03-engagements-and-tests.md#the-end-of-life-check-assessment)).
+* The description names the operating system, the entry, the date and where the operating system came from. **How to
+  fix** says to upgrade or retire the server.
 * It is a finding like any other: it gets a priority and an SLA date, starts triage rules, sends notifications and
-  opens tickets where a mapping does that automatically. The findings filter **End of life (EOS/EOL)**, Insights,
-  dashboards, reports and SLAs count it.
+  opens tickets where a mapping does that automatically. The findings filter **End-of-life software (EOS/EOL)**,
+  Insights, dashboards, reports and SLAs count it.
 * *(new in 1.1.24)* Like any new vulnerability, it gets an owner by its category: by default the server owner of the
-  asset ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
+  asset. *(Changed in 1.1.28)* When the server owner cannot see the asset and its vulnerabilities, it goes to the
+  team chosen under **If nobody can take it** for the route, if that team can, and otherwise it has no owner
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 Yaqiz keeps the finding in line with the asset:
 
 | When | The finding |
 |---|---|
-| The operating system is upgraded to a supported version, or cleared | Is closed (mitigated), with a note saying why |
+| The operating system is upgraded to a supported version, or cleared | Is closed (fixed), with a note saying why |
 | The entry is switched off, deleted or given a later date | Is closed, with a note |
 | The asset becomes end of life again | Is reopened; its SLA date is not restarted |
 | The operating system changes to another end-of-life version | The old one is closed and a new one is created |
@@ -146,9 +158,9 @@ Workstations and laptops are checked the same way *(new in 1.1.15)*: **Inventory
 of life** and **Operating system** columns, for example for endpoints still on Windows 10, and the **Endpoints**
 dashboard counts the **Endpoints on an end-of-life operating system** ([Endpoints](08-endpoints.md)).
 
-![Asset list searched for srv: eight servers, each marked Server under its name, with the End of life column
-(CentOS Linux 7, Windows Server 2008 R2 and 2012 R2 past their end of life, Windows Server 2016 with End of support in
-41 days) and the Operating system column](../images/assets-list-end-of-life.png)
+![Asset list searched for fin: five assets, three servers and two applications, each type under its name, with the End
+of life column (fin-legacy-01.example.com on Windows Server 2012 R2, past its end of life since Oct 10, 2023) and the
+Operating system column](../images/assets-list-end-of-life.png)
 
 **Add filter** › **Operating system** offers:
 
@@ -171,7 +183,8 @@ findings of the asset: on an end-of-life server every finding is exposed, not on
 1.1.14; it opened the end-of-life findings only before)*. The **Details** card repeats both, with the source and date
 of the operating system.
 
-![Header of srv01.example.com: the operating system and a red End of life badge](../images/asset-page-end-of-life.png)
+![Header of fin-legacy-01.example.com: the operating system Windows Server 2012 R2 Standard and a red End of life
+badge](../images/asset-page-end-of-life.png)
 
 Elsewhere:
 
@@ -203,7 +216,7 @@ product is out of support, on any asset. *(New in 1.1.24)* The flag can also be 
 | Where | How |
 |---|---|
 | **Insights** | **EOS / EOL** › **On end-of-life servers**: every number, chart and table of the page ([Insights](../reports/02-insights.md#end-of-life-findings-and-end-of-life-servers)) |
-| Findings page, Vulnerability Explorer | **Add filter** › **On end-of-life server (EOS/EOL)** = **Yes**, or `/findings?is_open=true&asset_end_of_life=true` |
+| Findings page, Vulnerability explorer | **Add filter** › **On end-of-life server (EOS/EOL)** = **Yes**, or `/findings?is_open=true&asset_end_of_life=true` |
 | Asset list | **On an end-of-life server (the server or its applications)**: the servers and their applications |
 | Dashboards | The tile **Open findings on end-of-life servers** and the chart **Open findings per end-of-life server** of the [End of life dashboard](../reports/04-end-of-life-dashboard.md), or any finding widget with `{"is_open": "true", "asset_end_of_life": "true"}` |
 | Reports | The same filter in a block, or the runtime filter `{"asset_end_of_life": "true"}`, which also narrows an **Assets table** to the end-of-life servers and their applications |
@@ -222,7 +235,7 @@ Yaqiz works out the end-of-life state, and brings the finding in line:
 
 * when the operating system of an asset changes, by hand or by a scan;
 * when an entry of the end-of-support list is added, changed, switched off or deleted;
-* after every import into the asset;
+* after every upload into the asset;
 * once a day, because dates pass.
 
 To do it at once, for example after restoring a backup, run on the server:
@@ -242,7 +255,7 @@ After the upgrade no asset has an operating system yet, so nothing is flagged. T
 
 1. Check the end-of-support list: switch off entries you do not want and add your own
    ([End-of-support list](../administration/04-end-of-support-list.md)).
-2. Set the operating system of the servers you know with **Inventory › Assets › All** › **Bulk edit…**, or import a
+2. Set the operating system of the servers you know with **Inventory › Assets › All** › **Bulk edit…**, or upload a
    scan of your servers. Their end-of-life state and findings appear at once.
 3. Expect open finding counts to rise by one per end-of-life server, unless a scanner already reports it.
 

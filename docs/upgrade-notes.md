@@ -8,12 +8,19 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 [installation guide](installation.md#upgrade), and the full list of changes of each version is in its release notes on the
 [Releases page](https://github.com/0peng/yaqiz-releases/releases).
 
+The notes of versions before 1.1.29 use the screen names of their time (**Engagements**, **Import scan** …); the
+table in [Upgrading to 1.1.29](#upgrading-to-1129) gives today's name for each.
+
 ## At a glance
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.29](#upgrading-to-1129) | Nothing to do for most installations, but the screens use new names: **Assessments**, **Scans**, **Upload scan**, **Open**, **Fixed** and more (the full list is in the section). Each scanner now has one name, and scans recorded under an earlier name move to it. Old browser addresses and bookmarks still work. Uploads from scripts and pipelines are unchanged: the API keeps its paths and field names, and earlier scanner names still upload. Scripts that read finding statuses, scanner names or assessment statuses from the API must expect the new values |
+| [1.1.28](#upgrading-to-1128) | No owner changes during the upgrade, but **Owner** and **Group** now count only the owner team and the assignee: review triage rules, report schedules and widgets that filter by them. **After** the upgrade: give the **Database team** and every route team access, give owners access with **Give access…** (formerly **Assign owner…**), set owners with **Default owners**, **Bulk edit…** or a change plan, check **Data Quality**, read the routing preview before **Apply**. Rename the change plan column `asset_owner`. Scripts: routing **Apply** answers 202, Home `unassigned` is `no_owner`. Own PostgreSQL behind a pooler: `YQ_DATABASE_JIT_OFF` |
+| [1.1.27](#upgrading-to-1127) | Not released on its own: its changes (asset category; renaming, deleting and restoring dashboards) come with 1.1.28 |
+| [1.1.26](#upgrading-to-1126) | Nothing to do. **Calendar** and **Finding groups** under **Settings › System Settings** now take effect: while one is off, its page leaves the menu. While Yaqiz is view only, scripts no longer get an API token with a user name and password |
 | [1.1.25](#upgrading-to-1125) | **Before** the upgrade, check **Settings › License**. If **Issued for** says **Any installation**, ask your vendor for a license for your **Installation ID** and install it first, or give it to the upgrade with `--license`: Yaqiz 1.1.25 refuses a license that names no installation. Otherwise nothing to do |
-| [1.1.24](#upgrading-to-1124) | Create the group **Database team** (or choose another team), give owners access with **Assign owner…**, set the **Server owner** and **Application owner** of your assets, then open **Vulnerability routing** and click **Apply**. Add `software` to saved filters on `"category": "application"` |
+| [1.1.24](#upgrading-to-1124) | Create the group **Database team** (or choose another team), give owners access with **Assign owner…** (**Give access…** from 1.1.28), set the **Server owner** and **Application owner** of your assets, then open **Vulnerability routing** and click **Apply**. Add `software` to saved filters on `"category": "application"` |
 | [1.1.23](#upgrading-to-1123) | Give servers whose **Asset type** is empty the type **Server**: the End of life dashboard and the new Servers dashboard count servers only. Run **Test connection** first when you add a ManageEngine connector |
 | [1.1.22](#upgrading-to-1122) | Nothing to do. The server now checks its own files at start-up and runs compiled code only; a normal upgrade is unaffected. Do not edit files inside the containers |
 | [1.1.21](#upgrading-to-1121) | Check that your license is valid: without one, Yaqiz is now strictly view only (API tokens and exports included). Ask for renewals with your **Installation ID** |
@@ -42,6 +49,289 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.29
+
+1.1.29 gives Yaqiz its own words throughout: pages, menus, forms, filters, e-mails, reports, Insights and browser
+addresses. Nothing is removed and no data is lost. No configuration change: run the upgrade as usual
+([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-1.1.29-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+| Before | Now |
+|---|---|
+| Engagement / Engagements | Assessment / Assessments |
+| Test (the result of one scan upload) | Scan |
+| Test type | Scanner |
+| Import scan / Reimport | Upload scan / Update scan |
+| Import History | Scan history |
+| Universal Parsers | Custom formats |
+| Finding Groups / Finding Templates | Bundles / Write-ups |
+| Prioritization Engines / Note Types | Risk models / Comment types |
+| Active / Verified / Mitigated | Open / Confirmed / Fixed |
+| Under review / Under defect review | In review / Fix in review |
+| Mitigation | How to fix |
+| Hash code | Fingerprint |
+| Grade (A–F) | Health (0–100) |
+| Risk decision Mitigate | Reduce |
+| Insights pages Executive / Program / Remediation / Tool / Priority | Leadership / Coverage / Fix progress / Sources / Risk |
+
+The release notes on the [Releases page](https://github.com/0peng/yaqiz-releases/releases) list every renamed field,
+option and setting. The menus use sentence case, for example **Audit logs** and **Matching configuration**.
+
+**Browser addresses.** Pages moved to new addresses, for example `/assessments`, `/scans`, `/upload`,
+`/custom-formats`, `/bundles` and `/write-ups`. Old addresses, bookmarks and links in older e-mails open the new page.
+
+**One name per scanner.** Each scanner now appears once, with its product's name: for example **Trivy**, **ZAP**,
+**Semgrep**, **Tenable (Nessus, Tenable.io, Tenable.sc)**, **SARIF (any tool)** and **Generic findings file**. During
+the upgrade:
+
+* scans recorded under an earlier name move to the scanner's one entry, with their findings and history;
+* saved filters, triage rules and dashboards that named a scanner follow it to its new name;
+* a matching setup you changed for a scanner is kept;
+* custom formats are renamed **<name> (custom format)**, for example **Payroll audit (custom format)**.
+
+**Stored values that merge.** These cannot be told apart again after the upgrade (the upgrade's backup keeps the old
+data):
+
+* assessment statuses **Scheduled** becomes **Planned**; **Blocked** and **Waiting for Resource** become **On hold**;
+* assets that **Run on** the built-in option **Web service** move to **API or web service**.
+
+Built-in options and Insights pages are renamed only if you have not renamed them yourself.
+
+**Uploads from scripts and pipelines need no change.** The API keeps its paths (`/api/v2/engagements/`,
+`/api/v2/import-scan/` …), its field names and the values a script sends. Earlier scanner names still upload:
+`scan_type=Trivy Scan` lands on **Trivy**, and `/api/v2/scan-types/` lists the new names with the earlier ones as
+`aliases`. The finding status filters (`status_any` and the others) accept both the earlier and the new words. A
+triage rule condition written with an earlier scanner name still matches.
+
+**Some values the API sends back change.** Check scripts that compare them:
+
+* a finding's `display_status` and its status history use the new words: `Open`, `Fixed`, `In review`,
+  `False positive`, `Out of scope`, `Risk accepted` (before: `Active`, `Mitigated`, `Under Review` …);
+* scanner names are the single new names: a scan uploaded as `Trivy Scan` comes back with `"scan_type": "Trivy"`;
+* assessment statuses: `Scheduled` is stored as `Not Started`, and `Blocked` and `Waiting for Resource` as `On Hold`;
+* the messages of refusals and alerts use the new words, and `url` and `link` fields point to `/assessments/<id>`
+  and `/scans/<id>`.
+
+[API queries](support/03-api-queries.md) shows the 1.1.29 answers.
+
+**One export changes.** The **CSV (page)** export of the asset list has a `health` column (the score, 0–100) in place
+of `grade` (the letter A–F). Update anything that reads that file. The API still returns `grade` and `grade_numeric`.
+
+## Upgrading to 1.1.28
+
+1.1.28 also brings the changes of 1.1.27, which was not released on its own: the asset category, and renaming,
+deleting and restoring dashboards ([Upgrading to 1.1.27](#upgrading-to-1127)). **Who counts as the owner of a
+vulnerability changes**, so read this section before you upgrade.
+
+No configuration change: run the upgrade as usual ([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-1.1.28-images.tar.gz
+```
+
+**What the upgrade changes in the database.** The changes run by themselves while Yaqiz starts. Large tables are read
+and updated in batches, so they are never locked for long:
+
+* **Asset category** (from 1.1.27): every asset gets a **Category**, worked out from its asset type and operating
+  system, 2,000 assets at a time. None is set by hand yet ([The asset
+  category](assets/01-introduction.md#the-asset-category-new-in-1128)).
+* **Built-in dashboards** (from 1.1.27): two small changes let superusers rename and delete them.
+* **Owners of assets**: new columns for the **Database owner**, the **Business owner** and where each owner came from,
+  and the list of default owner rules, which starts empty: no rule is created. The server owners and application
+  owners your assets already have are recorded as **Set by hand**, in one quick update.
+* **Vulnerability routing**: a **Database** route to a team (the 1.1.24 default) becomes a route to the **Database
+  owner**, with that team as its **If nobody can take it** team; with no team chosen, the team called **Database
+  team** stays the fallback. Every other route is kept as it is.
+* **Vulnerabilities without an owner**: those with neither an owner team nor an assignee are marked **Not set** under
+  **Owner set**, 50,000 at a time, so that routing can reach them again. Those whose owner was deleted earlier get an
+  owner at the next change on their asset, at the next **Apply**, or with **Give them an owner** on **Inventory ›
+  Assets › Data Quality**.
+* **Code and dependency scanner findings**: the open findings of SAST, SCA, secrets, IaC, code, dependency and
+  container tools whose category was worked out automatically are classified again, 10,000 at a time. Some become
+  **Application**: "redis-py" or "react-router" in an SCA finding is a library of your application, not a database or
+  a router. A category set by hand is kept, and closed findings keep theirs. Nothing is routed then: these findings
+  keep their owners until the next **Apply** or a change on their asset. With the default routes, those whose owner
+  was not set by hand then go to the **Application owner** instead of the server owner or the database owner
+  ([Categories](findings/01-introduction.md#categories)).
+* **Ownership dashboard and connectors**: the built-in **Ownership** dashboard gets its new numbers (see below), and
+  connector records get a column for owner problems.
+
+**How long it takes.** On a test server, marking 300,000 vulnerabilities without an owner took about 20 seconds, and
+classifying 150,000 open code-scanner findings again about 15 seconds. Plan for one to two minutes per million
+vulnerabilities for each of these two steps; the other changes take seconds. Yaqiz opens once they are done.
+
+**The upgrade changes no vulnerability's owner and no asset's owner roles.** From then on, whenever routing runs (a
+new or reopened vulnerability, a change of an asset's owners or of who can see the asset, **Apply**), a vulnerability
+goes only to an owner who can see it ([Vulnerability routing](administration/10-vulnerability-routing.md)):
+
+* a team route, an **If nobody can take it** team and the **Database team** are used only when that team can see the
+  asset and its vulnerabilities;
+* a role nobody can take, with no usable fallback team, leaves a routed vulnerability with **No owner**; until 1.1.26
+  it kept the owner it had;
+* for **Database**, a route to **A team** with no team chosen still means the team called **Database team**;
+* owners set by hand are kept by routing, but are removed, with a note on the vulnerability, when an access change
+  made after the upgrade means they can no longer see it; the vulnerability is then routed again. Owners stored before
+  the upgrade who cannot see their vulnerabilities are left as they are: **Inventory › Assets › Data Quality** counts
+  them, and its **Check owners** removes them and routes those vulnerabilities again
+  ([Fixes](assets/09-data-quality.md#fixes)).
+
+Saving the routes still changes only where new vulnerabilities go. **Apply** now runs in the background: the page
+shows **Updating owners…** and then the result.
+
+**Ownership is now only the owner team and the assignee.** Members of an asset or an organization no longer own its
+vulnerabilities: membership gives access, not ownership. A person owns what is assigned to them, and what one of their
+teams owns while nobody is assigned; a team owns what it is the owner team of, and what is assigned to one of its
+members while no team owns it. A vulnerability with neither has **No owner**. This holds in the **Owner** and
+**Group** filters of the findings and asset lists, the Insights pages, dashboards, reports, triage-rule scopes and
+**My Work** ([Owner and group](assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). So **triage rules,
+report schedules and widgets that filter by Owner or Group match fewer vulnerabilities**: those that only the members
+of their asset or organization owned now count as **No owner**. On screen:
+
+* **Home**: **Critical / High, unassigned** is now **Critical / High, no owner**: no owner team and no assignee. A
+  vulnerability with an owner team and nobody assigned is no longer counted there
+  ([Snapshot](reports/01-home-and-posture.md#snapshot)).
+* **Ownership** dashboard: **Unassigned Critical and High** becomes **No owner — Critical and High** if you kept that
+  number as shipped, and four numbers are added once: **Assets without a server owner**, **Databases without a
+  database owner**, **Applications without an application owner** and **Open vulnerabilities with no owner**. A
+  deleted Ownership dashboard gets them too and stays deleted; **Restore built-in dashboards…** brings back the 1.1.28
+  board. Copies are not changed ([The Ownership dashboard](reports/03-dashboards.md#the-ownership-dashboard)).
+* **My Work**: **Unassigned urgent findings** is now **Urgent findings without an owner**, and the new section
+  **Unclaimed team work** lists what your teams own and nobody has taken yet ([My
+  Work](reports/01-home-and-posture.md#my-work)).
+* **Inventory › Assets › All**: **Assign owner…** is now **Give access…**, and the same dialog can also remove access
+  ([Give access…](assets/04-owners-and-members.md#give-access-a-role-on-many-assets-at-once)).
+* The asset form: **People** is now **Contacts (information only)**: the technical contact, the team manager and the
+  asset manager are for information and own nothing.
+* A user's page: the **Active** checkbox is gone; use **Deactivate** and **Reactivate**
+  ([Users](administration/01-users-groups-roles.md#users)).
+* **Settings › Risk & Matching › Vulnerability routing**: the **Database** row goes to the **Database owner**, and
+  each owner role has an **If nobody can take it** team.
+
+**Column choices** on **Inventory › Assets › All**, **Inventory › Endpoints › All** and an organization's **Assets**
+tab are kept. New columns are added: **Business owner** everywhere, and **Server owner** and **Application owner** on
+the asset list and an organization's **Assets** tab. **Asset manager** is now hidden by default; if you opened the
+asset list or an organization's **Assets** tab before, turn it off under **Columns**.
+
+**Action needed after the upgrade.**
+
+1. **Give the route teams access.** Open **Settings › Risk & Matching › Vulnerability routing** and note every team it
+   names: a team route, an **If nobody can take it** team, and the **Database team**. Each needs access of its own to
+   the assets it handles, with a role that can see assets and vulnerabilities: a membership of the team on the
+   organization (the organization's **Members** tab) or on the assets (**Give access…**), or a global role of the
+   team. What its members can see does not count. Or choose a fallback team that has access. Otherwise the
+   vulnerabilities nobody can take get no owner the next time they are routed ([Vulnerability
+   routing](administration/10-vulnerability-routing.md)).
+2. **Set the owners of your assets.** Give your assets their **Server owner**, **Database owner** and **Application
+   owner** by rule under **Settings › Risk & Matching › Default owners** ([Default
+   owners](administration/11-default-owners.md)), with **Bulk edit…** on **Inventory › Assets › All**, or with a
+   change plan ([Owner columns](assets/02-hierarchy-and-change-plans.md#owner-columns)). Each team or person must be
+   able to see the assets: give access first with **Give access…** where needed ([Give
+   access…](assets/04-owners-and-members.md#give-access-a-role-on-many-assets-at-once)). Then open **Inventory ›
+   Assets › Data Quality** and work through what it lists ([Work through the
+   checks](assets/09-data-quality.md#work-through-the-checks)).
+3. **Read the routing preview before you apply.** On **Vulnerability routing**, the **Open vulnerabilities** card says
+   "N vulnerabilities get a new owner; M lose their routed owner (nobody can take them)". If M is larger than you
+   expect, give the teams access or choose fallback teams first (step 1). Then click **Apply**.
+4. **Review the Owner and Group filters** of triage rules, report schedules, dashboard widgets and saved views: they
+   now match only what an owner team or an assignee owns ([Triage rules](automation/01-triage-rules.md), [Reports and
+   schedules](reports/05-reports-and-schedules.md)).
+5. **Check your system notification rules for Asset added.** **Asset added** notifications are now sent when a
+   connector run or an import creates assets, so rules saved before under **Settings › Notifications › System** start
+   sending them. Personal subscriptions are not turned on for you ([Asset
+   added](connectors/04-notifications.md#asset-added-new-in-1128)).
+6. **Rename the change plan column `asset_owner`.** In 1.1.28 it still sets the **asset manager**, and warns that it
+   will mean the business owner in a later release. Rename it to `asset_manager` to keep setting the asset manager, or
+   to `business_owner` to set the business owner; `accountable_owner` sets the business owner too ([Owner
+   columns](assets/02-hierarchy-and-change-plans.md#owner-columns)).
+7. **ManageEngine connectors.** **ManageEngine Endpoint Central** keeps **Owner from Endpoint Central** on
+   **Information only (Assigned user)** until you choose **Business owner**. **ManageEngine ServiceDesk Plus** has no
+   such option: its user fields name the device's user, not its owner ([Owner from Endpoint
+   Central](connectors/02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
+8. **Scripts.** `POST /api/v2/owner-routing/apply/` now answers 202 `{"queued": true}` and runs in the background:
+   follow it with `GET /api/v2/ownership/status/`. The Home snapshot item `unassigned` of `/api/v2/command-center/` is
+   now `no_owner`. Deleting a member, a user or a team with `?handover_user=` or `?handover_group=` answers 200 with
+   `handed_over` and `not_handed_over` instead of 204. User details leave out `email` unless the reader manages users
+   or is that user ([REST API](automation/04-api.md)).
+9. **Reload** browser tabs that were open during the upgrade, and check **Settings › System Status**: its new check
+   **Owners and routing** warns when assets have waited more than an hour for their owners and routing, usually
+   because the background worker is stopped.
+
+**Your own PostgreSQL server.** Yaqiz now turns PostgreSQL's JIT compilation off for its own connections: on
+PostgreSQL 14 to 18, where it is on by default, it made the ownership queries far slower. Nothing to do, unless a
+connection pooler between Yaqiz and the server refuses startup options: then set `YQ_DATABASE_JIT_OFF=false` in `.env`
+and turn JIT off for the Yaqiz database user instead, with `ALTER ROLE yaqiz SET jit = off;` ([Your own PostgreSQL
+server](installation.md#your-own-postgresql-server)).
+
+What else is new or works differently after the upgrade:
+
+* **Four owners per asset.** Besides the **Server owner** and **Application owner**, an asset can have a **Database
+  owner** and a **Business owner**: one person accountable for its risk, who never receives vulnerabilities. Only a
+  team or a person who can see the asset and its vulnerabilities can hold one. Each owner says where it came from:
+  **Set by hand**, **Set by rule** or from a connector; a value set by hand always wins. Giving or clearing any of the
+  four needs the permission to choose the asset's owners (`member.manage`), as the server and application owners have
+  since 1.1.24 ([The four owners of an asset](assets/04-owners-and-members.md#the-four-owners-of-an-asset)).
+* **When someone loses access**, for example a member removed or a user deactivated, the dialog first shows what
+  changes for the owners, and **Hand over to** passes their work to a team or a person ([When someone loses
+  access](administration/01-users-groups-roles.md#when-someone-loses-access-new-in-1128)).
+* **Asset category** (from 1.1.27). Assets have a **Category** with the names of the finding categories: on the asset
+  page, as a column and filters of the asset list, as the findings filter **Asset category (Windows OS, Database …)**,
+  in widgets and as the change plan column `category` after `asset_type`. An exported change plan uploaded again still
+  changes nothing ([The asset category](assets/01-introduction.md#the-asset-category-new-in-1128)).
+* **Rename, delete and restore dashboards** (from 1.1.27). The ⋮ menu of **Dashboards** has **Rename…** and **Delete**
+  for the dashboards you own. Superusers can also rename and delete the built-in dashboards for everyone, and bring a
+  deleted one back with **Restore built-in dashboards…**. A renamed **Default Dashboard** still opens first
+  ([Dashboards](reports/03-dashboards.md)).
+* **Delete asset** on the asset page now needs the delete permission on that asset; before, the permission on any
+  asset was enough.
+* **E-mail addresses** of people (assignees, members, note authors and others) are shown only to those who manage
+  users and to the person themselves.
+* **Triage rules.** The action **Set Owner Team** skips closed vulnerabilities, as **Assign** does. The rule editor
+  warns when a rule assigns vulnerabilities that have no owner: that sets the owner by hand, and routing will not
+  change it. Use an **If nobody can take it** team instead ([Triage rules](automation/01-triage-rules.md)).
+
+[1.1.28 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.28)
+
+## Upgrading to 1.1.27
+
+1.1.27 was not released on its own. Its changes, the asset category and renaming, deleting and restoring dashboards,
+come with 1.1.28: see [Upgrading to 1.1.28](#upgrading-to-1128).
+
+## Upgrading to 1.1.26
+
+No configuration change and no database change: run the upgrade as usual
+([installation guide](installation.md#upgrade)). What is new or works differently after the upgrade:
+
+* **The switches Calendar and Finding groups take effect.** Both are under **Settings › System Settings › General**
+  and on by default. Before, turning **Calendar** off did nothing, and turning **Finding groups** off only stopped
+  imports from grouping findings. Now, while one is off, its page is not in the menu or in the search (Ctrl K):
+  **Overview › Calendar** for **Calendar**, **Inventory › Findings › Groups** for **Finding groups**. The page itself,
+  opened from a bookmark or a link, says "The calendar is turned off" or "Finding groups are turned off". If a switch
+  was turned off before the upgrade, its page disappears after it; turning the switch on brings the page back at once
+  ([System settings](administration/07-system-settings.md)).
+* **While Finding groups is off,** the import form does not offer **Group findings by**, a finding's page does not
+  show its group, the API makes, renames and deletes no group (403 from `/api/v2/finding-groups/`), and a bulk edit of
+  findings that would change their group is refused as a whole (400, naming `finding_group`). The groups made before
+  are kept with their findings and can still be read through the API, and an issue tracker set to **One ticket per
+  finding group** keeps using the group's ticket ([Bundles](user-guide/04-working-with-findings.md#bundles)).
+* **No API token for scripts while view only.** While Yaqiz is view only for lack of a valid license, a script that
+  asks for a token with a user name and password (`POST /api/v2/api-token-auth/`) is refused with 403
+  `license_read_only`, before the password is checked. Before, it got a new token that nothing could use, and the
+  token it had stopped working. That token is now kept, and works again once a valid license is installed
+  ([Tokens from a script](automation/03-api-tokens.md#tokens-from-a-script)).
+* **A new sign-in page and mark.** The sign-in page says what Yaqiz is for, and the Yaqiz mark is a lime ring on a
+  near-black disc, in the sidebar, on the sign-in page and as the browser-tab icon. The posture ring on Home is
+  unchanged ([Sign in](user-guide/01-first-steps.md#sign-in)).
+
+Reload browser tabs that were open during the upgrade: the new mark, the new sign-in page and the menus that follow
+the two switches appear after the reload.
+
+[1.1.26 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.26)
 
 ## Upgrading to 1.1.25
 
@@ -96,6 +386,10 @@ gives the remaining open vulnerabilities their owners. Owners set by hand, and s
 are never changed ([Vulnerability routing](administration/10-vulnerability-routing.md)).
 
 **Action needed after the upgrade: set up the owners, then apply routing.**
+
+*Going straight to 1.1.28?* Then follow the steps of [Upgrading to 1.1.28](#upgrading-to-1128) instead: the
+**Database** row goes to the **Database owner**, with the **Database team** as its fallback, **Assign owner…** is
+**Give access…**, and **Settings › Risk & Matching › Default owners** sets the owners by rule.
 
 1. **Create the Database team.** Database vulnerabilities go to the group called **Database team** by default. Open
    **Settings › Groups**, create **Database team** and add the people who look after your databases. Or open **Settings

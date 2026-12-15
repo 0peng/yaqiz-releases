@@ -58,12 +58,12 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
       <h3>🔌 Unify every tool</h3>
       143 report formats and 49 API connectors: Tenable, Qualys, Rapid7, OpenVAS, Burp, ZAP, Nuclei, Snyk, Trivy,
       SonarQube, Checkmarx, Fortify, Wiz, Microsoft Defender, CrowdStrike, AWS Security Hub and more. Excel, Word and
-      CSV findings, and a no-code parser for anything else.
+      CSV findings, and custom formats for anything else, with no code.
     </td>
     <td width="33%" valign="top">
       <h3>🧹 One finding per issue</h3>
-      The same vulnerability reported by one tool or ten becomes a single finding. Re-imports close what was fixed and
-      reopen what came back, so the backlog shows what is really open.
+      The same vulnerability reported by one tool or ten becomes a single finding. Updating a scan closes what was fixed
+      and reopens what came back, so the backlog shows what is really open.
     </td>
     <td width="33%" valign="top">
       <h3>🎯 Prioritize by real risk</h3>
@@ -84,9 +84,10 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
     </td>
     <td width="33%" valign="top">
       <h3>🖥️ Servers and endpoints</h3>
-      Servers, endpoints, applications, network devices, cloud resources, containers and repositories with owners,
-      criticality and exposure. Each new vulnerability goes to the server owner, the application owner or a team, by
-      its category. Inventories upload from Excel or CSV, reviewed before anything changes, with undo.
+      Servers, endpoints, applications, network devices, cloud resources, containers and repositories, each with a
+      category, criticality, exposure and four owners: server, database, application and business owner, filled by
+      default owner rules. Every vulnerability goes by its category to an owner who can see it, and a Data Quality page
+      shows what is missing. Inventories upload from Excel or CSV, reviewed before anything changes, with undo.
     </td>
   </tr>
   <tr>
@@ -102,8 +103,9 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
     </td>
     <td width="33%" valign="top">
       <h3>📊 Report at every level</h3>
-      A Command Center with a posture score, drag-and-drop dashboards, executive insights and scheduled reports in
-      HTML, Excel, CSV and JSON. Every number opens exactly the findings it counted.
+      A Command Center with a posture score, drag-and-drop dashboards you can rename, delete and restore, an Ownership
+      dashboard that counts what has no owner, leadership insights and scheduled reports in HTML, Excel, CSV and JSON.
+      Every number opens exactly the findings it counted.
     </td>
   </tr>
   <tr>
@@ -343,8 +345,8 @@ flowchart LR
 |---|---|
 | **web** | Serves the application, terminates TLS (HTTPS on 443, redirect from 80) and adds browser security headers |
 | **api** | REST API, sign-in (local accounts with MFA, LDAP, single sign-on) and permissions; applies database updates automatically on upgrade |
-| **worker** | Background work: imports, connector syncs, advisory feeds, automation rules, notifications, tickets and reports |
-| **scheduler** | Starts periodic jobs: scheduled connectors and rules, SLA checks, reports, threat-intelligence updates and advisory feeds |
+| **worker** | Background work: imports, connector syncs, advisory feeds, automation rules, owner updates, notifications, tickets and reports |
+| **scheduler** | Starts periodic jobs: scheduled connectors and rules, SLA checks, reports, threat-intelligence updates, advisory feeds and the nightly owner check |
 | **PostgreSQL 19** | All application data, in a Docker volume on the server |
 | **Valkey 9.2** | Job queue and shared cache |
 
@@ -422,7 +424,7 @@ flowchart TB
 
 Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, Shell for
 the installer, upgrades, backups and support tools, and JavaScript for the browser tests that check every form. The
-figures are for Yaqiz 1.1.25.
+figures are for Yaqiz 1.1.26.
 
 ## Quick start
 
@@ -430,7 +432,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=1.1.25
+VERSION=1.1.29
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -470,7 +472,8 @@ Email, LDAP and single sign-on, an external database, backups and the first step
 ## Supported installation options
 
 - **Single server with the bundled database** (default): PostgreSQL 19 and Valkey 9.2 run in containers next to Yaqiz.
-- **External PostgreSQL**: your own PostgreSQL 14–19 server (`--db-host`).
+- **External PostgreSQL**: your own PostgreSQL 14–19 server (`--db-host`; see
+  [Your own PostgreSQL server](docs/installation.md#your-own-postgresql-server)).
 - **Air-gapped**: the release package contains every container image, so the server needs no internet access.
 - **Connected**: with outbound HTTPS, Yaqiz also fetches EPSS, CISA KEV, NVD and advisory feeds and reaches cloud tools.
 
@@ -480,7 +483,7 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.25
+VERSION=1.1.29
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
@@ -488,9 +491,18 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
 
-Before you upgrade to 1.1.25, check **Settings › License**: if **Issued for** says **Any installation**, install a
-license for your Installation ID first, because 1.1.25 refuses a license that names no installation and the upgrade
-stops before changing anything ([Upgrading to 1.1.25](docs/upgrade-notes.md#upgrading-to-1125)).
+Upgrading to 1.1.29? The screens use Yaqiz's own names (**Assessments**, **Scans**, **Upload scan**, **Open**,
+**Fixed** …) and each scanner has one name. Scripts, pipelines and old bookmarks keep working
+([Upgrading to 1.1.29](docs/upgrade-notes.md#upgrading-to-1129)).
+
+Upgrading to 1.1.28? Who owns a vulnerability changes: only its owner team and its assignee, no longer the members
+of its asset. The upgrade changes no owner; afterwards, give the routing teams access, set your assets' owners and
+read the routing preview before **Apply** ([Upgrading to 1.1.28](docs/upgrade-notes.md#upgrading-to-1128)).
+
+Upgrading from 1.1.24 or earlier? Check **Settings › License** first: if **Issued for** says **Any installation**,
+install a license for your Installation ID before the upgrade, because 1.1.25 and later refuse a license that names no
+installation and the upgrade stops before changing anything
+([Upgrading to 1.1.25](docs/upgrade-notes.md#upgrading-to-1125)).
 
 ## Support
 

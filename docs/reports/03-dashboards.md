@@ -6,7 +6,7 @@
 starter dashboards, and you can build your own. This page explains how to choose and copy a dashboard, the
 **Endpoints** dashboard *(new in 1.1.15)*, the **Ownership** dashboard *(new in 1.1.20)*, the **Servers**, **Software**
 and **Application vulnerabilities** dashboards *(new in 1.1.23)*, how to add and configure widgets, the data models and
-groupings, the `software` data model and the **Operating system family** grouping *(new in 1.1.23)*, the **Owner
+groupings, the **Software** data model and the **Operating system family** grouping *(new in 1.1.23)*, the **Owner
 group** and **Owner** groupings *(new in 1.1.20)*, **Count** with **Distinct assets** *(new in 1.1.15)*, the **Filters
 (JSON)** box with its examples and keys *(new in 1.1.23)*, the **Table** widget *(new in 1.1.20)*, the **Top records**
 widget with **Color** and **Large numbers** *(new in 1.1.13)*, the **Age range** grouping *(new in 1.1.14)*, and what a
@@ -22,7 +22,7 @@ The starter dashboards are listed by their names *(new in 1.1.17; before, each h
 
 | Starter dashboard | Shows |
 |---|---|
-| **Default Dashboard** | Headline counts, findings by severity, risk, tool and month, best and worst graded assets |
+| **Default Dashboard** | Headline counts, findings by severity, risk, tool and month, the healthiest and least healthy assets |
 | **Risk & Exploitability** | Urgent and Needs Action findings, known exploited, EPSS, top CWEs, categories |
 | **End of life (EOS/EOL)** | End-of-life servers and their findings *(new in 1.1.13; every finding on them, new in 1.1.14)* |
 | **Endpoints** | Vulnerabilities from the endpoint perspective *(new in 1.1.15)*: [below](#the-endpoints-dashboard) |
@@ -36,6 +36,12 @@ starter dashboards. Only superusers can change them: they see **Customize**, eve
 which creates "*name* (my copy)" and opens it in edit mode. A missing starter dashboard is created when Yaqiz starts;
 dashboards that you made are never changed by an upgrade. Dashboards that you create are yours: other users do not see
 them.
+
+*(1.1.29)* The upgrade gives the widgets of **Default Dashboard** and **Risk & Exploitability** the new words where a
+widget's title is still as shipped: **Active Engagements** became **Active Assessments**, **Active Critical Findings**
+(and High, Medium, Low) became **Open Critical Findings** …, **Top 10 Graded Assets** and **Bottom 10 Graded Assets**
+became **Healthiest 10 Assets** and **Least Healthy 10 Assets**, and **Mitigated per Week** became **Fixed per Week**.
+A widget a superuser renamed, and your copies, keep their titles.
 
 The dashboard menu (⋮) offers **New dashboard** and **Duplicate** and, on your own dashboards only, **Set as my
 default** *(only there since 1.1.19)* and **Delete**. The round-arrow button refreshes every widget; widgets keep their
@@ -78,34 +84,36 @@ change it.
 *(new in 1.1.20)* **Ownership**: "Open findings under each group and each person, by severity: who owns what is
 open." It answers how many vulnerabilities are open under each team and each person, with a row per group or person
 and a column per severity. A group or person owns a finding as the **Group** and **Owner** filters of the Insights pages
-decide ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(Changed in 1.1.24)*
-A finding with an owner team or an assignee is in their rows only; a finding with neither is in the rows of the members
-of its asset. Vulnerability routing gives new findings their owner team or assignee by category
+decide ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(Changed in 1.1.28)*
+A finding is in the rows of its owner team and its assignee only; a group also counts the findings assigned to its
+members while no team owns them. Being a member of the asset is not enough: a finding with neither owner is in the last
+row. Vulnerability routing gives new findings their owner team or assignee by category
 ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 | Widget | Counts | A click opens |
 |---|---|---|
 | **My open findings** | Your own open findings (`owned_by` `me`: whoever looks at the dashboard) | Those findings |
 | **My open Critical and High** | The same, Critical and High only | Those findings |
-| **Unassigned Critical and High** | Open Critical and High findings nobody is assigned to | Those findings |
+| **No owner — Critical and High** | Open Critical and High findings with no owner team and no assignee (`has_owner` `false`) | Those findings |
 | **Open findings past their SLA** | Open findings past their SLA due date | Those findings |
 | **Open findings by owner group** (table) | Open findings per group, a column per severity | The findings of a cell or a row |
 | **Open findings by owner** (table) | Open findings per person, a column per severity, the 25 largest rows | The findings of a cell or a row |
 | **Past their SLA by owner group**, **Past their SLA by owner** (tables) | Open findings past their SLA per group and per person, by severity | The findings of a cell or a row |
 | **Open findings by age, per owner group** (table) | Open findings per group, a column per age range | The findings of a cell or a row |
+| **Assets without a server owner**, **Databases without a database owner**, **Applications without an application owner** *(new in 1.1.28)* | Assets where that owner is expected and nobody who can serve the asset holds it: "No owner, or one who cannot see the asset" (`missing_owner`) | Those assets |
+| **Open vulnerabilities with no owner** *(new in 1.1.28)* | Open findings with no owner team and no assignee (`has_owner` `false`) | Those findings |
 
-![The Ownership dashboard: tiles My open findings 0, My open Critical and High 0, Unassigned Critical and High 113
-and Open findings past their SLA 91; below them the table of open findings by owner group, with a column per severity
-and a Total column: AppSec Team 42 Critical, 80 High, 58 Medium, 15 Low, 4 Info, 199 in total; Platform Engineering 46
-in total; and the All findings row, 199](../images/dashboard-ownership.png)
+![The Ownership dashboard: tiles My open findings 33, My open Critical and High 33, No owner — Critical and High 84
+and Open findings past their SLA 108; below them the table of open findings by owner group, with a column per severity
+and a Total column: AppSec Team 12 in total, Cloud Team 6, Platform Engineering 6, No group 188 (41 Critical, 76
+High, 54 Medium, 14 Low, 3 Info); and the All findings row, 200](../images/dashboard-ownership.png)
 
-* A finding owned by two groups counts in both rows, so the rows can add up to more than the **All findings** row. In
-  the sample data, AppSec Team is a member of every organization and owns all 199 open findings, and Platform
-  Engineering owns 46 of them: the rows add up to 245, the total is 199. The table says so under it. *(Changed in
-  1.1.24)* A finding with an owner team or an assignee counts only for them: a group does not own the findings that
-  have another owner team or an assignee outside the group.
-* Open findings nobody owns are in a last row, **No group** or **No owner**. That row has no link: the findings list
-  has no filter for "owned by nobody".
+* A finding owned by two groups counts in both rows, so the rows can add up to more than the **All findings** row.
+  *(Changed in 1.1.28)* This happens when no team owns a finding and its assignee is a member of two groups. The table
+  says so under it. A group does not own the findings that have another owner team, or an assignee outside the group
+  while no team owns them.
+* Open findings nobody owns are in a last row: **No group** in a table by owner group, **No person** in a table by
+  owner. *(Changed in 1.1.28)* That row opens its findings (`owned_by_group=none`, `owned_by=none`).
 * Every user sees the dashboard with only the findings they may see, and **My open findings** counts the findings of
   whoever looks at it.
 
@@ -144,7 +152,7 @@ servers](../images/dashboard-servers.png)
 ## The Software dashboard
 
 *(new in 1.1.23)* **Software**: "The software your organizations run: what CVEs affect, the vendors and products with
-the most CVEs, and the findings of the software check." Its widgets use the `software` data model
+the most CVEs, and the findings of the software check." Its widgets use the **Software** data model
 ([below](#data-models)) and show only the software that the **Software** pages show you
 ([Software inventory](../assets/07-software-inventory.md)).
 
@@ -165,7 +173,7 @@ the most CVEs, and the findings of the software check." Its widgets use the `sof
 | **Software check findings by severity** (donut), **Assets with the most software check findings (top 10)** (stacked bar) | Open findings of the software check, by severity and per asset | Those findings |
 
 The software check creates findings only when **Create findings from software matches** is on under **Settings › Risk
-& Matching › Software Check** ([Software check](../administration/09-software-check.md)). Until then, the widgets of
+& matching › Software check** ([Software check](../administration/09-software-check.md)). Until then, the widgets of
 software check findings stay at 0.
 
 ## The Application vulnerabilities dashboard
@@ -214,10 +222,13 @@ A dashboard holds at most 100 widgets. In edit mode, the widget menu (⋮) also 
 
 ## Data models
 
-The **Data model** decides what a widget counts and which filter keys it takes: `finding`, `asset`, `engagement`,
-`test` or *(new in 1.1.23)* `software`. **Top records** ranks `asset`, `finding`, `engagement` or `software`.
+The **Data model** decides what a widget counts and which filter keys it takes: **Findings**, **Assets**,
+**Assessments**, **Scans** or *(new in 1.1.23)* **Software**. **Top records** ranks **Assets**, **Findings**,
+**Assessments** or **Software**. A widget stores the model by its API name: `finding`, `asset`, `engagement` (an
+assessment), `test` (a scan) or `software` ([A widget as stored](../support/02-filter-queries.md#a-widget-as-stored));
+before 1.1.29 the list showed these names.
 
-*(new in 1.1.23)* `software` counts the items of the software inventory. Its widgets show only the software that the
+*(new in 1.1.23)* **Software** counts the items of the software inventory. Its widgets show only the software that the
 **Software** pages show the viewer. On an Insights page, the page's organization narrows them, and its asset filters
 narrow them to the software installed on those assets.
 
@@ -227,18 +238,23 @@ narrow them to the software installed on those assets.
 
 | Data model | **Group by** |
 |---|---|
-| `finding` | **Severity**, **Risk**, **Status**, **Tool**, **Category**, **Tool category**, **Asset**, … |
-| `asset` | **Organization**, **Business criticality**, **Grade**, **Platform**, **Lifecycle**, **Origin**, … |
-| `engagement` | **Status**, **Engagement type**, **Asset**, **Organization**, **Created**, **Target start** |
-| `test` | **Tool**, **Tool category**, **Asset**, **Environment**, **Created** |
-| `software` *(new in 1.1.23)* | **Vendor**, **Product**, **Organization**, **Worst severity** |
+| **Findings** | **Severity**, **Risk**, **Status**, **Tool**, **Category**, **Tool category**, **Asset**, … |
+| **Assets** | **Organization**, **Business criticality**, **Score band**, **Runs on**, **Stage**, **Built by**, … |
+| **Assessments** | **Status**, **Assessment type**, **Asset**, **Organization**, **Created**, **Starts** |
+| **Scans** | **Tool**, **Tool category**, **Asset**, **Environment**, **Created** |
+| **Software** *(new in 1.1.23)* | **Vendor**, **Product**, **Organization**, **Worst severity** |
 
-* Findings also group by **Organization**, **Engagement**, **CWE**, **Component**, **Assignee**, **Reachability**,
+* Findings also group by **Organization**, **Assessment**, **CWE**, **Component**, **Assignee**, **Reachability**,
   **Known exploited (KEV)**, **Exploit maturity**, **Environment**, **Tags**, **Business criticality**, **Date
-  discovered**, **Created** and **Mitigated**.
+  discovered**, **Created** and **Fixed on**.
+* *(1.1.29)* The groups show the new words: a finding's **Status** is **Open**, **Fixed**, **In review**, **Risk
+  accepted** …; **Business criticality** runs from **Mission critical** to **No business impact**; an assessment's
+  **Status** is **Planned**, **In progress**, **On hold**, **Done** or **Cancelled**, and its type **Manual** or
+  **Pipeline**. **Score band** groups assets by the colour band of their health score (A to F, as **Settings ›
+  System settings** sets the bands); assets without a health score form the group **No health score**.
 * **Category** groups findings by vulnerability category (Windows OS, Web, Application, …); **Tool category** groups
-  them by the category of the tool (SAST, Infrastructure, …). Both since 1.1.12. *(New in 1.1.24)* Installed programs
-  form the group **Software**, and **Application** keeps your own code and its libraries.
+  them by the category of the scanner (SAST, Infrastructure, …). Both since 1.1.12. *(New in 1.1.24)* Installed
+  programs form the group **Software**, and **Application** keeps your own code and its libraries.
 * **Age range** *(new in 1.1.14)* groups findings by the age ranges of the aging methodology, in range order (by
   default 0–30 days to Over 365 days). It covers the findings the filters select, so add `{"is_open": "true"}` for the
   open backlog. As **Split series by** it stacks another grouping by age range
@@ -247,14 +263,14 @@ narrow them to the software installed on those assets.
   (CVE)**: with **Count** **Distinct assets**, **Title** answers "on how many endpoints is each vulnerability?".
 * *(new in 1.1.20)* Findings also group by **Owner group** and **Owner**, with the rules of the **Group** and **Owner**
   filters of the Insights pages ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)):
-  * a group owns the findings whose **Owner team** it is, those assigned to one of its members, and *(since 1.1.24)*
-    the findings without an owner team or assignee on assets where it is a member, on the asset or on its
-    organization;
-  * a person owns the findings assigned to them, those without an owner on assets where they are a member, and
-    everything their groups own.
+  * *(changed in 1.1.28)* a group owns the findings whose **Owner team** it is, and those assigned to one of its
+    members while no team owns them;
+  * a person owns the findings assigned to them, and those whose **Owner team** is one of their groups while nobody is
+    assigned.
 
-  A finding owned by two groups counts under both, so the groups can add up to more than the findings. Findings nobody
-  owns form the last group, **No group** or **No owner**. These two can only be the **Group by** (the rows of a
+  Being a member of an asset or its organization owns nothing (before 1.1.28 it did, for findings without an owner). A
+  finding owned by two groups counts under both, so the groups can add up to more than the findings. Findings nobody
+  owns form the last group, **No group** or **No person**. These two can only be the **Group by** (the rows of a
   table), not the **Split series by**, and they count findings or distinct assets.
 * Assets also group by **Asset type**, **Department** *(new in 1.1.15)* and **Created** and, *(new in 1.1.13)*, by:
   * **Operating system version**: the end-of-support entry the asset matches, such as "Windows Server 2012 R2". The
@@ -273,7 +289,7 @@ narrow them to the software installed on those assets.
   group, named after the most frequent spelling), **Organization** and **Worst severity**: the worst severity of the
   CVEs that affect the item, or **None or not scored**.
 * **Split series by** splits each group by a second field, for example **Organization** split by **Severity** in a
-  **Stacked bar**. *(Fixed in 1.1.20)* Groups that share a name, such as engagements named "Nov" on several assets, add
+  **Stacked bar**. *(Fixed in 1.1.20)* Groups that share a name, such as assessments named "Nov" on several assets, add
   up in a split chart too; before, it showed the counts of one of them.
 * **Time bucket (for date groupings)**: **Default (day)**, **Day**, **Week** or **Month**. Date groupings are shown in
   date order.
@@ -348,8 +364,8 @@ Under the box, the editor helps you build the filters:
 
 ![The Filters (JSON) box of an asset widget with the filter asset_end_of_life: the message Unknown filter:
 asset_end_of_life. Did you mean end_of_life or on_end_of_life_server?, the buttons that replace the key, the examples
-Servers, End-of-life servers, Windows servers, Unix/Linux servers, Support ends in the next 90 days and Windows 10
-endpoints with More (14), and the keys of assets with All 43 keys](../images/widget-filter-examples.png)
+Servers, End-of-life servers, Windows servers, Unix/Linux servers, Database assets and Network / hardware with More (16),
+and the keys of assets with All 58 keys](../images/widget-filter-examples.png)
 
 The same examples and keys appear under every **Filters (JSON)** box: in report template blocks, the report preview,
 **Generate report**, report schedules and rule scopes.
@@ -378,9 +394,10 @@ show a grey 0. With many rows, the table scrolls under its header and totals.
 A table of findings links its numbers to the findings list, with the widget's filters: a cell opens the findings of its
 row and column, a row total those of its row, and the grand total (bottom right) all the findings of the widget. The
 column totals of the bottom row do not link. A row has no link when the list cannot select
-exactly it: the **No group** and **No owner** rows, or the rows of an owner grouping whose widget filters already name
-an owner of that kind (`owned_by_group` for **Owner group**, `owned_by` for **Owner**). On an Insights page, the
-page's filters narrow the table and its links.
+exactly it: the rows of an owner grouping whose widget filters already name an owner of that kind (`owned_by_group`
+for **Owner group**, `owned_by` for **Owner**). *(Changed in 1.1.28)* The **No group** and **No person** rows link to
+the findings no team or no person owns (`owned_by_group=none`, `owned_by=none`). On an Insights page, the page's
+filters narrow the table and its links.
 
 **Download CSV** (in the widget menu ⋮) gives the same table, with the **Total** column and the totals row.
 
@@ -388,13 +405,13 @@ Other tables that answer common questions:
 
 | Question | **Data model**, **Rows** × **Columns**, filters |
 |---|---|
-| Open findings per team, by severity | `finding`, **Owner group** × **Severity**, `{"is_open": "true"}` |
-| Open findings per person, by severity | `finding`, **Owner** × **Severity**, `{"is_open": "true"}` |
-| Overdue work per team | `finding`, **Owner group** × **Severity**, `{"is_open": "true", "outside_of_sla": "true"}` |
-| Age of each team's backlog | `finding`, **Owner group** × **Age range**, `{"is_open": "true"}` |
-| Assets with Critical or High findings per team | `finding`, **Owner group** × —, **Count** **Distinct assets**, `{"is_open": "true", "severity": "Critical,High"}` |
-| Open findings per organization, by severity | `finding`, **Organization** × **Severity**, `{"is_open": "true"}` |
-| Open findings per tool, by status | `finding`, **Tool** × **Status** |
+| Open findings per team, by severity | **Findings**, **Owner group** × **Severity**, `{"is_open": "true"}` |
+| Open findings per person, by severity | **Findings**, **Owner** × **Severity**, `{"is_open": "true"}` |
+| Overdue work per team | **Findings**, **Owner group** × **Severity**, `{"is_open": "true", "outside_of_sla": "true"}` |
+| Age of each team's backlog | **Findings**, **Owner group** × **Age range**, `{"is_open": "true"}` |
+| Assets with Critical or High findings per team | **Findings**, **Owner group** × —, **Count** **Distinct assets**, `{"is_open": "true", "severity": "Critical,High"}` |
+| Open findings per organization, by severity | **Findings**, **Organization** × **Severity**, `{"is_open": "true"}` |
+| Open findings per tool, by status | **Findings**, **Tool** × **Status** |
 
 ## Top records
 
@@ -402,37 +419,42 @@ A **Top records** widget ranks records:
 
 | **Data model** | **Rank by** |
 |---|---|
-| `asset` | `numeric_grade`, `open_findings`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)* |
-| `finding` | `priority`, `risk_score`, `epss_score`, `cvssv3_score` |
-| `engagement` | `open` (open findings) |
-| `software` *(new in 1.1.23)* | `cve_count` (CVEs), `kev_count` (known exploited CVEs), `highest_cvss`, `installations` |
+| **Assets** | **Health**, **Open findings**, **Records held**, **Revenue**, **End of support date** *(new in 1.1.13)*, **Last seen** *(new in 1.1.15)* |
+| **Findings** | **Priority**, **Risk score**, **EPSS score**, **CVSS v3 score** |
+| **Assessments** | **open** (open findings) |
+| **Software** *(new in 1.1.23)* | **CVEs**, **Known exploited CVEs**, **Highest CVSS**, **Installations** |
 
-* *(Fixed in 1.1.19)* Choosing **Top records** as the **Widget type** starts with **Data model** `asset`, **Rank by**
-  `numeric_grade`, **Lowest first** and **Limit** 10, and empties the filters of a widget of another data model, so the
+* Since 1.1.29 **Rank by** shows these names; a widget stores the keys `numeric_grade`, `open_findings`, `user_records`,
+  `revenue`, `end_of_support_date`, `last_seen`, `priority`, `risk_score`, `epss_score`, `cvssv3_score`, `open`,
+  `cve_count`, `kev_count`, `highest_cvss` and `installations`
+  ([Rank by](../support/02-filter-queries.md#rank-by-top-records)).
+* *(Fixed in 1.1.19)* Choosing **Top records** as the **Widget type** starts with **Data model** **Assets**, **Rank by**
+  **Health**, **Lowest first** and **Limit** 10, and empties the filters of a widget of another data model, so the
   widget can be saved.
 * **Order**: **Highest first** or **Lowest first**. Records without a value come last in both orders.
 * **Limit**: the rows shown, 1 to 100 (10 by default).
-* Asset rows show the organization and, when known, the operating system. Ranked by `end_of_support_date`, the value
-  is the date, in red for an end-of-life asset. Ranked by `last_seen` *(new in 1.1.15)*, **Lowest first** puts the
-  assets not seen for the longest first; assets never seen come last.
+* Asset rows show the organization, the operating system when known, and the asset's health score (— while it has
+  none). Ranked by **End of support date**, the value is the date, in red for an end-of-life asset. Ranked by **Last
+  seen** *(new in 1.1.15)*, **Lowest first** puts the assets not seen for the longest first; assets never seen come
+  last.
 
 *(new in 1.1.13)* **Color** and **Large numbers** make a ranked table read like the count tiles next to it. **Color**
 takes the colors of count tiles (`critical`, `high`, `medium`, `low`, `green`, `red`, `amber`, `blue`); **Large
 numbers** (**Show the values as big numbers**) shows the values in large type. Finding rows show their risk band
-instead of a value, so these two options matter for asset and engagement rankings.
+instead of a value, so these two options matter for asset and assessment rankings.
 
 ![Two count tiles next to a Top records widget with large orange numbers](../images/dashboard-top-records-large.png)
 
 ## What a click opens
 
-* A **count tile** of findings, assets or engagements opens the list with the widget's own filters.
+* A **count tile** of findings, assets or assessments opens the list with the widget's own filters.
 * A bar, point or slice of a **finding** chart opens the findings of that group, with the widget's filters. A bar of
   an **Age range** chart opens the findings of that range *(new in 1.1.14)*. A bar of an **Asset type**, **Title** or
   **Vulnerability ID (CVE)** chart opens the findings of that asset type, with exactly that title, or with exactly that
   vulnerability ID *(new in 1.1.15)*.
 * *(new in 1.1.13)* A bar or slice of an **asset** chart opens the matching assets when grouped by **Organization**,
-  **End of life**, **Operating system version**, **Operating system**, **Business criticality**, **Grade**, and *(new in
-  1.1.15)* **Asset type** or **Department**. Other asset groupings do not link.
+  **End of life**, **Operating system version**, **Operating system**, **Business criticality**, **Score band**, and
+  *(new in 1.1.15)* **Asset type** or **Department**. Other asset groupings do not link.
 * *(new in 1.1.20)* A cell of a **Table** of findings opens the findings of its row and column, a row total those of
   its row, and the grand total all the findings of the widget. A bar of an **Owner group** or **Owner** chart opens the
   findings that group or person owns (`owned_by_group=…` or `owned_by=…`).
@@ -441,7 +463,7 @@ instead of a value, so these two options matter for asset and engagement ranking
 * *(new in 1.1.23)* A count tile or chart of **software** opens what it counted: the Software list for software, the
   installed software items for **Installations**, and **Software › Vulnerabilities** for **Distinct CVEs**. A bar of
   **Vendor** or **Product** opens the software of exactly that vendor or product.
-* A row of **Top records** opens the asset, finding, engagement or *(new in 1.1.23)* software item.
+* A row of **Top records** opens the asset, finding, assessment or *(new in 1.1.23)* software item.
 
 The widget menu (⋮) offers **Refresh**, and **Download CSV** for charts and tables.
 

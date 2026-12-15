@@ -12,10 +12,10 @@ them, from a spreadsheet). This page explains the asset types, the endpoint deta
 list and page, the endpoint vulnerabilities, the endpoint uploads, how endpoints get into Yaqiz, and where endpoints can
 be followed in Insights, dashboards and the findings list.
 
-![Inventory › Endpoints: seven endpoints with their assigned user, department, organization, grade, open, Critical and
-High findings, last seen, end of life and operating system; Oct 25 and Oct 12, 2026 in amber (not seen for more than
-30 days), Never for laptop-071.example.com, and two Windows 10 desktops marked End of life; buttons Open findings,
-Vulnerabilities, Insights, Dashboard, Uploads and New endpoint](../images/endpoints-list.png)
+![Inventory › Endpoints: twelve endpoints with their assigned user, department, organization, health, open, Critical
+and High findings, last seen, end of life and operating system; Oct 12, Oct 19, Oct 25 and Oct 28, 2026 in amber (not
+seen for more than 30 days), Never for laptop-071.example.com, and three Windows 10 machines marked End of life; buttons
+Open findings, Vulnerabilities, Insights, Dashboard, Uploads and New endpoint](../images/endpoints-list.png)
 
 ## Asset types
 
@@ -35,7 +35,7 @@ An asset can also keep a **custom type** of your own, such as `service` or `comp
 work as before: they are shown, filtered and exported as typed.
 
 **Common words become the standard type.** When an asset type is saved, from the form, bulk edit, a change plan, an
-import or the API, a common word for a standard type is stored as that type. Letter case, spaces, `-` and `_` do not
+upload or the API, a common word for a standard type is stored as that type. Letter case, spaces, `-` and `_` do not
 matter:
 
 | Typed | Stored as |
@@ -62,13 +62,19 @@ Where the type is set:
   ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
 * An endpoint upload *(new in 1.1.16)*: an empty `asset_type` means endpoint
   ([below](#endpoints-and-other-asset-types)).
-* **Import › Many assets**: new assets for hosts that match no asset are created as **Servers** or **Endpoints**
+* **Upload scan › Many assets**: new assets for hosts that match no asset are created as **Servers** or **Endpoints**
   ([below](#how-endpoints-get-into-yaqiz)).
 * Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight connectors: each device's type, when the asset has
   none ([below](#how-endpoints-get-into-yaqiz)).
 
 On **Inventory › Assets › All** the type is shown under the asset name, the filter **Asset type** (group **Ownership**)
 keeps assets of one or more types, and **Columns** adds a **Type** column.
+
+*(New in 1.1.28)* The asset type and the operating system decide the asset category, unless the category was set by
+hand: an **Endpoint** or a **Server** with Windows 11 is **Windows OS**, one with Ubuntu or macOS is **Unix / Linux
+OS**, a **Network device** is **Network / hardware**. A custom type that names a kind of asset decides on its own:
+`Database server` is **Database**, `Printer` is **Network / hardware**
+([The asset category](01-introduction.md#the-asset-category-new-in-1128)).
 
 ## Endpoint details
 
@@ -80,21 +86,23 @@ An endpoint carries what an endpoint inventory knows about the device:
 | **Department** | The department of that person, for example `Finance` | `department` |
 | **Device model** | For example `Acme Book 14` | `device_model` |
 | **Serial number** | For example `ACME-0042` | `serial_number` |
-| **Last seen** | When a scan, an import or a connector last reported the device ([below](#last-seen)) | `last_seen` |
+| **Last seen** | When a scan, an upload or a connector last reported the device ([below](#last-seen)) | `last_seen` |
 | **MAC address** *(new in 1.1.23)* | The MAC addresses an asset inventory connector reports; shown in the **Endpoint** card of the asset page when known, and not editable | — |
 
 The asset form shows these fields in its card **Endpoint** ("The device and the person using it") when **Asset type**
 is **Endpoint**, or when one of them is filled in on an asset of another type. **Last seen** counts too, so the form of a
-server that an import has reported shows the card as well. The assigned user is only a name: it gives no access to the
-endpoint or its findings ([Owners and members](04-owners-and-members.md)).
+server that an upload has reported shows the card as well. The assigned user is only a name: it gives no access to the
+endpoint or its findings, and does not make the person its owner. *(New in 1.1.28)* The person accountable for an
+endpoint is its **Business owner**, set in the **Owners** card of the form, in an endpoint upload (`business_owner`)
+or by ManageEngine Endpoint Central ([Owners and members](04-owners-and-members.md)).
 
 ## Last seen
 
 **Last seen** tells you whether an endpoint still reports. Yaqiz sets it by itself:
 
-* **Every import** into the asset (**Import**, **Reimport**, **Many assets**, a connector sync) sets it to the scan
-  date of the report (midnight, in the server's time zone) when that date is before today, and otherwise to the time
-  of the import.
+* **Every upload** into the asset (**New scan**, **Update scan**, **Many assets**, a connector sync) sets it to the
+  scan date of the report (midnight, in the server's time zone) when that date is before today, and otherwise to the
+  time of the upload.
 * **Microsoft Defender for Endpoint** and **CrowdStrike Falcon Spotlight** give the time the tool itself last saw the
   device, which is usually more precise. So do *(new in 1.1.23)* **ManageEngine ServiceDesk Plus** and **ManageEngine
   Endpoint Central**.
@@ -106,7 +114,7 @@ such as `2026-11-30T08:15:00Z`). A date more than a day in the future is refused
 asset has a **Last seen**, servers too; the endpoint views show it.
 
 An endpoint not reported for **more than 30 days** is shown in amber, in the list and on its page, because its findings
-may be out of date. **Never** means no scan, import or connector has reported it yet.
+may be out of date. **Never** means no scan, upload or connector has reported it yet.
 
 ## Inventory › Endpoints › All
 
@@ -120,8 +128,11 @@ The buttons at the top:
 * **Open findings**: the open findings on endpoints (`/findings?is_open=true&asset_type=endpoint`).
 * **Vulnerabilities** *(new in 1.1.16)*: **Inventory › Endpoints › Vulnerabilities**
   ([below](#inventory--endpoints--vulnerabilities)).
-* **Insights**: **Executive Insights** for endpoints only ([below](#endpoints-in-insights-dashboards-and-findings)).
-* **Dashboard**: the starter dashboard **Endpoints**.
+* **Insights**: **Leadership insights** for endpoints only ([below](#endpoints-in-insights-dashboards-and-findings)).
+* **Dashboard**: the built-in dashboard **Endpoints**. *(Changed in 1.1.28)* The button opens it also after a
+  superuser renamed it; its tooltip names it, for example "Open the dashboard “Endpoints”". While a superuser has
+  deleted that dashboard, the button is not shown
+  ([The Endpoints dashboard](../reports/03-dashboards.md#the-endpoints-dashboard)).
 * **Uploads** *(new in 1.1.16)*: **Inventory › Endpoints › Uploads** ([below](#inventory--endpoints--uploads)).
 * **New endpoint**: the asset form titled **New endpoint**, with **Asset type** set to **Endpoint** and the card
   **Endpoint** open.
@@ -133,16 +144,20 @@ those who may add assets (`asset.add`).
 |---|---|
 | **Asset** | The endpoint's name, with the **internet** and **incomplete** marks |
 | **Assigned user**, **Department** | Who uses the device |
-| **Organization**, **Criticality**, **Grade** | As on the asset list |
+| **Organization**, **Criticality**, **Health** | As on the asset list |
 | **Open**, **Critical**, **High** | Open findings; a number opens them |
+| **Business owner** *(new in 1.1.28)* | The person accountable for the endpoint, with a warning icon when they cannot see it or are inactive |
 | **Last seen** | The date; amber after 30 days, **Never** when not reported |
 | **Tags**, **End of life** | As on the asset list |
 | **Operating system** | The endpoint's operating system |
 
-**Columns** adds **Type**, **Device model**, **Serial number**, **Platform**, **Lifecycle**, **SLA** and **Created**,
-and can hide any column (the image above hides **Criticality** and **Tags**). Click a heading to sort; endpoints never
-seen sort last, in both orders. The search box finds an endpoint by its name or description, its assigned user or its
-serial number ("Search endpoints, users or serial numbers").
+**Columns** adds **Category** *(new in 1.1.28)*, **Parent**, **Children**, **Locations**, **Server owner**, **Database
+owner** *(new in 1.1.28)*, **Application owner**, **Service manager**, **Last scanned**, **Type**, **Device model**,
+**Serial number**, **Runs on**, **Stage**, **SLA** and **Created**, and can hide any column (the image above hides
+**Criticality** and **Tags**). *(Changed in 1.1.28)* If you used the list before, your choice of columns stays, and
+**Business owner** is added to it. Click a heading to sort; endpoints never seen sort last, in both orders. The search
+box finds an endpoint by its name or description, its assigned user or its serial number ("Search endpoints, users or
+serial numbers").
 
 **Add filter** shows the **Endpoint** group first, then **Operating system**, then the others:
 
@@ -157,10 +172,12 @@ serial number ("Search endpoints, users or serial numbers").
 | **End of life (EOS/EOL)**, **Operating system** … | As on the asset list ([Operating system and end of life](05-operating-system-and-end-of-life.md)) |
 
 The same filters work on **Inventory › Assets › All**, and `/assets?asset_type=endpoint` shows the endpoint columns
-too. **CSV (page)** downloads the rows of the page as `endpoints.csv`, with `asset_type`, `assigned_user`,
-`department`, `device_model`, `serial_number` and `last_seen` after the usual columns. **Bulk edit…** sets the
-**Asset type** or the **Department** of the ticked endpoints (**Set to…** or **Clear**), with the other bulk fields
-([Change many assets at once](01-introduction.md#change-many-assets-at-once)).
+too. **CSV (page)** downloads the rows of the page as `endpoints.csv`, with `asset_type`, `category` *(new in
+1.1.28)*, `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen` after the usual columns, then
+the owners `server_owner`, `application_owner`, `database_owner` and `business_owner`
+([Export assets](01-introduction.md#export-assets)). **Bulk edit…** sets the **Asset type** or the **Department** of
+the ticked endpoints (**Set to…** or **Clear**), with the other bulk fields, among them *(new in 1.1.28)* the
+**Business owner** and the **Category** ([Change many assets at once](01-introduction.md#change-many-assets-at-once)).
 
 ## The endpoint page
 
@@ -171,14 +188,14 @@ The page of an endpoint is the asset page ([Organizations and assets](01-introdu
 * the card **Endpoint** on the **Overview**: **Assigned user**, **Department** (a click lists the endpoints of that
   department), **Device model**, **Serial number** and **Last seen** with how many days ago, then the open findings by
   severity, each opening those findings. **Edit** opens the form;
-* a warning in the card when the endpoint is stale: "Not reported by a scan, import or connector for over 30 days: its
-  findings may be out of date.", or "No scan, import or connector has reported this endpoint yet.";
+* a warning in the card when the endpoint is stale: "Not reported by a scan, upload or connector for over 30 days: its
+  findings may be out of date.", or "No scan, upload or connector has reported this endpoint yet.";
 * the tab **Software**: the software installed on it, with its CVEs
   ([Software inventory and CVE matching](07-software-inventory.md#the-software-tab-of-an-asset)).
 
-![The card Endpoint of laptop-055.example.com: assigned user jordan.diaz@example.com, department Finance, device model
-Acme Book 13, serial number ACME-0055, last seen Oct 12, 2026, 09:30 AM (51 days ago) in amber, the warning Not
-reported by a scan, import or connector for over 30 days, and the open findings by severity, High 2](../images/asset-page-endpoint.png)
+![The card Endpoint of laptop-055.example.com: assigned user bob@example.com, department Retail Operations, device model
+Latitude 5440, no serial number, last seen Oct 12, 2026, 10:20 AM (63 days ago) in amber, the warning Not reported by a
+scan, upload or connector for over 30 days, and the open findings by severity, High 2](../images/asset-page-endpoint.png)
 
 An asset of another type shows the card **Endpoint** too when its assigned user, department, device model or serial
 number is filled in.
@@ -186,28 +203,28 @@ number is filled in.
 ## Inventory › Endpoints › Vulnerabilities
 
 *(new in 1.1.16)* **Inventory › Endpoints › Vulnerabilities** (`/assets/endpoints/vulnerabilities`, page **Endpoint
-vulnerabilities**) is the [Vulnerability Explorer](../findings/07-vulnerability-explorer.md) locked to the findings on
+vulnerabilities**) is the [Vulnerability explorer](../findings/07-vulnerability-explorer.md) locked to the findings on
 endpoints: "The vulnerabilities found on your endpoints, grouped by CVE / advisory, with the endpoints affected."
 
-![Inventory › Endpoints › Vulnerabilities: seven fictional CVEs found on endpoints, sorted by Endpoints affected,
-CVE-2099-1005 Critical on 5 endpoints, CVE-2099-1006 Medium on 4, CVE-2099-1001 High on 3, CVE-2099-1002 Critical and
-CVE-2099-1007 Low on 2, CVE-2099-1004 High on 1, and CVE-2099-1003 with no active finding left; the column Type is
+![Inventory › Endpoints › Vulnerabilities: eleven CVEs found on endpoints, sorted by Endpoints affected: CVE-2023-38831,
+CVE-2023-4863 and CVE-2024-21412, High, on 3 endpoints; CVE-2024-0519 and CVE-2024-11477, High, and CVE-2024-38213 and
+CVE-2024-38217, Medium, on 2; and four on 1, among them CVE-2024-38063 and CVE-2024-4671, Critical; the column Type is
 hidden](../images/endpoints-vulnerabilities.png)
 
-* **Endpoints affected** counts the endpoints with an active finding of the vulnerability. The rows are sorted by it,
+* **Endpoints affected** counts the endpoints with an open finding of the vulnerability. The rows are sorted by it,
   most first; click another heading to sort by it.
-* The other columns are those of the Vulnerability Explorer: **Vulnerability**, **Type**, **Max severity**, **EPSS**,
-  **Exploitation** (**KEV**, **Ransomware**), **Active findings**, **All findings**, **First seen** and **Last seen**.
+* The other columns are those of the Vulnerability explorer: **Vulnerability**, **Type**, **Max severity**, **EPSS**,
+  **Exploitation** (**KEV**, **Ransomware**), **Open findings**, **All findings**, **First seen** and **Last seen**.
   **Columns** adds **EPSS percentile**, **Endpoints (all findings)** (the endpoints with any finding of it, closed ones
-  too) and **Engagements**, and hides any column (the image above hides **Type**).
-* **Every number opens the findings it counts**, on endpoints only: **Endpoints affected** and **Active findings** open
-  the active findings of the vulnerability, **All findings** all of them. A click on the row opens all its findings.
-* **Add filter** offers the filters of the Vulnerability Explorer except **Asset type**: the page, its filters, its
+  too) and **Assessments**, and hides any column (the image above hides **Type**).
+* **Every number opens the findings it counts**, on endpoints only: **Endpoints affected** and **Open findings** open
+  the open findings of the vulnerability, **All findings** all of them. A click on the row opens all its findings.
+* **Add filter** offers the filters of the Vulnerability explorer except **Asset type**: the page, its filters, its
   sorting and its links always keep to endpoints. When nothing matches, the page says "No vulnerability found on the
   endpoints you can see."
 
 Use it to find the vulnerabilities spread across the most devices, for example the browser or office version to roll
-out first. The same numbers for all assets are on **Act › Vulnerability Explorer**, where **Columns** offers
+out first. The same numbers for all assets are on **Act › Vulnerability explorer**, where **Columns** offers
 **Assets affected** *(new in 1.1.16)*.
 
 ## Inventory › Endpoints › Uploads
@@ -217,9 +234,9 @@ the software installed on them, from CSV or Excel: "Every change is reviewed bef
 uploads can be undone." The page has two steps, each with its recent uploads below it.
 
 ![Inventory › Endpoints › Uploads: step 1 Endpoints with the buttons Download template, Download current endpoints and
-Upload CSV / Excel, the columns, and three recent endpoint uploads, Department changes (draft, 1 warning), New laptops,
-December (applied, 4 endpoints added) and Laptops and desktops, November (applied); step 2 Software on your endpoints
-with the same buttons and two applied software uploads](../images/endpoints-uploads.png)
+Upload CSV / Excel, the columns, and the recent endpoint upload Department changes (draft, 4 fields changed, 1
+warning); step 2 Software on your endpoints with the same buttons and the software upload Endpoint software, December
+(to review, 1 host not matched)](../images/endpoints-uploads.png)
 
 ### Step 1: the endpoints
 
@@ -250,11 +267,12 @@ The columns, in the order of the template:
 | `department`, `device_model`, `serial_number` | For example `Finance`, `Acme Book 14`, `ACME-0042` |
 | `last_seen` | A date (`2026-11-30`, read as midnight) or a date and time in ISO 8601 (`2026-11-30T08:15:00Z`) |
 | `ip_addresses`, `hostnames` | Several values, separated by commas or semicolons. They are added to what the endpoint has, so scans find it |
-| `owner`, `owner_group` | User names or e-mail addresses, and group names: they get the **Owner** role on the endpoint |
-| `business_criticality` | very high, high, medium, low, very low or none |
+| `owner`, `owner_group` | User names or e-mail addresses, and group names. *(Changed in 1.1.28)* They give access only: they get the **Owner** role on the endpoint, and do not own its vulnerabilities. Also accepted as `access` and `access_group` |
+| `business_owner` *(new in 1.1.28)* | One person accountable for the endpoint, who can see it: a user name (an e-mail address only if you may manage users), set by hand; `null` clears it ([Owner columns](02-hierarchy-and-change-plans.md#owner-columns)) |
+| `business_criticality` | very high (**Mission critical**), high, medium (**Moderate**), low, very low (**Minimal**) or none (**No business impact**) |
 | `tags_add` | Tags to add, comma-separated |
 | `asset_type` | `endpoint`, or empty ([below](#endpoints-and-other-asset-types)) |
-| `delete` | `yes` deletes the endpoint, with its engagements, tests and findings |
+| `delete` | `yes` deletes the endpoint, with its assessments, scans and findings |
 
 An empty cell changes nothing; `null` clears a value. The other columns of an asset upload, such as `asset_id`, are read
 as in a change plan ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#prepare-the-file)).
@@ -296,7 +314,7 @@ Each step lists its recent uploads, newest first; click one to open its review.
 * Software uploads: **Name**, **Status**, **Source**, **Created**, **Software added / changed / deleted**, **Hosts not
   matched** and **Errors**.
 
-Endpoint uploads are change plans: **Inventory › Assets › Change Plans** lists them too, marked **Endpoint upload**,
+Endpoint uploads are change plans: **Inventory › Assets › Change plans** lists them too, marked **Endpoint upload**,
 and opens them on this page. That page also says "Adding endpoints? Use Inventory › Endpoints › Uploads, with a
 template made for endpoints." Creating an endpoint upload needs the same permissions as a change plan; the software
 upload needs `asset.edit`, as on **Software › Uploads**.
@@ -306,11 +324,11 @@ upload needs `asset.edit`, as on **Software › Uploads**.
 * **By hand**: **Inventory › Endpoints › All › New endpoint**, or any asset form with **Asset type** **Endpoint**.
 * **From a spreadsheet** *(new in 1.1.16)*: **Inventory › Endpoints › Uploads**, with a template made for endpoints
   ([above](#inventory--endpoints--uploads)).
-* **From an asset upload**: **Inventory › Assets › Change Plans** with `asset_type` `endpoint` and the columns
+* **From an asset upload**: **Inventory › Assets › Change plans** with `asset_type` `endpoint` and the columns
   `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`, together with other assets. The
   template has an endpoint row (laptop-042.example.com, alex.morgan@example.com, Finance)
   ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)).
-* **From one report of many hosts**: **Import › Many assets** with **Create an asset for each one in organization …
+* **From one report of many hosts**: **Upload scan › Many assets** with **Create an asset for each one in organization …
   as Endpoints** creates the hosts that match no asset as endpoints; the preview marks them **New endpoint**
   ([One asset or many assets](../import/02-one-or-many-assets.md#unmatched-hosts-and-new-assets)).
 * **From an endpoint security tool**: Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight create each
@@ -321,6 +339,9 @@ upload needs `asset.edit`, as on **Software › Uploads**.
   tag), IP and MAC addresses and last seen. **ManageEngine Endpoint Central** brings in the computers it manages, with
   their operating system, addresses, user, installed software and open vulnerabilities
   ([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
+  *(New in 1.1.28)* With **Owner from Endpoint Central** set to **Business owner**, the computer's owner in Endpoint
+  Central becomes the endpoint's **Business owner**
+  ([Owner from Endpoint Central](../connectors/02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
 
 The two connectors decide the type from what the tool says about the device:
 
@@ -350,15 +371,17 @@ To mark existing assets as endpoints, filter **Inventory › Assets › All** (f
 
 * **Insights**: the filter **Asset type** (**All asset types**, **Servers**, **Endpoints**, **Applications** …) scopes
   every number, chart, table and link of every Insights page; the banner then says "Asset type: **Endpoints**".
-  **Insights › Endpoints** in the sidebar opens **Executive Insights** for endpoints
+  **Insights › Endpoints** in the sidebar opens **Leadership insights** for endpoints
   ([Insights](../reports/02-insights.md)).
-* **The starter dashboard Endpoints**: endpoints, endpoints with open Critical/High findings, open findings on
+* **The built-in dashboard Endpoints**: endpoints, endpoints with open Critical/High findings, open findings on
   endpoints, endpoints not seen in 30 days, endpoints on an end-of-life operating system, open findings on endpoints by
   severity, the 10 most vulnerable endpoints, the most widespread vulnerabilities across endpoints, endpoints by
   operating system and by department, and the endpoints not seen for the longest. Every number opens what it counts
-  ([Dashboards](../reports/03-dashboards.md#choose-a-dashboard)).
+  ([The Endpoints dashboard](../reports/03-dashboards.md#the-endpoints-dashboard)). *(New in 1.1.28)* A superuser can
+  rename it and delete it, and bring it back with **Restore built-in dashboards…**
+  ([Choose a dashboard](../reports/03-dashboards.md#choose-a-dashboard)).
 * **Findings**: the filter **Asset type (endpoint, server …)** in the group **Asset context**, on **Findings** and in
-  the **Vulnerability Explorer**, and the column **Asset type** (**Columns**)
+  the **Vulnerability explorer**, and the column **Asset type** (**Columns**)
   ([Filters and saved views](../findings/06-filters-and-views.md#the-filter-groups)).
 * **Dashboard widgets and report blocks** filter by **Asset type**, group findings by asset type and assets by
   department, and count **Distinct assets** ([Dashboards](../reports/03-dashboards.md)).
@@ -409,7 +432,7 @@ See [Change plans](../support/03-api-queries.md#change-plans) in the support gui
 * Assets typed with an endpoint word (workstation, laptop, desktop …) become endpoints; nothing else does. Mark other
   assets with **Bulk edit…** or an asset upload, or let the next Defender for Endpoint or CrowdStrike sync type their
   devices.
-* **Last seen** is empty until the next import or sync reports the asset: right after the upgrade, every endpoint shows
+* **Last seen** is empty until the next upload or sync reports the asset: right after the upgrade, every endpoint shows
   **Never**.
 * The starter dashboard **Endpoints** is added.
 
@@ -418,7 +441,7 @@ See [Change plans](../support/03-api-queries.md#change-plans) in the support gui
 * [Organizations and assets](01-introduction.md)
 * [Hierarchy and change plans](02-hierarchy-and-change-plans.md): the review of an upload, and asset uploads
 * [Software inventory and CVE matching](07-software-inventory.md)
-* [Vulnerability Explorer](../findings/07-vulnerability-explorer.md)
+* [Vulnerability explorer](../findings/07-vulnerability-explorer.md)
 * [Operating system and end of life](05-operating-system-and-end-of-life.md)
 * [Insights](../reports/02-insights.md) and [Dashboards](../reports/03-dashboards.md)
 * [Filter queries](../support/02-filter-queries.md#41-asset-keys): every asset filter key.

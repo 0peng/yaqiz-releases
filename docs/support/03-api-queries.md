@@ -1,27 +1,66 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.25, for administrators who script against Yaqiz and for the
-vendor's support engineers. Written for **Yaqiz 1.1.25**; what each release added or changed is marked with its version,
-such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the permission it needs,
-its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11
-server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked
-*(new in 1.1.13)*) were checked against the 1.1.13 code; their example answers show the fields that code returns. The
-calls new or changed in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation filled with
-fictional data (the servers srv01.example.com to srv06.example.com and the applications on srv01). The calls new or
-changed in 1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software inventory and the Software Check) were
-run against a 1.1.15 test installation with fictional endpoints (laptop-017.example.com to laptop-071.example.com and
-two desktops of Internal IT) and fictional software; ids differ from the earlier examples. The calls new or changed in
-1.1.16 (marked *(new in 1.1.16)*: endpoint uploads, the `kind` of change plans, `assets_active` and the `source` of NVD
-feed files) were run against a 1.1.16 test installation with other fictional endpoints (laptop-101.example.com,
-laptop-142.example.com to laptop-146.example.com, desktop-201.example.com and desktop-202.example.com) and fictional
-CVEs (CVE-2099-1001 to CVE-2099-1007). The calls new or changed in 1.1.24 (marked *(new in 1.1.24)*: vulnerability
-routing, the owner roles of assets, the owner team and end of life of findings) were run against a 1.1.24 test
-installation with the fictional assets srv01.example.com, Payroll API, db01.example.com and srv02.example.com, the
-groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2). The other calls and fields new or
-changed from 1.1.18 to 1.1.25 (the Insights menu, finding descriptions, the default SLA configuration and engine, widget
-tables and owner groupings, short menus, people accounts, view only and the Installation ID, the Home period and
-Snapshot, a license that names no installation) were checked against the code of those versions; their example answers
-show the fields that code returns.
+The REST API calls behind every function of Yaqiz, for administrators who script against Yaqiz and for the vendor's
+support engineers. Written for **Yaqiz 1.1.28**, with the words of 1.1.29; what each release added or changed is marked
+with its version, such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the
+permission it needs, its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run
+against a 1.1.11 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in
+1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code; their example answers show the fields that code
+returns. The calls new or changed in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation
+filled with fictional data (the servers srv01.example.com to srv06.example.com and the applications on srv01). The calls
+new or changed in 1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software inventory and the Software
+check) were run against a 1.1.15 test installation with fictional endpoints (laptop-017.example.com to
+laptop-071.example.com and two desktops of Internal IT) and fictional software; ids differ from the earlier examples.
+The calls new or changed in 1.1.16 (marked *(new in 1.1.16)*: endpoint uploads, the `kind` of change plans,
+`assets_active` and the `source` of NVD feed files) were run against a 1.1.16 test installation with other fictional
+endpoints (laptop-101.example.com, laptop-142.example.com to laptop-146.example.com, desktop-201.example.com and
+desktop-202.example.com) and fictional CVEs (CVE-2099-1001 to CVE-2099-1007). The calls new or changed in 1.1.24 (marked
+*(new in 1.1.24)*: vulnerability routing, the owner roles of assets, the owner team and end of life of findings) were
+run against a 1.1.24 test installation with the fictional assets srv01.example.com, Payroll API, db01.example.com and
+srv02.example.com, the groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2). The other calls
+and fields new or changed from 1.1.18 to 1.1.26 (the Insights menu, finding descriptions, the default SLA configuration
+and risk model, widget tables and owner groupings, short menus, people accounts, view only and the Installation ID, the
+Home period and Snapshot, a license that names no installation, a token for a script while view only, the Bundles
+switch) were checked against the code of those versions; their example answers show the fields that code returns. The
+calls new or changed in 1.1.28 (marked *(new in 1.1.28)* or *(changed in 1.1.28)*; they include the asset category and
+the renaming, deleting and restoring of dashboards, which 1.1.28 is the first release to ship) were checked against the
+1.1.28 code in the same way. What a script that worked with 1.1.26 must change is summed up in
+[Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128). The example answers show the words of 1.1.29 (statuses,
+scanner names, messages and addresses), checked against the 1.1.29 code.
+
+**Words in 1.1.29.** *(1.1.29)* The screens use new names; the API keeps its own. Its paths, field names and parameters
+stay as they were, and so do the values a script sends. This page names a field by its API name and the screen's name
+next to it where that helps:
+
+| API name | On screen since 1.1.29 |
+|---|---|
+| `engagement`, `/engagements/` | assessment (**Inventory › Assessments**) |
+| `test`, `/tests/` | scan (**Inventory › Scans**) |
+| `test_type`, `/test-types/`, `scan_type` | scanner (**Settings › Data model › Scanners**) |
+| `/import-scan/`, `/reimport-scan/`, `/test-imports/` | **Upload scan**, **Update scan**, upload history |
+| `finding_group`, `/finding-groups/` | bundle (**Inventory › Findings › Bundles**) |
+| `/finding-templates/` | write-up (**Inventory › Findings › Write-ups**) |
+| `/universal-parsers/` | custom format (**Connect › Upload › Custom formats**) |
+| `prioritization_engine`, `/prioritization-engines/` | risk model |
+| `note_type`, `/note-types/` | comment type |
+| `active`, `verified`, `is_mitigated`, `mitigation` | open, confirmed, fixed, how to fix |
+| `grade_numeric`, `grade` | health (0 to 100), its score band (`A` to `F`) |
+
+Some values that the API answers do read in the new words: `display_status` and the status history (`Open`, `Fixed`,
+`In review`, `False positive` …), the scanner names (`"scan_type": "Trivy"`), the assessment statuses (three were
+merged into others), the messages of refusals and alerts, and the addresses in `url` and `link` fields
+(`/assessments/23`, `/scans/51`). A script that compares these values must use the new ones. The filters and the upload
+calls take the earlier words too. The sections below say where; the renamed screens are listed in
+[Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129).
+
+**Owners in 1.1.28.** *(changed in 1.1.28)* Giving someone a role on an asset or an organization (a member, also with
+the **Owner** role) gives them **access**: they can see the asset and work on it. It no longer makes them the owner of
+its vulnerabilities. A vulnerability is owned by its owner team and its assignee, nobody else. An asset has three owner
+roles (`server_owner`, `database_owner`, `application_owner`, each a team or a person) and one `business_owner` (a
+person who is accountable for the asset; it is never routed and never inherited). Each owner records where it came
+from (`<owner>_source`: a default owner rule, a connector or by hand). The calls of this page that read, filter or
+change owners say so where they are described; the concepts are in
+[Owners and members of an asset](../assets/04-owners-and-members.md).
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -125,8 +164,11 @@ printf '%s' "$YQ_PASSWORD" | curl -s --cacert tls.crt "$YQ/api-token-auth/" --da
 Refusals: 400 `Invalid credentials.`; 400 `This account uses MFA: send the current authenticator code as 'code'.`;
 403 `MFA is required: sign in to the web UI once to enroll, then request a token with 'code'.` (two-step verification
 is enforced and the account has not enrolled yet); 403 `Password sign-in is disabled.` (single sign-on only, see
-**Settings › System Settings**); 429 after too many failed attempts (see "Rate limits" below). Single sign-on (OIDC)
-accounts have no password: they create their token under **Profile › API token**.
+**Settings › System settings**); 429 after too many failed attempts (see "Rate limits" below). Single sign-on (OIDC)
+accounts have no password: they create their token under **Profile › API token**. *(1.1.26)* While Yaqiz is view only,
+without a valid license, the call answers 403 with the code `license_read_only` before the password is checked, and
+the account's token is kept; it works again once a license is installed. Before 1.1.26 the call replaced the token
+with a new one that nothing could use.
 
 A token cannot create a token for its own account: `POST /auth/api-token/` (the **Create token** button) needs a
 sign-in in the web interface and answers 403 to a token (`An API token cannot create a token for its own account …`).
@@ -207,7 +249,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/?limit=2&o
 ```
 
 Short configuration lists answer a plain JSON list without paging: roles, environments, SLA configurations,
-prioritization engines, feature flags, dashboards, note types, notification rules, platforms, lifecycles, origins,
+risk models (`/prioritization-engines/`), feature flags, dashboards, comment types (`/note-types/`), notification rules,
+platforms, lifecycles, origins,
 regulations, custom fields, dedupe pools and the end-of-support list. A few computed lists are not paged either and
 are capped: components (2,000 rows), root causes (1,000), an asset's components (1,000), the findings export (50,000
 findings).
@@ -224,14 +267,15 @@ findings).
 | 429 | Too many requests or failed sign-ins | `{"detail": "Request was throttled. Expected available in 42 seconds."}` |
 
 A refusal that names no field answers `{"detail": "…"}`, like every other error. In 1.1.11 and earlier some answered a
-bare list (`["…"]`): status changes, deleting yourself, bulk edit and merge, and deleting a tool, environment, SLA
+bare list (`["…"]`): status changes, deleting yourself, bulk edit and merge, and deleting a scanner, environment, SLA
 configuration or role that is in use.
 
 Objects of other organizations answer 404 exactly like objects that do not exist, so a 404 for an id that exists
 usually means the account lacks the view permission on its asset (check section 2). Three 403 answers carry a `code`:
-`license_read_only` (the license expired, is missing or is for another installation: Yaqiz is view only, and every
-request with an API token is refused, see **Settings › License**),
-`read_only_mode` (a superuser switched on read-only mode for maintenance in **Settings › System Settings**) and
+`license_read_only` (the license expired, is missing, is for another installation or, *(1.1.25)*, names no installation:
+Yaqiz is view only, every request with an API token is refused and, *(1.1.26)*, so is `POST /api-token-auth/`; see
+**Settings › License**),
+`read_only_mode` (a superuser switched on read-only mode for maintenance in **Settings › System settings**) and
 `license_limit` (the license allows no more assets or users).
 
 ### Unknown query parameters
@@ -247,12 +291,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?severty
 {"severty": ["Unknown filter. Use the filter keys of findings."]}
 ```
 
-This covers the findings list, `/findings/counts/`, `/findings/export/`, `/vulnerability-explorer/` and
-`/components/` (the finding keys), `/assets/`, `/engagements/` and `/tests/` ("Use the filter keys of assets.",
-"… of engagements.", "… of tests."), and *(new in 1.1.16)* `/hierarchy/plans/` ("… of change plans."). Besides the filter keys, every one of them accepts `limit`, `offset`, `o` (or
-`ordering`), `q` (or `search`), `format` (`json`, or `api` for the browsable API), and `page` and `page_size`, which
-are accepted and not used. The export also reads `format_type` (or `export_format`). The keys of each list are in
-[2. Filter queries](02-filter-queries.md). Other lists, such as `/locations/` or `/test-imports/`, do not refuse
+This covers the findings list, `/findings/counts/`, `/findings/export/`, `/vulnerability-explorer/` and `/components/`
+(the finding keys), `/assets/`, `/engagements/` and `/tests/` ("Use the filter keys of assets.",
+"… of assessments.", "… of scans."; before 1.1.29 "… of engagements." and "… of tests."), and *(new in 1.1.16)*
+`/hierarchy/plans/` ("… of change plans."). Besides the filter keys, every one of them accepts `limit`, `offset`, `o`
+(or `ordering`), `q` (or `search`), `format` (`json`, or `api` for the browsable API), and `page` and `page_size`,
+which are accepted and not used. The export also reads `format_type` (or `export_format`). The keys of each list are
+in [2. Filter queries](02-filter-queries.md). Other lists, such as `/locations/` or `/test-imports/`, do not refuse
 unknown parameters.
 
 Scripts that worked with 1.1.12 can now get this 400. Typical causes:
@@ -280,7 +325,7 @@ unknown keys since 1.1.12.
 A throttled request answers 429 with a `Retry-After` header (seconds). A locked account answers 429 to sign-in calls
 (`Too many failed sign-in attempts for this account from your address. Wait a few minutes and try again.`) until the
 lock ends; `docker compose exec api python manage.py unlock_account <username>` lifts it. The current values
-are shown under **Settings › System Settings** (`sign_in_protection` in section 14).
+are shown under **Settings › System settings** (`sign_in_protection` in section 14).
 
 ---
 
@@ -315,6 +360,20 @@ their access from memberships on organizations and assets instead: `any_permissi
 on at least one asset. `auth_source` is `local`, `ldap` or `oidc`. `license` is `null` while the license is valid.
 *(1.1.21)* `short_menu` is `true` when every role of the user has **Short menu**, and `any_permissions` lists every
 data and special permission.
+
+`permission_scopes` says where you hold `asset.add`, `asset.edit`, `asset.configure` and, *(new in 1.1.28)*,
+`member.manage`: `null` when you hold it everywhere (a global role, or a superuser), otherwise the organizations and the
+assets whose memberships give it. `member.manage` decides who may give access and choose the owners of an asset:
+
+```json
+"permission_scopes": {"asset.add": {"organizations": [2], "assets": []}, "asset.edit": {"organizations": [2], "assets": [15]},
+                      "asset.configure": {"organizations": [], "assets": []}, "member.manage": {"organizations": [2], "assets": []}}
+```
+
+*(changed in 1.1.28)* The user details that records carry (`assignee_detail` of a finding, `user_detail` of a member,
+`author_detail` of a note, `owner_detail` of a risk acceptance, the contacts of an asset, the `lead_detail` of an
+assessment (its **Owner**) …) leave out `email` unless you hold `config.users` (Manage users) or the details are your
+own. A script that read the email address of an assignee from a finding must read it with an account that manages users.
 
 ### Where an account's access comes from
 
@@ -357,14 +416,16 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/roles/catalog/"
 {
   "objects": ["organization", "asset", "engagement", "test", "finding", "finding_group", "risk_acceptance", "location", "note"],
   "actions": ["view", "add", "edit", "delete"],
-  "special": {"import.scan": "Import and reimport scan reports", "finding.triage": "Change finding status (close, reopen, false positive, out of scope, accept risk, verify, duplicates, reviews)"},
+  "object_labels": {"engagement": "Assessments", "test": "Scans", "finding": "Findings", "finding_group": "Bundles"},
+  "special": {"import.scan": "Upload scans and update scans", "finding.triage": "Change finding status (close, reopen, false positive, out of scope, accept risk, confirm, duplicates, reviews)"},
   "configuration": {"config.users": "Manage users", "config.audit": "View audit logs"}
 }
 ```
 
 Object permissions (`finding.view`, `asset.edit`, …) count where the role is held: on an organization (all its assets),
 on one asset, or everywhere as a global role. Configuration permissions (`config.…`) only count in a global role.
-Superusers hold everything.
+Superusers hold everything. *(1.1.29)* `object_labels` gives the name each object has on screen (**Roles** lists the
+permissions by it); the permission names (`engagement.view`, `test.add` …) stay as they are.
 
 ---
 
@@ -402,7 +463,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/organizations/?o=
 ```
 
 `GET /organizations/{id}/` returns one organization in the same form. Open findings are counted over the assets you
-can see.
+can see. *(new in 1.1.28)* It also has `user_permissions`: `["member.manage"]` when you may give access on the
+organization and choose the owners of its assets, else `[]` (always `[]` in the list, and while Yaqiz is view only).
 
 ### Create an organization (**changes data**)
 
@@ -438,6 +500,8 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ### Members of an organization
 
 Who holds which role on an organization (the **Members** tab). A role on an organization covers all its assets.
+*(changed in 1.1.28)* A role is access: the members do not own the vulnerabilities of the assets. Since 1.1.28 the
+`user_detail` of a member has no `email` unless you manage users.
 
 `GET /organizations/{id}/members/` · `organization.view`
 
@@ -488,9 +552,78 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/organiz
 204
 ```
 
+*(new in 1.1.28)* When the person or team loses access, Yaqiz checks the owners of the assets they can no longer see.
+An open vulnerability they own there loses them as its assignee or owner team (with a note on it) and is routed again.
+An owner role they hold that was set by hand or by a connector stays, shown as an owner problem, until someone chooses
+another owner; one set by a default owner rule moves to the next rule that fits, or is cleared. Look first, then remove
+with a handover if someone should take over.
+
+#### What removing a member would change *(new in 1.1.28)*
+
+The preview of **Remove member** (the dialog lists the owner roles and the vulnerabilities that move). It writes
+nothing and counts only what you can see.
+
+`GET /organizations/{id}/members/{member id}/impact/` · `member.manage` on the organization (404 for a membership of
+another organization)
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/organizations/2/members/8/impact/"
+```
+
+```json
+{
+  "subject": {"kind": "person", "id": 3, "name": "carol"},
+  "roles": [
+    {"asset": {"id": 21, "name": "db01.example.com"}, "role": "database_owner", "role_label": "Database owner",
+     "outcome": "stays", "to": null, "findings_go_to": {"kind": "team", "id": 2, "name": "Database team"},
+     "findings_go_to_by_category": [{"category": "database", "label": "Database",
+                                     "go_to": {"kind": "team", "id": 2, "name": "Database team"}}]}
+  ],
+  "hidden": 0,
+  "roles_count": 1,
+  "findings": 4,
+  "assets": 1
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `roles` | at most 50 owner roles the subject holds on assets they would no longer see: `outcome` `stays` (set by hand or by a connector: it stays, as an owner problem), `moves` (a default owner rule gives it to `to`) or `cleared` (nobody holds it then) |
+| `findings_go_to_by_category` | for each category routed to that role, the team vulnerability routing falls back to (**If nobody can take it**), `go_to` `null` when there is none; `findings_go_to` is that team when every category goes to the same one |
+| `hidden`, `roles_count` | the roles not listed (more than 50) / all of them |
+| `findings`, `assets` | the open vulnerabilities the subject owns that lose that owner / the assets concerned |
+
+#### Remove a member and hand over (**changes data**) *(new in 1.1.28)*
+
+Add `handover_user` (a person id) or `handover_group` (a team id) to the `DELETE`: the owner roles and the open
+vulnerabilities the member loses go to that person or team instead. The answer is then 200 with the counts, not 204.
+
+```bash
+curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/organizations/2/members/8/?handover_group=2"
+```
+
+```json
+{"handed_over": 5, "not_handed_over": 0}
+```
+
+`"queued": true` is added when the work runs in the background; `GET /ownership/status/` (section 14) then shows it.
+A role set by a default owner rule is never handed over: it follows its rule. The business owner is handed over only
+to a person. The handover is checked before anything is written; a refusal is 400 and removes nothing:
+
+| Answer | Why |
+|---|---|
+| `{"handover_user": ["Choose a person or a team to hand over to, not both."]}` | both keys were sent |
+| `{"handover_user": ["Choose the person by their id."]}`, `{"handover_group": ["Choose the team by its id."]}` | not an id, or no such person or team |
+| `{"handover_user": ["Choose someone other than the one losing access."]}` | the member themself |
+| `{"handover_group": ["Database team cannot view 2 of these assets."]}` | give the team access first |
+
+The same impact preview and the same handover parameters work for a member of an asset, a member of a group, a user
+who is deactivated or deleted, and a group that is deleted (sections 3 and 13). How Yaqiz decides is described in
+[When someone loses or gains access](../assets/04-owners-and-members.md#when-someone-loses-or-gains-access-new-in-1128).
+
 ### Delete an organization (**changes data**)
 
-Deletes the organization **with all its assets, engagements, tests and findings**.
+Deletes the organization **with all its assets, assessments, scans and findings**.
 
 `DELETE /organizations/{id}/` · `organization.delete` on the organization (Owner)
 
@@ -504,7 +637,8 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/organiz
 
 ### List assets
 
-The assets you can see (**Inventory › Assets › All**), with their open finding counts, grade and business context.
+The assets you can see (**Inventory › Assets › All**), with their open finding counts, health and business context.
+`grade_numeric` is the **Health** (0 to 100) shown on screen; `grade` is its score band (`A` to `F`).
 
 `GET /assets/` · `asset.view`
 
@@ -512,14 +646,14 @@ The assets you can see (**Inventory › Assets › All**), with their open findi
 |---|---|
 | `organization` | organization ids, comma-separated |
 | `q` / `name` | text in the name or description (*1.1.15:* also the assigned user and serial number) / in the name |
-| `business_criticality` | `very high`, `high`, `medium`, `low`, `very low`, `none` (comma-separated) |
-| `internet_accessible`, `external_audience` | `true` / `false` |
+| `business_criticality` | `very high`, `high`, `medium`, `low`, `very low`, `none` (comma-separated); *(1.1.29)* also the names on screen: `Mission critical`, `High`, `Moderate`, `Low`, `Minimal`, `No business impact` |
+| `internet_accessible`, `external_audience` | `true` / `false` (`external_audience` is **Used by customers**) |
 | `has_open_findings` | `true`: assets with at least one open finding (the "Vulnerable assets" of Home) |
-| `missing_priority_data` | `true`: business criticality, user records or revenue missing (**Needs Attention**) |
-| `not_scanned_past_days` / `last_scanned_past_days` | no import for / an import within that many days |
+| `missing_priority_data` | `true`: business criticality, records held (`user_records`) or revenue missing (**Needs attention**) |
+| `not_scanned_past_days` / `last_scanned_past_days` | no scan upload for / a scan upload within that many days |
 | `parent`, `has_parent` | child assets of these assets / assets with or without a parent |
-| `tags`, `grade` | asset tags / grades (`A` to `F`), comma-separated |
-| `sla_configuration`, `prioritization_engine` | ids |
+| `tags`, `grade` | asset tags / score bands of the health (`A` to `F`, the **Health band** filter), comma-separated |
+| `sla_configuration`, `prioritization_engine` | ids (`prioritization_engine`: the risk model) |
 | `end_of_life` | *(new in 1.1.13)* `true`: the operating system matches an enabled end-of-support entry whose date has passed; `false`: all other assets |
 | `operating_system` / `operating_system_exact` | *(new in 1.1.13)* text the operating system contains / the whole text, any case |
 | `end_of_support_entry` | *(new in 1.1.13)* ids of end-of-support entries (section 14): the assets matched to them |
@@ -530,7 +664,20 @@ The assets you can see (**Inventory › Assets › All**), with their open findi
 | `assigned_user`, `department` / `department_exact` | *(new in 1.1.15)* text the assigned user or the department contains / the whole department, any case |
 | `last_seen_past_days` / `not_seen_past_days` | *(new in 1.1.15)* last seen within that many days / not seen for that many days, or never |
 | `open_findings_severity` | *(new in 1.1.15)* `Critical`, `High`, `Medium`, `Low`, `Info`: at least one open finding of those severities |
-| `o` | `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`, `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, and *(new in 1.1.15)* `asset_type`, `assigned_user`, `department`, `device_model`, `last_seen` (assets never seen come last in both orders) |
+| `category` | *(new in 1.1.28)* `windows_os`, `unix_os`, `application`, `software`, `web`, `database`, `network`, `tls_config`, `other`, comma-separated: the asset category (the names of the finding categories) |
+| `category_manual` | *(new in 1.1.28)* `true`: the category was set by hand; `false`: it is worked out from the asset type and operating system |
+| `server_owner_group`, `server_owner_user`, `application_owner_group`, `application_owner_user` | *(1.1.24)* group ids / user ids or `me`: the assets on which they hold that owner role (an application without its own holder counts under its server's) |
+| `database_owner_group`, `database_owner_user` | *(new in 1.1.28)* the same for the database owner |
+| `has_server_owner`, `has_application_owner`, `has_database_owner` | `true` / `false`: someone holds the role, or nobody (*has_database_owner new in 1.1.28*) |
+| `business_owner`, `has_business_owner` | *(new in 1.1.28)* user ids or `me` / `true` or `false`: the business owner (one person, never inherited) |
+| `missing_owner` | *(new in 1.1.28)* `server_owner`, `database_owner`, `application_owner`, `business_owner`, comma-separated: the assets where that owner is expected and nobody who can serve the asset holds it, leaving out an owner set to **Nobody** on purpose (the owner checks of **Data quality**) |
+| `owner_set_to_nobody` | *(new in 1.1.28)* the same owner names: the assets where that owner was set to **Nobody** by hand |
+| `owner_without_access` | *(new in 1.1.28)* `true`: an owner or the business owner cannot see the asset (an owner problem); `false`: all other assets |
+| `missing` | *(new in 1.1.28)* `asset_type`, `operating_system` (servers and endpoints only), `business_criticality`, comma-separated: the fact is missing |
+| `possible_duplicate` | *(new in 1.1.28)* `true`: assets that may be the same as another asset you can see, each pair together; `false`: the others |
+| `owned_by`, `owned_by_group` | *(new in 1.1.28)* user ids, `me` or `none` / group ids or `none`: the assets on which they hold an owner role they can serve, or own an open finding (as an Insights page scoped by **Owner** or **Group** counts assets; never the business owner). `none`: the assets of the open findings nobody (no team) owns |
+| `created_after` | *(new in 1.1.28)* a date and time (`2026-12-08T02:00:00Z`) or a day (`2026-12-08`): assets created then or later |
+| `o` | `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`, `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, *(new in 1.1.15)* `asset_type`, `assigned_user`, `department`, `device_model`, `last_seen` (assets never seen come last in both orders), and *(new in 1.1.28)* `category` |
 
 Any other parameter answers 400 (`{"severity": ["Unknown filter. Use the filter keys of assets."]}`): see "Unknown
 query parameters" in section 1.
@@ -615,15 +762,65 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/6/"
 | Field | Meaning |
 |---|---|
 | `operating_system` | The operating system text (at most 255 characters): writable, see "Set an asset's operating system" below |
-| `operating_system_source` | Read-only: `scan` (set by an import), `manual` (set by hand, by **Bulk edit…** or the API: scans leave it alone), *(new in 1.1.23)* `upload` (set by a change plan or an endpoint upload; before 1.1.23 these set `manual`), `inventory` (set by an inventory connector such as ManageEngine Endpoint Central), or empty |
-| `operating_system_scan_type`, `operating_system_updated` | Read-only: the scan type that set it, and when it was last set |
+| `operating_system_source` | Read-only: `scan` (set by a scan upload), `manual` (set by hand, by **Bulk edit…** or the API: scans leave it alone), *(new in 1.1.23)* `upload` (set by a change plan or an endpoint upload; before 1.1.23 these set `manual`), `inventory` (set by an inventory connector such as ManageEngine Endpoint Central), or empty |
+| `operating_system_scan_type`, `operating_system_updated` | Read-only: the scanner that set it, and when it was last set |
 | `end_of_life` | Read-only: `true` when it matches an enabled end-of-support entry whose date has passed |
 | `end_of_support_date`, `end_of_support_entry`, `end_of_support_entry_name` | Read-only: the date, id and name of the matched entry, also when the date is still to come |
 | `end_of_life_state` | Read-only: `end_of_life`, `supported` (an entry matches, its date is ahead), `not_matched` (no entry matches) or `unknown` (no operating system) |
 
+### The category and the owners of an asset *(new in 1.1.28)*
+
+Every asset answer has the asset's category and its four owners (the **Owners** card of the asset page):
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/21/"
+```
+
+```json
+{"id": 21, "name": "db01.example.com", "asset_type": "server", "operating_system": "Ubuntu 22.04.4 LTS",
+ "category": "database", "category_label": "Database", "category_manual": true,
+ "server_owner_group": 1, "server_owner_user": null,
+ "server_owner": {"kind": "team", "id": 1, "name": "Server team", "inherited_from": null, "source": "rule",
+                  "source_label": "Set by rule Linux servers", "rule": {"id": 2, "name": "Linux servers"},
+                  "connector": null, "problem": null},
+ "database_owner_group": null, "database_owner_user": 5,
+ "database_owner": {"kind": "person", "id": 5, "name": "dba.lee", "inherited_from": null, "source": "manual",
+                    "source_label": "Set by hand", "rule": null, "connector": null,
+                    "problem": "dba.lee cannot see db01.example.com"},
+ "application_owner_group": null, "application_owner_user": null, "application_owner": null,
+ "business_owner": {"kind": "person", "id": 2, "name": "app.owner", "inherited_from": null, "source": "manual",
+                    "source_label": "Set by hand", "rule": null, "connector": null, "problem": null},
+ "server_owner_source": "rule", "database_owner_source": "manual", "application_owner_source": "",
+ "business_owner_source": "manual",
+ "user_permissions": ["asset.edit", "asset.configure", "asset.delete", "member.manage"],
+ "possible_duplicates": [{"id": 24, "name": "DB01", "reason": "Same host name"}]}
+```
+
+| Field | Meaning |
+|---|---|
+| `category`, `category_label` | `windows_os`, `unix_os`, `application`, `software`, `web`, `database`, `network`, `tls_config` or `other`, and its name on screen (the names of the finding categories). Worked out from the asset type and the operating system unless it was set by hand |
+| `category_manual` | Read-only: `true` when the category was set by hand (the asset form, **Bulk edit…**, a change plan or the API) |
+| `server_owner`, `database_owner`, `application_owner` | Read-only: who holds the role that applies, a team or a person, or `null`. An application without its own holder shows its server's, with `inherited_from` naming the server |
+| `<role>_group`, `<role>_user` | The team id or the person id the asset holds itself (write one of them; see below) |
+| `business_owner` | The person accountable for the asset, in the same shape (read); a user id or `null` (write). Never inherited, never routed to |
+| `source`, `source_label`, `rule`, `connector` | Where the owner came from: `rule` (a default owner rule: "Set by rule Linux servers", or "Set by a default owner rule" when the rule was deleted), `connector` (only the business owner: "From Endpoint Central"), `manual` ("Set by hand") or `""` |
+| `<owner>_source` | The same source per owner, also when nobody holds it (`manual` with nobody: set to **Nobody** on purpose) |
+| `problem` | Only in the answer of one asset: why the holder cannot serve as an owner ("dba.lee is inactive", "dba.lee cannot see db01.example.com"), else `null` |
+| `owner_problem`, `owner_problems` | Only in the list: `true` and the owners concerned (`["database_owner"]`) when one of them cannot serve the asset |
+| `user_permissions` | Only in the answer of one asset: which of `asset.edit`, `asset.configure`, `asset.delete` and `member.manage` you hold on it (`[]` while Yaqiz is view only) |
+| `possible_duplicates` | Only in the answer of one asset: other assets you can see that may be the same one, with the reason |
+
+An owner can serve an asset when they can see it and its vulnerabilities (`asset.view` and `finding.view` there) and,
+for a person, the account is active. Who may be an owner, the order in which the owners apply and the **Owners** card
+are described in [Owners and members](../assets/04-owners-and-members.md).
+
+*(changed in 1.1.28)* `technical_contact`, `team_manager` and `asset_manager` are the **Contacts (information only)**
+of the asset: they own nothing and receive no vulnerabilities.
+
 ### The figures of an asset
 
-The tiles of the asset's **Overview** tab: open findings by severity and risk, past SLA, engagements, child assets.
+The tiles of the asset's **Overview** tab: open findings by severity and risk, past SLA, assessments (`engagements`),
+child assets.
 
 `GET /assets/{id}/summary/` · `asset.view` on the asset
 
@@ -678,7 +875,7 @@ SLA days.
 ### Create an asset (**changes data**)
 
 `POST /assets/` · `asset.add` in the organization (a role on the organization, or a global role); choosing an SLA
-configuration or engine other than the default also needs `asset.configure`
+configuration or risk model other than the default also needs `asset.configure`
 
 | Field | Meaning |
 |---|---|
@@ -687,14 +884,16 @@ configuration or engine other than the default also needs `asset.configure`
 | `description`, `tags` | free text, list of tags |
 | `asset_type` | `server`, `endpoint`, `application`, `network_device`, `cloud_resource`, `container`, `repository`, or a custom type (at most 64 characters). *(changed in 1.1.15)* Common words are stored as the standard type: `Workstation` and `Laptop` become `endpoint`, `Host` and `VM` become `server` |
 | `assigned_user`, `department`, `device_model`, `serial_number`, `last_seen` | *(new in 1.1.15)* the endpoint details: see "Endpoints and asset types" below |
-| `business_criticality` | `very high`, `high`, `medium`, `low`, `very low` or `none` |
-| `user_records`, `revenue` | number of user records held, yearly revenue (a decimal) |
-| `internet_accessible`, `external_audience` | `true` / `false` |
-| `technical_contact`, `team_manager`, `asset_manager` | user ids |
+| `business_criticality` | `very high`, `high`, `medium`, `low`, `very low` or `none` (on screen **Mission critical**, **High**, **Moderate**, **Low**, **Minimal**, **No business impact**) |
+| `user_records`, `revenue` | number of records held (**Records held**), yearly revenue (a decimal) |
+| `internet_accessible`, `external_audience` | `true` / `false` (`external_audience` is **Used by customers**) |
+| `technical_contact`, `team_manager`, `asset_manager` | user ids: the **Contacts (information only)**, shown as **Technical contact**, **Team lead** and **Service manager** (*changed in 1.1.28*: they are not owners) |
 | `platform`, `lifecycle`, `origin` | ids from `GET /platforms/`, `/lifecycles/`, `/origins/` |
 | `regulations` | ids from `GET /regulations/` (*1.1.16:* 40 built in, each with its `acronym`, `jurisdiction`, `description` and `reference`; the list is not paged) |
-| `sla_configuration`, `prioritization_engine` | ids (default when left out) |
+| `sla_configuration`, `prioritization_engine` | ids (default when left out; `prioritization_engine` is the risk model) |
 | `operating_system` | *(new in 1.1.13)* the operating system, set by hand: scans do not change it |
+| `category` | *(new in 1.1.28)* a category key, set by hand; left out (or `auto`), it is worked out from the type and operating system |
+| `server_owner_group` / `_user`, `database_owner_group` / `_user`, `application_owner_group` / `_user`, `business_owner` | *(new in 1.1.28 for the database and business owners)* a team id or a person id per role, a person id for the business owner. Owners given here are set by hand and need `member.manage` in the organization (403 "Giving an owner role or the business owner needs the member.manage permission."); the team or person needs access to the organization |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/" -d '{"name": "Loyalty App", "organization": 2, "description": "Customer loyalty programme", "business_criticality": "high", "internet_accessible": true, "external_audience": true, "technical_contact": 3, "tags": ["pci"]}'
@@ -706,12 +905,15 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
  "missing_priority_fields": ["user_records", "revenue"], "sla_configuration_name": "Default"}
 ```
 
+*(new in 1.1.28)* The owners you do not give are filled in by the default owner rules when the asset is created
+(section 14, "Default owner rules"), before any vulnerability is routed to the asset.
+
 ### Set an asset's business context (**changes data**)
 
-The business context (the **Business context** dialog of **Needs Attention**, or the asset form) sets the priority of
-the asset's findings: business criticality, user records, revenue, internet access and external audience. Changing it
-rescores the findings at once. Assets that lack any of the first three are listed under **Inventory › Assets › Needs
-Attention**.
+The business context (the **Business context** dialog of **Needs attention**, or the asset form) sets the priority of
+the asset's findings: business criticality, records held, revenue, internet access and **Used by customers**. Changing
+it rescores the findings at once. Assets that lack any of the first three are listed under **Inventory › Assets › Needs
+attention**.
 
 `PATCH /assets/{id}/` · `asset.edit` on the asset; `sla_configuration` and `prioritization_engine` need
 `asset.configure`; moving to another organization needs `asset.add` there
@@ -773,7 +975,7 @@ and `PATCH /assets/` read and write them with the asset permissions above.
 | `asset_type_label` | Read-only: `Endpoint`, `Network device` …; a custom type as it is |
 | `assigned_user` | The person using the device: a name or an e-mail address (at most 255 characters) |
 | `department`, `device_model`, `serial_number` | Text, at most 128 characters each |
-| `last_seen` | When a scan, import or connector last reported the device (ISO date and time). Imports and syncs only move it forward; set by hand or through the API it takes any time up to one day ahead. Empty (`null`) until something reports the asset |
+| `last_seen` | When a scan, an upload or a connector last reported the device (ISO date and time). Scan uploads and syncs only move it forward; set by hand or through the API it takes any time up to one day ahead. Empty (`null`) until something reports the asset |
 
 The endpoints of Finance not seen for 30 days, longest first:
 
@@ -824,7 +1026,7 @@ below.
 
 ### Assets that need attention
 
-The assets whose business context is incomplete (**Inventory › Assets › Needs Attention**).
+The assets whose business context is incomplete (**Inventory › Assets › Needs attention**).
 
 `GET /assets/needs_attention/` · `asset.view` (paged)
 
@@ -850,7 +1052,7 @@ The bulk edit of **Inventory › Assets › All**. All or nothing: if one asset 
 `"dry_run": true` it answers the changes it would make (the same review as a change plan) and writes nothing.
 
 `POST /assets/bulk_update/` · `asset.edit` on every asset (`asset.configure` when only the SLA configuration or the
-engine changes)
+risk model changes)
 
 | Field | Meaning |
 |---|---|
@@ -926,8 +1128,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 *(new in 1.1.24)* **Bulk edit…** › **Server owner** and **Application owner** set the owner roles
-([Owner roles of an asset](#owner-roles-of-an-asset-new-in-1124)). A change of the roles only needs `member.manage` on
-every asset. The dry run shows the role and refuses a team or a person without access:
+([Owner roles of an asset](#owner-roles-of-an-asset-new-in-1124)); *(new in 1.1.28)* so do **Database owner** and
+**Business owner** ([The category and the owners of an asset](#the-category-and-the-owners-of-an-asset-new-in-1128)). A
+change of the owners only needs `member.manage` on every asset. The dry run shows the role and refuses a team or a
+person without access:
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/bulk_update/" -d '{"ids": [4], "changes": {"server_owner_group": 2}, "dry_run": true}'
@@ -941,7 +1145,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
   ],
   "errors": [
     {"op": 0, "op_type": "set_fields", "code": "no_access",
-     "message": "Database team has no access to srv02.example.com. Give them access first with Assign owner…",
+     "message": "Database team has no access to srv02.example.com. Give them access first with Give access… on the asset list.",
      "field": "server_owner", "asset_id": 4, "asset_name": "srv02.example.com"}
   ],
   "summary": {"ops": 1, "errors": 1, "ops_with_changes": 1, "fields_changed": 1}
@@ -949,8 +1153,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 Without `"dry_run": true` the same request answers 400 and changes no asset: `{"server_owner_group": ["Nothing was
-changed: Database team has no access to srv02.example.com. Give them access first with Assign owner…"]}`. Without
-`member.manage` on one of the assets: 403, "Nothing was changed: you may not change the owner roles of …".
+changed: Database team has no access to srv02.example.com. Give them access first with Give access… on the asset
+list."]}`. Without `member.manage` on one of the assets: 403, "Nothing was changed: you may not change the owners of
+…".
 
 ### Owner roles of an asset *(new in 1.1.24)*
 
@@ -981,14 +1186,16 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ```
 
 ```json
-{"server_owner_group": ["Database team has no access to srv02.example.com. Give them access first with Assign owner…"]}
+{"server_owner_group": ["Database team has no access to srv02.example.com. Give them access first with Give access… on the asset list."]}
 ```
 
-Without `member.manage` the change answers 403: "Giving the server owner or application owner role needs the
-member.manage permission." A role that changes routes the open vulnerabilities of the asset, and of the applications
-that use its roles, again. The asset list takes the filters `has_server_owner`, `server_owner_group`,
-`server_owner_user` (user ids or `me`) and the same for `application_owner`; a change plan takes the columns
-`server_owner` and `application_owner` ([Change plans](#change-plans)).
+Without `member.manage` the change answers 403: "Giving an owner role or the business owner needs the member.manage
+permission." A role that changes routes the open vulnerabilities of the asset, and of the applications that use its
+roles, again. The asset list takes the filters `has_server_owner`, `server_owner_group`, `server_owner_user` (user ids
+or `me`) and the same for `application_owner`; a change plan takes the columns `server_owner` and `application_owner`
+([Change plans](#change-plans)). *(new in 1.1.28)* The database owner works the same way (`database_owner_group`,
+`database_owner_user`), and the business owner is one person (`business_owner`): see
+[The category and the owners of an asset](#the-category-and-the-owners-of-an-asset-new-in-1128).
 
 ### Members of an asset
 
@@ -1029,11 +1236,15 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/assets/
 204
 ```
 
-### Assign an owner to many assets (**changes data**)
+<a name="assign-an-owner-to-many-assets-changes-data"></a>
 
-**Assign owner…** on **Inventory › Assets › All**: gives one person or one group a role on many assets, optionally with
-their child assets. All or nothing: when you may not give the role on one of the assets, nothing is written and the
-answer names the refused assets. Assets where the member already holds the role are counted as `already`.
+### Give access to many assets (**changes data**)
+
+*(Changed in 1.1.28: formerly **Assign owner…**)* **Give access…** on **Inventory › Assets › All**: gives one person or
+one group a role on many assets, optionally with their child assets. The role gives access, not ownership: it does not
+make them an owner of the assets or of their vulnerabilities. All or nothing: when you may not give the role on one of
+the assets, nothing is written and the answer names the refused assets. Assets where the member already holds the role
+are counted as `already`.
 
 `POST /assets/bulk_members/` · `member.manage` on every asset (`member.manage_owner` for an owner role), and the role's
 permissions there
@@ -1053,6 +1264,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 {"assets": 3, "added": 3, "already": 0}
 ```
 
+*(new in 1.1.28)* With `"remove": true` and no `role`, the same call takes away every role the person or group has on
+those assets (**Remove access**). A removal with `"dry_run": true` only counts and changes nothing: `{"assets",
+"removed", "findings_losing_owner"}`, the last being the open vulnerabilities that would lose their owner.
+
 ### The asset hierarchy
 
 Organizations with their assets as a tree of parent and child assets (**Inventory › Assets › Hierarchy**).
@@ -1066,11 +1281,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/hierarchy/
 ```json
 [
   {"id": 2, "name": "Retail", "assets": [
-    {"id": 6, "name": "Web shop", "parent": null, "grade": "F", "open_findings": 18, "critical_findings": 3,
+    {"id": 6, "name": "Web shop", "parent": null, "grade": "F", "grade_numeric": 19, "open_findings": 18, "critical_findings": 3,
      "children": [{"id": 7, "name": "Storefront", "parent": 6, "children": []}]}
   ]}
 ]
 ```
+
+*(1.1.29)* Each asset of the tree also has `grade_numeric`, its **Health**.
 
 ### Download the assets as a spreadsheet
 
@@ -1140,7 +1357,7 @@ The columns are described in [Endpoints](../assets/08-endpoints.md#step-1-the-en
 
 ### Change plans
 
-A change plan (**Inventory › Assets › Change Plans**) collects hierarchy changes, shows every effect before anything
+A change plan (**Inventory › Assets › Change plans**) collects hierarchy changes, shows every effect before anything
 is written, and is applied in one step; an applied plan can be undone. Creating a plan writes nothing.
 
 #### List change plans
@@ -1192,7 +1409,7 @@ organization); each operation is checked against your permissions
 | `set_fields` | `{"op": "set_fields", "asset": 7, "fields": {"business_criticality": "high", "tags_add": ["pci"]}}`; *(new in 1.1.13)* also `{"operating_system": "Ubuntu 18.04.6 LTS"}` (`null` clears it); *(new in 1.1.14)* also `ip_addresses`, `hostnames`, `ports`, `urls`, `owner`, `owner_group` and their `…_remove` forms (below); *(new in 1.1.15)* also `asset_type`, `assigned_user`, `department`, `device_model`, `serial_number`, `last_seen`; *(new in 1.1.24)* also `server_owner` and `application_owner`: a group name or a user name, `group:<name>` or `user:<name>` when a name is both, `{"group": <id>}` or `{"user": <id>}`, or `null` to clear |
 | `create_asset` | `{"op": "create_asset", "name": "payments-api", "organization": "Payments Platform", "parent": null}` |
 | `create_organization` | `{"op": "create_organization", "name": "Payments", "org_type": "team"}` |
-| `delete_asset` | `{"op": "delete_asset", "asset": 41}` (with its engagements, tests and findings) |
+| `delete_asset` | `{"op": "delete_asset", "asset": 41}` (with its assessments, scans and findings) |
 
 An asset or organization is referred to by id, `{"id": 12}`, `{"match": {"name": "…"}}` or its plain name.
 
@@ -1312,7 +1529,7 @@ A warning as it appears in `diff.warnings`:
 ```json
 {"op": 2, "row": 3, "code": "shared_host", "field": "ip_addresses", "asset_name": "srv04.example.com", "value": "192.0.2.21",
  "other_assets": ["srv02.example.com"],
- "message": "192.0.2.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only."}
+ "message": "192.0.2.21 is also an IP address of srv02.example.com: scan uploads and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only."}
 ```
 
 To remove a value: `{"op": "set_fields", "asset": 15, "fields": {"hostnames_remove": "srv01"}}`. The spreadsheet
@@ -1464,7 +1681,7 @@ unknown query key: `{"severty": ["Unknown filter. Use the filter keys of softwar
 | `POST /software/check/`, `GET /software/status/` | **Check now** (202), the state of the checks and of the NVD data |
 | `GET /software/cves/`, `GET /software/cves/{cve_id}/` | **Inventory › Software › Vulnerabilities**: every CVE that affects your software / one CVE with its software and assets |
 | `GET /software/uploads/`, `POST /software/uploads/`, `GET /software/uploads/{id}/`, `POST …/apply/`, `…/discard/`, `…/undo/` | Uploads (**changes data**) |
-| `GET`, `PUT /software/settings/` | **Settings › Risk & Matching › Software Check** |
+| `GET`, `PUT /software/settings/` | **Settings › Risk & matching › Software check** |
 | `GET`, `POST /software/nvd-files/` | NVD feed files (servers without internet access) |
 
 #### List software
@@ -1735,26 +1952,28 @@ A command load stopped with Ctrl+C has `"status": "failed"` and `"error": "The l
 
 ---
 
-## 4. Engagements and tests
+## 4. Assessments and scans
 
-An engagement is a period of testing on one asset (a penetration test, or **CI/CD** for a pipeline); each import
-creates a test in an engagement. Scan types and test types name the tools.
+An assessment (`engagement` in the API) is a period of testing on one asset: a penetration test, or a **Pipeline**
+assessment for a build pipeline (`CI/CD` in the API). Each upload creates a scan (`test`) in an assessment. Scanners
+(`test_type`) and the names reports are uploaded with (`scan_type`) name the tools.
 
-### List engagements
+### List assessments
 
-`GET /engagements/` · `engagement.view` (**Inventory › Engagements**)
+`GET /engagements/` · `engagement.view` (**Inventory › Assessments**)
 
 | Parameter | Meaning |
 |---|---|
 | `asset`, `organization` | ids, comma-separated |
-| `status` | `Not Started`, `Scheduled`, `In Progress`, `On Hold`, `Blocked`, `Waiting for Resource`, `Completed`, `Cancelled` |
-| `engagement_type` | `Interactive` or `CI/CD` |
-| `active` | `true`: not completed or cancelled |
-| `overdue` | `true`: still running after its target end date |
-| `name`, `q`, `lead`, `tags`, `created_past_days` | name contains, text search, lead user ids, tags, created within n days |
+| `status` | `Not Started`, `In Progress`, `On Hold`, `Completed`, `Cancelled`, shown as **Planned**, **In progress**, **On hold**, **Done** and **Cancelled**. *(1.1.29)* The names on screen work too, and the removed statuses find the one they became: `Scheduled` finds `Not Started`, `Blocked` and `Waiting for Resource` find `On Hold` |
+| `engagement_type` | `Interactive` or `CI/CD`, shown as **Manual** or **Pipeline** (*1.1.29:* those names work too) |
+| `active` | `true`: not done or cancelled |
+| `overdue` | `true`: still running after its end date |
+| `name`, `q`, `lead`, `tags`, `created_past_days` | name contains, text search, owner user ids (**Owner**), tags, created within n days |
 | `o` | `name`, `target_start`, `target_end`, `created`, `status`, `open_findings` |
 
-Since 1.1.13 another parameter answers 400 ("Unknown filter. Use the filter keys of engagements.").
+Since 1.1.13 another parameter answers 400 ("Unknown filter. Use the filter keys of assessments."; before 1.1.29
+"… of engagements.").
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/engagements/?asset=6&active=true"
@@ -1768,32 +1987,33 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/engagements/?asse
 ]}
 ```
 
-### Create an engagement (**changes data**)
+### Create an assessment (**changes data**)
 
 `POST /engagements/` · `engagement.add` on the asset
 
 | Field | Meaning |
 |---|---|
 | `asset`, `name` | required |
-| `target_start`, `target_end` | the planned period, `YYYY-MM-DD` (default: today) |
-| `engagement_type` | `Interactive` (default) or `CI/CD` |
-| `status`, `lead`, `description`, `tags` | optional; `lead` is a user id |
-| `version`, `branch_tag`, `commit_hash`, `build_id`, `source_code_management_uri` | optional build details |
-| `deduplication_on_engagement` | `true`: findings are only matched with findings of this engagement |
+| `target_start`, `target_end` | the planned period (**Starts**, **Ends**), `YYYY-MM-DD` (default: today) |
+| `engagement_type` | `Interactive` (default, **Manual**) or `CI/CD` (**Pipeline**) |
+| `status`, `lead`, `description`, `tags` | optional; `lead` is a user id (**Owner**). *(1.1.29)* `status` takes the five values above; `Scheduled`, `Blocked` and `Waiting for Resource` are still accepted and stored as `Not Started` and `On Hold` |
+| `version`, `branch_tag`, `commit_hash`, `build_id`, `source_code_management_uri` | optional build details (**Branch**, **Commit**, **Repository URL** …) |
+| `deduplication_on_engagement` | `true`: findings are only matched with findings of this assessment (**Match findings within this assessment only**) |
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/engagements/" -d '{"asset": 15, "name": "Q1 penetration test", "engagement_type": "Interactive", "status": "Scheduled", "target_start": "2027-01-11", "target_end": "2027-01-22", "lead": 2}'
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/engagements/" -d '{"asset": 15, "name": "Q1 penetration test", "engagement_type": "Interactive", "status": "Not Started", "target_start": "2027-01-11", "target_end": "2027-01-22", "lead": 2}'
 ```
 
 ```json
 {"id": 28, "name": "Q1 penetration test", "asset": 15, "asset_name": "Loyalty App", "engagement_type": "Interactive",
- "status": "Scheduled", "target_start": "2027-01-11", "target_end": "2027-01-22", "lead": 2, "is_active": true}
+ "status": "Not Started", "target_start": "2027-01-11", "target_end": "2027-01-22", "lead": 2, "is_active": true}
 ```
 
-### Change, close or reopen an engagement (**changes data**)
+### Change, finish or reopen an assessment (**changes data**)
 
-`PATCH /engagements/{id}/` changes fields; `POST /engagements/{id}/close/` sets it to **Completed**;
-`POST /engagements/{id}/reopen/` sets it back to **In Progress** · `engagement.edit` on the asset
+`PATCH /engagements/{id}/` changes fields; `POST /engagements/{id}/close/` sets it to `Completed` (**Done**, the
+**Finish assessment** button); `POST /engagements/{id}/reopen/` sets it back to `In Progress` (**In progress**) ·
+`engagement.edit` on the asset
 
 ```bash
 curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/engagements/28/" -d '{"status": "In Progress", "target_end": "2027-01-29"}'
@@ -1819,21 +2039,22 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/engagemen
 {"id": 28, "status": "In Progress", "closed_at": null, "is_active": true}
 ```
 
-`DELETE /engagements/{id}/` (`engagement.delete`) deletes an engagement with its tests and findings.
+`DELETE /engagements/{id}/` (`engagement.delete`) deletes an assessment with its scans and findings.
 
-### List tests
+### List scans
 
-`GET /tests/` · `test.view` (**Inventory › Tests**)
+`GET /tests/` · `test.view` (**Inventory › Scans**)
 
 | Parameter | Meaning |
 |---|---|
-| `engagement`, `asset`, `organization` | ids, comma-separated |
-| `test_type` | test type ids or names (`Trivy Scan`) |
-| `category` | tool category: `SAST`, `DAST`, `SCA`, `Container`, `Infrastructure`, `Secrets`, `Cloud`, `IaC`, `Mobile`, `API`, `Pentest`, `Other` |
+| `engagement`, `asset`, `organization` | ids, comma-separated (`engagement`: the assessment) |
+| `test_type` | scanner ids or names (`Trivy`; *1.1.29:* an earlier name such as `Trivy Scan` works too) |
+| `category` | scanner category: `SAST`, `DAST`, `SCA`, `Container`, `Infrastructure`, `Secrets`, `Cloud`, `IaC`, `Mobile`, `API`, `Pentest`, `Other` |
 | `title`, `q`, `tags`, `created_past_days` | title contains, text search, tags, created within n days |
 | `o` | `created`, `title`, `scan_type`, `open_findings` |
 
-Since 1.1.13 another parameter answers 400 ("Unknown filter. Use the filter keys of tests.").
+Since 1.1.13 another parameter answers 400 ("Unknown filter. Use the filter keys of scans."; before 1.1.29
+"… of tests.").
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/tests/?engagement=6"
@@ -1842,20 +2063,20 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/tests/?engagement
 ```json
 {"count": 4, "next": null, "previous": null, "results": [
   {"id": 20, "title": "SCA pipeline scan", "engagement": 6, "engagement_name": "CI/CD Pipeline", "asset": 6,
-   "asset_name": "Web shop", "test_type": 75, "test_type_name": "Trivy Scan", "category": "Container",
-   "scan_type": "Trivy Scan", "total_findings": 14, "open_findings": 7, "duplicate_findings": 0}
+   "asset_name": "Web shop", "test_type": 75, "test_type_name": "Trivy", "category": "Container",
+   "scan_type": "Trivy", "total_findings": 14, "open_findings": 7, "duplicate_findings": 0}
 ]}
 ```
 
-### Create a test by hand (**changes data**)
+### Create a scan by hand (**changes data**)
 
-For findings entered by hand (section 6). Imports create their tests themselves.
+For findings entered by hand (section 6). Uploads create their scans themselves.
 
 `POST /tests/` · `test.add` on the asset
 
 | Field | Meaning |
 |---|---|
-| `engagement`, `test_type` | required; test type ids from `GET /test-types/` |
+| `engagement`, `test_type` | required: the assessment id and a scanner id from `GET /test-types/` |
 | `title`, `description`, `environment`, `lead`, `target_start`, `target_end`, `tags` | optional (`environment` is an id from `GET /environments/`) |
 
 ```bash
@@ -1864,12 +2085,13 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ```json
 {"id": 50, "title": "Manual web application test", "engagement": 28, "asset": 15, "asset_name": "Loyalty App",
- "test_type": 23, "test_type_name": "Generic Findings Import", "scan_type": "Generic Findings Import"}
+ "test_type": 23, "test_type_name": "Generic findings file", "scan_type": "Generic findings file"}
 ```
 
-### Imports of a test
+### Uploads of a scan
 
-The import history of one test: each import and reimport with its counts (**Import History** on the test page).
+The upload history of one scan: each upload and scan update with its counts (the **Upload history** tab of the scan
+page).
 
 `GET /tests/{id}/imports/` · `test.view`
 
@@ -1885,12 +2107,16 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/tests/20/imports/
 ]
 ```
 
-### Test types and scan types
+### Scanners and scan types
 
-A test type is a tool as Yaqiz counts it (the **Tool** of Insights, the `test_type` filter); a scan type is the name an
-import is sent with (`scan_type`). Test types are managed under **Settings › Data Model › Test Types**.
+A scanner (`test_type`) is a tool as Yaqiz counts it (the **Scanner** filter, the `test_type` key); `scan_type` is
+the name a report is uploaded with. *(1.1.29)* Each parser has one scanner, and the scan type is the scanner's name:
+`Trivy`, `ZAP`, `Generic findings file`, `SARIF (any tool)` … The names of 1.1.28 (`Trivy Scan`, `ZAP Scan`,
+`Generic Findings Import` …) are its `aliases`: they still upload, and the filters find the scanner by them. Scanners
+are managed under **Settings › Data model › Scanners**. `static_tool` and `dynamic_tool` stay in the answer, but the
+form no longer shows them *(1.1.29)*.
 
-`GET /test-types/` · any signed-in user · filters `q`, `category`, `active`, `in_use=true` (used by tests you can see)
+`GET /test-types/` · any signed-in user · filters `q`, `category`, `active`, `in_use=true` (used by scans you can see)
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/test-types/?in_use=true"
@@ -1898,13 +2124,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/test-types/?in_us
 
 ```json
 {"count": 5, "next": null, "previous": null, "results": [
-  {"id": 75, "name": "Trivy Scan", "static_tool": true, "dynamic_tool": false, "active": true, "category": "Container",
+  {"id": 75, "name": "Trivy", "static_tool": true, "dynamic_tool": false, "active": true, "category": "Container",
    "parser_key": "trivy", "test_count": 18}
 ]}
 ```
 
-`GET /scan-types/` lists every scan type an import accepts (143 parsers, plus active Universal Parser
-configurations), with the file types each reads · any signed-in user
+`GET /scan-types/` lists the scanners a report can be uploaded with (143 parsers, plus the custom formats that are
+turned on), with the file types each reads and, in `aliases`, the earlier names it also accepts · any signed-in user
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/scan-types/"
@@ -1912,53 +2138,64 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/scan-types/"
 
 ```json
 [
-  {"name": "Trivy Scan", "aliases": [], "key": "trivy", "category": "Container", "file_types": [".json"],
+  {"name": "Trivy", "aliases": ["Trivy Scan"], "key": "trivy", "category": "Container", "file_types": [".json"],
    "description": "Trivy JSON report (image, filesystem, repository, Kubernetes).", "static": true, "dynamic": false}
 ]
 ```
 
-`GET /environments/` lists the environments a test or import can name (`Development`, `Production`, …).
+A custom format is listed by its scanner name, `<label> (custom format)` *(1.1.29; before,
+`Universal Parser - <label>`)*.
+
+`GET /environments/` lists the environments a scan or an upload can name (`Development`, `Production`, …).
 
 ---
 
-## 5. Imports
+<a name="5-imports"></a>
 
-Imports read a scanner report and create or update findings: deduplicated, enriched, scored and given an SLA due
-date. The same options as **Connect › Import › Add Findings**, whose **Automate from CI/CD** card shows the matching
-`curl` command. Uploads are `multipart/form-data`; reports up to `YQ_MAX_UPLOAD_MB` (200 MB by default).
+## 5. Uploads
 
-### The import options
+Uploads read a scanner report and create or update findings: deduplicated, enriched, scored and given an SLA due
+date. The same options as **Connect › Upload › Upload scan**, whose **Automate from a pipeline** card shows the
+matching `curl` command. `POST /import-scan/` is **Upload scan** (a new scan) and `POST /reimport-scan/` is **Update
+scan**. Uploads are `multipart/form-data`; reports up to `YQ_MAX_UPLOAD_MB` (200 MB by default).
+
+*(1.1.29)* `scan_type` takes the scanner's name (`Trivy`, `ZAP`, `Generic findings file` …), as `GET /scan-types/`
+lists it. The earlier names still work, in any letter case: `scan_type=Trivy Scan` uploads to the scanner **Trivy**,
+so pipelines written for 1.1.28 need no change. The answers name the scanner the new way (`"scan_type": "Trivy"`).
+
+### The upload options
 
 | Field | Meaning |
 |---|---|
-| `file`, `scan_type` | required: the report and its scan type, exactly as `GET /scan-types/` names it |
-| `engagement` | the engagement id to import into, **or** the names below |
-| `organization_name`, `asset_name`, `engagement_name` | the destination by name, in any letter case: the exact name first, else the only one of that name (`web shop` is the asset **Web shop**) |
-| `auto_create_context` | `true`: create the organization, asset and engagement when missing (needs `asset.add` / `engagement.add`) |
-| `test_title` | the test's title (default: the scan type) |
+| `file`, `scan_type` | required: the report and its scanner, as `GET /scan-types/` names it (or one of its `aliases`), in any letter case |
+| `engagement` | the assessment id to upload into, **or** the names below |
+| `organization_name`, `asset_name`, `engagement_name` | the destination by name (`engagement_name`: the assessment), in any letter case: the exact name first, else the only one of that name (`web shop` is the asset **Web shop**) |
+| `auto_create_context` | `true`: create the organization, asset and assessment when missing (needs `asset.add` / `engagement.add`) |
+| `test_title` | the scan's title (default: the scanner's name) |
 | `scan_date` | `YYYY-MM-DD`: the date of new findings (default: each finding's date in the report, else today) |
 | `minimum_severity` | `Info` (default), `Low`, `Medium`, `High` or `Critical`: lower ones are skipped |
-| `active`, `verified` | force the status of new findings |
-| `tags`, `apply_tags_to_findings` | tags for the test (comma-separated), also put on its findings when `true` |
-| `environment`, `version`, `branch_tag`, `commit_hash`, `build_id`, `service`, `source_code_management_uri` | build details recorded on the test |
-| `close_old_findings` | `true`: close the findings of earlier imports of this tool in the engagement that the report no longer lists (default for reimports) |
+| `active`, `verified` | force the status of new findings (open, confirmed) |
+| `tags`, `apply_tags_to_findings` | tags for the scan (comma-separated), also put on its findings when `true` |
+| `environment`, `version`, `branch_tag`, `commit_hash`, `build_id`, `service`, `source_code_management_uri` | build details recorded on the scan |
+| `close_old_findings` | `true`: close the findings of earlier uploads of this scanner in the assessment that the report no longer lists (default for scan updates) |
 | `do_not_reactivate` | `true`: a closed finding found again stays closed |
-| `group_by` | `component_name`, `component_name+component_version`, `file_path` or `finding_title`: put findings in finding groups |
-| `deduplication_on_engagement` | `true`: match only within the engagement |
+| `group_by` | `component_name`, `component_name+component_version`, `file_path` or `finding_title`: put findings in bundles; ignored while **Bundles** is off under **Settings › System settings** |
+| `deduplication_on_engagement` | `true`: match only within the assessment |
 | `push_to_tracker` | `true`: open tickets in the mapped issue tracker for the new findings |
-| `background_import` | `true` / `false`: run in the background worker; left out, **Background imports from the API** in **Settings › System Settings** decides. Reports over 8 MB always run in the background (`YQ_SYNC_IMPORT_MB`) |
+| `background_import` | `true` / `false`: run in the background worker; left out, **Background uploads from the API** in **Settings › System settings** (section **Uploads**) decides. Reports over 8 MB always run in the background (`YQ_SYNC_IMPORT_MB`) |
 
 Other options are ignored, so scripts written for other tools' import APIs keep working (`product_name` and
 `product_type_name` are read as `asset_name` and `organization_name`).
 
-### Import a report (**changes data**)
+### Upload a report (**changes data**)
 
-Creates a new test on every call. Use it for one-off reports; pipelines use reimport.
+Creates a new scan on every call (**Upload scan**). Use it for one-off reports; pipelines update their scan instead
+(`/reimport-scan/`, below).
 
 `POST /import-scan/` · `import.scan` on the asset (Writer and API_Importer hold it)
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy Scan" -F "organization_name=Retail" -F "asset_name=Web shop" -F "engagement_name=Container scans" -F "auto_create_context=true" -F "minimum_severity=Low"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy" -F "organization_name=Retail" -F "asset_name=Web shop" -F "engagement_name=Container scans" -F "auto_create_context=true" -F "minimum_severity=Low"
 ```
 
 ```json
@@ -1968,7 +2205,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
   "engagement_id": 29,
   "asset_id": 6,
   "organization_id": 2,
-  "scan_type": "Trivy Scan",
+  "scan_type": "Trivy",
   "test_import_id": 230,
   "statistics": {
     "created": {"critical": 2, "high": 2, "medium": 1, "low": 0, "info": 0, "total": 5},
@@ -1981,12 +2218,13 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
 }
 ```
 
-Answers: 201 imported; 202 queued in the background (see "Background imports" below); 400 a field problem, such as an
-unknown `scan_type` or a report the parser cannot read (`{"file": ["…"], "detail": "Could not parse the report: …"}`);
-403 not allowed; 404 the engagement, asset or organization does not exist or you may not see it.
+Answers: 201 uploaded; 202 queued in the background (see "Background uploads" below); 400 a field problem, such as
+an unknown `scan_type` (`Unknown scanner '…'.`; before 1.1.29 `Unknown scan type '…'.`) or a report the parser cannot
+read (`{"file": ["…"], "detail": "Could not parse the report: …"}`); 403 not allowed; 404 the assessment, asset or
+organization does not exist or you may not see it.
 
-Names match in any letter case, so `asset_name=web SHOP` imports into **Web shop** instead of creating a second asset. A
-new organization, asset or engagement is created only when no name matches. Two refusals name the problem:
+Names match in any letter case, so `asset_name=web SHOP` uploads to **Web shop** instead of creating a second asset. A
+new organization, asset or assessment is created only when no name matches. Two refusals name the problem:
 
 * several names that differ only in letter case, and none matches exactly: `{"asset_name": ["Several assets are named
   'web shop' in different letter cases: 'Web shop' (Retail), 'WEB SHOP' (Payments Platform). Use the exact name."],
@@ -1995,50 +2233,53 @@ new organization, asset or engagement is created only when no name matches. Two 
   belongs to organization 'Retail', not 'Data Platform'. Use that organization or another asset name."], "detail":
   "…"}`.
 
-### Reimport a report (**changes data**)
+### Update a scan (**changes data**)
 
-Updates an existing test: new findings are added, findings the report no longer lists are closed, fixed findings that
-come back are reopened. Give the `test` id, or the names: then Yaqiz reimports into the newest test of that scan type
-in the engagement (with that `test_title`, if given), or creates it on the first run. This is the call for pipelines.
+Updates an existing scan (**Update scan**): new findings are added, findings the report no longer lists are closed as
+fixed, fixed findings that come back are reopened. Give the `test` id (the scan), or the names: then Yaqiz updates the
+newest scan of that scanner in the assessment (with that `test_title`, if given), or creates it on the first run. This
+is the call for pipelines.
 
 `POST /reimport-scan/` · `import.scan` on the asset
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/reimport-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy Scan" -F "test=51"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/reimport-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy" -F "test=51"
 ```
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/reimport-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy Scan" -F "organization_name=Retail" -F "asset_name=Web shop" -F "engagement_name=Container scans" -F "auto_create_context=true" -F "commit_hash=9f2c1ab"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/reimport-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy" -F "organization_name=Retail" -F "asset_name=Web shop" -F "engagement_name=Container scans" -F "auto_create_context=true" -F "commit_hash=9f2c1ab"
 ```
 
 ```json
-{"test_id": 51, "engagement_id": 29, "asset_id": 6, "scan_type": "Trivy Scan", "test_import_id": 232,
+{"test_id": 51, "engagement_id": 29, "asset_id": 6, "scan_type": "Trivy", "test_import_id": 232,
  "statistics": {"created": {"total": 0}, "closed": {"total": 0}, "reactivated": {"total": 0},
                 "untouched": {"critical": 2, "high": 2, "medium": 1, "low": 0, "info": 0, "total": 5}, "duplicates": 0}}
 ```
 
-### Background imports
+### Background uploads
 
-With `background_import=true`, a report over 8 MB, or **Background imports from the API** switched on, the import is
-queued: the answer is 202 and the import runs in the `worker` service. *(new in 1.1.14)* A call with an API token
-follows **Background imports from the API** when it does not send `background_import`; an import started in the web
-interface follows **Background imports from the UI**.
+With `background_import=true`, a report over 8 MB, or **Background uploads from the API** switched on, the upload is
+queued: the answer is 202 and the upload runs in the `worker` service. *(new in 1.1.14)* A call with an API token
+follows **Background uploads from the API** when it does not send `background_import`; an upload started in the web
+interface follows **Background uploads from the UI**.
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/reimport-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy Scan" -F "test=51" -F "background_import=true"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/reimport-scan/" -F "file=@trivy-report.json" -F "scan_type=Trivy" -F "test=51" -F "background_import=true"
 ```
 
 ```json
 {"background_import": true, "status": "queued", "task_id": "7c1d0e52-0000-4000-8000-00000000a1b2",
- "message": "The import is processing in the background."}
+ "message": "The scan is processing in the background."}
 ```
 
-The target and your permissions are checked before the 202, so a refused import is refused by this request. There is
-no API to look a `task_id` up. To follow the import:
+The target and your permissions are checked before the 202, so a refused upload is refused by this request. There is
+no API to look a `task_id` up. To follow the upload:
 
-* the alert the importing account receives when it ends: `Background import finished: <scan type>` or
-  `Background import failed` with the reason (bell icon; `GET /alerts/`);
-* the import history: `GET /test-imports/?test=51` shows the new import once it has run;
+* the alert the uploading account receives when it ends: `Background scan upload finished: <scanner>` (for a scan
+  update `Background scan update finished: <scanner>`), or `Background scan upload failed` (`Background scan update
+  failed`) with the reason (bell icon; `GET /alerts/`). Before 1.1.29 they read `Background import finished: <scan
+  type>` and `Background import failed`, and the message of the 202 read "The import is processing in the background.";
+* the upload history: `GET /test-imports/?test=51` shows the new upload once it has run;
 * on the server, `docker compose logs --since 10m worker` (see [1. Server commands](01-server-commands.md), section 6).
 
 ```bash
@@ -2047,40 +2288,40 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/alerts/?unread=tr
 
 ```json
 {"count": 3, "next": null, "previous": null, "results": [
-  {"id": 1184, "title": "Background import finished: Trivy Scan", "description": "0 new, 0 closed", "url": "/tests/51",
+  {"id": 1184, "title": "Background scan update finished: Trivy", "description": "0 new, 0 closed", "url": "/scans/51",
    "source": "system", "event": "scan_added", "created": "2026-11-30T10:02:51.752223Z", "read": false}
 ]}
 ```
 
 ### One report for many assets: check first (Many assets)
 
-**Many assets** on **Add Findings**: one report that covers many servers (a Nessus, Qualys or OpenVAS export, or a
+**Many assets** on **Upload scan**: one report that covers many servers (a Nessus, Qualys or OpenVAS export, or a
 findings spreadsheet with a host column) is uploaded once, and each host's findings go to that host's own asset. Hosts
-are matched to the assets you may import into by IP address, host name, an IP address in the asset's description or
+are matched to the assets you may upload to by IP address, host name, an IP address in the asset's description or
 the short host name. *(new in 1.1.14)* The IP addresses and host names of the asset inventory count, and a finding on a
 service of a server goes on to the application whose port, host name or URL path fits it. With `dry_run=true`, Yaqiz
-answers which host goes to which asset and imports nothing: always check first.
+answers which host goes to which asset and uploads nothing: always check first.
 
 `POST /import-scan/split/` · `import.scan` on each asset; `asset.add` in the organization of `unmatched_organization`
 
 | Field | Meaning |
 |---|---|
-| `file`, `scan_type`, `engagement_name` | required: the engagement each asset's findings go to (created on assets that lack it) |
-| `dry_run` | `true`: answer the matches and import nothing |
+| `file`, `scan_type`, `engagement_name` | required: the assessment each asset's findings go to (created on assets that lack it) |
+| `dry_run` | `true`: answer the matches and upload nothing |
 | `organizations` | organization ids, comma-separated: match only assets of these organizations |
 | `unmatched` | `skip` (default): leave out hosts that match no asset; `create`: create an asset for each, named after the host |
 | `unmatched_organization` | with `unmatched=create`: the organization id of the new assets |
 | `unmatched_asset_type` | *(new in 1.1.15)* with `unmatched=create`: `server` or `endpoint`, the type of the new assets. Left out, they get no type (the web page sends `server` unless you choose **Endpoints**) |
-| other import options | as for `/import-scan/` (`scan_date`, `minimum_severity`, `tags`, `close_old_findings`, …) |
+| other upload options | as for `/import-scan/` (`scan_date`, `minimum_severity`, `tags`, `close_old_findings`, …) |
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@quarterly-scan.csv" -F "scan_type=Generic Findings Import" -F "engagement_name=Quarterly infrastructure scan" -F "organizations=4" -F "dry_run=true"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@quarterly-scan.csv" -F "scan_type=Generic findings file" -F "engagement_name=Quarterly infrastructure scan" -F "organizations=4" -F "dry_run=true"
 ```
 
 ```json
 {
   "dry_run": true,
-  "scan_type": "Generic Findings Import",
+  "scan_type": "Generic findings file",
   "engagement_name": "Quarterly infrastructure scan",
   "totals": {"findings": 8, "assets": 3, "matched_findings": 6, "unmatched_findings": 2, "ambiguous_findings": 0,
              "refused_findings": 0, "new_assets": 0, "created": 0, "closed": 0, "duplicates": 0, "imported_assets": 0},
@@ -2097,10 +2338,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
 ```
 
 `matched_by` says how each asset was found: `IP address`, `Host name`, `Existing location` (a location the asset has
-from earlier imports), `IP address in description`, `Short host name`, `Asset column` or `New asset`; *(new in 1.1.14)*
+from earlier uploads), `IP address in description`, `Short host name`, `Asset column` or `New asset`; *(new in 1.1.14)*
 also `IP address (asset inventory)`, `Host name (asset inventory)`, `Short host name (asset inventory)`,
 `Host name of an application` and `IP address of an application`. `unmatched` hosts match no asset; `ambiguous` hosts
-fit several assets (`candidates`) and are not imported; `refused` assets are ones you may not import into.
+fit several assets (`candidates`) and are not uploaded; `refused` assets are ones you may not upload to.
 
 *(new in 1.1.14)* An application's row has `server` (the server its findings were matched to) and a `matched_by` such
 as `Application port 8443`, `Application host name hr.example.com` or `Application URL https://192.0.2.20/intranet`.
@@ -2130,7 +2371,7 @@ on the server), each with a `message` and the number of `findings`:
 the check, also in the `Location` header:
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@quarterly-scan.csv" -F "scan_type=Generic Findings Import" -F "engagement_name=Quarterly infrastructure scan" -F "dry_run=true" -F "background_import=true"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@quarterly-scan.csv" -F "scan_type=Generic findings file" -F "engagement_name=Quarterly infrastructure scan" -F "dry_run=true" -F "background_import=true"
 ```
 
 ```json
@@ -2149,7 +2390,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/import-scan/split
 ```
 
 ```json
-{"id": 1, "status": "done", "scan_type": "Generic Findings Import", "file_name": "quarterly-scan.csv", "file_size": 998,
+{"id": 1, "status": "done", "scan_type": "Generic findings file", "file_name": "quarterly-scan.csv", "file_size": 998,
  "created": "2026-12-02T15:43:38.385259Z", "started": "2026-12-02T15:43:38.389723Z", "finished": "2026-12-02T15:43:38.411878Z",
  "error": "",
  "result": {"dry_run": true, "totals": {"findings": 7, "assets": 6, "matched_findings": 6, "unmatched_findings": 1},
@@ -2158,15 +2399,15 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/import-scan/split
 ```
 
 `DELETE /import-scan/split/checks/{id}/` cancels and removes a check (204; a queued check is then not run); the web
-page does so when you leave it. Checks older than a day are removed when a new one starts. Nothing is imported by a
-check: send the same request without `dry_run` to import. In 1.1.13, `dry_run=true` with a report larger than 8 MB
+page does so when you leave it. Checks older than a day are removed when a new one starts. Nothing is uploaded by a
+check: send the same request without `dry_run` to upload. In 1.1.13, `dry_run=true` with a report larger than 8 MB
 answered 400 `too_large_to_check`.
 
 *(new in 1.1.15)* Hosts that match no asset created as endpoints: each asset row carries `asset_type`, and the new
 asset is marked `new_asset` (the preview shows **New endpoint**):
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@endpoints-scan.csv" -F "scan_type=Generic Findings Import" -F "engagement_name=Endpoint scan" -F "organizations=4" -F "unmatched=create" -F "unmatched_organization=4" -F "unmatched_asset_type=endpoint" -F "dry_run=true"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@endpoints-scan.csv" -F "scan_type=Generic findings file" -F "engagement_name=Endpoint scan" -F "organizations=4" -F "unmatched=create" -F "unmatched_organization=4" -F "unmatched_asset_type=endpoint" -F "dry_run=true"
 ```
 
 ```json
@@ -2183,16 +2424,16 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
 ```
 
 Another value is refused: `{"unmatched_asset_type": ["\"laptop\" is not a type for new assets. Use server or endpoint."]}`.
-Every import sets the **Last seen** of the assets it reports (section 3, "Endpoints and asset types").
+Every upload sets the **Last seen** of the assets it reports (section 3, "Endpoints and asset types").
 
-### One report for many assets: import (**changes data**)
+### One report for many assets: upload (**changes data**)
 
-The same request without `dry_run`. It answers 201 with each asset's test and counts, or 202 when it was queued (more
-than 300 assets, a report over 8 MB, or background imports switched on): the alert `Import finished: <scan type> on
-<n> assets` tells when it is done.
+The same request without `dry_run`. It answers 201 with each asset's scan and counts, or 202 when it was queued (more
+than 300 assets, a report over 8 MB, or background uploads switched on): the alert `Upload finished: <scanner> on <n>
+assets` tells when it is done (`Import finished: …` before 1.1.29).
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@quarterly-scan.csv" -F "scan_type=Generic Findings Import" -F "engagement_name=Quarterly infrastructure scan" -F "organizations=4"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@quarterly-scan.csv" -F "scan_type=Generic findings file" -F "engagement_name=Quarterly infrastructure scan" -F "organizations=4"
 ```
 
 ```json
@@ -2212,10 +2453,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-sc
 ### Name each finding's asset: the Asset column
 
 When the report itself says which asset each finding belongs to (a penetration test spreadsheet, for example), add an
-**Asset** column to a Generic Findings Import spreadsheet (CSV, Excel or Word), or an `"asset"` field to each finding
-of the JSON format. With **Many assets**, a finding goes to the asset of exactly that name, in any letter case, whatever
-its hosts; a name that several assets share is ambiguous, and a name no asset has falls back to the finding's hosts. An
-upload to one asset ignores the column.
+**Asset** column to a spreadsheet of the scanner **Generic findings file** (CSV, Excel or Word), or an `"asset"` field
+to each finding of the JSON format. With **Many assets**, a finding goes to the asset of exactly that name, in any
+letter case, whatever its hosts; a name that several assets share is ambiguous, and a name no asset has falls back to
+the finding's hosts. An upload to one asset ignores the column.
 
 ```text
 Title,Severity,Asset,Url,Description,Mitigation,UniqueIdFromTool
@@ -2237,7 +2478,7 @@ The same findings in JSON:
 Saved as `q4-pentest.json`, the JSON is checked like the spreadsheet:
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@q4-pentest.json" -F "scan_type=Generic Findings Import" -F "engagement_name=Q4 penetration test" -F "dry_run=true"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@q4-pentest.json" -F "scan_type=Generic findings file" -F "engagement_name=Q4 penetration test" -F "dry_run=true"
 ```
 
 ```json
@@ -2250,7 +2491,7 @@ Here a row of the spreadsheet names `Partner Portal`, which no asset has, and ha
 creates the asset in organization 2:
 
 ```bash
-curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@q4-pentest.csv" -F "scan_type=Generic Findings Import" -F "engagement_name=Q4 penetration test" -F "unmatched=create" -F "unmatched_organization=2"
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/import-scan/split/" -F "file=@q4-pentest.csv" -F "scan_type=Generic findings file" -F "engagement_name=Q4 penetration test" -F "unmatched=create" -F "unmatched_organization=2"
 ```
 
 ```json
@@ -2276,10 +2517,10 @@ An empty template of the spreadsheet format, with its instructions: `GET /scan-t
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/scan-types/generic-template/?kind=xlsx" -o yaqiz-findings-template.xlsx
 ```
 
-### Generic Findings Import: host columns and scanner exports
+### Generic findings file: host columns and scanner exports
 
-*(new in 1.1.13)* A Generic Findings Import spreadsheet (CSV or Excel) without a `Host` column takes each row's host
-from these columns, so that **Many assets** matches the row to its asset:
+*(new in 1.1.13)* A spreadsheet (CSV or Excel) of the scanner **Generic findings file** without a `Host` column takes
+each row's host from these columns, so that **Many assets** matches the row to its asset:
 
 | Columns (any letter case, spaces ignored) | Read as |
 |---|---|
@@ -2295,25 +2536,28 @@ Weak TLS cipher suites,High,192.0.2.20,srv01.example.com,The server accepts 3DES
 SMBv1 enabled,Critical,192.0.2.22,,SMB version 1 is enabled …
 ```
 
-An export of a tool that has its own scan type is refused, because read as generic findings it would lose its hosts
+An export of a tool that has its own scanner is refused, because read as generic findings it would lose its hosts
 and its severity levels: a file with a `QID` column (Qualys), or with a `Plugin ID` column, or both `Plugin` and
 `Plugin Name` (Tenable or Nessus). The answer, for `/import-scan/`, `/reimport-scan/` and `/import-scan/split/`, also
 with `dry_run=true`:
 
 ```json
-{"file": ["Could not parse the report: This looks like a Qualys export (it has a QID column). Choose the scan type Qualys Scan: it reads each row's host and the tool's own severity levels, which Generic Findings Import does not."],
+{"file": ["Could not parse the report: This looks like a Qualys export (it has a QID column). Upload it with the scanner 'Qualys VMDR': it reads each row's host and the tool's own severity levels, which 'Generic findings file' does not."],
  "detail": "…"}
 ```
 
-A queued import (202) reports the same reason in the alert that says it failed. Import the file again with
-`scan_type=Qualys Scan` (or `Tenable Scan`). A spreadsheet of your own that only keeps a Qualys or Tenable id for
-reference can rename the column, for example to `Qualys QID`.
+A queued upload (202) reports the same reason in the alert that says it failed. Upload the file again with
+`scan_type=Qualys VMDR` (or `Tenable (Nessus, Tenable.io, Tenable.sc)`; the names of 1.1.28, `Qualys Scan` and
+`Tenable Scan`, work too). Before 1.1.29 the message said "Choose the scan type Qualys Scan: …". A spreadsheet of your
+own that only keeps a Qualys or Tenable id for reference can rename the column, for example to `Qualys QID`.
 
-### Import history
+### Upload history
 
-Every import and reimport with what it changed (**Connect › Import › Import History**).
+Every upload and scan update with what it changed (the **Upload history** tab of each scan; **Connect › Upload › Scan
+history** lists the scans).
 
-`GET /test-imports/` · `test.view` · newest first · filters `test`, `import_type` (`import` or `reimport`)
+`GET /test-imports/` · `test.view` · newest first · filters `test`, `import_type` (`import` for an upload, `reimport`
+for a scan update)
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/test-imports/?test=51"
@@ -2329,10 +2573,10 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/test-imports/?tes
 ]}
 ```
 
-`closed_all_open: true` flags a reimport that closed every open finding of the test: usually an empty or wrong report.
-`GET /test-imports/{id}/` returns one import. The findings an import touched: `GET /findings/?import_id=232`. Add
-`import_action` (`created`, `closed`, `reactivated`, `untouched`) for what that import did to them:
-`GET /findings/?import_id=232&import_action=closed` lists each finding once, as many as the import's `closed_count`.
+`closed_all_open: true` flags a scan update that closed every open finding of the scan: usually an empty or wrong
+report. `GET /test-imports/{id}/` returns one upload. The findings an upload touched: `GET /findings/?import_id=232`.
+Add `import_action` (`created`, `closed`, `reactivated`, `untouched`) for what that upload did to them:
+`GET /findings/?import_id=232&import_action=closed` lists each finding once, as many as the upload's `closed_count`.
 
 ---
 
@@ -2348,16 +2592,17 @@ names in dashboards, report templates and saved views, is in [2. Filter queries]
 
 | Parameter | Meaning |
 |---|---|
-| `is_open` | `true`: open findings (active, not a duplicate, false positive, out of scope, risk accepted or mitigated); `false`: all the others |
+| `is_open` | `true`: open findings (the `active` flag set, and not a duplicate, false positive, out of scope, risk accepted or fixed); `false`: all the others |
 | `severity`, `risk` | `Critical`, `High`, `Medium`, `Low`, `Info` / `urgent`, `needs_action`, `medium`, `low` |
 | `organization`, `asset` | ids; `include_child_assets=true` adds the child assets of `asset` |
 | `assignee` | user ids, `me` or `none` (unassigned) |
 | `owned_by`, `owned_by_group` | user ids or `me` / group ids: findings assigned to them or on assets they are members of (the **Owner** filter) |
-| `outside_of_sla`, `needs_attention` | `true`: open and past the SLA due date, or mitigated after it / open, and past-SLA Critical or High, or known exploited |
+| `outside_of_sla`, `needs_attention` | `true`: open and past the SLA due date, or fixed after it / open, and past-SLA Critical or High, or known exploited |
 | `known_exploited`, `highly_exploitable` | `true`: in CISA KEV / EPSS 20 % or more, or in KEV |
-| `test_type`, `found_by` | tool ids or names: the tool of the finding's test / any tool that reported it (also tools matched by deduplication) |
+| `status_any`, `status_all`, `status_none` | statuses, comma-separated: `Open`, `Confirmed`, `Fixed`, `In review`, `False positive`, `Risk accepted`, `Duplicate` …; *(1.1.29)* the words of 1.1.28 (`Active`, `Verified`, `Mitigated`, `Under Review` …) work too. Every value is in [2. Filter queries](02-filter-queries.md#triage) |
+| `test_type`, `found_by` | scanner ids or names: the scanner of the finding's scan / any scanner that reported it (also scanners matched by deduplication); *(1.1.29)* an earlier name such as `Trivy Scan` works too |
 | `vulnerability_id`, `vulnerability_id_exact` | CVE or other id contains / is exactly (comma-separated) |
-| `component_name_exact`, `component_version_exact` | the component exactly, as **Components** and **Root Causes** count them |
+| `component_name_exact`, `component_version_exact` | the component exactly, as **Components** and **Root causes** count them |
 | `tags`, `any_tags` | tags of the finding / tags of the finding or of its asset (as the **Tags** filter of Insights) |
 | `category`, `end_of_life` | `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config`, `other` / `true`: about end-of-life software |
 | `asset_end_of_life` | *(new in 1.1.14)* `true`: on an end-of-life server or an application on one, whatever the finding is about; `false`: every other finding |
@@ -2389,7 +2634,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?organiz
       "risk": "urgent",
       "risk_score": 81.0,
       "priority": 1230.73,
-      "display_status": "Active",
+      "display_status": "Open",
       "date": "2026-08-09",
       "age": 113,
       "sla_expiration_date": "2026-08-16",
@@ -2401,9 +2646,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?organiz
       "component_version": "5.3.17",
       "asset": {"id": 6, "name": "Web shop"},
       "organization": {"id": 2, "name": "Retail"},
-      "test_info": {"id": 20, "title": "SCA pipeline scan", "scan_type": "Trivy Scan", "test_type": "Trivy Scan"},
+      "test_info": {"id": 20, "title": "SCA pipeline scan", "scan_type": "Trivy", "test_type": "Trivy"},
       "assignee": 1,
-      "found_by": ["Trivy Scan"],
+      "found_by": ["Trivy"],
       "category": "application",
       "end_of_life": false
     }
@@ -2411,15 +2656,16 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?organiz
 }
 ```
 
-The open findings assigned to you that are known exploited or past SLA (as **Overview › My Work** counts them):
+The open findings assigned to you that are known exploited or past SLA (as **Overview › My work** counts them):
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?assignee=me&is_open=true&needs_attention=true"
 ```
 
-`display_status` is the status shown on screen: `Active`, `Mitigated`, `False Positive`, `Out Of Scope`,
-`Risk Accepted`, `Duplicate`, `Under Review` or `Inactive`; `verified` says whether it was confirmed. `age` is the age
-in days by the aging methodology *(since 1.1.14)*.
+`display_status` is the status shown on screen: `Open`, `Fixed`, `False positive`, `Out of scope`, `Risk accepted`,
+`Duplicate`, `In review` or `Inactive`. *(1.1.29)* Before 1.1.29 it answered `Active`, `Mitigated`, `False Positive`,
+`Out Of Scope`, `Risk Accepted` and `Under Review`: a script that compares it must use the new words. `verified` says
+whether it was confirmed (**Confirmed**). `age` is the age in days by the aging methodology *(since 1.1.14)*.
 
 *(new in 1.1.14)* Every open finding on the end-of-life servers and their applications, oldest first, and the aged
 Critical findings:
@@ -2460,8 +2706,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/counts/?
 
 ### One finding
 
-Everything on the finding page: description, mitigation, statuses, SLA, scores, locations count, tickets, the
-reviewers, and `user_permissions` (what you may do with it).
+Everything on the finding page: description, how to fix (`mitigation`), statuses, SLA, scores, locations count, tickets,
+the reviewers, and `user_permissions` (what you may do with it).
 
 `GET /findings/{id}/` · `finding.view` on its asset
 
@@ -2474,7 +2720,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/275/"
   "id": 275,
   "title": "CVE-2022-22965: Spring4Shell remote code execution",
   "severity": "Critical",
-  "display_status": "Active",
+  "display_status": "Open",
   "description": "Spring Framework 5.3.0 to 5.3.17 allows remote code execution …",
   "mitigation": "Upgrade spring-core to 5.3.18 or later.",
   "sla_expiration_date": "2026-08-16",
@@ -2493,7 +2739,7 @@ Also for one finding, all `GET` · `finding.view`:
 
 | Path | What |
 |---|---|
-| `/findings/{id}/history/` | status changes (`status`), field changes (`changes`) and the imports that touched it (`imports`) |
+| `/findings/{id}/history/` | status changes (`status`), field changes (`changes`) and the uploads that touched it (`imports`) |
 | `/findings/{id}/locations/` | its locations with the finding's status at each |
 | `/findings/{id}/notes/` and `/findings/{id}/files/` | notes and attachments (below) |
 | `/findings/{id}/duplicates/`, `/findings/{id}/similar/` | its duplicates; findings with the same title, vulnerability id or CWE and file |
@@ -2504,13 +2750,16 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/305/hist
 
 ```json
 {
-  "status": [{"id": 1471, "timestamp": "2026-11-30T10:12:30.236284Z", "from_status": "Active", "to_status": "Mitigated",
+  "status": [{"id": 1471, "timestamp": "2026-11-30T10:12:30.236284Z", "from_status": "Open", "to_status": "Fixed",
               "actor": 1, "actor_name": "alice", "source": "manual"}],
   "changes": [{"timestamp": "2026-11-30T10:11:02.118000Z", "actor": "alice", "action": "update",
                "changes": {"assignee": [null, 3]}}],
   "imports": [{"id": 101, "action": "created", "created": "2026-09-14T02:10:00Z", "type": "import"}]
 }
 ```
+
+*(1.1.29)* The status history uses the words of `display_status`; the upgrade to 1.1.29 rewrote the history of
+earlier versions to them (`Active` became `Open`, `Mitigated` became `Fixed`, `Under Review` became `In review`).
 
 ### Assign a finding and change its fields (**changes data**)
 
@@ -2520,11 +2769,11 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/305/hist
 |---|---|
 | `assignee` | user id (`null` to unassign); the person must be able to see the finding |
 | `owner_group` | group id (`null` to clear); *(new in 1.1.24)* the team must be able to see the finding: otherwise 400, "The team Database team has no access to this finding. Give it access to the asset first." |
-| `planned_remediation_date`, `planned_remediation_version` | the fix plan |
-| `severity`, `title`, `description`, `mitigation`, `impact`, `references`, `cwe`, `cvssv3` | the finding's text and scores |
+| `planned_remediation_date`, `planned_remediation_version` | the fix plan (**Planned fix date**, **Planned fix version**) |
+| `severity`, `title`, `description`, `mitigation`, `impact`, `references`, `cwe`, `cvssv3` | the finding's text and scores (`mitigation` is **How to fix**) |
 | `priority_override`, `risk_override` | set the priority or risk by hand |
 | `category` | one of the categories above, or `auto` to go back to the automatic one |
-| `end_of_life` *(new in 1.1.24)* | `yes` or `no` sets the end-of-life flag by hand (kept on later imports); `auto` works it out from the title again |
+| `end_of_life` *(new in 1.1.24)* | `yes` or `no` sets the end-of-life flag by hand (kept on later uploads); `auto` works it out from the title again |
 | `tags` | the complete list of tags |
 
 ```bash
@@ -2533,7 +2782,7 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 
 ```json
 {"id": 305, "title": "SQL Injection", "assignee": 3, "assignee_detail": {"id": 3, "username": "carol"},
- "planned_remediation_date": "2026-12-15", "display_status": "Active"}
+ "planned_remediation_date": "2026-12-15", "display_status": "Open"}
 ```
 
 *(new in 1.1.24)* An assignee or an owner team set this way is set by hand: the finding's `owner_source` becomes
@@ -2557,23 +2806,23 @@ Each status action takes an optional `note` (added to the finding's notes) and a
 
 | Action (`POST /findings/{id}/…/`) | Body | Effect |
 |---|---|---|
-| `close/` | `note` | **Mitigated** (fixed) |
-| `reopen/` | `note` | **Active** again |
-| `false_positive/` | `note` | **False Positive** |
-| `out_of_scope/` | `note` | **Out Of Scope** |
-| `verify/` | `{"verified": true}` or `false` | confirmed (`verified`) or not |
-| `accept_risk/` / `unaccept_risk/` | `note` | simple risk acceptance, when the asset allows it; for approved acceptances with an end date, see section 7 |
+| `close/` | `note` | **Fixed** (`is_mitigated`) |
+| `reopen/` | `note` | **Open** again |
+| `false_positive/` | `note` | **False positive** |
+| `out_of_scope/` | `note` | **Out of scope** |
+| `verify/` | `{"verified": true}` or `false` | **Confirmed** (`verified`) or not |
+| `accept_risk/` / `unaccept_risk/` | `note` | **Quick acceptance** of the risk, when the asset allows it; for an **Acceptance with approval** and an end date, see section 7 |
 | `mark_duplicate/` | `{"original": <id>}` | **Duplicate** of another finding |
 | `reset_duplicate/`, `set_original/` | none | no longer a duplicate / make this one the original |
-| `request_review/` | `{"reviewers": [<user ids>], "note": "…"}` | **Under Review** by these people |
-| `clear_review/` | `{"outcome": "verified"}` (or `false_positive`, `out_of_scope`, `mitigated`, or none) | ends the review |
+| `request_review/` | `{"reviewers": [<user ids>], "note": "…"}` | **In review** by these people |
+| `clear_review/` | `{"outcome": "verified"}` (or `false_positive`, `out_of_scope`, `mitigated`, or none) | ends the review (`verified`: confirmed; `mitigated`: fixed) |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/findings/305/close/" -d '{"note": "Fixed in release 2.4: queries use bind parameters."}'
 ```
 
 ```json
-{"id": 305, "display_status": "Mitigated", "active": false, "is_mitigated": true,
+{"id": 305, "display_status": "Fixed", "active": false, "is_mitigated": true,
  "mitigated": "2026-11-30T10:12:30.214000Z", "mitigated_by": 1, "mitigated_within_sla": false}
 ```
 
@@ -2582,7 +2831,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 ```json
-{"id": 305, "display_status": "Active", "active": true, "is_mitigated": false, "mitigated": null}
+{"id": 305, "display_status": "Open", "active": true, "is_mitigated": false, "mitigated": null}
 ```
 
 ```bash
@@ -2590,7 +2839,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 ```json
-{"id": 307, "title": "Missing CSRF protection", "display_status": "False Positive", "false_p": true, "active": false}
+{"id": 307, "title": "Missing CSRF protection", "display_status": "False positive", "false_p": true, "active": false}
 ```
 
 ```bash
@@ -2598,7 +2847,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 ```json
-{"id": 309, "display_status": "Under Review", "under_review": true,
+{"id": 309, "display_status": "In review", "under_review": true,
  "reviewers_detail": [{"id": 2, "username": "bob", "display_name": "Bob Okafor (bob)"}]}
 ```
 
@@ -2616,7 +2865,7 @@ readable by its author only. `@username` in a note alerts that person (if they c
 |---|---|
 | `entry` | the text (Markdown) |
 | `private` | `true` for a private note |
-| `note_type` | id from `GET /note-types/` |
+| `note_type` | a comment type: id from `GET /note-types/` |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/findings/305/notes/" -d '{"entry": "Patch scheduled for the 2.4 release. @bob please confirm the date."}'
@@ -2701,13 +2950,13 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/files/1
 
 ### Add a finding by hand (**changes data**)
 
-`POST /findings/` · `finding.add` on the asset of the test
+`POST /findings/` · `finding.add` on the asset of the scan
 
 | Field | Meaning |
 |---|---|
-| `test`, `title`, `severity` | required; `test` is a test id (create one with `POST /tests/`, section 4) |
+| `test`, `title`, `severity` | required; `test` is a scan id (create one with `POST /tests/`, section 4) |
 | `description` | required *(1.1.19)*: text (Markdown). Without it, or empty, the answer is 400 `{"description": ["Enter a description: say what the finding is and where it was found."]}`; a change cannot clear it either |
-| `mitigation`, `impact`, `references`, `steps_to_reproduce` | text (Markdown) |
+| `mitigation`, `impact`, `references`, `steps_to_reproduce` | text (Markdown): **How to fix**, **Impact**, **References**, **How to reproduce** |
 | `date` | discovery date (default today) |
 | `cwe`, `cvssv3`, `vulnerability_ids` | CWE number, CVSS vector, list of CVE or other ids |
 | `component_name`, `component_version`, `file_path`, `line` | where it is |
@@ -2719,15 +2968,15 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 ```json
-{"id": 673, "title": "Loyalty points can be transferred twice", "severity": "High", "display_status": "Active",
+{"id": 673, "title": "Loyalty points can be transferred twice", "severity": "High", "display_status": "Open",
  "asset": {"id": 15, "name": "Loyalty App"}, "test_info": {"id": 50, "title": "Manual web application test"},
  "sla_expiration_date": "2026-12-30", "reporter": 1}
 ```
 
 `DELETE /findings/{id}/` (`finding.delete`) deletes a finding; prefer closing it, which keeps its history. When the
 finding is the original of duplicates, the oldest duplicate becomes the original, opens unless it is closed itself, and
-gets the note "The original finding #673 was deleted: this finding is now the original." The same happens when a test,
-engagement or asset is deleted, so no duplicate is left without an original.
+gets the note "The original finding #673 was deleted: this finding is now the original." The same happens when a scan,
+assessment or asset is deleted, so no duplicate is left without an original.
 
 ```bash
 curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/findings/673/" -o /dev/null -w "%{http_code}\n"
@@ -2749,14 +2998,14 @@ are skipped and listed with the reason.
 | Field | Meaning |
 |---|---|
 | `ids` or `filters` | finding ids, or an object such as `{"asset": 6, "is_open": "true"}` |
-| `status` | `mitigated`, `false_positive`, `out_of_scope`, `risk_accepted`, `active`, `inactive`, `verified`, `unverified`, `under_defect_review` |
+| `status` | `mitigated` (fixed), `false_positive`, `out_of_scope`, `risk_accepted`, `active` (open), `inactive`, `verified` (confirmed), `unverified`, `under_defect_review` (fix in review); *(1.1.29)* also `fixed`, `open`, `confirmed`, `unconfirmed` and `fix_in_review` |
 | `note` | added to each finding (with a closing status, as the reason) |
 | `assignee`, `owner_group`, `severity`, `category`, `mitigation_policy` | set on each finding (`null` clears `assignee` / `owner_group`). *(New in 1.1.24)* The owner team is checked like the assignee: closed findings and findings the team may not see are skipped. Both are set by hand (`owner_source` `manual`) |
 | `end_of_life` *(new in 1.1.24)* | `yes`, `no` (set by hand) or `auto` |
 | `tags`, `tags_mode` | a list of tags; `append` (default), `replace` or `remove` |
-| `planned_remediation_date`, `planned_remediation_version` | the fix plan |
-| `risk_accept` | `accept` or `unaccept` (simple risk acceptance) |
-| `finding_group` | a group id, `"new:<name>"` to create one, or `"remove"` (groups stay within one test) |
+| `planned_remediation_date`, `planned_remediation_version` | the fix plan (**Planned fix date**, **Planned fix version**) |
+| `risk_accept` | `accept` or `unaccept` (quick acceptance) |
+| `finding_group` | a bundle id, `"new:<name>"` to create one, or `"remove"` (a bundle holds the findings of one scan). *(1.1.26)* While **Bundles** is off under **Settings › System settings**, the request answers 400 `{"finding_group": "Bundles are turned off. …"}` (before 1.1.29 "Finding groups are turned off. …") and changes nothing, not even its other fields |
 | `review` | `{"reviewers": [<user ids>], "note": "…"}` |
 | `push_to_tracker` | `true`: open or update tickets in the mapped issue tracker |
 | `delete` | `true` to delete the findings |
@@ -2799,8 +3048,8 @@ one (`finding.edit` and `finding.triage`, plus `finding.delete` with `"merged_ac
 
 The findings list as a file (**Export** › **Export as CSV**, **Export as XLSX** or **Export as JSON** on
 **Inventory › Findings**): the same filters as the list, at most 50,000 findings, with the columns id, title, severity,
-risk, priority, status, asset, organization, engagement, scan type, dates, age, SLA, CWE, vulnerability ids, EPSS, KEV,
-component, file, tags, assignee, description and mitigation.
+risk, priority, status, asset, organization, assessment (`engagement`), scanner (`scan_type`), dates, age, SLA, CWE,
+vulnerability ids, EPSS, KEV, component, file, tags, assignee, description and how to fix (`mitigation`).
 
 `GET /findings/export/?format_type=csv` (or `xlsx`, `json`; `export_format` also works) · `finding.view` and
 `asset.export` on the assets (Writer and above); findings of assets you may not export are left out. Another parameter
@@ -2821,8 +3070,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/export/?
 ```json
 [
   {"id": 275, "title": "CVE-2022-22965: Spring4Shell remote code execution", "severity": "Critical", "risk": "Urgent",
-   "priority": 1230.73, "display_status": "Active", "asset": "Web shop", "organization": "Retail",
-   "engagement": "CI/CD Pipeline", "scan_type": "Trivy Scan", "date": "2026-08-09", "age": 113,
+   "priority": 1230.73, "display_status": "Open", "asset": "Web shop", "organization": "Retail",
+   "engagement": "CI/CD Pipeline", "scan_type": "Trivy", "date": "2026-08-09", "age": 113,
    "sla_expiration_date": "2026-08-16", "sla_days_remaining": -106, "cwe": 94, "vulnerability_ids": "CVE-2022-22965",
    "epss_score": 0.974, "known_exploited": true, "component_name": "spring-core", "component_version": "5.3.17",
    "tags": "", "assignee": "alice"}
@@ -2831,11 +3080,11 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/export/?
 
 ---
 
-## 7. Risk acceptances, finding groups, templates and analysis
+## 7. Risk acceptances, bundles, write-ups and analysis
 
 ### List risk acceptances
 
-`GET /risk-acceptances/` · `risk_acceptance.view` (**Risk Acceptances** tab of an asset)
+`GET /risk-acceptances/` · `risk_acceptance.view` (**Risk acceptances** tab of an asset)
 
 | Parameter | Meaning |
 |---|---|
@@ -2859,8 +3108,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/risk-acceptances/
 ### Request a risk acceptance (**changes data**)
 
 Accepts the risk of findings of one asset until an end date. When **Risk Acceptance Approvals** is on (feature flag
-`risk_acceptances_v2`, **Settings › Feature Flags**), it starts as `pending` and an approver must approve it; otherwise
-it is `active` at once and its findings show **Risk Accepted**. The requester always owns the request.
+`risk_acceptances_v2`, **Settings › Feature flags**), it starts as `pending` and an approver must approve it; otherwise
+it is `active` at once and its findings show **Risk accepted**. The requester always owns the request.
 
 `POST /risk-acceptances/` · `risk_acceptance.add` on the asset, and `finding.edit` for the findings
 
@@ -2869,9 +3118,9 @@ it is `active` at once and its findings show **Risk Accepted**. The requester al
 | `asset`, `name` | required |
 | `accepted_findings` | finding ids of that asset |
 | `expiration_date` | when it ends (ISO time, in the future); `reactivate_expired` (default `true`) reopens the findings then, `restart_sla_expired` gives them a new SLA period |
-| `decision`, `recommendation` | `A` accept, `V` avoid, `M` mitigate, `F` fix, `T` transfer |
+| `decision`, `recommendation` | `A` accept, `V` avoid, `M` reduce (**Reduce**; **Mitigate** before 1.1.29), `F` fix, `T` transfer |
 | `decision_details`, `recommendation_details`, `accepted_by` | text; `accepted_by` names who accepted the risk |
-| `engagement` | optional engagement of the asset |
+| `engagement` | optional assessment of the asset |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/risk-acceptances/" -d '{"asset": 6, "name": "jackson-databind until the 3.0 migration", "accepted_findings": [276], "expiration_date": "2027-03-31T00:00:00Z", "decision": "M", "decision_details": "Polymorphic typing is switched off; WAF rule in place.", "accepted_by": "Retail CISO"}'
@@ -2912,12 +3161,12 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/risk-acceptances/
 
 ```json
 [{"id": 276, "title": "CVE-2020-36518: Deserialization of untrusted data in jackson-databind", "severity": "High",
-  "display_status": "Risk Accepted", "risk_accepted": true}]
+  "display_status": "Risk accepted", "risk_accepted": true}]
 ```
 
 ### Approve or reject a request (**changes data**)
 
-Only with **Risk Acceptance Approvals** on. With **Block self-approval** (**Settings › System Settings**, on by
+Only with **Risk Acceptance Approvals** on. With **Block self-approval** (**Settings › System settings**, on by
 default), the requester cannot approve their own request: 400 "You requested this risk acceptance: … needs another
 approver." *(Since 1.1.14 this applies to superusers too; 1.1.13 let them approve their own requests.)*
 
@@ -2965,10 +3214,19 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 {"id": 3, "workflow_state": "active", "expiration_date": "2027-02-28T00:00:00Z", "expiration_date_handled": null}
 ```
 
-### Finding groups
+<a name="finding-groups"></a>
 
-Groups of findings of one test that are handled together, for example one ticket per group (**Inventory › Findings ›
-Groups**). Findings join a group with the bulk action `finding_group` (section 6), or at import with `group_by`.
+### Bundles
+
+Bundles of findings of one scan that are handled together, for example one ticket per bundle (**Inventory › Findings ›
+Bundles**; **Finding groups** before 1.1.29). The API calls them finding groups (`/finding-groups/`, `finding_group`).
+Findings join a bundle with the bulk action `finding_group` (section 6), or at upload with `group_by`.
+
+*(1.1.26)* While **Bundles** is off under **Settings › System settings**, `POST /finding-groups/` and `PUT`, `PATCH`
+and `DELETE /finding-groups/{id}/` answer 403 `{"detail": "Bundles are turned off. An administrator can turn them on
+under Settings › System Settings."}` (before 1.1.29 "Finding groups are turned off. …"), and the bulk action
+`finding_group` answers 400 with the same message. `GET` still lists and reads the bundles made before, and their
+findings stay in them. An upload with `group_by` makes no bundle, as before 1.1.26.
 
 `GET /finding-groups/` (filter `test`, `q`) · `finding_group.view`; `POST /finding-groups/` with `test` and `name`
 (**changes data**) · `finding_group.add`
@@ -2978,7 +3236,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 ```json
-{"id": 1, "name": "Outdated Java libraries", "test": 20, "test_title": "Trivy Scan", "asset_name": "Web shop",
+{"id": 1, "name": "Outdated Java libraries", "test": 20, "test_title": "Trivy", "asset_name": "Web shop",
  "creator": 1, "creator_name": "alice", "max_severity": null}
 ```
 
@@ -3000,12 +3258,12 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/finding-groups/?t
 ]}
 ```
 
-### Finding templates
+### Write-ups
 
-Reusable texts for findings written by hand (**Inventory › Findings › Templates**).
+Reusable texts for findings written by hand (**Inventory › Findings › Write-ups**; finding templates in the API).
 
 `GET /finding-templates/` (`q`) · any signed-in user; `POST /finding-templates/` (**changes data**) ·
-`config.templates` (Manage finding and report templates)
+`config.templates` (Manage write-ups and report templates)
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/finding-templates/" -d '{"title": "Race condition in a balance transfer", "severity": "High", "cwe": 362, "description": "Parallel requests can spend the same balance twice.", "mitigation": "Serialize transfers per account."}'
@@ -3016,9 +3274,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
  "vulnerability_ids": [], "tags": [], "last_used": null}
 ```
 
-### Vulnerability Explorer
+### Vulnerability explorer
 
-Findings grouped per vulnerability id (CVE, GHSA, …) with EPSS and CISA KEV data (**Act › Vulnerability Explorer**).
+Findings grouped per vulnerability id (CVE, GHSA, …) with EPSS and CISA KEV data (**Act › Vulnerability explorer**).
 Takes the findings filters of section 6 to narrow the findings counted; `q` searches the id. Another parameter answers
 400 (1.1.13).
 
@@ -3038,10 +3296,10 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/vulnerability-exp
 ]}
 ```
 
-*(new in 1.1.16)* Each row also has `assets_active`, the assets with an active finding of the vulnerability (the
-column **Assets affected**, and **Endpoints affected** on **Inventory › Endpoints › Vulnerabilities**), next to
-`assets_impacted` (the assets with any finding of it) and `engagements_impacted`. The vulnerabilities spread across the
-most endpoints:
+*(new in 1.1.16)* Each row also has `assets_active`, the assets with an open finding of the vulnerability (the column
+**Assets affected**, and **Endpoints affected** on **Inventory › Endpoints › Vulnerabilities**), next to
+`assets_impacted` (the assets with any finding of it) and `engagements_impacted` (assessments). The vulnerabilities
+spread across the most endpoints:
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/vulnerability-explorer/?asset_type=endpoint&o=-assets_active&limit=2"
@@ -3062,10 +3320,10 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/vulnerability-exp
 `GET /enrichment/` shows when EPSS and KEV data were last loaded (`last_enriched`) and how many CVEs you can see are
 known exploited.
 
-### Root Causes
+### Root causes
 
 Open findings correlated into root causes: one vulnerable component version (fixing it closes all its findings), or a
-CVE without a component (**Act › Root Causes**). Each row has the findings-list `link` that shows exactly the findings
+CVE without a component (**Act › Root causes**). Each row has the findings-list `link` that shows exactly the findings
 it counted.
 
 `GET /root-causes/` · `finding.view` · `q` filters the keys · at most 1,000 rows, highest priority first
@@ -3186,7 +3444,7 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/advisor
 
 ### Advisory feeds
 
-The feeds Yaqiz polls every hour (**Settings › Risk & Matching › Advisory Feeds**): CISA KEV, NVD, the GitHub Advisory
+The feeds Yaqiz polls every hour (**Settings › Risk & matching › Advisory feeds**): CISA KEV, NVD, the GitHub Advisory
 Database and RSS feeds.
 
 `GET /advisory-sources/` · `config.settings`; `PATCH /advisory-sources/{id}/` (for example `enabled`) and
@@ -3213,7 +3471,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/advisory-
 ```
 
 A failed poll answers `"ok": false` with the reason in `error`, for example `Connection timed out (www.cisa.gov)`:
-check **Settings › System Settings › Outbound connections** and the server's proxy settings.
+check **Settings › System settings › Outbound connections** and the server's proxy settings.
 
 ---
 
@@ -3221,8 +3479,9 @@ check **Settings › System Settings › Outbound connections** and the server's
 
 ### Insights pages
 
-The six pages of **Overview › Insights**: `executive`, `priority`, `program`, `remediation`, `aging` *(new in
-1.1.14)* and `tool`. Each answers
+The six pages of **Overview › Insights**: `executive` (**Leadership**), `priority` (**Risk**), `program` (**Coverage**),
+`remediation` (**Fix progress**), `aging` (**Aging**, *new in 1.1.14*) and `tool` (**Sources**). *(1.1.29)* The pages
+have new names on screen; the API keeps the page keys. Each answers
 the figures of its tiles, charts and tables; every tile and chart point has the findings-list `link` that shows exactly
 what it counts. Everything is counted over the findings you can see.
 
@@ -3235,10 +3494,10 @@ The scope filters, the same on every page:
 | `organization`, `asset` | ids, comma-separated |
 | `owned_by`, `owned_by_group` | user ids or `me` / group ids (the **Owner** and **Group** filters) |
 | `tags` | tags of the findings or of their assets |
-| `test_type`, `test_type_category` | tool names (`Trivy Scan`) / tool categories (`SAST`, `Infrastructure`, …) |
+| `test_type`, `test_type_category` | scanner names (`Trivy`; *1.1.29:* an earlier name such as `Trivy Scan` works too) / scanner categories (`SAST`, `Infrastructure`, …) |
 | `category`, `end_of_life`, `age_gte`, `age_lte` | as in the findings list (section 6); the ages follow the aging methodology *(since 1.1.14)* |
-| `asset_end_of_life` | *(new in 1.1.14)* `true`: **EOS / EOL › On end-of-life servers**: the findings, and the assets and tests counted, of the end-of-life servers and their applications |
-| `asset_type` | *(new in 1.1.15)* **Asset type**: the findings, and the assets and tests counted, of assets of that type (`endpoint` for **Insights › Endpoints**) |
+| `asset_end_of_life` | *(new in 1.1.14)* `true`: **EOS / EOL › On end-of-life servers**: the findings, and the assets and scans counted, of the end-of-life servers and their applications |
+| `asset_type` | *(new in 1.1.15)* **Asset type**: the findings, and the assets and scans counted, of assets of that type (`endpoint` for **Insights › Endpoints**) |
 | `date_after`, `date_before` | *(new in 1.1.13)* found on or after / on or before a day (`YYYY-MM-DD`): the days picked on the **Age** calendar. They decide which findings are counted; `date_range` still sets the period of the charts over time |
 | `date_range` | the timeframe in days, 1 to 730 (default 90); or `start_date` and `end_date` (`YYYY-MM-DD`) |
 
@@ -3253,11 +3512,14 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/executiv
               "risk_urgent": 20, "risk_needs_action": 1, "within_sla": 31, "outside_sla": 37, "sla_compliance": 45.6,
               "mitigated": 47, "mttr": 37.6},
   "organizations": [{"id": 2, "name": "Retail", "active": 70, "critical": 20, "sla_compliance": 45.6, "mttr": 37.6}],
-  "assets": [{"id": 8, "name": "Checkout API", "organization": "Retail", "grade": "F", "active": 16, "critical": 6}]
+  "assets": [{"id": 8, "name": "Checkout API", "organization": "Retail", "grade": "F", "grade_numeric": 31, "active": 16,
+              "critical": 6}]
 }
 ```
 
-*(new in 1.1.15)* The executive page for endpoints only:
+*(1.1.29)* Each asset row also has `grade_numeric`, the asset's **Health** (0 to 100); `grade` is its score band.
+
+*(new in 1.1.15)* The **Leadership** page (`executive`) for endpoints only:
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/executive/?asset_type=endpoint&date_range=90"
@@ -3312,13 +3574,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/program/
 ```
 
 ```bash
-curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/tool/?test_type=Trivy%20Scan"
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/tool/?test_type=Trivy"
 ```
 
 ```json
 {"tiles": [{"key": "tools", "label": "Number of Tools Used", "value": 1}, {"key": "fp", "label": "False Positive Findings", "value": 5}],
- "charts": {"severity_by_tool": {"labels": ["Trivy Scan"], "series": [{"name": "Critical", "data": [21]}, {"name": "High", "data": [33]}]}},
- "tables": {"severity_by_tool_monthly": [{"month": "2026-11-01", "tool": "Trivy Scan", "total": 42, "critical": 13, "high": 20}]}}
+ "charts": {"severity_by_tool": {"labels": ["Trivy"], "series": [{"name": "Critical", "data": [21]}, {"name": "High", "data": [33]}]}},
+ "tables": {"severity_by_tool_monthly": [{"month": "2026-11-01", "tool": "Trivy", "total": 42, "critical": 13, "high": 20}]}}
 ```
 
 *(new in 1.1.14)* **Insights › Aging**: the open findings (and the risk-accepted ones when the methodology includes
@@ -3345,11 +3607,11 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/aging/?o
   "severities": [{"severity": "Critical", "open": 8, "average": 193.4, "median": 165.0, "aged_after": 30, "aged": 8, "aged_pct": 100.0,
                   "aged_link": "/findings?organization=4&aged=true&severity=Critical"}],
   "oldest": [{"id": 674, "title": "Outdated OpenSSL library", "severity": "Critical", "asset": "srv02.example.com", "asset_id": 19, "age": 316,
-              "start": "2026-01-20", "status": "Active", "aged": true, "url": "/findings/674"}]
+              "start": "2026-01-20", "status": "Open", "aged": true, "url": "/findings/674"}]
 }
 ```
 
-The Executive chart `open_by_age` follows the methodology too, with a `links` list: the findings of each range.
+The **Leadership** chart `open_by_age` follows the methodology too, with a `links` list: the findings of each range.
 
 An unknown page answers 400
 (`Unknown insights page. Use one of: executive, priority, program, remediation, aging, tool.`).
@@ -3372,8 +3634,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights-pages/"
 
 ```json
 [
-  {"id": 1, "builtin": "executive", "kind": "builtin", "page": "executive", "params": {}, "name": "Executive",
-   "default_name": "Executive", "description": "", "position": 0, "removed": false, "layout": {}, "widgets": {},
+  {"id": 1, "builtin": "executive", "kind": "builtin", "page": "executive", "params": {}, "name": "Leadership",
+   "default_name": "Leadership", "description": "", "position": 0, "removed": false, "layout": {}, "widgets": {},
    "visible_users": [], "visible_groups": [], "visible_to": {"users": [], "groups": []}, "can_edit": true},
   {"id": 8, "builtin": "", "kind": "widgets", "page": null, "params": {}, "name": "Board view",
    "default_name": null, "description": "For the board", "position": 7, "removed": false,
@@ -3405,11 +3667,13 @@ removed built-in pages included. Delete a page first.", "The content of a built-
 rename, move or remove it, or add a page of widgets.", "Only a removed built-in page can be restored.", "The Insights
 menu already has a page named “…”. Rename that page first, then restore this one.", "Each page may be listed once.",
 "List every page of the Insights menu once (removed pages excluded)." *(1.1.21)* Without a valid license `can_edit` is
-`false` and changes are refused (403 `license_read_only`).
+`false` and changes are refused (403 `license_read_only`). *(1.1.29)* The built-in pages are named **Leadership**,
+**Risk**, **Coverage**, **Fix progress** and **Sources** (`default_name`); the upgrade renamed only the pages that
+still had their 1.1.28 names (**Executive**, **Priority**, **Program**, **Remediation**, **Tool**).
 
 ### Home: the Command Center
 
-The figures of **Overview › Home**: the posture score and its parts, the findings brought in per tool, the flow from
+The figures of **Overview › Home**: the posture score and its parts, the findings brought in per scanner, the flow from
 processed to actionable findings, the outcomes and the asset strip, for the last `window_days` days (1 to 3650, default
 30). *(1.1.23)* `date_from` and `date_to` (`YYYY-MM-DD`, both given, the end not before the start, at most 3650 days
 apart) count a calendar period instead, as **Custom** on Home does; a period wins over `window_days`. The answer also
@@ -3427,7 +3691,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/command-center/?w
   "window_days": 30,
   "posture": {"score": 382, "band": "at_risk", "weakest": "burden",
               "components": [{"key": "burden", "label": "Open severity burden", "weight": 300, "points": 90}]},
-  "sources": [{"name": "Trivy Scan", "count": 42, "previous": 16, "link": "/findings?test_type=Trivy+Scan&created_past_days=30"}],
+  "sources": [{"name": "Trivy", "count": 42, "previous": 16, "link": "/findings?test_type=Trivy&created_past_days=30"}],
   "flow": {"processed": 145, "unique": 132, "actionable": 42, "matched_existing": 13},
   "outcomes": {"needs_attention": 72, "in_progress": 10, "resolved": 134, "accepted_risk": 3, "accepted_expiring_30d": 1},
   "strip": {"vulnerable_assets": 14, "never_scanned_assets": 0, "total_assets": 15, "active_findings": 182, "median_ttr_days": 16},
@@ -3435,9 +3699,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/command-center/?w
 }
 ```
 
-### My Work
+### My work
 
-Your queue (**Overview › My Work**): overdue and soon-due findings assigned to you, reviews waiting for you, and what
+Your queue (**Overview › My work**): overdue and soon-due findings assigned to you, reviews waiting for you, and what
 waits on others.
 
 `GET /my-work/` · any signed-in user
@@ -3459,9 +3723,10 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/my-work/"
 
 ### Search and the calendar
 
-`GET /search/?q=<text>&limit=<1 to 50 per type>` is the search box of the top bar (findings, assets, engagements,
-tests, organizations and vulnerabilities); `GET /calendar/?start_date=…&end_date=…` lists engagements and tests in a
-period (**Overview › Calendar**; `include_tests=false`, `engagement_types=CI/CD`) · any signed-in user
+`GET /search/?q=<text>&limit=<1 to 50 per type>` is the search box of the top bar (findings, assets, assessments,
+scans, organizations and vulnerabilities); `GET /calendar/?start_date=…&end_date=…` lists assessments and scans in a
+period (**Overview › Calendar**; `include_tests=false` leaves the scans out, `engagement_types=CI/CD` keeps the
+**Pipeline** assessments, *1.1.29:* also `engagement_types=Pipeline`) · any signed-in user
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/search/?q=web%20shop&limit=5"
@@ -3477,8 +3742,14 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/calendar/?start_d
 
 ```json
 [{"type": "engagement", "id": 23, "title": "Threat Model Review", "start": "2026-12-02", "end": "2026-12-12",
-  "status": "Scheduled", "asset": "Marketing Site", "lead": "carol", "url": "/engagements/23"}]
+  "status": "Not Started", "status_label": "Planned", "asset": "Marketing Site", "lead": "carol", "url": "/assessments/23"}]
 ```
+
+*(1.1.29)* `status` keeps the stored value of the assessment and `status_label` gives the name on screen. The addresses
+in `url` are the new ones (`/assessments/…`, `/scans/…`), in the search answer too.
+
+*(1.1.26)* The **Calendar** switch under **Settings › System settings** hides the calendar in the web interface only:
+`GET /calendar/` still answers while the switch is off.
 
 ---
 
@@ -3540,12 +3811,12 @@ posture score. The query is the widget's `query` object; its `filters` are the f
 
 | Field | Meaning |
 |---|---|
-| `model` | `finding` (default), `asset`, `engagement`, `test`, `risk_acceptance` |
+| `model` | `finding` (default), `asset`, `engagement` (assessments), `test` (scans), `risk_acceptance`, `software` *(new in 1.1.23)* |
 | `filters` | an object of filters |
-| `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)*; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score` |
-| `aggregation` | *(new in 1.1.15)* `distinct_assets` for `count` and charts of findings: each asset counted once (**Count** › **Distinct assets**); refused for other models ("Counting distinct assets works for findings only."). Also `sum`, `avg`, `max`, `min` with a `metric` |
+| `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)*; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score`; *(new in 1.1.23)* for software `cve_count`, `kev_count`, `highest_cvss`, `installations` |
+| `aggregation` | *(new in 1.1.15)* `distinct_assets` for `count` and charts of findings: each asset counted once (**Count** › **Distinct assets**); refused for other models ("Counting distinct assets works for findings only."). *(new in 1.1.23)* `installations` and `distinct_cves` for software (**Count** › **Installations**, **Distinct CVEs**); refused for other models ("Counting installations or distinct CVEs works for software only."). Also `sum`, `avg`, `max`, `min` with a `metric` (for software `cve_count`, `kev_count`, `possible_count` or `highest_cvss`) |
 | `limit`, `sort` | `top_records`: the number of rows (1 to 100, default 10) and `desc` (default) or `asc`; rows without a value come last. Charts: the number of groups (0 to 1,000; 0 or empty: all) |
-| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type`, `category` (vulnerability category), `test_type_category` (tool category), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)*; *(new in 1.1.15)* for findings `asset_type`, `title`, `vulnerability_id`, for assets `department` |
+| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type` (the scanner, **Tool** in the editor), `category` (vulnerability category), `test_type_category` (**Tool category**), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)*; *(new in 1.1.15)* for findings `asset_type`, `title`, `vulnerability_id`, for assets `department`; *(new in 1.1.23)* for software only `vendor`, `product`, `organization` and `severity` (**Worst severity**) |
 | `group_by` (1.1.20) | *(new in 1.1.20)* for findings `owner_group` and `owner`: a finding counts under every group or person that owns it (the rules of the **Group** and **Owner** filters); the answer says `"overlap": true`. Not as `series_by`, and only with a count or `distinct_assets` |
 | `totals` | *(new in 1.1.20)* `true` for charts: adds `totals`, counted on the records themselves (each once): `value` all of them, `series` one per series, `rows` one per group of a split chart. Anything but `true` or `false` is refused: "Must be true or false." |
 
@@ -3563,10 +3834,13 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ```json
 {"rows": [
-  {"id": 6, "name": "Web shop", "organization": "Retail", "grade": "F", "value": 21, "url": "/assets/6"},
-  {"id": 7, "name": "Storefront", "organization": "Retail", "grade": "F", "value": 18, "url": "/assets/7"}
+  {"id": 6, "name": "Web shop", "organization": "Retail", "grade": "F", "grade_numeric": 19, "value": 21, "url": "/assets/6"},
+  {"id": 7, "name": "Storefront", "organization": "Retail", "grade": "F", "grade_numeric": 24, "value": 18, "url": "/assets/7"}
 ]}
 ```
+
+*(1.1.29)* An asset row also has `grade_numeric`, the **Health** the widget shows; an assessment row links to
+`/assessments/<id>`.
 
 *(new in 1.1.13)* Asset rows also carry `operating_system`, `end_of_life` and `end_of_support_date`. A chart of
 assets answers a `links` list next to its `labels`, one asset-list address per group, or `null` for a group the asset
@@ -3658,6 +3932,51 @@ The open findings on end-of-life servers, as the starter tile **Open findings on
 `POST /widget-data/count/` with `{"model": "finding", "filters": {"is_open": "true", "asset_end_of_life": "true"}}`
 answers `{"value": 19}`.
 
+*(new in 1.1.23)* **Software.** A widget of the data model `software` counts software items, their installations
+(`"aggregation": "installations"`) or the distinct CVEs that affect them (`"aggregation": "distinct_cves"`). It sees
+what **Inventory › Software** shows you. Its `filters` are the [software keys](02-filter-queries.md#44-software-keys).
+A count tile of software also answers `link`, the list it counted: **Inventory › Software** for items and
+installations, **Inventory › Software › Vulnerabilities** for CVEs. The CVEs that affect the software of one
+organization:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/count/" -d '{"model": "software", "filters": {"organization": 4}, "aggregation": "distinct_cves"}'
+```
+
+```json
+{"value": 15, "link": "/software/cves?status=affected&organization=4"}
+```
+
+The affected software of that organization by its worst severity. A chart of software answers `links` (each group's
+software list) and, when it is not split, `rows`:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/aggregate/" -d '{"model": "software", "group_by": "severity", "filters": {"organization": 4, "has_cves": "true"}}'
+```
+
+```json
+{"labels": ["Critical", "High"],
+ "series": [{"name": "value", "data": [1.0, 5.0]}],
+ "links": ["/software?organization=4&has_cves=true&severity=Critical", "/software?organization=4&has_cves=true&severity=High"],
+ "rows": [{"key": "Critical", "label": "Critical", "value": 1.0}, {"key": "High", "label": "High", "value": 5.0}]}
+```
+
+Software without a scored CVE is the group **None or not scored**. Another grouping is refused with HTTP 400, for
+example `{"group_by": ["Cannot group software by 'asset'. Use one of: vendor, product, organization, severity."]}`.
+
+The software with the highest CVSS score; each row opens the software item:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/top_records/" -d '{"model": "software", "filters": {"organization": 4}, "metric": "highest_cvss", "limit": 1}'
+```
+
+```json
+{"rows": [
+  {"id": 5, "name": "Apache Software Foundation HTTP Server 2.4.57", "organization": "Internal IT", "severity": "Critical",
+   "value": "9.8", "url": "/software/5"}
+]}
+```
+
 The **Color** and **Large numbers** of a **Top records** widget are display options stored in the widget's `options`
 (`"color": "red"`, `"large": true`); they are not part of the query.
 
@@ -3666,7 +3985,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/widget-data/catal
 ```
 
 ```json
-{"models": ["finding", "asset", "engagement", "test", "risk_acceptance"],
+{"models": ["finding", "asset", "engagement", "test", "risk_acceptance", "software"],
  "group_fields": {"finding": ["severity", "risk", "asset", "organization", "engagement", "test_type", "category",
                               "test_type_category"]},
  "group_labels": {"finding": {"category": "Category", "test_type_category": "Tool category"}},
@@ -3784,17 +4103,18 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 
 ---
 
-## 11. Triage Engine rules
+## 11. Triage engine rules
 
-Rules act on findings and assets automatically: a trigger (a new finding, an import, a schedule, a webhook, a manual
-run), conditions and actions (**Act › Triage Engine**). A rule is visible to its owner, to its owner group
+Rules act on findings and assets automatically: a trigger (a new finding, a scan upload, a schedule, a webhook, a
+manual run), conditions and actions (**Act › Triage engine**). A rule is visible to its owner, to its owner group
 (`visibility: group`) or to every rules administrator (`visibility: global`); only its owner or a superuser changes
 or runs it. Rules are built in the editor: the API is mostly for reading what a rule did.
 
 ### List rules
 
 `GET /rules/` · `config.rules` (Manage triage rules) · filters `enabled`, `mode` (`dry_run`, `live`), `trigger_type`
-(`finding`, `asset`, `import`, `schedule`, `webhook`, `manual`), `q`; `GET /rules/{id}/` returns one with its graph
+(`finding`, `asset`, `import` for **When a Scan Has Landed**, `schedule`, `webhook`, `manual`), `q`; `GET /rules/{id}/`
+returns one with its graph
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/rules/?enabled=true"
@@ -3839,10 +4159,13 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
   "findings_changed": 9,
   "findings_unchanged": 0,
   "node_stats": {"n1": {"in": 0, "out": 9}, "n2": {"in": 9, "out": 9}},
-  "changes": [{"id": 98, "kind": "finding", "node": "n2", "change": "status -> out_of_scope (dry run)"}],
+  "changes": [{"id": 98, "kind": "finding", "node": "n2", "change": "status -> out of scope (dry run)"}],
   "error": ""
 }
 ```
+
+*(1.1.29)* A change names the status in the words of the findings list (`status -> fixed`, `status -> out of scope`);
+before, it named the stored value (`status -> mitigated`, `status -> out_of_scope`).
 
 ### Switch a rule on or off, or to dry-run mode (**changes data**)
 
@@ -3863,7 +4186,7 @@ a disabled rule from one. `GET /rules/templates/` lists the ready-made rules of 
 
 ### Runs and their results
 
-What each run did and why (**Act › Triage Engine › Runs**): trigger, counts, per-node counts, every change, and the
+What each run did and why (**Act › Triage engine › Runs**): trigger, counts, per-node counts, every change, and the
 error of a failed run.
 
 `GET /rule-runs/` · `config.rules` (runs of the rules you can see) · filters `rule`, `status` (`running`, `success`,
@@ -3886,12 +4209,12 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/rule-runs/30/"
 
 ```json
 {"id": 30, "rule": 2, "status": "success", "node_stats": {"n1": {"in": 0, "out": 9}, "n2": {"in": 9, "out": 9}},
- "changes": [{"id": 98, "kind": "finding", "node": "n2", "change": "status -> out_of_scope (dry run)"}]}
+ "changes": [{"id": 98, "kind": "finding", "node": "n2", "change": "status -> out of scope (dry run)"}]}
 ```
 
 ### Deliveries
 
-The messages rules sent (Slack, Teams, email, webhook, alert, ticket), with their status (**Act › Triage Engine ›
+The messages rules sent (Slack, Teams, email, webhook, alert, ticket), with their status (**Act › Triage engine ›
 Deliveries**). Destinations are masked, and only the HTTP status of the answer is kept.
 
 `GET /deliveries/` · `config.rules`; the deliveries of your own rules (all for superusers) · filters `run`, `channel`
@@ -3918,8 +4241,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/deliveries/?statu
 ### Upstream connectors
 
 Connectors pull findings from tools' APIs or collect report files (**Connect › Upstream**). A connector **discovers**
-records (the tool's projects, scans or targets), you **map** each record to an asset, and each **sync** reimports the
-mapped records.
+records (the tool's projects, scans or targets), you **map** each record to an asset, and each **sync** updates the
+scans of the mapped records.
 
 #### List connectors
 
@@ -3960,11 +4283,11 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/connector
 
 A failure answers 200 with `"status": "failed"` and the reason, for example
 `"log": "GET https://nessus.example.com:8834/scans failed: ConnectionError"`: check the address, the credentials and
-**Settings › System Settings › Outbound connections**.
+**Settings › System settings › Outbound connections**.
 
 #### Sync now (**changes data**)
 
-Reimports every mapped record now (**Sync**), or only the records listed in `records`.
+Updates the scan of every mapped record now (**Sync**), or only the records listed in `records`.
 
 `POST /connectors/{id}/sync/` with optional `{"records": [<record ids>]}` · `config.connectors`
 
@@ -4029,9 +4352,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 #### The connector types and the tool catalog
 
-`GET /connectors/registry/` lists the 54 connector types with their fields; `GET /connectors/catalog/` is the tool
-catalog of **Connect › Upstream**: every importable tool with its API connectors and the report-file connectors that
-can bring its reports · `config.connectors`
+`GET /connectors/registry/` lists the 56 connector types (49 API connectors and 7 report-file connectors) with their
+fields; `GET /connectors/catalog/` is the tool catalog of **Connect › Upstream**: every scanner Yaqiz reads, with its
+API connectors and the report-file connectors that can bring its reports · `config.connectors`
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/connectors/registry/"
@@ -4054,14 +4377,18 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/connectors/catalo
 ```json
 {
   "groups": ["Vulnerability management", "Endpoint security"],
-  "tools": [{"key": "dotnet_vulnerable", "name": ".NET vulnerable packages (dotnet list package)",
-             "scan_type": "Dotnet Vulnerable Packages Scan", "group": "Dependencies (SCA)", "file_types": [".json"],
+  "tools": [{"key": "dotnet_vulnerable", "name": ".NET vulnerable packages", "scan_type": ".NET vulnerable packages",
+             "aliases": ["Dotnet Vulnerable Packages Scan"], "group": "Dependencies (SCA)", "file_types": [".json"],
              "api_connectors": [], "delivery_connectors": ["report-folder", "report-url", "report-s3"]}],
   "delivery": [{"connector": "report-folder", "label": "Shared folder"}, {"connector": "report-url", "label": "Web server (URL)"}],
   "connectors": [],
   "cards": []
 }
 ```
+
+*(1.1.29)* A tool's `name` and `scan_type` are its scanner name, and `aliases` holds its names of 1.1.28. The
+**Report format** of a report-file connector (`report_format`) is stored as the scanner name; an earlier name sent
+to the API is stored as the scanner it names.
 
 ### Downstream issue trackers
 
@@ -4170,7 +4497,7 @@ A refusal is a 400 with the reason, for example `{"detail": "Push failed: Connec
 
 ### Notification webhooks
 
-JSON receivers for platform events such as imports, SLA breaches and new advisories (**Settings › Notifications ›
+JSON receivers for platform events such as scan uploads, SLA breaches and new advisories (**Settings › Notifications ›
 Webhooks**). The header value (for example an API key of the receiver) is write-only.
 
 `GET`, `POST`, `PATCH`, `DELETE /notification-webhooks/` · `config.notifications` (Manage system notifications)
@@ -4205,7 +4532,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/notificat
 
 ### Slack and Microsoft Teams
 
-The Slack and Teams addresses for platform events are system settings (**Settings › System Settings**, section
+The Slack and Teams addresses for platform events are system settings (**Settings › System settings**, section
 **Notifications**); there is no API call that sends a test message to Slack or Teams. Rules can post to other
 addresses (section 11).
 
@@ -4243,7 +4570,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/notification-rule
 ```
 
 ```json
-{"events": [{"key": "scan_added", "label": "Scan imported", "channels": ["alert", "slack"]},
+{"events": [{"key": "scan_added", "label": "Scan uploaded", "channels": ["alert", "slack"]},
             {"key": "sla_breach", "label": "SLA breached", "channels": ["alert", "mail"]}],
  "channels": ["alert", "mail", "slack", "msteams", "webhooks"]}
 ```
@@ -4260,11 +4587,14 @@ Events: `asset_added`, `engagement_added`, `test_added`, `scan_added`, `scan_add
 `finding_closed`, `finding_reopened`, `sla_breach`, `sla_breach_upcoming`, `risk_acceptance_requested`,
 `risk_acceptance_approved`, `risk_acceptance_expiration`, `review_requested`, `user_mentioned`, `close_engagement`,
 `upcoming_engagement`, `connector_failed`, `rule_failed`, `report_ready`, `advisory_exploited`, `advisory_watchlist`,
-`advisory_affects_findings`, `other`.
+`advisory_affects_findings`, `other`. *(1.1.29)* The keys stay; the labels name assessments and scans:
+`engagement_added` **Assessment added**, `test_added` **Scan added**, `scan_added` **Scan uploaded**,
+`scan_added_empty` **Scan uploaded with no findings**, `close_engagement` **Assessment finished** and
+`upcoming_engagement` **Upcoming assessment**.
 
 ### Your alerts
 
-The alerts of the bell icon: import results, mentions, reviews, reports, advisories.
+The alerts of the bell icon: upload results, mentions, reviews, reports, advisories.
 
 `GET /alerts/` (`?unread=true`), `GET /alerts/unread_count/`, `POST /alerts/{id}/read/`, `POST /alerts/mark_all_read/`
 · your own alerts only
@@ -4288,7 +4618,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/alerts/ma
 ### Webhook receivers (inbound)
 
 A receiver gives an outside system (a SOAR, a ticketing tool) a URL that starts a rule with a **Webhook** trigger
-(**Act › Triage Engine › Webhook Receivers**). The token in the URL is shown once, when the receiver is created or the
+(**Act › Triage engine › Webhook receivers**). The token in the URL is shown once, when the receiver is created or the
 token rotated.
 
 `GET`, `POST`, `PATCH`, `DELETE /webhook-receivers/` and `POST /webhook-receivers/{id}/rotate_token/` · `config.rules`;
@@ -4348,7 +4678,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/users/?is_active=
 ### Create a user or a service user (**changes data**)
 
 A service user is an account for a pipeline or an integration: it cannot sign in to the web interface and works only
-with its API token. New accounts join the default group of **Settings › System Settings** (section **Users**) when you
+with its API token. New accounts join the default group of **Settings › System settings** (section **Users**) when you
 may give what it grants.
 
 `POST /users/` · `config.users`; only superusers create superusers, and you can only give a global role whose
@@ -4373,7 +4703,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
  "global_role": null, "groups": [], "mfa_enabled": false, "auth_source": "local"}
 ```
 
-Then give it a role where it imports, for example API_Importer on the Retail assets (`POST /assets/bulk_members/`,
+Then give it a role where it uploads scans, for example API_Importer on the Retail assets (`POST /assets/bulk_members/`,
 section 3, or `POST /organizations/2/members/`):
 
 ```bash
@@ -4510,7 +4840,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/roles/"
 
 ```json
 [
-  {"id": 2, "name": "API_Importer", "description": "View, plus import and reimport scans (for CI/CD service users).",
+  {"id": 2, "name": "API_Importer", "description": "View, plus upload and update scans (for CI/CD service users).",
    "is_system": true, "is_owner": false, "permissions": ["asset.view", "engagement.add", "engagement.edit", "import.scan"],
    "config_permissions": [], "cloned_from": null, "user_count": 0}
 ]
@@ -4531,7 +4861,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ### System status
 
-The checks of **Settings › System Status**: background jobs, database, disk, backups, stored credentials, email, TLS
+The checks of **Settings › System status**: background jobs, database, disk, backups, stored credentials, email, TLS
 certificate, license, vulnerability feeds, sign-in, site address and clock. `?summary=1` gives only the counts.
 
 `GET /system-status/` · superuser or `config.settings`
@@ -4583,7 +4913,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ### Audit log
 
-Who changed what and when, sign-ins included (**Settings › Audit Logs**).
+Who changed what and when, sign-ins included (**Settings › Audit logs**).
 
 `GET /audit-logs/` · `config.audit` (View audit logs) · newest first
 
@@ -4655,9 +4985,9 @@ on the installation it names. Ask your vendor for a license for YQI-7KQ2-M9XD-4T
 
 ### System settings (reading)
 
-Every value of **Settings › System Settings**: team name, notifications, deduplication, SLA and grading options, risk
-acceptance defaults, sign-in protection and outbound connections. Secrets (Slack and Teams addresses) show only their
-start.
+Every value of **Settings › System settings**: team name, notifications, deduplication, SLA and asset health options,
+risk acceptance defaults, sign-in protection and outbound connections. Secrets (Slack and Teams addresses) show only
+their start.
 
 `GET /system-settings/` · `config.settings` or `config.notifications`; changes: `PATCH /system-settings/` (section 12
 shows one), with superuser-only fields (read-only mode, allowed outbound destinations, switching two-step verification
@@ -4687,13 +5017,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/system-settings/"
 }
 ```
 
-The **Software Check** settings (**Settings › Risk & Matching › Software Check**) have their own address,
+The **Software check** settings (**Settings › Risk & matching › Software check**) have their own address,
 `/software/settings/`, and NVD feed files `/software/nvd-files/` *(new in 1.1.15)*: see "Software inventory" in
 section 3.
 
 ### Outbound connections
 
-Which internal addresses connectors, trackers, webhooks and feeds may reach (**Settings › System Settings › Outbound
+Which internal addresses connectors, trackers, webhooks and feeds may reach (**Settings › System settings › Outbound
 connections**). By default Yaqiz refuses private and internal addresses (`outbound_block_private`); `outbound_allow`
 lists the hosts, IP addresses and networks a superuser allowed, `outbound_env_allow` those allowed in `.env`
 (`YQ_OUTBOUND_ALLOW`). They are read with `GET /system-settings/` above.
@@ -4714,7 +5044,7 @@ To check one address without sending anything, see [1. Server commands](01-serve
 ### SLA configurations
 
 The days to fix a finding, per severity or per risk, for the assets that use each configuration (**Settings › Risk &
-Matching › Service Level Agreements**).
+matching › Service level agreements**).
 
 `GET /sla-configurations/` · any signed-in user (not paged); `PATCH /sla-configurations/{id}/` · `config.sla` (Manage
 SLA configurations) (**changes data**: the SLA due dates of the assets' findings are recalculated)
@@ -4740,17 +5070,18 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ```
 
 `basis` is `severity` (the `…_days` fields) or `risk` (`urgent_days`, `needs_action_days`, `medium_risk_days`,
-`low_risk_days`). `GET /prioritization-engines/` lists the engines that compute priority and risk (**Prioritization
-Engines**; `config.engines` to change them).
+`low_risk_days`). `GET /prioritization-engines/` lists the risk models that compute priority and risk (**Settings ›
+Risk & matching › Risk models**; `config.engines` to change them).
 
-*(1.1.19)* `"is_default": false` on the default configuration or engine is refused (400): "The default SLA
-configuration cannot be switched off: make another one the default instead." ("The default prioritization engine …"
-for an engine). Send `"is_default": true` to another one instead, as **Make default** does.
+*(1.1.19)* `"is_default": false` on the default configuration or risk model is refused (400): "The default SLA
+configuration cannot be switched off: make another one the default instead." ("The default risk model …" for a risk
+model; "The default prioritization engine …" before 1.1.29). Send `"is_default": true` to another one instead, as **Make
+default** does.
 
 ### End-of-support list
 
 *(new in 1.1.13)* The operating systems and the dates their vendors stop supporting them (**Settings › Risk &
-Matching › End of Support (EOS/EOL)**). An asset whose operating system matches an enabled entry is end of life from
+matching › End of support (EOS/EOL)**). An asset whose operating system matches an enabled entry is end of life from
 that date on and gets one "Unsupported operating system" finding. 28 entries are built in.
 
 | Call | Who may call it |
@@ -4838,7 +5169,7 @@ section 3).
 
 ### Vulnerability aging methodology
 
-*(new in 1.1.14)* How the age of a finding is counted (**Settings › Risk & Matching › Vulnerability Aging**): where age
+*(new in 1.1.14)* How the age of a finding is counted (**Settings › Risk & matching › Vulnerability aging**): where age
 starts, whether risk-accepted findings count in the aging views, the age ranges, and the days after which a finding of
 each severity is aged. Every age, age filter, `age_bucket` grouping and Insights age follows it.
 
@@ -4860,7 +5191,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/aging/"
               {"label": "181-365 days", "gte": 181, "lte": 365}, {"label": "Over 365 days", "gte": 366, "lte": null}],
   "aged_after": {"Critical": 30, "High": 60, "Medium": 90, "Low": 180, "Info": null},
   "population": {"is_open": "true"},
-  "age_start_options": [{"value": "discovered", "label": "Discovered date"}, {"value": "imported", "label": "First imported into Yaqiz"},
+  "age_start_options": [{"value": "discovered", "label": "Discovered date"}, {"value": "imported", "label": "First uploaded to Yaqiz"},
                         {"value": "published", "label": "Vulnerability published"}, {"value": "sla_start", "label": "SLA start date"}],
   "defaults": {"age_start": "discovered", "include_risk_accepted": false, "age_ranges": [30, 60, 90, 180, 365],
                "aged_after": {"Critical": 30, "High": 60, "Medium": 90, "Low": 180, "Info": null}},
@@ -4870,15 +5201,15 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/aging/"
 
 | Field to send | Values |
 |---|---|
-| `age_start` | `discovered` (default), `imported` (first imported into Yaqiz), `published` (vulnerability published, else discovered), `sla_start` (SLA start date, else discovered) |
+| `age_start` | `discovered` (default), `imported` (**First uploaded to Yaqiz**; **First imported into Yaqiz** before 1.1.29), `published` (vulnerability published, else discovered), `sla_start` (SLA start date, else discovered) |
 | `include_risk_accepted` | `true` / `false` (default): count risk-accepted findings that are not closed otherwise in the aging views |
 | `age_ranges` | 1 to 10 increasing whole numbers of days, each 1 to 3650 |
 | `aged_after` | an object of severities and days (1 to 3650) or `null` for never; only the severities sent change |
 
 `buckets` are the ranges as the findings filters take them (`age_gte`, `age_lte`); `population` is the findings of the
-aging views as findings-list parameters (with risk-accepted findings included: `status_any=Open,Risk Accepted` and
-`status_none=Duplicate,False Positive,Out Of Scope,Mitigated`). The read-only keys of the answer may be sent back
-unchanged. A call changes only the fields it sends, and each change is in the audit log:
+aging views as findings-list parameters (with risk-accepted findings included: `status_any=Open,Risk accepted` and
+`status_none=Duplicate,False positive,Out of scope,Fixed`; before 1.1.29 in the earlier words). The read-only keys of
+the answer may be sent back unchanged. A call changes only the fields it sends, and each change is in the audit log:
 
 ```bash
 curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/aging/" -d '{"aged_after": {"Critical": 15, "High": 30}, "include_risk_accepted": true}'
@@ -4891,7 +5222,7 @@ A wrong value answers 400 and names the field: `{"age_ranges": ["The ranges must
 
 ### Vulnerability routing *(new in 1.1.24)*
 
-Who owns a new vulnerability, by its category (**Settings › Risk & Matching › Vulnerability routing**). Each category
+Who owns a new vulnerability, by its category (**Settings › Risk & matching › Vulnerability routing**). Each category
 goes to the asset's `server_owner`, its `application_owner`, a `team`, or `none` (leave as is)
 ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
@@ -4973,7 +5304,7 @@ and it is recorded in the audit log. Run again, it answers `{"updated": 0}`. Whi
 
 ### Feature flags
 
-The optional modules of **Settings › Feature Flags** (Locations, Upstream Connectors, Triage Engine, Risk Acceptance
+The optional modules of **Settings › Feature flags** (Locations, Upstream Connectors, Triage Engine, Risk Acceptance
 Approvals, …).
 
 `GET /feature-flags/` · any signed-in user (not paged); `PATCH /feature-flags/{id}/` with `enabled` · superusers only
@@ -5004,4 +5335,4 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
   `POST /auth/mfa/` answers 403. An administrator can reset it for someone else (section 13).
 * Creating your own token: web interface or `POST /api-token-auth/` (section 1), not with a token.
 * Backups and restores: on the server only (`./deploy/backup.sh`, `./deploy/restore.sh`).
-* Looking up a background job by its `task_id`: no API; see "Background imports" in section 5.
+* Looking up a background job by its `task_id`: no API; see "Background uploads" in section 5.

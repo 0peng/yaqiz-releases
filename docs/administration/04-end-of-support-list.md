@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › [Administration](README.md)
 
-*(New in 1.1.13.)* The end-of-support list, under **Settings › Risk & Matching › End of Support (EOS/EOL)**, names
+*(New in 1.1.13.)* The end-of-support list, under **Settings › Risk & matching › End of support (EOS/EOL)**, names
 operating systems and the day their vendor stops supporting them. Yaqiz compares the operating system of every asset
 with this list: an asset whose operating system matches an enabled entry is end of life from that day on, and gets one
 "Unsupported operating system" finding. This page explains the built-in entries, how to add entries for firmware and
@@ -74,7 +74,7 @@ Yaqiz ships 28 entries with the vendors' dates:
 * An asset is end of life when its operating system matches an enabled entry whose date is today or earlier. When the
   date is still ahead, the asset shows "Supported until …".
 * Yaqiz works the state out again when an asset's operating system changes, when an entry is added, changed, disabled
-  or deleted (in the background, within moments), after every import into an asset, and once a day as dates pass. On
+  or deleted (in the background, within moments), after every upload into an asset, and once a day as dates pass. On
   the server, `docker compose exec api python manage.py recompute_end_of_life` does it at once
   ([Server commands](../support/01-server-commands.md)).
 
@@ -145,10 +145,11 @@ End-of-life findings that are risk accepted, false positive or out of scope are 
 
 * The **End of life** badge with its end-of-support date on the asset and in **Inventory › Assets**.
 * One finding, for example "Unsupported operating system: Windows Server 2008 R2 (end of support 14 Jan 2020)", with
-  the severity of the entry, flagged **End of life (EOS/EOL)**, in the test "Operating system end of support" of the
-  engagement "Yaqiz end-of-life check". Its tool is "Yaqiz end-of-life check".
+  the severity of the entry, flagged **End of life (EOS/EOL)**, in the scan "Operating system end of support" of the
+  assessment "Yaqiz end-of-life check". Its scanner is "Yaqiz end-of-life check".
 * *(New in 1.1.24)* An owner for that finding, as for any new vulnerability: by default the server owner of the asset
-  ([Vulnerability routing](10-vulnerability-routing.md)).
+  ([Vulnerability routing](10-vulnerability-routing.md)). *(Changed in 1.1.28)* Only an owner who can see the asset
+  takes it; otherwise the team chosen under **If nobody can take it** does, or the finding gets no owner.
 * No second finding when a scanner already reports the same end-of-life operating system: the Yaqiz finding is then a
   duplicate of the scanner's.
 
