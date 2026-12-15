@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › [Automation & API](README.md)
 
-Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, import
+Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, upload
 reports, change statuses, manage risk acceptances, read dashboards. This page explains the basics every script needs:
 the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys. A ready-to-run
 call for every function is in [API queries](../support/03-api-queries.md), and every filter key in
@@ -86,8 +86,8 @@ curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v
 ```
 
 In 1.1.12 and earlier, such a key was ignored and the call returned every finding, as if it were filtered. The check
-covers the findings list, its counts (`/findings/counts/`) and its export, the Vulnerability Explorer, Components, and
-the lists of assets, engagements and tests. Accepted besides the filter keys: `limit`, `offset`, `o` (or `ordering`),
+covers the findings list, its counts (`/findings/counts/`) and its export, the Vulnerability explorer, Components, and
+the lists of assets, assessments (`/engagements/`) and scans (`/tests/`). Accepted besides the filter keys: `limit`, `offset`, `o` (or `ordering`),
 `format`, and on the export `format_type`.
 
 Scripts that worked before can now get a 400. Typical causes:
@@ -103,6 +103,22 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 so does the list of change plans *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter keys of change
 plans."]}`.
 
+## New in 1.1.29
+
+The API does not change in 1.1.29: its paths, field names and stored values stay as they were, so scripts, pipelines
+and connectors keep working. Only the pages use the new words, such as assessment for `engagement`, scan for `test`
+and scanner for `scan_type` ([Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129)). What a script may notice:
+
+* **Scanners**: each scanner has one name, such as `Trivy` or `Generic findings file`, and `GET /api/v2/scan-types/`
+  lists the new names. Uploads that send an earlier name, such as `scan_type=Trivy Scan`, still work
+  ([CI/CD pipelines](02-ci-cd.md)).
+* **Finding statuses**: `status_any` takes the new words (`Open`, `Confirmed`, `Fixed`, `In review` …) and still takes
+  the earlier ones.
+* **Assessment statuses**: the statuses `Scheduled`, `Blocked` and `Waiting for Resource` are merged. The API still
+  accepts them and stores `Not Started` (**Planned**) or `On Hold` (**On hold**).
+* **Custom formats** (`/api/v2/universal-parsers/`) are named "*name* (custom format)" instead of "Universal Parser -
+  *name*". Uploads that send the earlier name keep working.
+
 ## New in 1.1.28
 
 1.1.28 also brings the API changes of 1.1.27, which was not released on its own; they are marked as new in 1.1.28
@@ -115,7 +131,7 @@ the calls in [API queries](../support/03-api-queries.md).
   vulnerabilities. `owned_by=<user id>` matches the findings assigned to that person, and those owned by one of the
   person's teams while nobody is assigned; `owned_by_group=<team id>` matches the findings whose owner team it is, and
   those assigned to one of its members while no team owns them. The findings list, its counts and export, widget data
-  (also grouped by `owner` or `owner_group`), Insights pages, report schedules, triage-rule scopes and My Work
+  (also grouped by `owner` or `owner_group`), Insights pages, report schedules, triage-rule scopes and My work
   (`team_queue_count`) count the same way. **A script that filters by owner or group gets fewer findings than
   before** ([Owners and members](../assets/04-owners-and-members.md)).
 * **Routing runs in the background.** `POST /api/v2/owner-routing/apply/` answers **202** `{"queued": true}` instead
@@ -127,7 +143,7 @@ the calls in [API queries](../support/03-api-queries.md).
 * **Handover answers 200.** Deleting a member, a user or a team with `?handover_user=<id>` or `?handover_group=<id>`
   answers 200 `{"handed_over": …, "not_handed_over": …}` instead of 204. Without a handover it still answers 204.
 * **E-mail addresses**: the user details nested in other answers (assignees, members, note authors, risk acceptance
-  owners and approvers, engagement leads) leave out the `email` key unless the reader manages users or is that user.
+  owners and approvers, assessment owners in `lead`) leave out the `email` key unless the reader manages users or is that user.
   Read it with a default.
 * **Routes to a role need an owner who can see the finding.** A route to the server, database or application owner
   gives a finding only to an owner who can see its asset; otherwise to the route's `fallback` team (for `database`
@@ -204,7 +220,7 @@ the calls in [API queries](../support/03-api-queries.md).
   user (`PATCH` with `"is_active": false`) and changing a global role take `handover_user` or `handover_group` in the
   body. A handover to both, or to the one losing access, is refused before anything changes.
 * **Findings**: `POST /api/v2/findings/bulk/` takes `"only_unassigned": true`, which skips the findings someone is
-  assigned to (reason "already taken"). My Work (`GET /api/v2/my-work/`) adds `team_items` (up to 100) and
+  assigned to (reason "already taken"). My work (`GET /api/v2/my-work/`) adds `team_items` (up to 100) and
   `team_unclaimed_count`: what your teams own and nobody has taken yet.
 * **Widget data**: findings group by `owner_source` and `asset_category`; assets by `category`, and by
   `server_owner`, `database_owner`, `application_owner` and `business_owner` (as `group_by` only, with a last row
@@ -228,12 +244,13 @@ the calls in [API queries](../support/03-api-queries.md).
   `license_read_only`, like `POST /api/v2/auth/api-token/` since 1.1.21. It is refused before the password is checked,
   and the user's token is kept; before, the call replaced it with a token that nothing could use
   ([Tokens from a script](03-api-tokens.md#tokens-from-a-script)).
-* **Finding groups**: while **Finding groups** is off under **Settings › System Settings**,
-  `POST /api/v2/finding-groups/` and `PUT`, `PATCH` and `DELETE /api/v2/finding-groups/{id}/` answer 403: "Finding
-  groups are turned off. An administrator can turn them on under Settings › System Settings." `GET` still lists and
-  reads the groups. `POST /api/v2/findings/bulk/` with a `finding_group` (a group's id, `new:<name>` or `remove`)
+* **Bundles** (`/api/v2/finding-groups/`): while **Bundles** (called **Finding groups** before 1.1.29) is off under
+  **Settings › System settings**, `POST /api/v2/finding-groups/` and `PUT`, `PATCH` and
+  `DELETE /api/v2/finding-groups/{id}/` answer 403: "Bundles are turned off. An administrator can turn them on under
+  Settings › System Settings." (in 1.1.26 to 1.1.28 it began "Finding groups are turned off."). `GET` still lists and
+  reads the bundles. `POST /api/v2/findings/bulk/` with a `finding_group` (a bundle's id, `new:<name>` or `remove`)
   answers 400 with the same message under `finding_group` and changes nothing, not even the other fields of the
-  request ([Finding groups](../support/03-api-queries.md#finding-groups)).
+  request ([Bundles](../support/03-api-queries.md#finding-groups)).
 
 ## New in 1.1.25
 
@@ -307,13 +324,14 @@ the calls in [API queries](../support/03-api-queries.md).
 ## New in 1.1.19
 
 * **Findings**: `POST /api/v2/findings/` needs a `description`, and a `PATCH` cannot clear it: "Enter a description:
-  say what the finding is and where it was found." `template`, the id of a finding template, updates that template's
+  say what the finding is and where it was found." `template`, the id of a write-up, updates that write-up's
   last used date. Required custom fields are required in `custom_fields`
   ([Add a finding by hand](../support/03-api-queries.md#add-a-finding-by-hand-changes-data)).
 * **Bulk changes**: `POST /api/v2/findings/bulk/` answers `updated` and `skipped`, each skipped finding with its
   `reason`; a finding that was not changed is never counted as updated. A request that changes nothing is refused:
   "Choose at least one change."
-* **Universal parsers**: a parser needs the `title`, `severity` and `description` mappings, as the wizard does.
+* **Custom formats** (`/api/v2/universal-parsers/`): a custom format needs the `title`, `severity` and
+  `description` mappings, as the wizard does.
 * **Text values**: a NUL character in a JSON value is refused with "Must not contain control characters." instead of
   a server error.
 
@@ -333,11 +351,11 @@ the calls in [API queries](../support/03-api-queries.md).
 * **Change plans**: each plan has a `kind`, `assets` or `endpoints`. Send `kind=endpoints` with the file to
   `POST /api/v2/hierarchy/plans/` for an endpoint upload, and filter the list with `?kind=endpoints`. The list refuses
   unknown query keys (400), as the other lists do.
-* **Vulnerability Explorer**: each row has `assets_active`, the assets with an active finding of the vulnerability, and
+* **Vulnerability explorer**: each row has `assets_active`, the assets with an open finding of the vulnerability, and
   the list sorts by it with `o=-assets_active`.
 * **NVD feed files**: each row of `/api/v2/software/nvd-files/` has `source`, `upload` or `command`; `created_by` is
   empty for the files loaded with `import_nvd_files`
-  ([Software Check](../administration/09-software-check.md#from-a-script)).
+  ([Software check](../administration/09-software-check.md#from-a-script)).
 
 Examples of each call are in [API queries](../support/03-api-queries.md).
 
@@ -353,7 +371,7 @@ Examples of each call are in [API queries](../support/03-api-queries.md).
   `not_seen_past_days` and `open_findings_severity` ([Endpoints](../assets/08-endpoints.md#from-a-script)).
   `asset_type=Workstation` is stored and read back as `endpoint`; `OPTIONS /api/v2/assets/` lists the standard types.
 * **Findings**: the filter `asset_type`, and `asset_type` in the `asset` object of each finding.
-* **Many assets imports**: `unmatched_asset_type` (`server` or `endpoint`) with `unmatched=create`.
+* **Many assets uploads**: `unmatched_asset_type` (`server` or `endpoint`) with `unmatched=create`.
 
 Examples of each call are in [API queries](../support/03-api-queries.md#software-inventory).
 

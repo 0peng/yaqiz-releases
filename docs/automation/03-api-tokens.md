@@ -43,7 +43,7 @@ new one.
 
 After **Done**, the card shows the token's first characters, when it was **Created**, **Last used** and when it
 **Expires**. An amber badge warns when it expires within 14 days; an expired token is marked **Expired** and refused.
-The card also shows an example `curl` command that imports a scan with the token.
+The card also shows an example `curl` command that uploads a scan with the token (**Example: upload a scan**).
 
 ![The API token card with the token's first characters and its dates](../user-guide/images/01-api-token.png)
 
@@ -54,7 +54,7 @@ two-step verification. A user administrator creates it and its token:
 
 1. **Settings › Users › New user**: enter a **Username** such as `ci-payments`, tick **Service user** and click **Create
    user**.
-2. Give it the **API_Importer** role on the organizations it imports into (the **Members** tab of the organization),
+2. Give it the **API_Importer** role on the organizations it uploads into (the **Members** tab of the organization),
    or another role if it needs more.
 3. Open the user and click **Create token** on its **API token** card. Choose the expiry and copy the token from the
    dialog **New API token for ci-payments** into the CI system's secrets.

@@ -20,7 +20,7 @@ parts:
   discover**, **Last sync**, **Schedule** and an **Enabled** switch. A report-file connector shows the tool whose
   files it collects, for example "Trivy · Web server (URL)". The row menu offers **Discover records**, **Sync now**,
   **Edit** and **Delete**.
-* **Tool catalog**: one card per tool whose reports Yaqiz imports: 143 tools, 49 API connectors and 7 ways to collect
+* **Tool catalog**: one card per tool whose reports Yaqiz reads: 143 tools, 49 API connectors and 7 ways to collect
   report files. Choose a group in the list, or type a tool's name, another name of its format, or a group into
   **Search tools or groups**. A card shows the file types, the API connectors of the tool and how many connectors are
   configured for it. It offers **Connect to the API** (cards marked **API**) and **Collect report files**.
@@ -44,7 +44,7 @@ the API and Collect report files](../user-guide/images/03-upstream-catalog.png)
 
 1. On **Connect › Upstream**, find the tool in the **Tool catalog** and click **Connect to the API**. When Yaqiz has
    more than one connector for the tool, choose the product you use.
-2. Enter a unique **Name**, for example `Nessus (data center)`. Synced findings land in the engagement
+2. Enter a unique **Name**, for example `Nessus (data center)`. Synced findings land in the assessment
    "Connector - *name*" of each mapped asset.
 3. Fill in the connection fields: the server address, the credentials and the options of the tool. Many fields have a
    hint that says where to find the value in the tool.
@@ -68,7 +68,7 @@ Every upstream connector has a **Test connection** button:
 * at the top of the connector's page: "Sign in with the saved settings and show what the connector would find.
   Nothing is changed."
 
-The test signs in and lists what the connector would find. It imports nothing, creates no records and no assets, and
+The test signs in and lists what the connector would find. It brings in nothing, creates no records and no assets, and
 never shows what the server answered. The result appears in a box: green when it worked, amber when it worked with a
 warning, red when it failed.
 
@@ -95,7 +95,7 @@ More causes and fixes are in
 ## Collect report files
 
 Report-file connectors fetch the files that a scanner or a pipeline writes, and read them with the parser of the
-chosen **Report format**, any of the formats Yaqiz imports ([Report formats](../tools/01-report-formats.md)). Use them
+chosen **Report format**, any of the formats Yaqiz reads ([Report formats](../tools/01-report-formats.md)). Use them
 for command-line scanners such as Trivy, Gitleaks, Bandit or Checkov, and for every tool without an API connector.
 
 | Choose | Where the files are | One line of the list |
@@ -117,9 +117,9 @@ Actions artifacts, Azure DevOps pipeline artifacts and Jenkins.
    files, one per line. Each line becomes a record; a connector takes at most 500 lines.
 4. Set the schedule and the other settings, then click **Add connector**.
 
-Each sync imports the newest file of each line again. Findings no longer in the file are closed, as a re-upload would
+Each sync reads the newest file of each line again. Findings no longer in the file are closed, as a scan update would
 close them, but a file that lists no findings closes nothing unless Yaqiz recognises it as an empty report of its
-format. A wrong file, a sign-in page instead of the report, or a file larger than the upload limit is not imported:
+format. A wrong file, a sign-in page instead of the report, or a file larger than the upload limit is not read:
 the operations log says why. Details per method are in [API connectors](../tools/02-api-connectors.md#report-files).
 
 Tips:
@@ -157,7 +157,7 @@ ServiceDesk Plus are set up in Downstream." with a link, **Open Downstream**.
   becomes a **Missing** record, and its Yaqiz asset is kept.
 * **Organization for servers**: new server assets go to this organization; empty means the default organization.
   With automatic mapping on, you need the permission to add assets there too.
-* It imports no findings, so its form has no **Minimum severity** and its **Records** table no **Findings** column.
+* It brings in no findings, so its form has no **Minimum severity** and its **Records** table no **Findings** column.
   Each sync fills in the asset's assigned user, department, model, serial number (or asset tag), IP and MAC addresses,
   and when the asset was last seen. The values from ServiceDesk Plus replace those in Yaqiz; the asset type is set
   only when the asset has none.
@@ -181,7 +181,7 @@ Vulnerability Manager Plus. **Bring in** has three choices, all ticked by defaul
   asset's organization, with the source **Connector**. Software that Endpoint Central no longer lists is removed from
   the asset at the next sync; an empty list removes nothing
   ([Software inventory](../assets/07-software-inventory.md)).
-* **Open vulnerabilities as findings (Vulnerability Manager Plus add-on, build 11.3.2430.01 or later)**: imported as
+* **Open vulnerabilities as findings (Vulnerability Manager Plus add-on, build 11.3.2430.01 or later)**: brought in as
   ManageEngine Vulnerability Manager Plus findings.
 
 Test connection counts the computers, for example "Signed in. 120 computers in Endpoint Central: 104 workstations and
@@ -222,7 +222,7 @@ address and she may see pc-0101, so the next sync makes her its business owner. 
 asset would keep its business owner and the record would say why.
 
 A value that cannot be applied leaves the asset's business owner as it is. The **Records** table then has an **Owner**
-column that says why, and the filter **Owner problems** lists those records. **Assets › Data Quality** counts them
+column that says why, and the filter **Owner problems** lists those records. **Assets › Data quality** counts them
 under **Owners a connector could not give** and links here ([Data quality](../assets/09-data-quality.md)).
 
 | The Owner column says | What to do |
@@ -260,18 +260,18 @@ Through the API the option is `owner_field_use`: `""` for information only, or `
 1. On the connector's page, click **Discover** to list the records the tool exposes.
 2. In the **Records** table, for each record click **Map to asset** (an existing asset), **Create asset** (an asset
    named after the record, in the organization you choose) or **Ignore**. **Remap** points a mapped record at another
-   asset; the findings it already imported stay where they are. *(new in 1.1.28)* An asset you create with **Create
+   asset; the findings it already brought in stay where they are. *(new in 1.1.28)* An asset you create with **Create
    asset** gets its owners from the default owner rules, but no **Asset added** notification: only the assets a
    discovery creates are announced ([Notifications](04-notifications.md#asset-added-new-in-1128)).
-3. Click **Sync** at the top to import every mapped record now, or **Sync** in a record's row for that record only.
+3. Click **Sync** at the top to sync every mapped record now, or **Sync** in a record's row for that record only.
 
 **Automatic mapping of hosts** *(new in 1.1.14)*. When the connector maps new records automatically and a record is one
 host (Qualys VMDR, CrowdStrike, Microsoft Defender for Endpoint and other host-based connectors), Yaqiz first looks for
 an asset of the record's name in the connector's default organization, as before. When there is none, it matches the
 record by the IP addresses the tool states for the host (not its external or NAT addresses), then by its host name, as
-**Many assets** matches hosts: an address of the asset inventory or of earlier imports, an asset named after the
+**Many assets** matches hosts: an address of the asset inventory or of earlier uploads, an asset named after the
 address, or an address in an asset's description, over the assets in any organization that the person who runs the
-discovery may import into (in a scheduled run, the connector's creator)
+discovery may upload into (in a scheduled run, the connector's creator)
 ([How hosts are matched](../import/02-one-or-many-assets.md#how-hosts-are-matched)). Only one asset found this way
 counts; otherwise the record is mapped by name, or to a new asset, as before. Give your servers their addresses with a
 change plan first, and new host records land on them
@@ -281,7 +281,7 @@ Filter the records with **All**, **New**, **Mapped**, **Ignored** and **Missing*
 **Findings** column shows how many findings the last report of the record had; **open** next to it opens the record's
 open findings in Yaqiz. *(new in 1.1.28)* When the connector gives business owners, or a record has an owner problem,
 the table also has the **Owner** column and the filter **Owner problems**
-([Owner from Endpoint Central](#owner-from-endpoint-central-new-in-1128)). **Assets › Data Quality** links to the
+([Owner from Endpoint Central](#owner-from-endpoint-central-new-in-1128)). **Assets › Data quality** links to the
 records left **New** (**Connector records left to map**) and to those with owner problems
 ([Data quality](../assets/09-data-quality.md)).
 
@@ -334,13 +334,13 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
 
 ## What a sync does
 
-* Each mapped record is re-imported into its own test in the engagement "Connector - *name*" of its asset. The first
-  record mapped to an asset keeps the test named after the connector; another record on the same asset gets a test
-  named "*connector* - *record*".
-* **The first sync of a record** creates its test and closes nothing. Findings that Yaqiz already holds from uploads
-  are not touched; duplicates between them are found as for any import.
+* Each mapped record updates its own scan in the assessment "Connector - *name*" of its asset. The first record
+  mapped to an asset keeps the scan named after the connector; another record on the same asset gets a scan named
+  "*connector* - *record*".
+* **The first sync of a record** creates its scan and closes nothing. Findings that Yaqiz already holds from uploads
+  are not touched; duplicates between them are found as for any upload.
 * **Every later sync** closes the findings that the tool no longer reports and reopens those that came back
-  ([Re-imports and closing fixed findings](../import/05-reimport.md)).
+  ([Scan updates and closing fixed findings](../import/05-reimport.md)).
 * Where the tool exports its own report (Rapid7, Tenable, Harbor, Nuclei, ZAP, Invicti …), the connector reads that
   report with the same parser as a file upload, so a sync and an upload give the same findings.
 * A record that the tool no longer lists becomes **Missing upstream** and is not synced; its findings stay. The CISO
@@ -352,7 +352,7 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
   ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)). Like an uploaded scan, they
   never replace a value set by hand, nor *(new in 1.1.23)* one from an upload or an inventory connector
   ([Where the operating system comes from](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
-* *(new in 1.1.24)* New findings get an owner by their category, as in any import, such as the asset's **Server
+* *(new in 1.1.24)* New findings get an owner by their category, as in any upload, such as the asset's **Server
   owner** or **Application owner**
   ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)). *(changed in 1.1.28)* By
   default **Database** findings go to the **Database owner**. An owner gets a finding only when it can see it; when
@@ -370,20 +370,20 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
   the asset's **Last seen** to the time the tool last saw the device; every other connector sets it to the time of the
   sync ([Endpoints](../assets/08-endpoints.md#how-endpoints-get-into-yaqiz)).
 * **Applications on a server** *(new in 1.1.14)*: when a record is mapped to a server that has applications, each
-  finding goes on to the application whose port, host name or URL path it was found on, into the engagement
-  "Connector - *name*" on that application, with a test named like the server's. Findings without a service (missing
+  finding goes on to the application whose port, host name or URL path it was found on, into the assessment
+  "Connector - *name*" on that application, with a scan named like the server's. Findings without a service (missing
   patches, the operating system, installed software) stay on the server. An application that got findings from an
-  earlier sync and none this time is re-imported empty, which closes them. When two applications cannot be told apart,
+  earlier sync and none this time gets an empty scan update, which closes them. When two applications cannot be told apart,
   the findings stay on the server and the operations log says so ("Payroll API and Timesheets share the port 8443 and
   cannot be told apart: …"), with the connector in **Warning**
   ([Applications on a server](../import/02-one-or-many-assets.md#applications-on-a-server)).
-* Each sync appears in the test's import history as a re-import by "system"
-  ([Import History](../import/06-import-history.md)).
+* Each sync appears in the scan's **Upload history** as an **Update** by "system"
+  ([Scan history](../import/06-import-history.md)).
 
 ## State and failures
 
 The **Status** card and the list show the connector's state: **Healthy**, **Warning** (some records failed, a file was
-not imported or, *(new in 1.1.23)* the license's asset limit left records unmapped), **Error** (discovery failed),
+not read or, *(new in 1.1.23)* the license's asset limit left records unmapped), **Error** (discovery failed),
 **Never run** or **Disabled**. The **Operations log** keeps the last 50 discover and sync runs; click a run for its
 counts and log. When records fail, the **Connector failure** notification "Connector … had N failing records" goes to
 those who subscribed to it ([Notifications](04-notifications.md)).
@@ -406,12 +406,12 @@ Through the API, the run statistics are `assets_created`, `assets_created_withou
 `owner_values_not_applied`; `created` stays the number of findings created.
 
 To stop a connector, turn off **Enabled**. **Delete** removes the connector with its records and history; the assets
-and findings it imported are kept. A connector of a type that Yaqiz no longer offers stays in the list as
+and findings it brought in are kept. A connector of a type that Yaqiz no longer offers stays in the list as
 **Disabled**, with the reason; its findings stay until you delete them.
 
 ## Related
 
 * [API connectors](../tools/02-api-connectors.md)
 * [Introduction to connectors](01-introduction.md)
-* [Import History](../import/06-import-history.md)
+* [Scan history](../import/06-import-history.md)
 * [Troubleshooting connectors](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories)

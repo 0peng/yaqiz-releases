@@ -16,14 +16,15 @@ marked with its version, such as *(new in 1.1.28)*.
 | [Triage rules](01-triage-rules.md) | The triage engine: triggers, conditions (a value is required, *1.1.19*), actions, rules and owners (owners set by hand, *new in 1.1.24*; ownership, closed vulnerabilities and the warning on rules for vulnerabilities without an owner, *new in 1.1.28*), scopes (asset type, *new in 1.1.16*; examples and keys, *new in 1.1.23*; owners, *new in 1.1.24*; category, owner and data quality filters, *new in 1.1.28*), dry runs, runs and deliveries, rules while Yaqiz is view only *(1.1.21)* |
 | [CI/CD pipelines](02-ci-cd.md) | Uploads from pipelines, the upload API, the **Automate from a pipeline** card, owners by category for uploaded findings *(new in 1.1.24)*, default owners for assets an upload creates and the category of code-scanner findings *(new in 1.1.28)*, refusals without a valid license *(1.1.21)* |
 | [API tokens](03-api-tokens.md) | Personal and service-user tokens, copying a new token *(new in 1.1.23)*, expiry, rotation and revocation, **Deactivate** and **Reactivate** *(changed in 1.1.28)*, no tokens while Yaqiz is view only *(changed in 1.1.21, 1.1.25 and 1.1.26)* |
-| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)*, a license that names no installation *(new in 1.1.25)* and the **Bundles** switch *(new in 1.1.26)* to ownership, default owner rules, data quality, the asset category and dashboards *(new in 1.1.28)*, with the changes that need a script update |
+| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)*, a license that names no installation *(new in 1.1.25)* and the **Bundles** switch *(new in 1.1.26)* to ownership, default owner rules, data quality, the asset category and dashboards *(new in 1.1.28)*, with the changes that need a script update, and the new words of 1.1.29, which leave the API as it was |
 
 New in 1.1.29: the pages use Yaqiz's own words. In rules, the action **Set Prioritization Engine** is now **Set Risk
-Model** and **Set Planned Remediation Date** is **Set Planned Fix Date**; the trigger **When a Scan Has Landed** offers
-**Scanners**, and the asset scope **Health band** (was **Grade**) ([Triage rules](01-triage-rules.md)). The **Upload
-scan** page has the card **Automate from a pipeline**, and its examples use the new scanner names, such as `Trivy`; the
-earlier names still work ([CI/CD pipelines](02-ci-cd.md)). API paths, fields and stored values do not change
-([API overview](04-api.md)).
+Model** and **Set Planned Remediation Date** is **Set Planned Fix Date**; the trigger **When a Scan Has Landed** has
+the field **Scanners** (was **Scan types**), and the asset scope **Health band** (was **Grade**)
+([Triage rules](01-triage-rules.md)). The **Upload scan** page (was **Add Findings**) has the card **Automate from a
+pipeline**. Each scanner has one name, such as `Trivy`, and pipelines that send an earlier name, such as `Trivy Scan`,
+still work ([CI/CD pipelines](02-ci-cd.md)). API paths, fields and stored values do not change
+([API overview](04-api.md#new-in-1129)).
 
 New in 1.1.28: only the owner team and the assignee own a vulnerability, so rule scopes with **Owned by user ID** or
 **Owned by group ID** match fewer vulnerabilities; **Set Owner Team** skips closed vulnerabilities, as **Assign** does;
