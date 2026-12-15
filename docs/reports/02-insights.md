@@ -25,7 +25,7 @@ a page to chosen people only *(new in 1.1.21, [below](#who-sees-a-page))*. For y
 
 * **Leadership** also has the tables **Organizations** and **Assets** with **Open** findings per severity, **Urgent**
   and **Needs Action**, **Past SLA**, **SLA %**, **Fixed** and **MTTR (d)**; the **Assets** table also shows each
-  asset's **Health**.
+  asset's **Grade** ([Grades](../assets/06-business-context.md#grades)).
 * **Fix progress** has the cards **Total Open Findings**, **Critical & High Open Findings**, **Fixed** (closed in the
   timeframe), **Fixed Within SLA**, **Highly Exploitable Findings** (EPSS 20% or more, or known exploited) and **Open
   Past SLA**.

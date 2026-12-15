@@ -29,7 +29,7 @@ the servers srv01.example.com and srv02.example.com under **HR System**.
 ## The hierarchy tree
 
 **Inventory › Assets › Hierarchy** shows each organization, its top-level assets and their child assets, with
-**Health**, **Open** and **Critical** per row. An organization row adds up all of its assets, and a parent row shows
+**Grade**, **Open** and **Critical** per row. An organization row adds up all of its assets, and a parent row shows
 how many open findings its children have, for example **2 children · +32 open below**. Type in **Find an asset** to
 filter the tree, and use **Expand all** and **Collapse all**.
 
@@ -156,6 +156,8 @@ owns the asset and its vulnerabilities is set with the [owner columns](#owner-co
 * **Addresses are stored when the plan runs.** They become the asset's locations, marked **Inventory** on the asset
   page and its **Locations** tab, and **Many assets** uploads and connector syncs match the server by them: "IP
   address (asset inventory)" ([How hosts are matched](../import/02-one-or-many-assets.md#how-hosts-are-matched)).
+  *(New in 1.1.30)* Deleting findings, scans or assessments never removes them; it removes only the locations that the
+  deleted findings alone reported ([The asset page](01-introduction.md#the-asset-page)).
 * *(Changed in 1.1.28)* **`owner` and `owner_group` give access only.** The people and groups become members of the
   asset with the built-in **Owner** role, exactly as **Give access…** on the asset list gives it: they can see the
   asset and its findings, and manage it. They do not own the asset's vulnerabilities; the owner columns decide that

@@ -88,7 +88,7 @@ After the upload, Yaqiz also:
   reports do. A value set by hand is never replaced, nor *(new in 1.1.23)* one from an upload or an inventory connector
   ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
   *(new in 1.1.28)* The asset's category follows a new operating system, unless it was chosen by hand;
-* works out the asset's end-of-life state again *(new in 1.1.13)*, its health and its **Last scanned** date;
+* works out the asset's end-of-life state again *(new in 1.1.13)*, its grade and its **Last scanned** date;
 * starts the triage rules that react to new findings or finished uploads
   ([Triage rules](../automation/01-triage-rules.md));
 * sends the **Scan uploaded** notification and, *(new in 1.1.28)* for the assets the upload created, **Asset added**

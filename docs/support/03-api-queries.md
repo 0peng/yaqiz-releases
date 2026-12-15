@@ -1,7 +1,7 @@
 # 3. API queries
 
 The REST API calls behind every function of Yaqiz, for administrators who script against Yaqiz and for the vendor's
-support engineers. Written for **Yaqiz 1.1.28**, with the words of 1.1.29; what each release added or changed is marked
+support engineers. Written for **Yaqiz 1.1.28**, with the words of 1.1.30; what each release added or changed is marked
 with its version, such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the
 permission it needs, its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run
 against a 1.1.11 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in
@@ -26,7 +26,9 @@ calls new or changed in 1.1.28 (marked *(new in 1.1.28)* or *(changed in 1.1.28)
 the renaming, deleting and restoring of dashboards, which 1.1.28 is the first release to ship) were checked against the
 1.1.28 code in the same way. What a script that worked with 1.1.26 must change is summed up in
 [Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128). The example answers show the words of 1.1.29 (statuses,
-scanner names, messages and addresses), checked against the 1.1.29 code.
+scanner names, messages and addresses), checked against the 1.1.29 code. What 1.1.30 changed (marked *(1.1.30)*: the
+asset grade A to F, the locations that deleting findings removes, the messages that name settings pages) was checked
+against the 1.1.30 code.
 
 **Words in 1.1.29.** *(1.1.29)* The screens use new names; the API keeps its own. Its paths, field names and parameters
 stay as they were, and so do the values a script sends. This page names a field by its API name and the screen's name
@@ -44,7 +46,7 @@ next to it where that helps:
 | `prioritization_engine`, `/prioritization-engines/` | risk model |
 | `note_type`, `/note-types/` | comment type |
 | `active`, `verified`, `is_mitigated`, `mitigation` | open, confirmed, fixed, how to fix |
-| `grade_numeric`, `grade` | health (0 to 100), its score band (`A` to `F`) |
+| `grade`, `grade_numeric` | grade (`A` to `F`, **Grade**), its score (0 to 100, shown when you point at the grade); *(1.1.30)* 1.1.29 showed the score as health |
 
 Some values that the API answers do read in the new words: `display_status` and the status history (`Open`, `Fixed`,
 `In review`, `False positive` …), the scanner names (`"scan_type": "Trivy"`), the assessment statuses (three were
@@ -637,8 +639,10 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/organiz
 
 ### List assets
 
-The assets you can see (**Inventory › Assets › All**), with their open finding counts, health and business context.
-`grade_numeric` is the **Health** (0 to 100) shown on screen; `grade` is its score band (`A` to `F`).
+The assets you can see (**Inventory › Assets › All**), with their open finding counts, grade and business context.
+`grade` is the **Grade** (`A` to `F`) shown on screen; `grade_numeric` is its score (0 to 100), which the screen shows
+when you point at the grade. An asset that is not graded yet (**Not graded**, shown as —) has an empty `grade` and
+`grade_numeric` `null`.
 
 `GET /assets/` · `asset.view`
 
@@ -652,7 +656,7 @@ The assets you can see (**Inventory › Assets › All**), with their open findi
 | `missing_priority_data` | `true`: business criticality, records held (`user_records`) or revenue missing (**Needs attention**) |
 | `not_scanned_past_days` / `last_scanned_past_days` | no scan upload for / a scan upload within that many days |
 | `parent`, `has_parent` | child assets of these assets / assets with or without a parent |
-| `tags`, `grade` | asset tags / score bands of the health (`A` to `F`, the **Health band** filter), comma-separated |
+| `tags`, `grade` | asset tags / grades (`A` to `F`, the **Grade** filter), comma-separated |
 | `sla_configuration`, `prioritization_engine` | ids (`prioritization_engine`: the risk model) |
 | `end_of_life` | *(new in 1.1.13)* `true`: the operating system matches an enabled end-of-support entry whose date has passed; `false`: all other assets |
 | `operating_system` / `operating_system_exact` | *(new in 1.1.13)* text the operating system contains / the whole text, any case |
@@ -843,7 +847,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/6/summary/
 
 *(new in 1.1.14)* The answer also says where the asset is: `addresses` (its IP addresses and host names, and the URLs
 the asset inventory declared, at most 200; `source` is `inventory` for those of a change plan or of the description
-at the upgrade, empty for scans), and for an application its `identifiers` and its `server`; a server lists its
+at the upgrade, *(1.1.30)* `manual` for those added by hand, empty for scans), and for an application its `identifiers`
+and its `server`; a server lists its
 `applications` with their identifiers and open findings (`open_findings` and `critical_high` are `null` where you may
 not view findings):
 
@@ -1287,7 +1292,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/hierarchy/
 ]
 ```
 
-*(1.1.29)* Each asset of the tree also has `grade_numeric`, its **Health**.
+*(1.1.29)* Each asset of the tree also has `grade_numeric`, the score (0 to 100) of its **Grade**.
 
 ### Download the assets as a spreadsheet
 
@@ -1306,16 +1311,19 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/assets.
 ```
 
 ```text
-asset_id,asset_name,organization,parent_id,parent_name,asset_type,business_criticality,user_records,revenue,external_audience,internet_accessible,prioritization_engine,sla_configuration,lifecycle,operating_system,assigned_user,department,device_model,serial_number,last_seen,technical_contact,team_manager,asset_manager,owner,owner_group,ip_addresses,hostnames,ports,urls,tags_add,tags_remove,delete
-15,srv01.example.com,Internal IT,,,server,high,,,false,false,Default,Default,,Windows Server 2012 R2 Standard,,,,,2026-12-02T20:14:31Z,,,,,,192.0.2.20,srv01; srv01.example.com,,,,,
-17,laptop-042.example.com,Internal IT,,,endpoint,medium,,,false,false,Default,Default,,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0042,2026-12-01T16:40:00Z,,,,,,192.0.2.42,laptop-042.example.com,,,,,
+asset_id,asset_name,organization,parent_id,parent_name,asset_type,category,business_criticality,user_records,revenue,external_audience,internet_accessible,prioritization_engine,sla_configuration,lifecycle,operating_system,assigned_user,department,device_model,serial_number,last_seen,technical_contact,team_manager,asset_manager,owner,owner_group,server_owner,application_owner,database_owner,business_owner,ip_addresses,hostnames,ports,urls,tags_add,tags_remove,delete
+15,srv01.example.com,Internal IT,,,server,Windows OS,high,,,false,false,Default,Default,,Windows Server 2012 R2 Standard,,,,,2026-12-02T20:14:31Z,,,,,,,,,,192.0.2.20,srv01; srv01.example.com,,,,,
+17,laptop-042.example.com,Internal IT,,,endpoint,Windows OS,medium,,,false,false,Default,Default,,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0042,2026-12-01T16:40:00Z,,,,,,,,,,192.0.2.42,laptop-042.example.com,,,,,
 ```
 
 *(new in 1.1.13)* The `operating_system` column follows `lifecycle`. A value in it is applied as set by hand, `null`
 clears it, and an empty cell leaves it unchanged. *(new in 1.1.15)* `assigned_user`, `department`, `device_model`,
 `serial_number` and `last_seen` follow `operating_system`; `asset_type` holds the stored type (`endpoint`, `server` …).
 `last_seen` takes a date (`2026-12-01`) or a date and time (`2026-12-01T16:40:00Z`; without a time zone, the server's).
-`?template=1` has an endpoint row (laptop-042.example.com).
+`?template=1` has an endpoint row (laptop-042.example.com). `category` (the asset category's name, *new in 1.1.28*)
+follows `asset_type`, and the owner roles `server_owner`, `application_owner` *(1.1.24)*, `database_owner` and
+`business_owner` *(new in 1.1.28)* follow `owner_group`
+([Owner columns](../assets/02-hierarchy-and-change-plans.md#owner-columns)).
 
 ### Download the endpoints as a spreadsheet
 
@@ -1337,9 +1345,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/endpoin
 ```
 
 ```text
-asset_name,organization,operating_system,assigned_user,department,device_model,serial_number,last_seen,ip_addresses,hostnames,owner,owner_group,business_criticality,tags_add,asset_type,delete
-desktop-202.example.com,Internal IT,Windows 11 Pro,morgan.price@example.com,Support,Acme Tower 5,ACME-0202,2026-12-02T00:00:00Z,192.0.2.202,desktop-202.example.com,,,low,,endpoint,
-laptop-142.example.com,Internal IT,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0142,2026-11-28T08:15:00Z,192.0.2.142,laptop-142.example.com,,,medium,laptop,endpoint,
+asset_name,organization,operating_system,assigned_user,department,device_model,serial_number,last_seen,ip_addresses,hostnames,owner,owner_group,business_owner,business_criticality,tags_add,asset_type,delete
+desktop-202.example.com,Internal IT,Windows 11 Pro,morgan.price@example.com,Support,Acme Tower 5,ACME-0202,2026-12-02T00:00:00Z,192.0.2.202,desktop-202.example.com,,,,low,,endpoint,
+laptop-142.example.com,Internal IT,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0142,2026-11-28T08:15:00Z,192.0.2.142,laptop-142.example.com,,,,medium,laptop,endpoint,
 ```
 
 ```bash
@@ -1347,10 +1355,10 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/hierarchy/endpoin
 ```
 
 ```text
-asset_name,organization,operating_system,assigned_user,department,device_model,serial_number,last_seen,ip_addresses,hostnames,owner,owner_group,business_criticality,tags_add,asset_type,delete
-laptop-042.example.com,Retail Banking,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0042,2026-01-15T08:15:00Z,192.0.2.42,laptop-042.example.com; LAPTOP-042,,,medium,laptop,endpoint,
-desktop-017.example.com,Retail Banking,Windows 10 Pro,Sam Lee,Sales,Acme Tower 5,ACME-1017,2026-01-14,192.0.2.17,desktop-017.example.com,,,low,,endpoint,
-mac-007.example.com,Retail Banking,macOS 14 Sonoma,kim.ito@example.com,Marketing,Acme Air 13,ACME-7007,,198.51.100.7,,,,medium,"laptop, remote",endpoint,
+asset_name,organization,operating_system,assigned_user,department,device_model,serial_number,last_seen,ip_addresses,hostnames,owner,owner_group,business_owner,business_criticality,tags_add,asset_type,delete
+laptop-042.example.com,Retail Banking,Windows 11 Enterprise,alex.morgan@example.com,Finance,Acme Book 14,ACME-0042,2026-01-15T08:15:00Z,192.0.2.42,laptop-042.example.com; LAPTOP-042,,,,medium,laptop,endpoint,
+desktop-017.example.com,Retail Banking,Windows 10 Pro,Sam Lee,Sales,Acme Tower 5,ACME-1017,2026-01-14,192.0.2.17,desktop-017.example.com,,,,low,,endpoint,
+mac-007.example.com,Retail Banking,macOS 14 Sonoma,kim.ito@example.com,Marketing,Acme Air 13,ACME-7007,,198.51.100.7,,,,,medium,"laptop, remote",endpoint,
 ```
 
 The columns are described in [Endpoints](../assets/08-endpoints.md#step-1-the-endpoints).
@@ -1595,6 +1603,14 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/hierarchy
 Locations are the hosts, URLs, IP addresses, packages and files where findings were seen (**Inventory › Locations**).
 A location can belong to several assets.
 
+*(1.1.30)* Deleting findings (one finding, a bulk `delete`, or a scan or an assessment with its findings) also removes
+the asset's link to each location those findings reported, when none of the asset's other findings reports it. The
+locations that the asset inventory declared (a change plan) and those added by hand stay; the location itself stays
+too, with the other assets it belongs to. Links that deletes before 1.1.30 left on assets are listed by
+`docker compose exec api python manage.py prune_location_links` on the server, and removed only with `--apply`
+([1. Server commands](01-server-commands.md)). A location added by hand before 1.1.30 looks the same as a leftover, so
+check the list first.
+
 #### List locations
 
 `GET /locations/` · `location.view` · finding counts cover only the findings you can see
@@ -1607,7 +1623,8 @@ A location can belong to several assets.
 | `o` | `value`, `last_seen`, `active_findings`, `total_findings` |
 
 *(new in 1.1.14)* With `asset`, each location also says `"inventory": true` when the asset inventory declared it for
-that asset (a change plan, or an IP address of its description at the upgrade), and `false` when scans brought it.
+that asset (a change plan, or an IP address of its description at the upgrade), and `false` when scans brought it or
+someone added it by hand.
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/locations/?asset=12&type=ip,host&o=-active_findings"
@@ -1634,6 +1651,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```json
 {"id": 373, "location_type": "host", "value": "loyalty.retail.example.com", "tags": [], "first_seen": "2026-11-30T09:44:10.000000Z"}
 ```
+
+*(1.1.30)* Yaqiz records that the location was added by hand: deleting findings never removes it from the asset.
 
 ### Components
 
@@ -1800,7 +1819,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
  "check": {"running": false, "started_at": null, "last_check_at": "2026-12-02T20:48:15.957727Z", "checked_on": null},
  "nvd": {"cves": 18, "criteria": 18, "files_loaded": 1, "online_lookups": true, "lookups_available": true, "blocked": true,
          "last_error_at": "2026-12-02T20:48:09.590137Z", "error": "Proxy error (services.nvd.nist.gov)",
-         "message": "NVD cannot be reached from this server (Proxy error (services.nvd.nist.gov)). Software without NVD data shows why instead of \"no CVEs\". Allow the address in Settings › System Settings › Outbound connections, or load NVD feed files (Settings › Software Check)."}}
+         "message": "NVD cannot be reached from this server (Proxy error (services.nvd.nist.gov)). Software without NVD data shows why instead of \"no CVEs\". Allow the address in Settings › System settings › Outbound connections, or load NVD feed files (Settings › Software check)."}}
 ```
 
 `GET /software/status/` (any signed-in user) answers `check`, `nvd` and the `settings`. In `nvd`, `blocked: true` with
@@ -1890,7 +1909,7 @@ software_id,vendor,product,version,cpe,organization,owner,owner_group,installed_
 8,Acme,Payroll Client,4.2,,Internal IT,,,laptop-042.example.com; laptop-055.example.com,In-house client,
 ```
 
-#### Software Check settings (**changes data**)
+#### Software check settings (**changes data**)
 
 `GET /software/settings/` · any signed-in user · `PUT` or `PATCH` · `config.settings`
 
@@ -1906,7 +1925,7 @@ curl -s --cacert tls.crt -X PUT -H "Authorization: Token $TOKEN" -H "Content-Typ
 
 Only `create_findings` and `online_lookups` can be changed; another field is refused:
 `{"online_lookup": ["Unknown field. Use: create_findings, online_lookups."]}`. Switching `create_findings` brings every
-asset's findings in line in the background ([Software Check](../administration/09-software-check.md)).
+asset's findings in line in the background ([Software check](../administration/09-software-check.md)).
 
 #### NVD feed files (**changes data**)
 
@@ -2039,7 +2058,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/engagemen
 {"id": 28, "status": "In Progress", "closed_at": null, "is_active": true}
 ```
 
-`DELETE /engagements/{id}/` (`engagement.delete`) deletes an assessment with its scans and findings.
+`DELETE /engagements/{id}/` (`engagement.delete`) deletes an assessment with its scans and findings. *(1.1.30)* The
+asset also loses the locations that only those findings reported (section 3, "Locations").
 
 ### List scans
 
@@ -2139,7 +2159,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/scan-types/"
 ```json
 [
   {"name": "Trivy", "aliases": ["Trivy Scan"], "key": "trivy", "category": "Container", "file_types": [".json"],
-   "description": "Trivy JSON report (image, filesystem, repository, Kubernetes).", "static": true, "dynamic": false}
+   "description": "Aqua Trivy JSON output: OS/library vulnerabilities, IaC misconfigurations and secrets (image, fs, repo, config and k8s scans).",
+   "static": true, "dynamic": false}
 ]
 ```
 
@@ -2976,7 +2997,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 `DELETE /findings/{id}/` (`finding.delete`) deletes a finding; prefer closing it, which keeps its history. When the
 finding is the original of duplicates, the oldest duplicate becomes the original, opens unless it is closed itself, and
 gets the note "The original finding #673 was deleted: this finding is now the original." The same happens when a scan,
-assessment or asset is deleted, so no duplicate is left without an original.
+assessment or asset is deleted, so no duplicate is left without an original. *(1.1.30)* The asset also loses the
+locations that only the deleted findings reported, here and with the bulk action `delete` (section 3, "Locations").
 
 ```bash
 curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/findings/673/" -o /dev/null -w "%{http_code}\n"
@@ -3224,7 +3246,7 @@ Findings join a bundle with the bulk action `finding_group` (section 6), or at u
 
 *(1.1.26)* While **Bundles** is off under **Settings › System settings**, `POST /finding-groups/` and `PUT`, `PATCH`
 and `DELETE /finding-groups/{id}/` answer 403 `{"detail": "Bundles are turned off. An administrator can turn them on
-under Settings › System Settings."}` (before 1.1.29 "Finding groups are turned off. …"), and the bulk action
+under Settings › System settings."}` (before 1.1.29 "Finding groups are turned off. …"), and the bulk action
 `finding_group` answers 400 with the same message. `GET` still lists and reads the bundles made before, and their
 findings stay in them. An upload with `group_by` makes no bundle, as before 1.1.26.
 
@@ -3517,7 +3539,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/insights/executiv
 }
 ```
 
-*(1.1.29)* Each asset row also has `grade_numeric`, the asset's **Health** (0 to 100); `grade` is its score band.
+*(1.1.29)* Each asset row also has `grade_numeric`, the score (0 to 100) of the asset's **Grade** (`grade`, `A` to
+`F`).
 
 *(new in 1.1.15)* The **Leadership** page (`executive`) for endpoints only:
 
@@ -3714,7 +3737,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/my-work/"
 {
   "counters": {"overdue": 36, "due_7_days": 1, "reviews_waiting": 3, "waiting_on_others": 0},
   "items": [{"kind": "finding", "id": 370, "title": "CVE-2020-14343: Arbitrary code execution in PyYAML full_load",
-             "severity": "Critical", "asset": "Checkout API", "reason": "Assigned to Me", "due": "2026-06-09",
+             "severity": "Critical", "asset": "Checkout API", "reason": "Assigned to me", "due": "2026-06-09",
              "section": "overdue", "url": "/findings/370"}],
   "waiting_on_others": [],
   "team_queue_count": 0
@@ -3816,7 +3839,7 @@ posture score. The query is the widget's `query` object; its `filters` are the f
 | `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)*; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score`; *(new in 1.1.23)* for software `cve_count`, `kev_count`, `highest_cvss`, `installations` |
 | `aggregation` | *(new in 1.1.15)* `distinct_assets` for `count` and charts of findings: each asset counted once (**Count** › **Distinct assets**); refused for other models ("Counting distinct assets works for findings only."). *(new in 1.1.23)* `installations` and `distinct_cves` for software (**Count** › **Installations**, **Distinct CVEs**); refused for other models ("Counting installations or distinct CVEs works for software only."). Also `sum`, `avg`, `max`, `min` with a `metric` (for software `cve_count`, `kev_count`, `possible_count` or `highest_cvss`) |
 | `limit`, `sort` | `top_records`: the number of rows (1 to 100, default 10) and `desc` (default) or `asc`; rows without a value come last. Charts: the number of groups (0 to 1,000; 0 or empty: all) |
-| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type` (the scanner, **Tool** in the editor), `category` (vulnerability category), `test_type_category` (**Tool category**), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)*; *(new in 1.1.15)* for findings `asset_type`, `title`, `vulnerability_id`, for assets `department`; *(new in 1.1.23)* for software only `vendor`, `product`, `organization` and `severity` (**Worst severity**) |
+| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type` (the scanner, **Scanner** in the editor, **Tool** before 1.1.30), `category` (vulnerability category), `test_type_category` (**Scanner category**), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)*; *(new in 1.1.15)* for findings `asset_type`, `title`, `vulnerability_id`, for assets `department`; *(new in 1.1.23)* for software only `vendor`, `product`, `organization` and `severity` (**Worst severity**) |
 | `group_by` (1.1.20) | *(new in 1.1.20)* for findings `owner_group` and `owner`: a finding counts under every group or person that owns it (the rules of the **Group** and **Owner** filters); the answer says `"overlap": true`. Not as `series_by`, and only with a count or `distinct_assets` |
 | `totals` | *(new in 1.1.20)* `true` for charts: adds `totals`, counted on the records themselves (each once): `value` all of them, `series` one per series, `rows` one per group of a split chart. Anything but `true` or `false` is refused: "Must be true or false." |
 
@@ -3839,8 +3862,8 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ]}
 ```
 
-*(1.1.29)* An asset row also has `grade_numeric`, the **Health** the widget shows; an assessment row links to
-`/assessments/<id>`.
+*(1.1.29)* An asset row also has `grade_numeric`, the score of the **Grade** the widget shows (on hover); an assessment
+row links to `/assessments/<id>`.
 
 *(new in 1.1.13)* Asset rows also carry `operating_system`, `end_of_life` and `end_of_support_date`. A chart of
 assets answers a `links` list next to its `labels`, one asset-list address per group, or `null` for a group the asset
@@ -3988,7 +4011,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/widget-data/catal
 {"models": ["finding", "asset", "engagement", "test", "risk_acceptance", "software"],
  "group_fields": {"finding": ["severity", "risk", "asset", "organization", "engagement", "test_type", "category",
                               "test_type_category"]},
- "group_labels": {"finding": {"category": "Category", "test_type_category": "Tool category"}},
+ "group_labels": {"finding": {"category": "Category", "test_type_category": "Scanner category"}},
  "filter_keys": {"engagement": ["active", "asset", "created_past_days", "engagement_type", "lead", "name", "organization",
                                 "overdue", "product", "status", "tags"]},
  "metrics": {"finding": ["cvssv3_score", "epss_score", "priority", "risk_score"]},
@@ -4659,8 +4682,9 @@ curl -s --cacert tls.crt -X POST -H "Content-Type: application/json" "$YQ/hooks/
 The user directory. User administrators see every account with its e-mail, roles, groups and flags; everyone else
 sees the people who share an organization with them, without those details (**Settings › Users**).
 
-`GET /users/` · any signed-in user; filters `is_active`, `is_superuser` and `is_service_user`, and search by e-mail,
-need `config.users` (Manage users) · `q` searches the user name and names · `o`: `username`, `last_login`, `date_joined`
+`GET /users/` · any signed-in user; filter `is_active`; the filters `is_superuser` and `is_service_user`, search by
+e-mail and sorting by `last_login` or `date_joined` need `config.users` (Manage users) · `q` searches the user name and
+names · `o`: `username`, `last_login`, `date_joined`
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/users/?is_active=true&o=username"
@@ -4985,7 +5009,7 @@ on the installation it names. Ask your vendor for a license for YQI-7KQ2-M9XD-4T
 
 ### System settings (reading)
 
-Every value of **Settings › System settings**: team name, notifications, deduplication, SLA and asset health options,
+Every value of **Settings › System settings**: team name, notifications, deduplication, SLA and asset grading options,
 risk acceptance defaults, sign-in protection and outbound connections. Secrets (Slack and Teams addresses) show only
 their start.
 

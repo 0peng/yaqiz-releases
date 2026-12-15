@@ -21,7 +21,7 @@ asset gets its operating system, and where end-of-life servers show up, is descr
 
 ## The page
 
-![End of Support page: an operating system check and the Windows Server entries](../images/admin-end-of-support.png)
+![End of support page: an operating system check and the Windows Server entries](../images/admin-end-of-support.png)
 
 Above the list, **Check an operating system** tests a text (see below). Each row of the list shows:
 

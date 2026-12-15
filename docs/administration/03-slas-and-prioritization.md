@@ -46,7 +46,7 @@ Yaqiz ships six configurations:
 
 The default configuration cannot be deleted. Deleting another one moves its assets to the default.
 
-**Notifications.** Under **Settings › System settings**, section **SLA & health**, **Finding SLAs** switches SLA due
+**Notifications.** Under **Settings › System settings**, section **SLA & grading**, **Finding SLAs** switches SLA due
 dates on, and **Notify on SLA breach** sends the events **SLA breached** and **SLA breach approaching** (three days
 before the due date) to the people and channels that subscribed to them.
 

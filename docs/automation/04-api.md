@@ -103,17 +103,33 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 so does the list of change plans *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter keys of change
 plans."]}`.
 
+## New in 1.1.30
+
+The API does not change in 1.1.30: its paths, its field names and the values a script sends stay as they were. What a
+script may notice:
+
+* **Asset grade**: `grade` (A to F) and `grade_numeric` (the score from 0 to 100) are unchanged. The JSON of a
+  report has the letter in `grade` again, not the score, as before 1.1.29.
+* **Deleting findings**: deleting a scan (`DELETE /api/v2/tests/{id}/`), an assessment
+  (`DELETE /api/v2/engagements/{id}/`), a finding (`DELETE /api/v2/findings/{id}/`) or several findings with
+  `POST /api/v2/findings/bulk/` also removes the asset's links to the locations that no remaining finding of the asset
+  reports. Links from the asset inventory, and locations added to an asset by hand (`POST /api/v2/locations/` with an
+  `asset`), stay. The links that deletes before 1.1.30 left behind are listed by
+  `docker compose exec api python manage.py prune_location_links`, and removed only with `--apply`
+  ([Server commands](../support/01-server-commands.md)).
+
 ## New in 1.1.29
 
-The API does not change in 1.1.29: its paths and field names stay as they were, and values keep their earlier words,
-such as `Not Started`, so scripts, pipelines and connectors keep working. Only the pages use the new words, such as assessment for `engagement`, scan for `test`
-and scanner for `scan_type` ([Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129)). What a script may notice:
+The API keeps its paths, its field names and the values a script sends in 1.1.29, so scripts, pipelines and connectors
+keep working. The pages use the new words, such as assessment for `engagement`, scan for `test` and scanner for
+`scan_type` ([Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129)). *(Corrected in 1.1.30)* Some values the
+API sends back use the new words too; check scripts that compare them. What a script may notice:
 
-* **Scanners**: each scanner has one name, such as `Trivy` or `Generic findings file`, and `GET /api/v2/scan-types/`
-  lists the new names. Uploads that send an earlier name, such as `scan_type=Trivy Scan`, still work
-  ([CI/CD pipelines](02-ci-cd.md)).
-* **Finding statuses**: `status_any` takes the new words (`Open`, `Confirmed`, `Fixed`, `In review` …) and still takes
-  the earlier ones.
+* **Scanners**: each scanner has one name, such as `Trivy` or `Generic findings file`: answers carry it
+  (`"scan_type": "Trivy"`), and `GET /api/v2/scan-types/` lists the new names. Uploads that send an earlier name,
+  such as `scan_type=Trivy Scan`, still work ([CI/CD pipelines](02-ci-cd.md)).
+* **Finding statuses**: a finding's `display_status` and its status history use the new words (`Open`, `Fixed`,
+  `In review` …). `status_any` takes the new words, also `Confirmed`, and still takes the earlier ones.
 * **Assessment statuses**: the statuses `Scheduled`, `Blocked` and `Waiting for Resource` are merged. The API still
   accepts them and stores `Not Started` (**Planned**) or `On Hold` (**On hold**).
 * **Custom formats** (`/api/v2/universal-parsers/`): the scanner of a custom format is named "*name* (custom
@@ -247,7 +263,7 @@ the calls in [API queries](../support/03-api-queries.md).
 * **Bundles** (`/api/v2/finding-groups/`): while **Bundles** (called **Finding groups** before 1.1.29) is off under
   **Settings › System settings**, `POST /api/v2/finding-groups/` and `PUT`, `PATCH` and
   `DELETE /api/v2/finding-groups/{id}/` answer 403: "Bundles are turned off. An administrator can turn them on under
-  Settings › System Settings." (in 1.1.26 to 1.1.28 it began "Finding groups are turned off."). `GET` still lists and
+  Settings › System settings." (in 1.1.26 to 1.1.28 it began "Finding groups are turned off."). `GET` still lists and
   reads the bundles. `POST /api/v2/findings/bulk/` with a `finding_group` (a bundle's id, `new:<name>` or `remove`)
   answers 400 with the same message under `finding_group` and changes nothing, not even the other fields of the
   request ([Bundles](../support/03-api-queries.md#finding-groups)).

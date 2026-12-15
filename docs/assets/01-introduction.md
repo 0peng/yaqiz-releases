@@ -59,7 +59,7 @@ quality**: owners missing or unable to see their assets, and vulnerabilities wit
 | **Asset** | Name, asset type (**Server**, **Endpoint** … *(new in 1.1.15)*), an **internet** mark and an **incomplete** mark when business context is missing |
 | **Organization**, **Parent**, **Children** | Where the asset sits in the hierarchy |
 | **Category** *(new in 1.1.28)* | The [asset category](#the-asset-category-new-in-1128), such as **Windows OS** or **Database**; the tooltip says whether it was set by hand or worked out |
-| **Criticality**, **Health** | Business criticality, and the health score from 0 to 100 in the colour of its band (— when the asset has no health score) |
+| **Criticality**, **Grade** | Business criticality, and the grade **A** to **F**; point at it to see the score, such as "Grade B, score 84/100" (— when not graded) |
 | **Open**, **Critical**, **High** | Open findings |
 | **Locations** | How many locations the asset has; the number opens its **Locations** tab |
 | **Server owner**, **Application owner** *(new in 1.1.24, shown by default since 1.1.28)*, **Business owner** *(new in 1.1.28)* | Who owns the asset, such as "Server team (team)", with "from srv01.example.com" when an application uses its server's owner. A warning icon marks an owner who cannot see the asset or its vulnerabilities, or is inactive |
@@ -96,11 +96,10 @@ vulnerabilities, or is inactive. Open the asset to see why." The **Owners** card
   owners), **An owner cannot see it**, **Possible duplicate** and **Missing information** (**Asset type**, or
   **Operating system (servers and endpoints)**).
   **Inventory › Assets › Data quality** opens the list with them ([Data quality](09-data-quality.md)).
-* **Posture**: **Health band** (**Green (top band)**, **Lime**, **Yellow**, **Orange** or **Red (below the bands)**,
-  see [Asset health](06-business-context.md#asset-health)), **Scanned in last N days**, **Not scanned in last N
-  days**, *(new in 1.1.23)* **Never scanned**, *(new in 1.1.28)* **Added on or after (date or time)**, *(new in
-  1.1.23)* **Last scanned on or after** and **Last scanned on or before** (a day), **Has open findings**, **Has open
-  findings of severity** *(new in 1.1.15)*.
+* **Posture**: **Grade** (**A**, **B**, **C**, **D** or **F**, see [Grades](06-business-context.md#grades)),
+  **Scanned in last N days**, **Not scanned in last N days**, *(new in 1.1.23)* **Never scanned**, *(new in 1.1.28)*
+  **Added on or after (date or time)**, *(new in 1.1.23)* **Last scanned on or after** and **Last scanned on or
+  before** (a day), **Has open findings**, **Has open findings of severity** *(new in 1.1.15)*.
   **Added on or after (date or time)** takes a day such as `2026-12-01`, or a moment such as `2026-12-01T08:30:00Z`;
   the link of a notification such as "12 assets added to Retail" uses it.
 * **Business context**: **Business criticality**, **Internet accessible**, **Used by customers**, **Missing priority
@@ -126,7 +125,7 @@ reported with the filter's name as you see it, not its key, for example "Scanned
 
 ![Asset page of Web shop on the Overview tab](../user-guide/images/02-asset-detail.png)
 
-The header shows the health score, the business criticality, the asset type, *(new in 1.1.28)* the asset category, the
+The header shows the grade, the business criticality, the asset type, *(new in 1.1.28)* the asset category, the
 operating system and its end-of-life badge *(new in 1.1.13)*, the assigned user and the department of an endpoint
 *(new in 1.1.15)*, the exposure marks and the tags. The category opens the list of the assets of the same category.
 The red **End of life** badge opens all the open findings of the asset *(new in 1.1.14)*; an application whose server
@@ -149,8 +148,8 @@ who can see the asset; *(changed in 1.1.28)* members are not its owners. The **O
 * tiles **Open**, **Past SLA**, **Known exploited**, **Fixed** (closed as fixed), **Assessments** and **Scans**,
   each opening what it counts;
 * charts of the open findings by severity and by risk;
-* **Posture**: the health score, such as **Health 87 / 100**, in the colour of its band, or **No health score** until
-  the asset has been scanned ([Asset health](06-business-context.md#asset-health));
+* **Posture**: the grade and its score out of 100, such as **B** and **84 / 100**, or **Not graded** until the asset
+  has been scanned ([Grades](06-business-context.md#grades));
 * **Owners** *(new in 1.1.28)*: the **Server owner**, **Database owner**, **Application owner** and **Business
   owner**, each with where it came from (**Set by hand**, **Set by rule** and the rule's name, **From** and the
   connector's name, or **Not set**), and a warning for an owner who cannot see the asset or its vulnerabilities, or is
@@ -182,6 +181,15 @@ server, with HR Portal (hr.example.com), Intranet (https://192.0.2.20/intranet) 
 
 How addresses and applications are set, and what they do for uploads, is in
 [Addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications).
+
+The **Locations** tab lists the host names, IP addresses, URLs and other locations that the asset's findings report,
+those the asset inventory declared, and those added to the asset by hand through the API
+([Add a location to an asset](../support/03-api-queries.md#add-a-location-to-an-asset-changes-data)). *(Changed in
+1.1.30)* When findings are deleted, one, several selected, or with their scan or assessment, the asset keeps a location
+only while another of its findings still reports it. Locations from the asset inventory (change plans) and locations
+added by hand always stay. Merging findings is unchanged: the finding you keep takes over the locations of those merged
+into it. Locations that deletes before 1.1.30 left on an asset stay until you list and remove them with the command
+`prune_location_links` ([Server commands](../support/01-server-commands.md)).
 
 Deleting an asset deletes its assessments, scans and findings. Its child assets are kept and become top-level.
 
@@ -347,11 +355,11 @@ Without any of them, the list has no tick boxes.
 ## Export assets
 
 **CSV (page)** downloads the rows on the current page of the list, with the columns `id`, `name`, `organization`,
-`parent`, `business_criticality`, `health` (the health score), `open_findings`, `critical_findings`,
-`high_findings`, `last_scanned`, `tags`, `operating_system`, `end_of_life` and `end_of_support_date`, then *(new in
-1.1.15)* `asset_type`, *(new in 1.1.28)* `category`, *(new in 1.1.15)* `assigned_user`, `department`, `device_model`,
-`serial_number` and `last_seen`, *(new in 1.1.24)* `server_owner` and `application_owner`, and *(new in 1.1.28)*
-`database_owner` and `business_owner`.
+`parent`, `business_criticality`, `grade` (**A** to **F**; *(changed in 1.1.30)* 1.1.29 had a `health` column with
+the score instead), `open_findings`, `critical_findings`, `high_findings`, `last_scanned`, `tags`, `operating_system`,
+`end_of_life` and `end_of_support_date`, then *(new in 1.1.15)* `asset_type`, *(new in 1.1.28)* `category`, *(new in
+1.1.15)* `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`, *(new in 1.1.24)*
+`server_owner` and `application_owner`, and *(new in 1.1.28)* `database_owner` and `business_owner`.
 On **Inventory › Endpoints › All** the file is named `endpoints.csv`. To export every asset you may export, use
 **Download current state** on **Inventory › Assets › Change plans**
 ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)). Since 1.1.14 that file also holds each

@@ -208,7 +208,7 @@ an amber **CVEs unknown** banner on its page:
 | Reason | What to do |
 |---|---|
 | "NVD could not be reached to look up apache:http_server (…). The list of CVEs is unknown, not empty." | Allow NVD under **Settings › System settings › Outbound connections**, or load NVD feed files |
-| "Online NVD lookups are switched off (Settings › Software Check) and no NVD data names this product." | Load NVD feed files, switch lookups on, or set a CPE name |
+| "Online NVD lookups are switched off (Settings › Software check) and no NVD data names this product." | Load NVD feed files, switch lookups on, or set a CPE name |
 | "There is no NVD feed (Settings › Advisory feeds) …" or "The NVD feed is switched off …" | Switch the NVD feed on, or load NVD feed files |
 | "Not looked up in NVD yet: the next check does it." | Wait for the next check, or click **Check now** |
 | "The vendor or product name is empty." | Fill them in |

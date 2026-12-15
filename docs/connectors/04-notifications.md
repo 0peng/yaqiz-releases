@@ -70,7 +70,7 @@ The events are grouped as on the page:
 * **Inventory & uploads**: Asset added (sent *(new in 1.1.28)*: see [below](#asset-added-new-in-1128)), Assessment
   added, Scan added, Scan uploaded, Scan uploaded with no findings, Assessment finished, Upcoming assessment.
 * **Findings & SLAs**: Finding added, Finding closed, Finding reopened, SLA breached, SLA breach approaching. SLA
-  notifications are sent only while **Notify on SLA breach** is on (**System settings**, section **SLA & health**).
+  notifications are sent only while **Notify on SLA breach** is on (**System settings**, section **SLA & grading**).
 * **Risk acceptance & reviews**: Risk acceptance requested, Risk acceptance approved, Risk acceptance
   expiring/expired, Review requested, User mentioned.
 * **Advisories**: New exploited vulnerability (CISA KEV), New advisory matching the watchlist, New advisory affecting

@@ -109,7 +109,7 @@ add their own entries (network firmware, appliances), change a date or the findi
 
 **Check an operating system** at the top of the list shows which entry a text matches, without saving anything.
 
-![End of Support (EOS/EOL) list filtered on Windows Server](../images/admin-end-of-support.png)
+![End of support (EOS/EOL) list filtered on Windows Server](../images/admin-end-of-support.png)
 
 ## The end-of-life finding
 

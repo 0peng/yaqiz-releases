@@ -240,10 +240,10 @@ organizations or assets). Chapters 2 and 3 cover these steps.
 
 **Overview › My work** is your personal to-do list. It collects:
 
-* findings assigned to you that are open or in review (**Assigned to Me**),
-* findings whose review you were asked for (**Review Requested**),
-* active risk acceptances you own or approve that expire within 30 days (**Acceptance Expiring**),
-* pending risk acceptances you may approve (**Approval Requested**),
+* findings assigned to you that are open or in review (**Assigned to me**),
+* findings whose review you were asked for (**Review requested**),
+* active risk acceptances you own or approve that expire within 30 days (**Acceptance expiring**),
+* pending risk acceptances you may approve (**Approval requested**),
 * *(new in 1.1.28)* the open findings your teams own that nobody has taken yet (**Unclaimed team work**).
 
 ![My work with the four counters and the Overdue section](images/01-my-work.png)

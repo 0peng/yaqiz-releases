@@ -66,7 +66,9 @@ accordingly and, when the issue tracker mapping says so, closes its ticket
 ([Issue trackers](../connectors/03-issue-trackers.md)). Accepting the risk of a finding removes its assignee.
 
 The ⋯ menu also offers **Request review** (or **Clear review**), **Push to issue tracker**, **Copy finding** and
-**Delete**. Prefer closing to deleting: a closed finding keeps its history.
+**Delete**. Prefer closing to deleting: a closed finding keeps its history. *(Changed in 1.1.30)* Deleting a finding,
+here or with **Bulk actions › Delete…**, also removes from its asset the locations that no other finding of the asset
+reports. Locations from the asset inventory (change plans) and locations added to the asset by hand stay.
 
 ## Request a review
 
@@ -123,11 +125,12 @@ where each field left on **Unchanged** stays as it is:
 ![The Assign findings dialog: Assignee Unchanged, Owner team Set team… with Platform Engineering, and the note that
 closed findings are skipped, and so are findings the person or team may not see](../images/findings-assign-owner-team.png)
 
-"Closed findings are skipped, and so are findings the person or team may not see. An owner set here stays when
-vulnerabilities are routed by category." The dialog "N findings were skipped" gives each reason: "closed findings cannot
-be assigned", "the assignee has no access to this finding", "closed findings cannot be given an owner team" or "the
-team Database team has no access to this finding". To give a team access, add it as a member of the asset or its
-organization ([Owners and members](../assets/04-owners-and-members.md#assign-owner-a-role-on-many-assets-at-once)).
+"Closed findings are skipped, and so are findings the person or team may not see. An owner set here is set by hand.
+Routing does not change an owner set by hand, but that owner is removed when it can no longer see the vulnerability."
+The dialog "N findings were skipped" gives each reason: "closed findings cannot be assigned", "the assignee has no
+access to this finding", "closed findings cannot be given an owner team" or "the team Database team has no access to
+this finding". To give a team access, add it as a member of the asset or its organization
+([Owners and members](../assets/04-owners-and-members.md#assign-owner-a-role-on-many-assets-at-once)).
 
 An owner set with **Assign…** counts as set by hand: routing by category never changes it
 ([Vulnerability routing](../administration/10-vulnerability-routing.md#an-owner-set-by-hand-is-never-changed)).

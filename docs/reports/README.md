@@ -5,9 +5,9 @@
 Yaqiz shows the state of your vulnerability program in several places: the Command Center on Home with its Posture
 Score, six Insights pages that answer standard questions, dashboards you build from widgets, and reports that are
 generated on demand or sent by email on a schedule. Every number counts only the organizations and assets you may see,
-and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.26, in which an administrator
-can turn the calendar off for everyone *(new in 1.1.26)*; what each release added is marked with its version, such as
-*(new in 1.1.24)*. 1.1.25 changes nothing in this section. In 1.1.24, a vulnerability with an owner team or an
+and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.30; what each release added is
+marked with its version, such as *(new in 1.1.24)*. In 1.1.26, an administrator can turn the calendar off for everyone
+*(new in 1.1.26)*. 1.1.25 changes nothing in this section. In 1.1.24, a vulnerability with an owner team or an
 assignee counts only for them in the **Owner** and **Group** filters and the owner groupings, installed programs are a
 **Category** of their own, **Software**, and the filters (JSON) fields have keys and examples for the server owner and
 application owner of assets and for how a vulnerability got its owner *(new in 1.1.24)*.
@@ -32,8 +32,11 @@ Insights) and every finding on end-of-life servers (**EOS / EOL › On end-of-li
 chart on the end-of-life dashboard).
 
 The pages use the names the screens show since 1.1.29: the Insights pages **Leadership**, **Risk**, **Coverage**, **Fix
-progress** and **Sources** (before: Executive, Priority, Program, Remediation and Tool), assessments and scans, **Open**
-and **Fixed** findings, and asset **Health** from 0 to 100 ([what was renamed](../upgrade-notes.md#upgrading-to-1129)).
+progress** and **Sources** (before: Executive, Priority, Program, Remediation and Tool), assessments and scans, and
+**Open** and **Fixed** findings ([what was renamed](../upgrade-notes.md#upgrading-to-1129)). *(Changed in 1.1.30)* An
+asset shows its grade, **A** to **F**, again, as before 1.1.29: the **Grade** column of Insights and reports, the
+**Grade** grouping, and the tables **Top 10 Graded Assets** and **Bottom 10 Graded Assets** of **Default Dashboard**
+([Grades](../assets/06-business-context.md#grades)).
 
 | Page | What it covers |
 |---|---|
