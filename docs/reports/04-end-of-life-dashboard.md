@@ -34,8 +34,9 @@ findings 0; the chart Open findings per end-of-life server by severity, with the
 operating system version and by organization; and the two tables of servers with their end-of-support dates, the first
 with fin-legacy-01.example.com on Windows Server 2012 R2 Standard](../images/dashboard-end-of-life.png)
 
-In the example, three servers are end of life and 19 findings are open on them and on the applications of
-srv01.example.com, while only 4 of those are about end-of-life software.
+In the example, one server is end of life (fin-legacy-01.example.com) with 1 open finding on it, and 4 open findings
+are about end-of-life software. The two counts answer different questions: the first counts every open finding on an
+end-of-life server or its applications, the second the findings about end-of-life software on any asset.
 
 ## Which assets count as servers *(new in 1.1.23)*
 
