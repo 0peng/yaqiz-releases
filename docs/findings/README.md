@@ -4,23 +4,37 @@
 
 A finding is one vulnerability or weakness on one of your assets. The pages of this section explain how to read a
 finding, how to move it to a decision (fixed, false positive, out of scope or accepted risk), how Yaqiz handles
-duplicates, and how to find the findings that matter with filters, the Vulnerability Explorer and advisories. They are
-for analysts and asset owners. Written for Yaqiz 1.1.25, which changes nothing in this section; what each release
-added is marked with its version, such as *(new in 1.1.24)*.
+duplicates, and how to find the findings that matter with filters, the Vulnerability explorer and advisories. They are
+for analysts and asset owners. Written for Yaqiz 1.1.26, with the names its screens use since 1.1.29
+([what was renamed](../upgrade-notes.md#upgrading-to-1129)); what each release added is marked with its version, such
+as *(new in 1.1.24)*.
 
 | Page | What it covers |
 |---|---|
-| [Introduction to Findings](01-introduction.md) | What a finding is, the parts of a finding page (note types, editing and deleting notes and files, custom fields, *new in 1.1.19*; **Owner set** and end of life set by hand, *new in 1.1.24*), the categories with **Software** *(new in 1.1.24)*, the findings lists |
-| [Finding statuses and triage](02-statuses.md) | Each status and how it is set, mandatory note types *(new in 1.1.19)*, reviews, bulk actions and the findings they skip *(1.1.19)*, end of life in **Bulk edit** and the owner team in **Assign** *(new in 1.1.24)*, reopening |
+| [Introduction to Findings](01-introduction.md) | What a finding is, the parts of a finding page (comment types, editing and deleting notes and files, custom fields, *new in 1.1.19*; **Owner set** and end of life set by hand, *new in 1.1.24*), the categories with **Software** *(new in 1.1.24)*, the findings lists |
+| [Finding statuses and triage](02-statuses.md) | Each status and how it is set, mandatory comment types *(new in 1.1.19)*, reviews, bulk actions and the findings they skip *(1.1.19)*, end of life in **Bulk edit** and the owner team in **Assign** *(new in 1.1.24)*, reopening |
 | [Duplicates and deduplication](03-duplicates.md) | How duplicates are found, one asset per host from connectors *(new in 1.1.23)*, clusters, correcting duplicates |
-| [Risk acceptances](04-risk-acceptances.md) | Simple and full risk acceptances, approvals, expiry (**Expire now** on active ones only, *1.1.19*), rules that accept risk |
-| [Creating findings by hand](05-creating-findings.md) | The **New Finding** form, its fields (**Start from template** and custom fields, *new in 1.1.19*; a required description, *1.1.19*), finding templates |
+| [Risk acceptances](04-risk-acceptances.md) | Quick acceptances and acceptances with approval, approvals, expiry (**Expire now** on active ones only, *1.1.19*), rules that accept risk |
+| [Creating findings by hand](05-creating-findings.md) | The **New finding** form, its fields (**Start from a write-up** and custom fields, *new in 1.1.19*; a required description, *1.1.19*), write-ups |
 | [Filters and saved views](06-filters-and-views.md) | Filter groups, asset type *(new in 1.1.15)*, **Application security** and **Asset operating system** *(new in 1.1.23)*, yes/no filters, age and aged findings, end-of-life servers, the **Software** category and **Owner set** *(new in 1.1.24)*, owners, **Export** *(1.1.21)*, saved views |
-| [Vulnerability Explorer](07-vulnerability-explorer.md) | Findings grouped by vulnerability, root cause and component; counts that open their findings and the endpoint vulnerabilities *(new in 1.1.16)*; what **Sync KEV/EPSS** reports *(1.1.19)* |
+| [Vulnerability explorer](07-vulnerability-explorer.md) | Findings grouped by vulnerability, root cause and component; counts that open their findings and the endpoint vulnerabilities *(new in 1.1.16)*; what **Sync KEV/EPSS** reports *(1.1.19)* |
 | [Advisories](08-advisories.md) | New CVEs and exploited vulnerabilities, the watchlist, affected findings, the advisories of the Home **Snapshot** *(new in 1.1.23)* |
 
 New to triage? Read the introduction, then [Finding statuses and triage](02-statuses.md) and
 [Filters and saved views](06-filters-and-views.md).
+
+New in 1.1.29: the pages use Yaqiz's own words. The statuses Active, Verified and Mitigated are now **Open**,
+**Confirmed** and **Fixed**, a finding under review is **In review**, and one under defect review is **Fix in review**.
+On a finding page, Mitigation is **How to fix** and Steps to Reproduce is **How to reproduce**; note types are
+**comment types**. Finding groups are **Bundles**, finding templates are **write-ups**, and engagements and tests are
+**assessments** and **scans**. Simple and full risk acceptances are **quick acceptances** and **acceptances with
+approval**, and the decision Mitigate is **Reduce**. The filter Active is **Not closed**. Links with `status_any`
+take the new words and still take the earlier ones, and the API does not change
+([Saved views](06-filters-and-views.md#saved-views-the-page-address)).
+
+New in 1.1.26: while an administrator has turned **Bundles** (then called Finding groups) off under **Settings › System
+settings**, **Inventory › Findings › Bundles** is not in the menu and a finding's page does not show its bundle; the
+bundles are kept ([Introduction to Findings](01-introduction.md#the-findings-lists)).
 
 New in 1.1.24: a new finding gets an owner by its category, the server owner or the application owner of its asset,
 or a team, and **Owner set** on the finding page and in the filters says how it got it
@@ -30,27 +44,27 @@ assignee is owned by them only. **Bulk actions › Assign…** also sets the own
 ([Categories](01-introduction.md#categories)).
 
 New in 1.1.23: the **Snapshot** card on Home opens the findings and advisories it counts; the filters **Application
-security (applications and app-sec tools)** and **Asset operating system (Windows, Unix/Linux …)** are new
+security (applications and app-sec scanners)** and **Asset operating system (Windows, Unix/Linux …)** are new
 ([Filters and saved views](06-filters-and-views.md#the-filter-groups)); connectors no longer create a second asset for
 the same host, so its findings are compared with each other ([Duplicates](03-duplicates.md#how-deduplication-works)).
 
 New in 1.1.21: buttons, menus and bulk selection for actions your roles do not allow are not shown, and the **New
-Finding** page names the permission it needs. Without a valid license, Yaqiz is view only: findings can be read but
+finding** page names the permission it needs. Without a valid license, Yaqiz is view only: findings can be read but
 not changed or exported.
 
 New in 1.1.20: a row of a table or chart grouped by **Owner group** or **Owner**, for example on the **Ownership**
 dashboard, opens that owner's findings ([Owners and people](06-filters-and-views.md#owners-and-people)).
 
-New in 1.1.19: **New Finding** requires a description and offers **Start from template** and custom fields; notes can
-be edited, deleted and given a note type, and a **Mandatory** note type is asked for before a finding is closed
+New in 1.1.19: **New finding** requires a description and offers **Start from a write-up** and custom fields; notes can
+be edited, deleted and given a comment type, and a **Mandatory** comment type is asked for before a finding is closed
 ([Change the status of one finding](02-statuses.md#change-the-status-of-one-finding)); files can be deleted; **Bulk
 actions** list the findings they skipped, with the reason.
 
-New in 1.1.16: every count in the **Vulnerability Explorer** opens the findings it counts, and **Assets affected** can
+New in 1.1.16: every count in the **Vulnerability explorer** opens the findings it counts, and **Assets affected** can
 be shown from **Columns**. **Inventory › Endpoints › Vulnerabilities** is the same page for your endpoints, sorted by
 the number of endpoints affected ([Endpoints](../assets/08-endpoints.md#inventory--endpoints--vulnerabilities)).
 
-New in 1.1.15: the filter **Asset type (endpoint, server …)** on **Findings** and in the **Vulnerability Explorer**
+New in 1.1.15: the filter **Asset type (endpoint, server …)** on **Findings** and in the **Vulnerability explorer**
 keeps the findings of servers, endpoints or any other asset type, and the column **Asset type** shows it. When an
 administrator switches on findings from software, the software inventory adds one finding per CVE that affects
 software installed on an asset, found by **Yaqiz software check**
@@ -63,7 +77,7 @@ no longer approve it while **Block self-approval** is on.
 
 ## Related sections
 
-* How findings get into Yaqiz: [Introduction to importing](../import/01-introduction.md)
+* How findings get into Yaqiz: [Introduction to uploading](../import/01-introduction.md)
 * The assets that findings belong to: [Organizations and assets](../assets/01-introduction.md)
 * Servers past end of support: [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)
 * Workstations and laptops: [Endpoints](../assets/08-endpoints.md)

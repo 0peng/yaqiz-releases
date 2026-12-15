@@ -3,18 +3,44 @@
 [Documentation](../README.md)
 
 Yaqiz can do the routine part of vulnerability management for you. Triage rules assign owners, set priorities, open
-tickets and send messages when findings arrive or change. CI/CD pipelines import their scan results on every build. And
+tickets and send messages when findings arrive or change. CI/CD pipelines upload their scan results on every build. And
 everything you do in the web interface can also be scripted through the REST API with an API token. The pages of this
-section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 1.1.25, which refuses API
-tokens while the installed license names no installation; what each release added is marked with its version, such as
-*(new in 1.1.24)*.
+section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 1.1.29, which gives the
+pages Yaqiz's own words and leaves the API as it was. In 1.1.28 only the owner team and the assignee own a
+vulnerability, so rule scopes and scripts that filter by owner or group match fewer vulnerabilities. 1.1.28 also brings
+the changes of 1.1.27, which was not released on its own, such as the asset category. What each release added is
+marked with its version, such as *(new in 1.1.28)*.
 
 | Page | What it covers |
 |---|---|
-| [Triage rules](01-triage-rules.md) | The Triage Engine: triggers, conditions (a value is required, *1.1.19*), actions, owners that count as set by hand *(new in 1.1.24)*, scopes (asset type, *new in 1.1.16*; examples and keys, *new in 1.1.23*; owners, *new in 1.1.24*), dry runs, runs and deliveries, rules while Yaqiz is view only *(1.1.21)* |
-| [CI/CD pipelines](02-ci-cd.md) | Imports from pipelines, the import API, the **Automate from CI/CD** card, owners by category for imported findings *(new in 1.1.24)*, refusals without a valid license *(1.1.21)* |
-| [API tokens](03-api-tokens.md) | Personal and service-user tokens, copying a new token *(new in 1.1.23)*, expiry, rotation and revocation, no tokens while Yaqiz is view only *(changed in 1.1.21 and 1.1.25)* |
-| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)* to a license that names no installation *(new in 1.1.25)* |
+| [Triage rules](01-triage-rules.md) | The triage engine: triggers, conditions (a value is required, *1.1.19*), actions, rules and owners (owners set by hand, *new in 1.1.24*; ownership, closed vulnerabilities and the warning on rules for vulnerabilities without an owner, *new in 1.1.28*), scopes (asset type, *new in 1.1.16*; examples and keys, *new in 1.1.23*; owners, *new in 1.1.24*; category, owner and data quality filters, *new in 1.1.28*), dry runs, runs and deliveries, rules while Yaqiz is view only *(1.1.21)* |
+| [CI/CD pipelines](02-ci-cd.md) | Uploads from pipelines, the upload API, the **Automate from a pipeline** card, owners by category for uploaded findings *(new in 1.1.24)*, default owners for assets an upload creates and the category of code-scanner findings *(new in 1.1.28)*, refusals without a valid license *(1.1.21)* |
+| [API tokens](03-api-tokens.md) | Personal and service-user tokens, copying a new token *(new in 1.1.23)*, expiry, rotation and revocation, **Deactivate** and **Reactivate** *(changed in 1.1.28)*, no tokens while Yaqiz is view only *(changed in 1.1.21, 1.1.25 and 1.1.26)* |
+| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)*, a license that names no installation *(new in 1.1.25)* and the **Bundles** switch *(new in 1.1.26)* to ownership, default owner rules, data quality, the asset category and dashboards *(new in 1.1.28)*, with the changes that need a script update, and the new words of 1.1.29, which leave the API as it was |
+
+New in 1.1.29: the pages use Yaqiz's own words. In rules, the action **Set Prioritization Engine** is now **Set Risk
+Model** and **Set Planned Remediation Date** is **Set Planned Fix Date**; the trigger **When a Scan Has Landed** has
+the field **Scanners** (was **Scan types**), and the asset scope **Health band** (was **Grade**)
+([Triage rules](01-triage-rules.md)). The **Upload scan** page (was **Add Findings**) has the card **Automate from a
+pipeline**. Each scanner has one name, such as `Trivy`, and pipelines that send an earlier name, such as `Trivy Scan`,
+still work ([CI/CD pipelines](02-ci-cd.md)). API paths, fields and stored values do not change
+([API overview](04-api.md#new-in-1129)).
+
+New in 1.1.28: only the owner team and the assignee own a vulnerability, so rule scopes with **Owned by user ID** or
+**Owned by group ID** match fewer vulnerabilities; **Set Owner Team** skips closed vulnerabilities, as **Assign** does;
+the rule editor warns "Sets the owner by hand: routing will not change it" on a rule for vulnerabilities without an
+owner; scopes take the asset **Category**, the database and business owners and the data quality checks
+([Triage rules](01-triage-rules.md#rules-and-owners)). Assets a pipeline creates get their owners from the default
+owner rules, and code-scanner findings are **Application** findings ([CI/CD pipelines](02-ci-cd.md#tips)).
+**Deactivate** on a user's page stops the user's token, and **Reactivate** lets it work again
+([API tokens](03-api-tokens.md#revoke-a-token)). Scripts: routing **Apply** answers 202, the Home item `unassigned` is
+`no_owner`, and owner filters match fewer findings ([API overview](04-api.md#changes-that-need-a-script-update)).
+
+New in 1.1.26: while Yaqiz is view only, `POST /api/v2/api-token-auth/` answers 403 with the code `license_read_only`
+before the password is checked, and the user's token is kept
+([Tokens from a script](03-api-tokens.md#tokens-from-a-script)). While **Finding groups** (now **Bundles**) is turned
+off under **Settings › System settings**, `/api/v2/finding-groups/` makes, renames and deletes no bundle (403), and
+`/api/v2/findings/bulk/` refuses a change of `finding_group` (400) ([API overview](04-api.md#new-in-1126)).
 
 New in 1.1.25: a license that names no installation is refused, and while such a license is still installed Yaqiz is
 view only: every request with an API token answers 403 with the code `license_read_only`
@@ -46,12 +72,12 @@ New in 1.1.18: the API reads and changes the Insights menu ([API overview](04-ap
 
 New in 1.1.16: the asset scope of a rule has an **Asset type** field
 ([Triage rules](01-triage-rules.md#scope-and-asset-scope)); the API downloads your endpoints as a spreadsheet
-(`/api/v2/hierarchy/endpoints.csv/`), change plans have a `kind` (`assets` or `endpoints`), the Vulnerability Explorer
+(`/api/v2/hierarchy/endpoints.csv/`), change plans have a `kind` (`assets` or `endpoints`), the Vulnerability explorer
 returns `assets_active`, and NVD feed files have a `source` ([API overview](04-api.md#new-in-1116)).
 
 New in 1.1.15: rule scopes take the filter **Asset type (endpoint, server …)**; **Set an Asset Field** stores
 `asset_type` as the other forms do; the API has the software inventory under `/api/v2/software/`, the endpoint fields
-and filters of assets, and `unmatched_asset_type` for **Many assets** imports.
+and filters of assets, and `unmatched_asset_type` for **Many assets** uploads.
 
 New in 1.1.14: a **Many assets** check of a large report answers 202 with an address to poll, rule scopes take the
 filters **On end-of-life server (EOS/EOL)** and **Aged (past the aging threshold)**, and a finding's age follows the
@@ -62,10 +88,14 @@ and changes nothing.
 
 ## Related sections
 
-* What an import does: [Introduction to importing](../import/01-introduction.md)
+* What an upload does: [Introduction to uploading](../import/01-introduction.md)
 * Tickets in Jira and other trackers: [Issue trackers](../connectors/03-issue-trackers.md)
 * Slack, Teams, email and webhooks: [Notifications](../connectors/04-notifications.md)
 * The findings that rules act on: [Triage Findings](../findings/README.md)
 * Service users and roles: [Users, groups and roles](../administration/01-users-groups-roles.md)
+* Who owns a vulnerability: [Owners and members](../assets/04-owners-and-members.md),
+  [Vulnerability routing](../administration/10-vulnerability-routing.md) and
+  [Default owners](../administration/11-default-owners.md)
+* Upgrade steps: [Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128)
 * Every API call with an example: [API queries](../support/03-api-queries.md)
 * Every filter key: [Filter queries](../support/02-filter-queries.md)

@@ -24,43 +24,45 @@ is listed in [Filter queries](../support/02-filter-queries.md). For the lists th
    **Export** is shown only to people with the permission "Export asset data" (Writer and above), and not while Yaqiz
    is view only; the file holds the findings of the assets you may export.
 
-The same filter bar, with fewer filters, is on the [Vulnerability Explorer](07-vulnerability-explorer.md) and on the
-findings tables of asset, engagement and test pages.
+The same filter bar, with fewer filters, is on the [Vulnerability explorer](07-vulnerability-explorer.md) and on the
+findings tables of asset, assessment and scan pages.
 
 ## The filter groups
 
-* **Triage**: **Severity**, **Risk**, **Status**, **Open (actionable)**, **Active**, **Verified**, **Mitigated
-  (closed)**, **False positive**, **Out of scope**, **Risk accepted**, **Under review**, **In progress (under review or
+* **Triage**: **Severity**, **Risk**, **Status**, **Open (actionable)**, **Not closed**, **Confirmed**, **Fixed
+  (closed)**, **False positive**, **Out of scope**, **Risk accepted**, **In review**, **In progress (in review or
   ticketed)**, **Needs attention (open: past-SLA Critical/High or KEV)**, **Category**, **End-of-life software
   (EOS/EOL)** (called **End of life (EOS/EOL)** before 1.1.14), **On end-of-life server (EOS/EOL)** *(new in 1.1.14)*
-  and **Duplicate**.
-* **SLA**: **Outside of SLA**, **SLA days remaining ≤**, **Has an SLA date**, **Mitigated within SLA**, **SLA date on
-  or after**, **SLA date on or before**.
-* **Dates**: **Discovered in last N days**, **Created in last N days**, **Mitigated in last N days**, **Discovered
-  after**, **Discovered before**, **Created on or after**, **Created on or before**, **Mitigated on or after**,
-  **Mitigated on or before**, **Status changed in last N days**, **Age at least (days)**, **Age at most (days)**,
+  and **Duplicate**. **Not closed** was called Active until 1.1.28.
+* **SLA**: **Outside of SLA**, **SLA days remaining ≤**, **Has an SLA date**, **Fixed within SLA**, **SLA date on or
+  after**, **SLA date on or before**.
+* **Dates**: **Discovered in last N days**, **Created in last N days**, **Fixed in last N days**, **Discovered
+  after**, **Discovered before**, **Created on or after**, **Created on or before**, **Fixed on or after**, **Fixed
+  on or before**, **Status changed in last N days**, **Age at least (days)**, **Age at most (days)**,
   **Aged (past the aging threshold)** *(new in 1.1.14)*.
 * **Details**: **Title contains**, **Vulnerability ID**, **Vulnerability ID (exact)**, **CWE**, **Component**,
   **Component (exact)**, **Component version contains**, **Component version (exact)**, **Has a component**, **Has a
   component version**, **File path contains**, **Location contains**, **Tags (any)**, **Tags on finding or asset**,
   **Without tags**.
-* **Source**: **Tool (of the test)**, **Found by tool (any)**, **Tool category**, **Asset name contains**,
-  **Organization contains**, **Service**, **Application security (applications and app-sec tools)** *(new in 1.1.23)*:
-  findings on assets of type **Application**, or found by a SAST, SCA, DAST, API, Secrets, IaC, Container or Mobile
-  tool.
+* **Source**: **Scanner (of the scan)**, **Found by scanner (any)**, **Scanner category**, **Asset name contains**,
+  **Organization contains**, **Service**, **Application security (applications and app-sec scanners)** *(new in
+  1.1.23)*: findings on assets of type **Application**, or found by a SAST, SCA, DAST, API, Secrets, IaC, Container or
+  Mobile scanner.
 * **Exploitability**: **EPSS score ≥ (0-1)**, **EPSS percentile ≥ (0-1)**, **Known exploited (KEV)**, **Highly
   exploitable (EPSS ≥ 20% or KEV)**, **Used in ransomware**, **Priority ≥**, **Priority <**, **Reachability**, **Fix
   available**.
 * **Asset context**: **Asset type (endpoint, server …)** *(new in 1.1.15)*, **Asset internet accessible**, **Asset
   criticality**, **Asset operating system (Windows, Unix/Linux …)** *(new in 1.1.23)*: the operating system family of
-  the finding's asset, **Windows**, **Unix/Linux**, **Other** or **Unknown**.
-* **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has ticket**, **Owner set** *(new in 1.1.24)*.
-* **Context**: **Organization ID**, **Asset ID**, **Engagement ID**, **Test ID**, **Location ID**, **Status at the
-  location**, **Environment ID**, **Finding group ID**, **Owner team ID**, **Owned by user ID (or me)**, **Owned by
-  group ID**, **Import ID** and **Import action**.
+  the finding's asset, **Windows**, **Unix/Linux**, **Other** or **Unknown**. **Asset category (Windows OS, Database
+  …)** *(new in 1.1.28)*: the category of the finding's asset.
+* **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has an owner**, **Owner cannot see it** and
+  **Asset business owner (id or 'me')** *(new in 1.1.28)*, **Has ticket**, **Owner set** *(new in 1.1.24)*.
+* **Context**: **Organization ID**, **Asset ID**, **Assessment ID**, **Scan ID**, **Location ID**, **Status at the
+  location**, **Environment ID**, **Bundle ID**, **Owner team ID**, **Owned by user ID (or me, or none)**, **Owned by
+  group ID (or none)**, **Upload ID** and **Upload action**.
 
 The **Vulnerability ID (exact)** and **Component (exact)** filters match the whole value, so CVE-2021-1234 does not also
-find CVE-2021-12345. **Tool category** is chosen from a list and matches in any letter case.
+find CVE-2021-12345. **Scanner category** is chosen from a list and matches in any letter case.
 
 ## Yes/no filters
 
@@ -131,18 +133,27 @@ support?", **On end-of-life server** is "what stays exposed on the servers that 
 
 * **Assignee (id or 'me')**: `me` for your own findings, a user id, or `none` for unassigned findings.
 * **Reviewer (id or 'me')**: the findings whose review was requested from that person.
-* **Owned by user ID (or me)** and **Owned by group ID**: the findings a person or a group owns. A person also owns
-  what their groups own. A number on an Insights page filtered by owner opens the list with this filter set.
+* **Owned by user ID (or me, or none)** and **Owned by group ID (or none)**: the findings a person or a group owns.
+  *(Changed in 1.1.28)* Only the owner team and the assignee own a finding; the members of its asset or its
+  organization never do. A person owns the findings assigned to them, and those whose owner team is one of their
+  groups while nobody is assigned. A group owns the findings whose owner team it is, and those assigned to one of its
+  members while no team owns them. `none` lists the findings no person (`owned_by`) or no group (`owned_by_group`)
+  owns ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). A number on an
+  Insights page filtered by owner opens the list with this filter set.
   *(New in 1.1.20)* So does a row of a table or chart grouped by **Owner group** or **Owner**, for example on the
-  **Ownership** dashboard ([Dashboards](../reports/03-dashboards.md#the-ownership-dashboard)).
-  *(Changed in 1.1.24)* A finding with an assignee or an owner team is owned by them only. Only a finding with neither
-  is owned by the members of its asset (on the asset or on its organization)
-  ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
+  **Ownership** dashboard ([Dashboards](../reports/03-dashboards.md#the-ownership-dashboard)); *(new in 1.1.28)* the
+  last row, **No group** or **No person**, opens the findings nobody owns.
+* **Has an owner** *(new in 1.1.28)*: **No** keeps the findings with neither an owner team nor an assignee, which their
+  page shows as **No owner**.
+* **Owner cannot see it** *(new in 1.1.28)*: **Yes** keeps the findings whose owner team or assignee can no longer see
+  them.
+* **Asset business owner (id or 'me')** *(new in 1.1.28)*: the findings on assets whose business owner is that person.
+  The business owner owns none of them: it is never part of **Owned by**.
 * **Owner team ID**: the findings whose **Owner team** is that group, for example as set by a rule or by routing.
 * **Owner set** *(new in 1.1.24)*: how the finding got its owner. **Routed by category** (Yaqiz routed it by its
-  category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **No owner** (no owner team
+  category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **Not set** (no owner team
   and no assignee) ([Vulnerability routing](../administration/10-vulnerability-routing.md)). For example, **Owner set**
-  = **No owner** with **Open (actionable)** = **Yes** lists the open findings nobody owns yet.
+  = **Not set** with **Open (actionable)** = **Yes** lists the open findings nobody owns yet.
 
 User ids are the numbers in the address of a user's page (**Settings › Users**); group ids those of
 **Settings › Groups**. See [Owners and members](../assets/04-owners-and-members.md).
@@ -156,9 +167,10 @@ and the page are all in it, for example:
 
 * **Bookmark** the page to keep a view, or **send the link** to a colleague. They see only the findings their own
   permissions allow.
-* The sidebar entries **Open**, **Mitigated** and **Risk Accepted** are such links (`is_open=true`,
-  `status_any=Mitigated`, `status_any=Risk Accepted`). A number on Home, Insights or a dashboard opens a link with the
-  filters of what it counted, each shown as a chip.
+* The sidebar entries **Open**, **Fixed** and **Risk accepted** are such links (`is_open=true`, `status_any=Fixed`,
+  `status_any=Risk Accepted`). *(Since 1.1.29)* `status_any` takes the new words (Open, Confirmed, Fixed, In review …)
+  and still takes the earlier ones, such as `Mitigated`, so saved links keep working. A number on Home, Insights or a
+  dashboard opens a link with the filters of what it counted, each shown as a chip.
 * **Columns** are not in the address: your choice is remembered in your browser.
 
 **Unknown filters are refused** *(new in 1.1.13)*. When the address holds a filter key that the findings list does not

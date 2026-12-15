@@ -10,14 +10,14 @@ In this chapter:
 * [Home: the Command Center](#home-the-command-center)
 * [Dashboards](#dashboards)
 * [Insights](#insights)
-* [My Work](#my-work)
+* [My work](#my-work)
 * [Reporting](#reporting)
 * [Calendar](#calendar)
 * [Exporting lists and charts](#exporting-lists-and-charts)
 
 ## Home: the Command Center
 
-**Overview › Home** shows how findings flow from your tools to remediation; [chapter
+**Overview › Home** shows how findings flow from your scanners to a fix; [chapter
 1](01-first-steps.md#home-the-command-center) introduces the page. Choose the time window at the top right: **7d**,
 **30d**, **90d** or **1y**, or *(new in 1.1.23)* **Custom** to pick any period on a calendar: click the first and the
 last day, then **Apply**. Each number is compared with a period of the same length just before, and the **Flow** card
@@ -36,22 +36,21 @@ attention** (known exploited findings included), **In progress** (ticketed findi
   than scanning them all and finding issues. Yaqiz 1.1.9 introduced this calculation, so scores changed with the
   upgrade.
 * **No score yet**: the Posture Score card says this instead of showing a score as long as none of the assets you can
-  see has been scanned, and offers **Import findings** and **Connect a scanner**. **Weakest posture area** then says
+  see has been scanned, and offers **Upload scan** and **Connect a scanner**. **Weakest posture area** then says
   "scan your assets to get a score".
 * **Flow**: **Processed** findings in the window, **Unique after dedupe**, **Ready to work** (open Urgent and Needs
-  Action findings) and **Resolved**, with the median days to remediate. Below are **Top sources** (findings per tool)
+  Action findings) and **Resolved**, with the median days to fix. Below are **Top sources** (findings per scanner)
   and **Open by risk**.
-* Tiles: **Needs attention** (open past-SLA Critical and High findings, or open known exploited ones), **Active
-  findings** by
-  severity, **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk**, **Mitigated with controls**
-  and **Weakest posture area**. The last tile names the part of the Posture Score whose improvement raises the score
-  most.
-
+* Tiles: **Needs attention** (open past-SLA Critical and High findings, or open known exploited ones), **Open findings**
+  by severity, **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk**, **Reduced with controls**
+  (risk acceptances with the decision **Reduce**) and **Weakest posture area**. The last tile names the part of the
+  Posture Score whose improvement raises the score most.
 * **Snapshot** *(new in 1.1.23)*: the whole installation at a glance, as it is now. **Assets** by type, end-of-life
   servers and endpoints, never scanned and not seen for 30 days; **Open findings** by severity, known exploited, past
-  SLA and Critical or High with no assignee; **Software** and the CVEs that affect it; **Remediation** (tickets, risk
-  acceptances, resolved in the period); **Upstream connectors** enabled and in error; and **Advisories**. Every number
-  opens the list of exactly what it counted ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
+  SLA and *(changed in 1.1.28)* **Critical / High, no owner** (no owner team and no assignee); **Software** and the
+  CVEs that affect it; **Remediation** (tickets, risk acceptances, resolved in the period); **Upstream connectors**
+  enabled and in error; and **Advisories**. Every number opens the list of exactly what it counted
+  ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
 When Yaqiz holds no findings yet, a **Get started** card suggests ways to bring in data.
 
@@ -71,17 +70,22 @@ not see them.
   in the next 90 days, known exploited and past-SLA findings, and the most vulnerable Windows and Unix/Linux servers.
 * **Software**: the software inventory, what CVEs affect, installations, the vendors and products with the most CVEs,
   and the findings of the software check.
-* **Application vulnerabilities**: findings on applications and from application-security tools (SAST, SCA, DAST,
-  secrets …), by severity, tool category, application and CWE.
+* **Application vulnerabilities**: findings on applications and from application-security scanners (SAST, SCA, DAST,
+  secrets …), by severity, scanner category, application and CWE.
 
 The **End of life (EOS/EOL)** and **Servers** dashboards count only assets whose **Asset type** is **Server**
 *(new in 1.1.23)*. Give your servers that type with **Bulk edit…**
 ([End of life dashboard](../reports/04-end-of-life-dashboard.md#which-assets-count-as-servers-new-in-1123)).
 
 *(new in 1.1.20)* **Ownership** shows how many vulnerabilities are open under each group and each person, by severity:
-your own open findings, the open Critical and High findings nobody is assigned to, those past their SLA, and tables with
-a row per owner group or owner and a column per severity. A finding owned by two groups counts in both rows; the totals
-count it once ([The Ownership dashboard](../reports/03-dashboards.md#the-ownership-dashboard)).
+your own open findings, *(changed in 1.1.28)* **No owner — Critical and High** (the open Critical and High findings
+with no owner team and no assignee), those past their SLA, and tables with a row per owner group or owner and a column
+per severity. The last row, **No group** or **No person**, counts what nobody owns and opens those findings. A finding
+owned by two groups counts in both rows; the totals count it once. *(New in 1.1.28)* Below the tables, **Assets
+without a server owner**, **Databases without a database owner** and **Applications without an application owner**
+count the assets with no owner, or one who cannot see the asset (owners left empty on purpose do not count), and
+**Open vulnerabilities with no owner** the open findings nobody owns
+([The Ownership dashboard](../reports/03-dashboards.md#the-ownership-dashboard)).
 
 To build your own dashboard:
 
@@ -92,16 +96,17 @@ To build your own dashboard:
    **Bar**, **Horizontal bar**, **Stacked bar**, **Line**, **Area**, **Radar**, **Top records** or **Text**. A **Table**
    has **Rows** and **Columns**, for example **Owner group** × **Severity**, with a **Total** column and an **All
    findings** row ([Table](../reports/03-dashboards.md#table)).
-4. Choose the **Data model** (`finding`, `asset`, `engagement`, `test` or, new in 1.1.23, `software`). For charts,
-   choose **Group by** and optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**. For
-   findings, **Category** groups by vulnerability category (Windows OS, Web, Application, Software, …), **Tool
-   category** by the category of the tool (SAST, Infrastructure, …), and **Owner group** and **Owner** *(new in 1.1.20)*
-   by the groups and people that own the findings (since 1.1.24 a finding with an owner team or an assignee is in their
-   rows only). *(new in 1.1.23)* Assets group by **Operating system family** (Windows, Unix/Linux, Other,
-   Unknown), and findings by the family of their asset. Software groups by **Vendor**, **Product**, **Organization**
-   or **Worst severity**, and its **Count** is **Software**, **Installations** or **Distinct CVEs**.
-   For **Top records**, choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count
-   tile**, set a **Unit label** and **Color**.
+4. Choose the **Data model** (**Findings**, **Assets**, **Assessments**, **Scans** or, new in 1.1.23, **Software**). For
+   charts, choose **Group by** and optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**.
+   For findings, **Category** groups by vulnerability category (Windows OS, Web, Application, Software, …), **Scanner
+   category** by the category of the scanner (SAST, Infrastructure, …), and **Owner group** and **Owner** *(new in
+   1.1.20)* by the groups and people that own the findings (*changed in 1.1.28*: only the owner team and the assignee
+   own a finding), and **Owner set** *(new in 1.1.28)* by how they got their owner. *(new in 1.1.23)* Assets group by
+   **Operating system family** (Windows, Unix/Linux, Other, Unknown), and findings by the family of their asset.
+   *(new in 1.1.28)* Assets also group by **Server owner**, **Database owner**, **Application owner** and **Business
+   owner**. Software groups by **Vendor**, **Product**, **Organization** or
+   **Worst severity**, and its **Count** is **Software**, **Installations** or **Distinct CVEs**. For **Top records**,
+   choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count tile**, set a **Unit label** and **Color**.
 5. In **Filters (JSON, same keys as the list pages)**, narrow the data, for example
    `{"is_open": "true", "severity": "Critical,High"}`. *(new in 1.1.23)* Under the box, click one of the **Examples**
    (such as **Open Critical and High** or **End-of-life servers**) to fill it in, or click the keys listed under it to
@@ -112,7 +117,7 @@ To build your own dashboard:
 
 The widget menu (⋮) offers **Refresh** and **Download CSV**, and in edit mode **Configure** and **Remove**. Click a
 count tile to open the findings list with the widget's own filters, or a bar or slice of a finding chart to open the
-findings of that bar or slice (by severity, status, risk, category, tool, assignee, tags, environment or date). The
+findings of that bar or slice (by severity, status, risk, category, scanner, assignee, tags, environment or date). The
 dashboard menu also has **Duplicate** and, on your own dashboards only *(changed in 1.1.19)*, **Set as my default**
 (marked ★ in the list) and **Delete**. A dashboard holds at most 100 widgets.
 
@@ -126,20 +131,19 @@ dashboard menu also has **Duplicate** and, on your own dashboards only *(changed
 the last 12 months; 90 days by default; *new in 1.1.23*, any range of days picked on a calendar, kept in the page's
 address so that a link or bookmark opens the same range), **Organization**, **Asset**, **Asset type** (new in 1.1.15:
 **All asset types**, **Servers**, **Endpoints** …), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**,
-**Tool**, **Tool category** and **Tags**. Click **Apply** to use the filters and **Clear** to reset them. The filters
-stay in place when you switch between the pages.
+**Scanner**, **Scanner category** and **Tags**. Click **Apply** to use the filters and **Clear** to reset them. The
+filters stay in place when you switch between the pages.
 
-* **Owner** and **Group** show the work of one person or one team. **Owner** keeps the findings assigned to the person
-  or whose **Owner team** is one of their groups, and the findings on assets where the person or one of their groups
-  is a member (on the asset or on its organization). **Group** keeps the findings whose **Owner team** is the group or
-  that are assigned to one of its members, and the findings on assets where the group is a member (again on the asset
-  or on its organization). *(Changed in 1.1.24)* The findings on the assets count only when they have no owner team
-  and no assignee: a finding that has them is the work of them only. So the numbers of a person or a group can be
-  lower than in 1.1.23 ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+* **Owner** and **Group** show the work of one person or one team. *(Changed in 1.1.28)* Only the owner team and the
+  assignee own a finding. **Owner** keeps the findings assigned to the person, and those whose **Owner team** is one of
+  their groups while nobody is assigned. **Group** keeps the findings whose **Owner team** is the group, and those
+  assigned to one of its members while no team owns them. Being a member of an asset or its organization no longer
+  counts, so the numbers of a person or a group can be lower than before 1.1.28, and findings with neither an owner
+  team nor an assignee count for nobody ([chapter 2](02-inventory.md#give-access-to-many-assets)).
 * **Category** is what the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Application**, **Software**
   *(new in 1.1.24)*, **Web (servers, CMS, web apps)**, **Database**, **Network / hardware**, **TLS & configuration** or
   **Other**. Yaqiz works it out for every finding from its title, its component, the scanner's own category, the
-  host's operating system and the kind of tool; where it is wrong, change it on the finding
+  host's operating system and the kind of scanner; where it is wrong, change it on the finding
   ([chapter 4](04-working-with-findings.md#categories-and-end-of-life-software)). Since 1.1.24 installed programs
   (browsers, Java, Office, Adobe …) are **Software**, so **Application** shows fewer findings than before.
 * **EOS / EOL** shows **On end-of-life servers** (every finding on a server whose operating system is past its end
@@ -148,52 +152,57 @@ stay in place when you switch between the pages.
   earlier the last two were called **Only end of life** and **Without end of life**.
 * **Age** *(a calendar since 1.1.14)* offers quick ranges on the left and two months on the right: pick a quick range,
   or the first and last day the findings were found, then click **Apply**. The quick ranges follow the age ranges of
-  **Settings › Risk & Matching › Vulnerability Aging** ([Vulnerability aging](../reports/07-vulnerability-aging.md)); by
+  **Settings › Risk & matching › Vulnerability aging** ([Vulnerability aging](../reports/07-vulnerability-aging.md)); by
   default they count the days since a finding was found: **0–30 days**, **31–60 days**, **61–90 days**, **91–180 days**,
   **181–365 days**, **Over 365 days**, **Older than 30 days** or **Older than 90 days**.
 
-**Tests performed** and **Assets tested** follow the **Organization**, **Asset**, **Owner**, **Group**, **Tool** and
-**Tool category** filters.
+**Scans run** and **Assets scanned** follow the **Organization**, **Asset**, **Owner**, **Group**, **Scanner** and
+**Scanner category** filters.
 
 On every chart, the menu (⋮) offers **View as table** and **Download CSV**, and some charts let you switch the chart
 type. Tables have a **CSV** button. **Export as PDF** opens your browser's print dialog with a print layout; choose to
 save as PDF there.
 
 **Every number opens what it counted.** Click a card, a chart element (a bar, a point, a slice) or a table cell, and the
-findings list opens with the page's filters (organization, asset, owner, group, tool, tool category, tags, category,
-end of life, age and timeframe) plus the condition of what you clicked. With **Organization: Retail**, **Critical &
-High Open Findings** opens the open Critical and High findings of Retail only, and their number matches the card. The
-findings list shows each filter as a chip ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)).
+findings list opens with the page's filters (organization, asset, owner, group, scanner, scanner category, tags,
+category, end of life, age and timeframe) plus the condition of what you clicked. With **Organization: Retail**,
+**Critical & High Open Findings** opens the open Critical and High findings of Retail only, and their number matches the
+card. The findings list shows each filter as a chip
+([chapter 4](04-working-with-findings.md#find-the-findings-you-need)).
 
-* **Executive**: *How is our posture overall?* A summary strip, active findings by severity over time, the status mix,
-  past-SLA findings by organization and asset, mean time to remediate, average age by severity and risk, and open
-  findings by category and by age. The **Organizations** and **Assets** tables show open findings per severity, Urgent
-  and Needs Action counts, **Past SLA**, **SLA %**, **Mitigated** and **MTTR (d)** for each organization and asset.
-* **Priority**: *Where does risk concentrate, and what do we fix first?* Open findings by risk band, the priority
-  distribution, risk over time, average age by risk and **Mitigated within SLA by risk**. The **Top assets**, **Top
-  components** and **Top hosts** tables rank where the Urgent and Needs Action findings are.
-* **Program**: *Is the program productive, and how much noise do we remove?* Findings fixed per period, noise by
-  category, tests performed, assets tested, **Noise reduction & hours saved** from deduplication and false positives,
-  and tests by type.
-* **Remediation**: *Are we keeping up?* The cards **Total Open Findings**, **Critical & High Open Findings**,
-  **Mitigated** (the findings closed in the timeframe), **Mitigated Within SLA** (the share of those closed before
-  their SLA due date), **Highly Exploitable Findings** (EPSS 20% or more, or known exploited) and **Open Past SLA**;
-  then the open backlog over time and the part of it past SLA, **Velocity** (opened versus closed per period), mean
-  time to remediate, risk accepted over time, past-SLA findings by organization and asset, and average age by
-  severity.
+* **Leadership** (called **Executive** before 1.1.29): *How is our posture overall?* A summary strip, open findings by
+  severity over time, the status mix, past-SLA findings by organization and asset, mean time to remediate, average age
+  by severity and risk, and open findings by category and by age. The **Organizations** and **Assets** tables show open
+  findings per severity, Urgent and Needs Action counts, **Past SLA**, **SLA %**, **Fixed** and **MTTR (d)** for each
+  organization and asset.
+* **Risk** (called **Priority** before 1.1.29): *Where does risk concentrate, and what do we fix first?* Open findings
+  by risk band, the priority distribution, risk over time, average age by risk and **Fixed within SLA by risk**. The
+  **Top assets**, **Top components** and **Top hosts** tables rank where the Urgent and Needs Action findings are.
+* **Coverage** (called **Program** before 1.1.29): *Is the program productive, and how much noise do we remove?*
+  Findings fixed per period, noise by category, scans run, assets scanned, **Noise reduction & hours saved** from
+  deduplication and false positives, and scans by scanner.
+* **Fix progress** (called **Remediation** before 1.1.29): *Are we keeping up?* The cards **Total Open Findings**,
+  **Critical & High Open Findings**, **Fixed** (the findings closed in the timeframe), **Fixed Within SLA** (the share
+  of those closed before their SLA due date), **Highly Exploitable Findings** (EPSS 20% or more, or known exploited) and
+  **Open Past SLA**; then the open backlog over time and the part of it past SLA, **Velocity** (opened versus closed per
+  period), mean time to remediate, risk accepted over time, past-SLA findings by organization and asset, and average age
+  by severity.
 * **Aging** *(new in 1.1.14)*: *How old is the backlog?* The open findings by severity and age range (each cell
   opens its findings), the average and median age, the aged findings and their share per severity, and the 10 oldest
   open findings, as of today ([Vulnerability aging](../reports/07-vulnerability-aging.md)).
-* **Tool**: *What does each security tool contribute?* Severity by tool, false positives by tool, EPSS by tool, a
-  **Tools** table, and **Severity by tool, monthly** with severity and risk counts per tool and month.
-* **Endpoints** *(new in 1.1.15)*: the **Executive** page with **Asset type** set to **Endpoints**, for your laptops and
-  desktops ([Insights › Endpoints](../reports/02-insights.md#asset-type-and-insights--endpoints)).
+* **Sources** (called **Tool** before 1.1.29): *What does each scanner contribute?* Severity by scanner, false
+  positives by scanner, EPSS by scanner, a **Scanners** table, and **Severity by scanner, monthly** with severity and
+  risk counts per scanner and month.
+* **Endpoints** *(new in 1.1.15)*: the **Leadership** page with **Asset type** set to **Endpoints**, for your laptops
+  and desktops ([Insights › Endpoints](../reports/02-insights.md#asset-type-and-insights--endpoints)).
 
-![Executive Insights with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
+The built-in pages keep a name that a superuser gave them; only the names left as shipped changed in 1.1.29.
 
-![Remediation Insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Mitigated 122 closed in the timeframe, Mitigated Within SLA 66.94% (81 of 121), Highly Exploitable Findings 5 and Open Past SLA 31, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
+![Leadership insights with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
 
-Two charts of the **Executive** page show where the open findings are and how old they are:
+![Fix progress insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Fixed 116 closed in the timeframe, Fixed Within SLA 65.52% (76 of 116), Highly Exploitable Findings 5 and Open Past SLA 38, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
+
+Two charts of the **Leadership** page show where the open findings are and how old they are:
 
 * **Open findings by category**: one bar per category that has open findings, with the end-of-life findings
   (**Open, end of life (EOS/EOL)**) stacked on top, so you see who has to fix what.
@@ -202,7 +211,7 @@ Two charts of the **Executive** page show where the open findings are and how ol
 
 Click a bar to open those findings.
 
-![Executive Insights charts Average age by severity, Average age by risk, Open findings by category and Open findings by age](images/06-insights-categories.png)
+![Leadership insights charts Average age by severity, Average age by risk, Open findings by category and Open findings by age](images/06-insights-categories.png)
 
 **Your own Insights pages** *(new in 1.1.18)*. Superusers set the Insights menu for everyone with the **⋮** button at
 the top right of any Insights page. **Add page** adds a page of widgets, empty or with the widgets of a dashboard;
@@ -220,17 +229,20 @@ executives. Superusers see every page, and the page still shows each person only
 
 ![Page settings with Visible to set to Only chosen people and groups](../images/insights-page-visible-to.png)
 
-## My Work
+## My work
 
-**Overview › My Work** collects the findings assigned to you, the reviews you were asked for and the risk acceptances
-that need your decision. [Chapter 1](01-first-steps.md#my-work) walks through the page. For team leads, three parts
+**Overview › My work** collects the findings assigned to you, the reviews you were asked for and the risk acceptances
+that need your decision. [Chapter 1](01-first-steps.md#my-work) walks through the page. For team leads, four parts
 matter most:
 
 * **Waiting on others** (counter and section) lists the reviews that you requested and that are still open.
 * **My team's queue** counts the open findings owned by your groups. Click **Open team queue** to see them in the
-  findings list. *(Changed in 1.1.24)* It counts as the **Group** filter does: a finding with an owner team or an
-  assignee belongs to them only ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
-* **Shortcuts** include **Unassigned urgent findings**, the open Urgent findings that nobody owns yet.
+  findings list. *(Changed in 1.1.28)* It counts as the **Group** filter does: the owner team and the assignee only,
+  never the members of an asset ([chapter 2](02-inventory.md#give-access-to-many-assets)).
+* **Unclaimed team work** *(new in 1.1.28)* lists the open findings your teams own that nobody has taken. **Take it**
+  assigns one to you, and your team stays its owner team.
+* **Shortcuts** include **Urgent findings without an owner** (called **Unassigned urgent findings** before 1.1.28),
+  the open Urgent findings that nobody owns yet.
 
 ## Reporting
 
@@ -267,7 +279,7 @@ Yaqiz for Product Security on …", when your administrator set the **Team name*
 
 **Overview › Reporting › Templates** lists the templates, which are shared with everyone. Anyone can **View** a
 template, and with the **Generate reports** permission you can click **Generate**. Creating and changing templates
-needs the **Manage finding and report templates** (`config.templates`) permission. A new installation has no report
+needs the **Manage write-ups and report templates** (`config.templates`) permission. A new installation has no report
 templates until someone creates one; the **Executive vulnerability summary** in the screenshot below is sample data.
 
 1. Click **New template**. Enter a **Name**, a **Default format** and a **Description**.
@@ -299,18 +311,22 @@ blocks. Deleting a template also deletes its schedules; reports already generate
 Yaqiz checks for due schedules every 15 minutes, so the first report arrives shortly after you create the schedule.
 The report is generated as you: you need the **Generate reports** permission, and the report shows what you may view.
 Each report is attached to the email and also listed under **Generated** with the schedule name and date. If no mail
-server is configured, recipients receive nothing; an administrator can check this under **Settings › System Status**.
+server is configured, recipients receive nothing; an administrator can check this under **Settings › System status**.
 Use the **Enabled** switch to pause a schedule; **Next run** shows when it runs again.
 
 ## Calendar
 
-**Overview › Calendar** shows engagement schedules and test runs on the assets you can see, one month at a time.
+**Overview › Calendar** shows assessment schedules and scans on the assets you can see, one month at a time.
 
 * Move between months with the arrows, or click **Today** to return to the current month.
-* Use the **Engagements** buttons (**Interactive**, **CI/CD**) to choose engagement types, and **Show tests** to show
-  or hide tests. Colors show the status; the legend is below the calendar.
-* Point at an entry to see its asset, status, dates and lead. Click a day number to list everything on that day, then
+* Use the **Assessments** buttons (**Manual**, **Pipeline**) to choose assessment types, and **Show scans** to show or
+  hide scans. Colors show the status (**Planned**, **In progress**, **On hold**, **Done**); the legend is below the
+  calendar.
+* Point at an entry to see its asset, status, dates and owner. Click a day number to list everything on that day, then
   click an entry to open it.
+* *(new in 1.1.26)* An administrator can turn the calendar off with **Calendar** under **Settings › System settings**.
+  It then leaves the menu and the search, and the page, opened from a bookmark or a link, says "The calendar is
+  turned off".
 
 ## Exporting lists and charts
 

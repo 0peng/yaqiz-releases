@@ -3,20 +3,20 @@
 Yaqiz collects findings from scanner reports you upload, from spreadsheets and Word reports, from tools it pulls from on
 a schedule, and from your CI/CD pipelines. A report that covers many servers goes in with one upload, and each server's
 findings land on its own asset; a penetration test or audit spreadsheet can name each finding's asset in an **Asset**
-column. Every import is deduplicated against what is already there and prioritized as it arrives, and a re-import of the
+column. Every upload is deduplicated against what is already there and prioritized as it arrives, and an update of the
 same scan closes what was fixed and adds what is new.
 
 In this chapter:
 
 * [Before you start](#before-you-start)
-* [Import a scan report](#import-a-scan-report)
+* [Upload a scan report](#upload-a-scan-report)
 * [One upload for many assets](#one-upload-for-many-assets)
 * [Name each finding's asset in an Asset column](#name-each-findings-asset-in-an-asset-column)
 * [Supported scanners](#supported-scanners)
-* [Generic Findings Import (CSV, Excel, Word, JSON)](#generic-findings-import-csv-excel-word-json)
-* [Universal Parser](#universal-parser)
-* [Re-import a scan](#re-import-a-scan)
-* [Import History](#import-history)
+* [Generic findings file (CSV, Excel, Word, JSON)](#generic-findings-file-csv-excel-word-json)
+* [Custom formats](#custom-formats)
+* [Update a scan](#update-a-scan)
+* [Scan history](#scan-history)
 * [Upstream connectors](#upstream-connectors)
 * [Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector)
 * [Collect report files](#collect-report-files)
@@ -26,52 +26,52 @@ In this chapter:
 
 ## Before you start
 
-Findings live in a hierarchy: **Organization › Asset › Engagement › Test › Finding**, and each import creates or
-updates one *test* ([chapter 2](02-inventory.md#the-data-model)). You need the permission "Import and reimport scan
-reports" on the asset (the roles Writer, Maintainer, Owner and API_Importer have it), plus the matching "add"
-permissions to create a missing organization, asset or engagement during an import. Ask your administrator if an
-import is refused ([who can see what](02-inventory.md#members-and-roles-who-can-see-what)). *(Changed in 1.1.21)*
-Without the import permission, **Connect › Import › Add Findings** is not in your menu, and the page itself says
-"You need the `import.scan` permission to import scan reports."
+Findings live in a hierarchy: **Organization › Asset › Assessment › Scan › Finding**, and each upload creates or
+updates one *scan* ([chapter 2](02-inventory.md#the-data-model)). You need the permission "Upload scans and update
+scans" on the asset (the roles Writer, Maintainer, Owner and API_Importer have it), plus the matching "add"
+permissions to create a missing organization, asset or assessment during an upload. Ask your administrator if an
+upload is refused ([who can see what](02-inventory.md#members-and-roles-who-can-see-what)). *(Changed in 1.1.21)*
+Without the upload permission, **Connect › Upload › Upload scan** is not in your menu, and the page itself says
+"You need the `import.scan` permission to upload scan reports."
 
-## Import a scan report
+## Upload a scan report
 
-1. Go to **Connect › Import › Add Findings**. You can also click **Import scan** on an asset or engagement page, which
+1. Go to **Connect › Upload › Upload scan**. You can also click **Upload scan** on an asset or assessment page, which
    fills in the destination for you.
 2. Under **1. Scan report**, open **Scan type** and type part of the tool name or file extension. The list is grouped
    by category and shows the file types each format expects; a box below the picker describes the chosen format.
 3. Drop the report onto the upload box, or click **Choose a file**. If the extension does not match the scan type,
    a warning says the file "may not parse".
-4. Under **2. Destination**, keep **Import** selected ("Create a new test with these findings"), then either:
-   - **Choose engagement** and pick an existing **Engagement**, or
-   - **By name**: type the **Organization**, **Asset** and **Engagement**. Leave **Create the organization, asset and
-     engagement if they do not exist** checked to create what is missing; otherwise the import fails when one of them
-     does not exist. An engagement created this way has the type CI/CD and the status In Progress.
-5. Optionally enter a **Test title** (it defaults to the scan type).
-6. Under **3. Options**, adjust what you need (see the table below), then click **Import scan**.
+4. Under **2. Destination**, keep **New scan** selected ("Create a new scan with these findings"), then either:
+   - **Choose an assessment** and pick an existing **Assessment**, or
+   - **By name**: type the **Organization**, **Asset** and **Assessment**. Leave **Create the organization, asset and
+     assessment if they do not exist** checked to create what is missing; otherwise the upload fails when any of them
+     is missing. An assessment created this way has the type Pipeline and the status In progress.
+5. Optionally enter a **Scan title** (it defaults to the scan type).
+6. Under **3. Options**, adjust what you need (see the table below), then click **Upload scan**.
 
 For a report that covers many servers, choose **Many assets** under **2. Destination** instead; see
 [One upload for many assets](#one-upload-for-many-assets).
 
-![Add findings page with Generic Findings Import chosen and its template links, the destinations Import, Reimport and Many assets, and the CI/CD command](images/03-add-findings.png)
+![Upload scan page with Generic findings file chosen and its template links, the destinations New scan, Update scan and Many assets, and the pipeline command](images/03-add-findings.png)
 
 | Option | What it does |
 |---|---|
 | **Scan date** | Discovery date of the new findings. Defaults to the date in the report, or today. |
 | **Minimum severity** | Findings below this severity are skipped. |
-| **Active**, **Verified** | **Not specified** keeps what the report says (by default new findings are active and unverified); **Yes** or **No** overrides it. |
-| **Tags** | Tags for the test. Tick **Also tag findings** or **Also tag locations / endpoints** to copy them. |
-| **Close old findings** | Closes findings from earlier imports of the same tool in this engagement that are not in this report. **Across the whole asset** looks in every engagement of the asset. |
-| **Build, grouping and environment** | Click to expand: **Group findings by** (creates [finding groups](04-working-with-findings.md#finding-groups)), **Environment** (default Development), **Service** (when several applications share one asset; matching and closing then stay within that service), **Version**, **Branch / tag**, **Commit hash**, **Build ID**. |
+| **Open**, **Confirmed** | **Not specified** keeps what the report says (by default new findings are open and not confirmed); **Yes** or **No** overrides it. |
+| **Tags** | Tags for the scan. Tick **Also tag findings** or **Also tag locations / endpoints** to copy them. |
+| **Close old findings** | Closes findings from earlier uploads of the same scanner in this assessment that are not in this report. **Across the whole asset** looks in every assessment of the asset. |
+| **Build, bundles and environment** | Click to expand: **Bundle findings by** (creates [bundles](04-working-with-findings.md#bundles)), **Environment** (default Development), **Service** (when several applications share one asset; matching and closing then stay within that service), **Version**, **Branch**, **Commit**, **Build ID**. *(Changed in 1.1.26)* While **Bundles** is turned off under **Settings › System settings**, **Bundle findings by** is not offered and the section is called **Build and environment**. |
 
-**The result.** An **Import complete** card shows how many findings were **Created**, **Closed**, **Reactivated** and
-**Untouched**, by severity, how many were duplicates of existing findings, and any warnings. Use **View test**,
+**The result.** An **Upload complete** card shows how many findings were **Created**, **Closed**, **Reopened** and
+**Untouched**, by severity, how many were duplicates of existing findings, and any warnings. Use **View scan**,
 **Created findings** or **Closed findings** to jump to them.
 
-**Large files.** Turn on **Run in background** to queue the import; reports larger than 8 MB always run in the
-background. The page then shows **Import queued**. Destination and permissions are checked first, so a refusal shows
-right away; when the import ends you get an in-app alert ("Background import finished" or "Background import failed"
-with the reason). Upload size limits are set on the server; see the installation guide
+**Large files.** Turn on **Run in background** to queue the upload; reports larger than 8 MB always run in the
+background. The page then shows **Upload queued**. Destination and permissions are checked first, so a refusal shows
+right away; when the upload ends you get an in-app alert ("Background scan upload finished" or "Background scan upload
+failed" with the reason). Upload size limits are set on the server; see the installation guide
 (`docs/on-prem-installation.md` in the release package).
 
 ## One upload for many assets
@@ -80,37 +80,37 @@ A vulnerability report often covers many servers, for example a Qualys, Nessus o
 With **Many assets** you upload it once, and Yaqiz puts each server's findings on that server's own asset, so every
 asset owner sees exactly their findings. Nothing is split by hand.
 
-1. Go to **Connect › Import › Add Findings** and choose the **Scan type** and the file, as for any import.
+1. Go to **Connect › Upload › Upload scan** and choose the **Scan type** and the file, as for any upload.
 2. Under **2. Destination**, choose **Many assets** ("Each host's findings go to its own asset, matched by IP address
    or host name, or by the Asset column of a findings spreadsheet").
-3. Enter the **Engagement** that the findings go to on each asset. It is created on each asset that does not have it
-   yet. Optionally enter a **Test title**.
+3. Enter the **Assessment** that the findings go to on each asset. It is created on each asset that does not have it
+   yet. Optionally enter a **Scan title**.
 4. Optionally add organizations under **Only these organizations**: only their assets are matched. Leave it empty to
-   match assets in every organization you can import into.
+   match assets in every organization you can upload into.
 5. Under **Hosts that match no asset**, keep **Leave them out (listed in the preview)**, or choose **Create an asset
    for each one in organization**, pick the organization and, since 1.1.15, whether the new assets are **Servers**
    (the default) or **Endpoints**.
-6. Under **3. Options**, set what you need, as for any import. **Close old findings** works asset by asset (see
-   **Monthly uploads** below). **Across the whole asset**, **Group findings by** and **Service** are not offered here,
+6. Under **3. Options**, set what you need, as for any upload. **Close old findings** works asset by asset (see
+   **Monthly uploads** below). **Across the whole asset**, **Bundle findings by** and **Service** are not offered here,
    so the section to expand is called **Build and environment**.
-7. Click **Check matches**. The check imports nothing: a **Preview** shows which asset each host's findings would go
+7. Click **Check matches**. The check uploads nothing: a **Preview** shows which asset each host's findings would go
    to.
-8. Review the preview, then click **Import to N assets**, for example **Import to 4 assets**.
+8. Review the preview, then click **Upload to N assets**, for example **Upload to 4 assets**.
 
-Changing the file or an option clears the preview, so what you import is always what you checked.
+Changing the file or an option clears the preview, so what you upload is always what you checked.
 
 **Which reports.** Any scan type works whose findings name the host they were found on: an IP address, a host name or
 a URL. Typical are Qualys (XML or CSV), Tenable Nessus and OpenVAS exports, and a
-[Generic Findings Import](#generic-findings-import-csv-excel-word-json) spreadsheet with a **Host** column (read
+[Generic findings file](#generic-findings-file-csv-excel-word-json) spreadsheet with a **Host** column (read
 even when the spreadsheet also has a **Url** column). A spreadsheet can instead name each finding's asset in an
 **Asset** column, whatever the asset is called; see
 [Name each finding's asset in an Asset column](#name-each-findings-asset-in-an-asset-column). Yaqiz reads
 the report host by host. One issue seen on several servers becomes one finding per server, with only that server's
 details and locations; the same issue on several ports of one server stays one finding. A spreadsheet row that names
 several hosts becomes one finding on each. Findings without a host are listed as **(no host in the report)** and are
-not imported.
+not uploaded.
 
-**How each host is matched.** The candidates are the assets you may import into (in the chosen organizations), so the
+**How each host is matched.** The candidates are the assets you may upload into (in the chosen organizations), so the
 preview never names an asset you cannot see. For each host, Yaqiz tries the strongest evidence first: its IP address,
 then its full host name, then an IP address written in an asset's description, then its short host name. Case does
 not matter. Since 1.1.14 the IP addresses and host names recorded on an asset with a change plan count as evidence
@@ -120,18 +120,18 @@ preview shows which evidence decided:
 | Matched by | The host goes to the asset… |
 |---|---|
 | **IP address** | whose name is the host's IP address, or contains it (for example in brackets after a name) |
-| **Existing location** | that already has the host among its locations from earlier imports, by IP address, host name or short host name |
+| **Existing location** | that already has the host among its locations from earlier uploads, by IP address, host name or short host name |
 | **Host name** | whose name is the host's full host name, for example `storefront.example.com` |
 | **IP address in description** | whose **Description** contains the host's IP address (asset inventories imported from a CMDB keep it there) |
 | **Short host name** | whose name has the same first part as the host name, up to the first dot: the asset **Storefront** for the host `storefront.example.com` |
 | **IP address (asset inventory)**, **Host name (asset inventory)**, **Short host name (asset inventory)** *(new in 1.1.14)* | that has the host's IP address or host name among the addresses and host names recorded with a change plan (`ip_addresses`, `hostnames`) |
 | **IP address of an application**, **Host name of an application** *(new in 1.1.14)* | that is the server of an application whose host name or URL names the host |
-| **Asset column** | whose name is exactly the name in the row's **Asset** column (Generic Findings Import spreadsheets) |
-| **New asset** | that the import creates, because the host matched no asset and you chose **Create an asset for each one** |
+| **Asset column** | whose name is exactly the name in the row's **Asset** column (Generic findings file spreadsheets) |
+| **New asset** | that the upload creates, because the host matched no asset and you chose **Create an asset for each one** |
 
 Evidence that fits several assets, for example two assets with the same short name, decides nothing, and Yaqiz tries
 the next kind. When the evidence of a host still points at more than one asset, the host is listed under **More than
-one possible asset** and none of its findings is imported. So that your servers are found, record their IP addresses
+one possible asset** and none of its findings is uploaded. So that your servers are found, record their IP addresses
 and host names with a change plan, name each server's asset after its host name or IP address, or write the IP
 address in its **Description** ([chapter 2](02-inventory.md#assets)).
 
@@ -146,71 +146,71 @@ address belongs to two assets, or two applications of one server cannot be told 
 
 **The preview.** The first line sums up what will happen, for example "7 findings will go to 4 assets · 1 finding on 1
 host matches no asset". The table lists each asset with its **Organization**, **Hosts**, **Findings** (with the count
-per severity below), **Matched by** and **Engagement**: **New** when the asset does not have the engagement yet,
-**Exists** when it does. A **New asset** badge marks the assets the import will create. Below the table, the preview
+per severity below), **Matched by** and **Assessment**: **New** when the asset does not have the assessment yet,
+**Exists** when it does. A **New asset** badge marks the assets the upload will create. Below the table, the preview
 lists what is left out:
 
-* **No matching asset**: the hosts that match no asset, with their findings. To import them, choose **Create an asset
+* **No matching asset**: the hosts that match no asset, with their findings. To upload them, choose **Create an asset
   for each one** and check again.
 * **More than one possible asset**: the hosts that match several assets, with the **Possible assets**. Choosing only
   some organizations can make the match unique.
-* **Not allowed**: assets you may not import into, with the **Reason**, for example "You are not allowed to create
-  engagements in this asset."
+* **Not allowed**: assets you may not upload into, with the **Reason**, for example "You are not allowed to create
+  assessments in this asset."
 
-![Preview of a Many assets import of a Generic Findings Import report into the engagement Quarterly infrastructure scan: 7 findings will go to 4 assets, three of them matched by Existing location and Storefront by Short host name, all with a new engagement, and one host under No matching asset; buttons Download CSV, Change options and Import to 4 assets](images/03-many-assets.png)
+![Preview of a Many assets upload of a Generic findings file report into the assessment Quarterly infrastructure scan: 7 findings will go to 4 assets, the servers fin-db-01, fin-legacy-01 and fin-web-01.example.com matched by Host name and Storefront by Short host name, all with a new assessment, and one host under No matching asset; buttons Download CSV, Change options and Upload to 4 assets](images/03-many-assets.png)
 
 **Download CSV** saves the preview with every row; the page shows at most 500 rows per list. With more than 10
 assets, **Filter assets or hosts** narrows the table. **Change options** takes you back to the form.
 
-**The import.** **Import to N assets** imports each asset's findings exactly like an upload to that asset: with the
+**The upload.** **Upload to N assets** uploads each asset's findings exactly like an upload to that asset: with the
 same permissions, deduplication, SLAs, scoring, triage rules ([chapter 5](05-automation.md)), automatic issue-tracker
-pushes and notifications. Each asset gets a new test in the engagement. The **Import complete** card shows **Assets
-imported**, **Created**, **Closed** and **Duplicates**, and for each asset its counts and **View test**; **Download
-CSV** saves this result. If an asset fails, the card is titled **Import finished with errors** and shows the error on
-that asset's row; the other assets are imported all the same.
+pushes and notifications. Each asset gets a new scan in the assessment. The **Upload complete** card shows **Assets**,
+**Created**, **Closed** and **Duplicates**, and for each asset its counts and **View scan**; **Download CSV** saves
+this result. If an asset fails, the card is titled **Upload finished with errors** and shows the error on that asset's
+row; the other assets are uploaded all the same.
 
-**Monthly uploads.** Import each new report into the same engagement with **Close old findings** on (it is off by
-default here). On each asset, Yaqiz then closes the findings of earlier imports of this tool in this engagement that the
-new report no longer lists. A server missing from the report keeps its findings: a vulnerability report lists only
+**Monthly uploads.** Upload each new report into the same assessment with **Close old findings** on (it is off by
+default here). On each asset, Yaqiz then closes the findings of earlier uploads of this scanner in this assessment that
+the new report no longer lists. A server missing from the report keeps its findings: a vulnerability report lists only
 hosts with findings, so a missing server does not prove that its findings were fixed.
 
 **New assets for unmatched hosts.** With **Create an asset for each one in organization**, each host that matches no
 asset gets a new asset in that organization, named after its host name, or its IP address when it has none. Since
 1.1.15 the new assets are of the type you chose, **Server** or **Endpoint**. You need the permission to add assets in
 that organization. The new assets have only a name: give a team a role on them with
-**Assign owner…** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)) and fill in their business context
-(until then they are listed under **Inventory › Assets › Needs Attention**, see
+**Give access…** ([chapter 2](02-inventory.md#give-access-to-many-assets)) and fill in their business context
+(until then they are listed under **Inventory › Assets › Needs attention**, see
 [chapter 2](02-inventory.md#business-context-and-needs-attention)).
 
 **Limits.**
 
-* One upload imports into at most 2,000 assets. For a larger report, choose only some organizations, or split the
+* One upload goes into at most 2,000 assets. For a larger report, choose only some organizations, or split the
   report.
 * A report larger than 8 MB is checked in the background (since 1.1.14): the card **Checking matches…** shows the
   wait, and the preview appears when it is ready. Leaving the page cancels the check. In 1.1.13 and earlier Yaqiz said
   the report was too large to check and offered **Import without checking**
   ([Checking a large report](../import/02-one-or-many-assets.md#checking-a-large-report)).
-* These imports run in the background: reports larger than 8 MB, imports into more than 300 assets, and imports with
-  **Run in background** turned on. The page then shows **Import queued**, and a notification ("Import finished: … on N
-  assets") gives the new and closed findings and the number of findings that were not imported.
+* These uploads run in the background: reports larger than 8 MB, uploads into more than 300 assets, and uploads with
+  **Run in background** turned on. The page then shows **Upload queued**, and a notification ("Upload finished: … on N
+  assets") gives the new and closed findings and the number of findings that were not uploaded.
 
-**From a script.** `POST /api/v2/import-scan/split/` takes the usual import fields
-([Send results from CI/CD](#send-results-from-cicd)) plus `engagement_name`, `organizations` (organization IDs, comma
-separated), `unmatched` (`skip` or `create`), `unmatched_organization`, `unmatched_asset_type` (`server` or `endpoint`,
-since 1.1.15) and `dry_run`. With `dry_run=true` it only checks the matches. The **Automate from CI/CD** card on **Add
-Findings** shows the command for the options you chose.
+**From a script.** `POST /api/v2/import-scan/split/` takes the usual upload fields
+([Send results from CI/CD](#send-results-from-cicd)) plus `engagement_name` (the assessment), `organizations`
+(organization IDs, comma separated), `unmatched` (`skip` or `create`), `unmatched_organization`,
+`unmatched_asset_type` (`server` or `endpoint`, since 1.1.15) and `dry_run`. With `dry_run=true` it only checks the
+matches. The **Automate from a pipeline** card on **Upload scan** shows the command for the options you chose.
 
 ## Supported scanners
 
-Yaqiz reads 143 report formats out of the box. For the full list, open the **Scan type** picker on **Add Findings**:
+Yaqiz reads 143 report formats out of the box. For the full list, open the **Scan type** picker on **Upload scan**:
 the search box shows how many scan types exist, and each entry lists its file types and alternative names ("Also:
-…"). Every scan type name is also listed under **Settings › Data Model › Test Types**.
+…"). Every scanner is also listed under **Settings › Data model › Scanners**.
 
 | Category | Tools |
 |---|---|
 | Infrastructure | Tenable Nessus, Tenable.io and Tenable.sc, Qualys VM/VMDR (XML or CSV), Rapid7 InsightVM / Nexpose, Microsoft Defender for Endpoint, CrowdStrike Falcon Spotlight, Greenbone/OpenVAS, ManageEngine Vulnerability Manager Plus / Endpoint Central, Wazuh, OpenSCAP, Lynis, Nmap, kube-bench |
 | TLS | testssl.sh, SSLyze, SSL Labs |
-| DAST and APIs | Burp Suite, OWASP ZAP, GitLab DAST and API fuzzing, Acunetix, Invicti / Netsparker / Acunetix 360, HCL AppScan, Fortify WebInspect, Rapid7 AppSpider, Qualys WAS, Nuclei, Nikto, Wapiti, WPScan, StackHawk |
+| DAST and APIs | Burp Suite, ZAP, GitLab DAST and API fuzzing, Acunetix, Invicti / Netsparker / Acunetix 360, HCL AppScan, Fortify WebInspect, Rapid7 AppSpider, Qualys WAS, Nuclei, Nikto, Wapiti, WPScan, StackHawk |
 | SAST | SARIF (any tool), Checkmarx, Checkmarx One, Fortify SCA (`.fpr`, `.fvdl`), Veracode, Semgrep, SonarQube/SonarCloud, GitHub code scanning (CodeQL), GitLab SAST, Snyk Code, Coverity (JSON), SpotBugs / Find Security Bugs, Bandit, Brakeman, gosec, ESLint, Horusec, njsscan, Bearer, Cppcheck, Kiuwan, Flawfinder, PMD, RuboCop, PHPStan, Psalm, ShellCheck, Staticcheck, Microsoft DevSkim, CodeChecker, Infer, Slither, VisualCodeGrepper, Code Climate / GitLab Code Quality, Checkstyle |
 | SCA | Snyk, Black Duck, JFrog Xray, Sonatype Nexus IQ, Mend, OWASP Dependency-Check, Dependency-Track, CycloneDX (BOM or VEX), GitLab dependency scanning, npm audit, yarn audit, pip-audit, Safety, bundler-audit, cargo-audit, govulncheck, Composer audit, OSV-Scanner, Retire.js, GitHub Dependabot, Nancy, AuditJS, OSS Index DevAudit, mix_audit, `dotnet list package --vulnerable`, uv audit, bomber, Meterian, xeol (end-of-life packages), Scantist, Symfony security check, FOSSA |
 | Container | Trivy, Trivy Operator, Grype, Anchore Engine/Enterprise, Aqua, Prisma Cloud Compute / Twistlock, Harbor, Sysdig, Clair, Docker Scout, GitLab container scanning |
@@ -219,11 +219,12 @@ the search box shows how many scan types exist, and each entry lists its file ty
 | Secrets | Gitleaks, TruffleHog, detect-secrets, GitGuardian ggshield, Talisman, GitLab secret detection, GitHub secret scanning alerts, Nosey Parker, Kingfisher, secretlint, n0s1, tartufo, Whispers, Rusty Hog, 2ms, Microsoft CredScan (secrets are stored masked) |
 | Mobile | MobSF and mobsfscan |
 | Pentests and bug bounty | CISO Assistant, HackerOne, Bugcrowd |
-| Other | Generic Findings Import |
+| Other | Generic findings file |
 
-Fortify `.fpr` and Black Duck report `.zip` files are uploaded as they are. Most formats accept several names (for
-example "Nessus Scan" for "Tenable Scan"). For a format that is not listed, use the Generic Findings Import or a
-Universal Parser.
+Fortify `.fpr` and Black Duck report `.zip` files are uploaded as they are. *(Changed in 1.1.29)* Each scanner appears
+once, under its product's name, for example **Tenable (Nessus, Tenable.io, Tenable.sc)**, **Trivy** or **SARIF (any
+tool)**. The names it had before 1.1.29 (for example "Nessus Scan" or "Tenable Scan") still work in uploads, pipelines
+and connectors. For a format that is not listed, use the Generic findings file or a custom format.
 
 New in Yaqiz 1.1.10: 45 formats, listed in the table above: GitLab's security reports (SAST, dependency scanning,
 container scanning, DAST, API fuzzing, secret detection), code linters and analyzers, secret scanners, dependency
@@ -233,11 +234,11 @@ scanners and Trivy Operator reports. Every format can also be collected automati
 New in Yaqiz 1.1.9:
 
 * **CISO Assistant** reads the findings and vulnerabilities of CISO Assistant, the JSON that its API returns for
-  `/api/findings/` or `/api/vulnerabilities/`. Only open items are imported. The CISO Assistant connector pulls the same
+  `/api/findings/` or `/api/vulnerabilities/`. Only open items are uploaded. The CISO Assistant connector pulls the same
   data on a schedule ([Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector)).
-* **Qualys Scan** also reads Qualys CSV exports joined with the CMDB: an **Asset** column with the host's IP address or
-  name instead of the IP and DNS columns, a **Parent** column with the server's host name, and an **Application**
-  column, which is shown with each host in the finding's description.
+* **Qualys VMDR** (named Qualys Scan before 1.1.29) also reads Qualys CSV exports joined with the CMDB: an **Asset**
+  column with the host's IP address or name instead of the IP and DNS columns, a **Parent** column with the server's
+  host name, and an **Application** column, which is shown with each host in the finding's description.
 
 ## Name each finding's asset in an Asset column
 
@@ -245,15 +246,15 @@ Penetration test and audit reports often cover systems that are not hosts: an ap
 group of user accounts. Their findings have no IP address or host name that Yaqiz could match, or a URL that belongs
 to another system. Name the asset in an **Asset** column instead, and the whole report goes in with one upload.
 
-1. Download the **Excel**, **Word** or **CSV** template of **Generic Findings Import** (see
-   [Generic Findings Import](#generic-findings-import-csv-excel-word-json)); it has the **Asset** column.
+1. Download the **Excel**, **Word** or **CSV** template of **Generic findings file** (see
+   [Generic findings file](#generic-findings-file-csv-excel-word-json)); it has the **Asset** column.
 2. Fill in one finding per row, and in **Asset** the name of its asset exactly as in Yaqiz (**Inventory › Assets**).
    Letter case does not matter, and the name may look like anything: "Payments API", "HR System", "Branch Wi-Fi".
    Rows of one asset may follow each other or be spread over the sheet.
 3. Upload the file with **Many assets** as described in [One upload for many assets](#one-upload-for-many-assets),
    and click **Check matches**. The rows matched by their asset name show **Asset column** under **Matched by**.
 
-![Preview of a Many assets import of a penetration test spreadsheet into the engagement Q4 application pentest: 5 findings will go to 4 assets, Corporate VPN, HR System, Payments API and Storefront, all matched by Asset column with a new engagement, and Asset: Partner Portal under No matching asset](images/03-many-assets-asset-column.png)
+![Preview of a Many assets upload of a penetration test spreadsheet into the assessment Q4 application pentest: 5 findings will go to 4 assets, Corporate VPN, HR System, Payments API and Storefront, all matched by Asset column with a new assessment, and Asset: Partner Portal under No matching asset](images/03-many-assets-asset-column.png)
 
 How the Asset column decides:
 
@@ -261,15 +262,15 @@ How the Asset column decides:
   asset. The URL stays on the finding as its location.
 * **A name that no asset has** falls back to the row's hosts, so a column that holds something else (a CMDB number,
   an IP address) changes nothing. A row with neither a known asset nor a host is listed under **No matching asset**
-  as **Asset: *name***; with **Create an asset for each one in organization**, the import creates an asset of that
+  as **Asset: *name***; with **Create an asset for each one in organization**, the upload creates an asset of that
   name in the organization you choose.
 * **A name that several assets share**, for example in two organizations or written in different letter case, is
   listed under **More than one possible asset**. Choose only one organization under **Only these organizations** to
   make it unique.
-* **Only the assets you may import into** are matched. A name of an asset you cannot see is treated as a name that no
+* **Only the assets you may upload into** are matched. A name of an asset you cannot see is treated as a name that no
   asset has, and the preview never names it.
-* **An upload to a single asset** (**Import** or **Reimport**) ignores the column: every finding goes to the asset you
-  chose.
+* **An upload to a single asset** (**New scan** or **Update scan**) ignores the column: every finding goes to the asset
+  you chose.
 
 In a JSON report, give each finding an `"asset"` field the same way:
 
@@ -278,15 +279,15 @@ In a JSON report, give each finding an `"asset"` field the same way:
   "unique_id_from_tool": "PT-04"}]}
 ```
 
-## Generic Findings Import (CSV, Excel, Word, JSON)
+## Generic findings file (CSV, Excel, Word, JSON)
 
-Use **Generic Findings Import** for findings that do not come from a supported scanner, such as penetration test
-reports, audit results or your own lists.
+Use **Generic findings file** (named Generic Findings Import before 1.1.29) for findings that do not come from a
+supported scanner, such as penetration test reports, audit results or your own lists.
 
-1. On **Add Findings**, choose the scan type **Generic Findings Import**.
+1. On **Upload scan**, choose the scan type **Generic findings file**.
 2. In the description box, click **Excel**, **Word** or **CSV** next to **Templates:** to download an empty template
-   (headers and instructions only, so an untouched template imports nothing).
-3. Fill in one finding per row (or per table in Word), then import the file as described above.
+   (headers and instructions only, so an untouched template uploads nothing).
+3. Fill in one finding per row (or per table in Word), then upload the file as described above.
 
 **Columns.** **Title** and **Severity** (Critical, High, Medium, Low or Info) are required; other cells may stay empty,
 and rows without a title are skipped. Optional columns: **Description**, **Mitigation**, **Impact**, **References**,
@@ -294,9 +295,11 @@ and rows without a title are skipped. Optional columns: **Description**, **Mitig
 location), **Asset** (with **Many assets**, the name of the asset the finding goes to; see [Name each finding's asset in
 an Asset column](#name-each-findings-asset-in-an-asset-column)), **ComponentName**, **ComponentVersion**, **FilePath**,
 **Line**, **Date** (YYYY-MM-DD), **UniqueIdFromTool**, **Tags**, and also **Active**, **Verified**, **FalsePositive**,
-**Mitigated** (true, yes, y, 1 or x), **VulnerabilityIds**, **VulnIdFromTool** and **Service**. Names are not case
-sensitive and spaces and punctuation are ignored ("Component Name" works). When a standard column is missing, these
-wordings are accepted:
+**Mitigated** (true, yes, y, 1 or x), **VulnerabilityIds**, **VulnIdFromTool** and **Service**. The column names did not
+change in 1.1.29: **Mitigation** fills the finding's **How to fix**, **UniqueIdFromTool** its **Tool's finding ID**,
+**VulnIdFromTool** its **Tool's vulnerability ID**, and **Active**, **Verified** and **Mitigated** make it **Open**,
+**Confirmed** or **Fixed**. Names are not case sensitive and spaces and punctuation are ignored ("Component Name"
+works). When a standard column is missing, these wordings are accepted:
 
 | Standard column | Also accepted |
 |---|---|
@@ -327,81 +330,82 @@ values in the second. The Word template contains both layouts.
   "endpoints": ["https://portal.example.com"], "unique_id_from_tool": "PT-2026-007"}]}
 ```
 
-**Re-importing a corrected report.** By default a re-import recognizes a Generic Findings Import finding by its
-Title, CWE, Line, File path and Description. If you change those between versions, the finding counts as new and the
-old one is closed. The **Matching policy** card on the test page shows the rule in use; an administrator can change it
-under **Settings › Risk & Matching › Matching Configuration** ([chapter 7](07-administration.md#risk--matching)), for
-example to match on UniqueIdFromTool.
+**Updating a scan with a corrected report.** By default a scan update recognizes a Generic findings file finding by
+its Title, CWE, Line, File path and Description. If you change those between versions, the finding counts as new and
+the old one is closed. The **Matching policy** card on the scan page shows the rule in use; an administrator can change
+it under **Settings › Risk & matching › Matching configuration** ([chapter 7](07-administration.md#risk--matching)),
+for example to match on the tool's finding ID (the **UniqueIdFromTool** column).
 
-## Universal Parser
+## Custom formats
 
-A Universal Parser teaches Yaqiz any other CSV, JSON or XML format without code: you map the fields of a sample
-report once, and the parser becomes a scan type named "Universal Parser - <label>". Use it for an in-house or niche
-tool whose output you import regularly and cannot change; if you can shape the file yourself, the Generic Findings
-Import is simpler. Creating and editing parsers needs the permission "Manage universal parsers".
+A custom format teaches Yaqiz any other CSV, JSON or XML format without code: you map the fields of a sample report
+once, and the custom format becomes a scanner named "<label> (custom format)" (before 1.1.29: "Universal Parser -
+<label>"). Use it for an in-house or niche tool whose output you upload regularly and cannot change; if you can shape
+the file yourself, the Generic findings file is simpler. Creating and editing custom formats needs the permission
+"Manage custom formats".
 
-1. Go to **Connect › Import › Universal Parser** and click **New parser**.
+1. Go to **Connect › Upload › Custom formats** and click **New custom format**.
 2. **Sample report**: enter a **Label**, upload a real report (at most 5 MB), check the **File type** and, for JSON
    or XML, the **Items path** or **Item element** that holds the findings. Click **Detect fields**.
 3. **Field mapping**: choose the source for each finding field; **Title**, **Severity** and **Description** are
    required. Under **Severity values**, map the tool's values ("Automatic" recognizes words such as critical, high,
    moderate or 1-5) and set a **Default severity**.
-4. **Preview & save**: check the parsed findings, then click **Create parser** and **Import a report with it**.
+4. **Preview & save**: check the parsed findings, then click **Create custom format** and **Upload a report with it**.
 
-On the parser list, **Active** shows or hides a parser on the Import page. Renaming a parser renames its scan type
-(update your CI jobs); parsers in use cannot be deleted, so deactivate them instead.
+On the **Custom formats** list, **Active** shows or hides a custom format on the Upload page. Renaming a custom format
+renames its scanner (update your CI jobs); custom formats in use cannot be deleted, so deactivate them instead.
 
-## Re-import a scan
+## Update a scan
 
-Re-import a newer report into the existing test to keep one up-to-date picture instead of a new test per scan.
+Update the existing scan with a newer report to keep one up-to-date picture instead of a new scan per report.
 
-1. Open the test (for example from **Import History**) and click **Reimport**. Or, on **Add Findings**, choose
-   **Reimport** under **2. Destination** and pick the **Test**. The scan type is taken from the test.
-2. Choose the file and options. **Close old findings** is on by default; **Do not reactivate** keeps mitigated
-   findings closed even if the report lists them again.
-3. Click **Reimport scan**.
+1. Open the scan (for example from **Scan history**) and click **Update scan**. Or, on **Upload scan**, choose
+   **Update scan** under **2. Destination** and pick the **Scan**. The scan type is taken from the scan.
+2. Choose the file and options. **Close old findings** is on by default; **Do not reopen** keeps fixed findings closed
+   even if the report lists them again.
+3. Click **Update scan**.
 
-Yaqiz matches each finding in the report against the findings of the test, using the scan type's reimport rule
-(shown on the test page under **Matching policy**):
+Yaqiz matches each finding in the report against the findings of the scan, using the scanner's rule for scan updates
+(shown on the scan page under **Matching policy**):
 
 | Finding in the new report… | Result |
 |---|---|
-| matches an open finding | Stays open (**Untouched**). Fix version, file path, line and component version are refreshed; new locations are added and locations no longer reported are marked mitigated. |
-| matches a Mitigated finding | Reopened (**Reactivated**) with the note "Re-activated by … re-upload". With **Do not reactivate**, it stays closed and gets a note instead. |
-| matches a False Positive, Out Of Scope, Risk Accepted or Duplicate finding | Left as it is (**Untouched**): your triage decisions survive re-imports. |
+| matches an open finding | Stays open (**Untouched**). Fix version, file path, line and component version are refreshed; new locations are added and locations no longer reported are marked fixed. |
+| matches a Fixed finding | Reopened (counted as **Reopened**) with the note "Reopened: the … scan reports it again." With **Do not reopen**, it stays closed and gets a note instead. |
+| matches a False positive, Out of scope, Risk accepted or Duplicate finding | Left as it is (**Untouched**): your triage decisions survive scan updates. |
 | has no match | Created as a new finding, then checked for duplicates on the asset. |
-| *(an open finding of the test is missing from the report)* | Closed as Mitigated with the note "Mitigated by … re-upload", when **Close old findings** is on. |
+| *(an open finding of the scan is missing from the report)* | Closed as Fixed with the note "Fixed: the … scan no longer reports it.", when **Close old findings** is on. |
 
 If a report lists no findings and Yaqiz cannot recognize it as a valid empty report of that format, nothing is closed
 and the result shows a warning.
 
-## Import History
+## Scan history
 
-**Connect › Import › Import History** opens the **Tests** page (also **Inventory › Tests**): every scan import and
-manual test with its scan type, asset, engagement, status and finding counts, newest first. Filter it by **Test
-type**, **Category**, **Organization**, **Asset**, **Engagement**, tags or creation date; click a row to open a test.
+**Connect › Upload › Scan history** opens the **Scans** page (also **Inventory › Scans**): every scan upload and
+manual scan with its scanner, asset, assessment, status and finding counts, newest first. Filter it by **Scanner**,
+**Scanner category**, **Organization**, **Asset**, **Assessment**, tags or upload date; click a row to open a scan.
 
-On the test page, the **Import history** tab shows every import and re-import: who ran it, when, the file name, build
-details and the counts of **created**, **closed**, **reactivated**, **untouched** and **duplicates**. Each count links
-to exactly those findings, and **Import options** shows the options used. A warning appears when a re-import closed
-every open finding and matched none, which usually means the wrong report was uploaded. The page header also offers
-**Reimport**, **Import a new scan into engagement** and **Delete test**.
+On the scan page, the **Upload history** tab shows every upload and scan update: who ran it, when, the file name, build
+details and the counts of **created**, **closed**, **reactivated** (reopened), **untouched** and **duplicates**. Each
+count links to exactly those findings, and **Upload options** shows the options used. A warning appears when a scan
+update closed every open finding and matched none, which usually means the wrong report was uploaded. The page header
+also offers **Update scan**, **Upload a new scan into the assessment** and **Delete scan**.
 
-![Test page showing the import history timeline](images/03-import-history.png)
+![Scan page showing the upload history timeline](images/03-import-history.png)
 
 ## Upstream connectors
 
 Upstream connectors pull findings from your tools on a schedule. An API connector signs in to the tool's API (the
 report-file connectors download report files instead, see [Collect report files](#collect-report-files)), lists its targets (scans, sites, hosts, projects …) as *records*, and pulls
 their open findings; findings the tool no longer reports are closed. **Connect › Upstream** is shown only when the
-**Upstream Connectors** feature flag is on (it is by default, under **Settings › Feature Flags**) and you have the
+**Upstream Connectors** feature flag is on (it is by default, under **Settings › Feature flags**) and you have the
 permission "Manage upstream and downstream connectors".
 
 The page lists your **Configured connectors** first, each with its **State** (**Healthy**, **Warning** when some
 records failed, **Error**, **Never run** or **Disabled**), its mapped records, its last discovery and sync and its
 **Schedule**. A report-file connector shows the tool whose files it collects, for example "Trivy · Web server (URL)".
 
-Below, the **Tool catalog** lists every tool whose reports Yaqiz imports (143 tools), one card per report format, in
+Below, the **Tool catalog** lists every tool whose reports Yaqiz reads (143 tools), one card per tool, in
 groups: Vulnerability management, Endpoint security, Asset inventory *(new in 1.1.23)*, Web application scanning
 (DAST), Code (SAST), Dependencies (SCA), Code and dependencies (SAST / SCA), Secrets, Infrastructure as code, Cloud
 and containers, Mobile, Pentests and bug bounty, and Platforms and report feeds.
@@ -411,7 +415,7 @@ group). Each card shows the file types of the format and whether the tool is con
 * **Connect to the API** (cards marked **API**): add the tool's API connector (Yaqiz has 49);
 * **Collect report files**: add a report-file connector with the tool's report format already chosen.
 
-![Tool catalog on the Upstream page: 143 tools, 49 API connectors and 7 ways to collect report files, with the group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to the API and Collect report files](images/03-upstream-catalog.png)
+![Tool catalog on the Upstream page: 143 tools, 49 API connectors and 7 ways to collect report files, with the group Vulnerability management showing cards such as Qualys VMDR, OpenVAS (Greenbone) and Wazuh, each with Connect to the API and Collect report files](images/03-upstream-catalog.png)
 
 | Group | Connector | What it pulls (one record per …) |
 |---|---|---|
@@ -431,12 +435,12 @@ group). Each card shows the file types of the format and whether the tool is con
 | | StackHawk | Findings of the latest HawkScan of each application environment; running or failed scans close nothing (application and environment) |
 | | ZAP | Alerts of each site known to a running ZAP, without false positives (site) |
 | Code and dependencies (SAST / SCA) | Checkmarx One | Open SAST, SCA and IaC (KICS) results of each project's latest completed scan (project) |
-| | Dependency-Track | The project's open findings, under the same scan type as the tool's report files (project) |
+| | Dependency-Track | The project's open findings, under the same scanner as the tool's report files (project) |
 | | Fortify Software Security Center | Open issues of each application version, without suppressed and "Not an Issue" ones (application version) |
-| | GitHub Advanced Security | Open code scanning and Dependabot alerts of an organization's repositories, imported as two tests (repository) |
+| | GitHub Advanced Security | Open code scanning and Dependabot alerts of an organization's repositories, brought in as two scans (repository) |
 | | GitLab vulnerabilities | Detected and confirmed vulnerabilities of the GitLab Ultimate vulnerability report, from GitLab's cloud service or a self-managed GitLab (project) |
-| | Semgrep | The project's open findings, under the same scan type as the tool's report files (project) |
-| | Snyk | The project's open findings, under the same scan type as the tool's report files (project) |
+| | Semgrep | The project's open findings, under the same scanner as the tool's report files (project) |
+| | Snyk | The project's open findings, under the same scanner as the tool's report files (project) |
 | | SonarQube | Open vulnerabilities of each SonarQube or SonarCloud project (project) |
 | | Veracode | Static (SAST) and software composition (SCA) findings of each application's policy scan, optionally of its sandboxes (application, plus one per sandbox) |
 | | Checkmarx SAST (CxSAST) | Results of the latest finished full scan of each project, Checkmarx's on-premises SAST (project) |
@@ -463,13 +467,13 @@ group). Each card shows the file types of the format and whether the tool is con
 | | ManageEngine Endpoint Central | Managed computers as assets, with operating system, addresses and user, their installed software, and their open vulnerabilities (computer) |
 | Platforms and report feeds | CISO Assistant | Open findings and vulnerabilities (CISO Assistant asset); see [Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector) |
 | | Generic JSON Feed | Findings in the generic JSON format from any HTTP endpoint (one URL per record) |
-| | Report-file connectors | Report files in any format Yaqiz imports, from a web server, a shared folder, an S3 bucket, GitLab CI, GitHub Actions, Azure DevOps or Jenkins; see [Collect report files](#collect-report-files) |
+| | Report-file connectors | Report files in any format Yaqiz reads, from a web server, a shared folder, an S3 bucket, GitLab CI, GitHub Actions, Azure DevOps or Jenkins; see [Collect report files](#collect-report-files) |
 | Mobile | MobSF | Static analysis findings of the latest scan of each Android and iOS app (app) |
 
 **Add a connector**
 
 1. On **Connect › Upstream**, find the tool in the **Tool catalog** and click **Connect to the API**.
-2. Enter a unique **Name**. Synced findings land in the engagement "Connector - <name>" of each mapped asset.
+2. Enter a unique **Name**. Synced findings land in the assessment "Connector - <name>" of each mapped asset.
 3. Fill in the connection fields; many have a hint that says where to find the value in the tool. **Tenable
    Nessus**: **Server URL** (`https://<host>:8834`, or `https://cloud.tenable.com`), **API access key** and **API
    secret key** (in Nessus under Settings › My Account › API Keys), optionally **Only scans in folder** and **Only scans
@@ -495,9 +499,9 @@ The connector's page also has **Test connection**, which tests the saved setting
 2. In the **Records** table, click **Map to asset** (an existing asset), **Create asset** (an asset named after the
    record, in the organization you choose; *new in 1.1.23*, an existing asset of that name in any letter case is
    reused) or **Ignore** for each record. **Remap** points a mapped record at another
-   asset; the findings it already imported stay where they are. Filter the table with **All**, **New**, **Mapped**,
+   asset; the findings it already brought in stay where they are. Filter the table with **All**, **New**, **Mapped**,
    **Ignored** and **Missing** (no longer found upstream), or type in **Filter records**.
-3. Click **Sync** at the top to import every mapped record now, or **Sync** in a record's row for that record only.
+3. Click **Sync** at the top to sync every mapped record now, or **Sync** in a record's row for that record only.
 
 *(new in 1.1.23)* A discovery no longer creates duplicate assets. It looks for an existing asset by name in any letter
 case, then by serial number (asset inventory connectors), then by short host name (`pc-01` finds `PC-01.example.com`).
@@ -514,22 +518,22 @@ and log.
 
 **What a sync does**
 
-* Each sync imports a mapped record's findings into the engagement "Connector - <name>" of its asset. The record's
-  first sync creates its test and closes nothing. Every later sync re-imports into that test: findings the tool no
-  longer reports are closed, and returning ones reopen (see [Re-import a scan](#re-import-a-scan)).
+* Each sync brings a mapped record's findings into the assessment "Connector - <name>" of its asset. The record's
+  first sync creates its scan and closes nothing. Every later sync updates that scan: findings the tool no longer
+  reports are closed, and returning ones reopen (see [Update a scan](#update-a-scan)).
 * Several records of one connector can be mapped to the same asset, for example the http and https addresses of one
-  site. Each record has a test of its own, so their syncs never close each other's findings. The first record keeps
-  the test named after the connector; the others get tests named "<connector name> - <record name>", and when two of
+  site. Each record has a scan of its own, so their syncs never close each other's findings. The first record keeps
+  the scan named after the connector; the others get scans named "<connector name> - <record name>", and when two of
   them have the same name, the later one also gets its record number: "(record <number>)".
 * Where the tool exports its own report (Rapid7, Tenable Security Center, Nessus, Harbor, Nuclei, ZAP, Invicti …), the
-  connector imports that report with the same parser as a file import, so a sync and an upload give the same findings.
+  connector reads that report with the same parser as a file upload, so a sync and an upload give the same findings.
 * A record that the tool no longer lists gets the state **Missing upstream** and is not synced; its findings stay as
   they are. The CISO Assistant and ManageEngine connectors keep their records instead, so the next sync closes the
   findings of a CISO Assistant asset that was deleted, or of a computer whose vulnerabilities are all fixed.
 * *(new in 1.1.23)* The asset inventory connectors fill in the asset's details at every sync. ServiceDesk Plus brings
   in no findings: it sets the assigned user, department, model, serial number, IP and MAC addresses and last seen.
   Endpoint Central sets the operating system and addresses, fills in the user, serial number and model when they are
-  empty, puts the installed software into **Inventory › Software**, and imports the open vulnerabilities
+  empty, puts the installed software into **Inventory › Software**, and brings in the open vulnerabilities
   ([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 * Enabled connectors with a schedule are checked every 30 minutes and run discovery and sync when due. Failing records
   raise a "Connector … had N failing records" alert, and the connector's state turns to **Warning**.
@@ -569,21 +573,21 @@ one asset; a vulnerability can be on several assets and then becomes a finding o
 **Matching across syncs.** Each item is matched by its CISO Assistant ID, so work done in CISO Assistant (status,
 priority, dates, wording, controls) never creates a second Yaqiz finding, and Yaqiz keeps its own triage: notes,
 assignee, risk acceptance, false positive. Title, severity, description, CVEs, CWE and the recommendation are taken
-when an item is first imported, with a link back to it; the live status, dates and controls stay in CISO Assistant. An
+when an item is first brought in, with a link back to it; the live status, dates and controls stay in CISO Assistant. An
 undefined severity becomes Info, and the findings carry the tag `ciso-assistant`.
 
 **Closing.** Items closed in CISO Assistant (mitigated, resolved, fixed, dismissed …) are closed in Yaqiz at the next
 sync. So are the items of an asset that is deleted in CISO Assistant or leaves the domain: its record stays, and the
 next sync finds nothing open for it.
 
-**Upload instead.** The same JSON can be uploaded by hand: on **Add Findings**, choose the scan type **CISO Assistant**
+**Upload instead.** The same JSON can be uploaded by hand: on **Upload scan**, choose the scan type **CISO Assistant**
 and upload the answer of `/api/findings/` or `/api/vulnerabilities/`.
 
 ## Collect report files
 
 Report-file connectors pull report files instead of calling an API. Use them for command-line scanners and for tools
-without an API connector: Trivy, Gitleaks, Bandit, Checkov, Nmap and every other format Yaqiz imports. Each line of the
-connector's list becomes a record (mapped to an asset like any other record), and each sync imports that record's
+without an API connector: Trivy, Gitleaks, Bandit, Checkov, Nmap and every other format Yaqiz reads. Each line of the
+connector's list becomes a record (mapped to an asset like any other record), and each sync reads that record's
 newest file again with the parser of the chosen **Report format**.
 
 | Connector | Where the files are | One line of the list |
@@ -603,11 +607,11 @@ newest file again with the parser of the chosen **Report format**.
 3. Set the schedule and the other settings, click **Add connector**, then **Discover**, map each record to an asset and
    click **Sync**.
 
-Every sync after the first imports the file again into the record's test, so findings that are no longer in the file
-are closed, as a re-upload would close them. **A file that lists no findings closes nothing** unless Yaqiz recognises
+Every sync after the first reads the file again into the record's scan, so findings that are no longer in the file
+are closed, as a scan update would close them. **A file that lists no findings closes nothing** unless Yaqiz recognises
 it as an empty report of the chosen format (a scan that found nothing). A wrong file, an empty JSON list or a sign-in
-page instead of the report is not imported: the operations log says why and the connector shows a warning. Files
-larger than the upload limit are not imported either.
+page instead of the report is not brought in: the operations log says why and the connector shows a warning. Files
+larger than the upload limit are not brought in either.
 
 Tips:
 
@@ -618,27 +622,28 @@ Tips:
   they find something (Gitleaks and Checkov by default, Trivy with `--exit-code 1`), which fails the job; let the
   scanner end without an error in the job that writes the report.
 * **Servers on your internal network** (MinIO, GitLab, Jenkins, Azure DevOps Server, a report web server) must be
-  allowed by a superuser under **Settings › System Settings › Outbound connections**
+  allowed by a superuser under **Settings › System settings › Outbound connections**
   ([chapter 7](07-administration.md#outbound-connections)).
 
 ## Removed connector types
 
 When a release removes a connector type, the upgrade switches existing connectors of that type off. The findings they
-imported stay in Yaqiz with their history.
+brought in stay in Yaqiz with their history.
 
 * **Connect › Upstream** still lists these connectors under their names, with the type marked
   **(removed in <version>)**, the state **Disabled** and the reason.
 * Such a connector cannot be switched on again. **Discover**, **Sync**, **Edit** and mapping its records are not
   available; **Ignore** still works.
 * Delete it when you no longer need it. Deleting removes the connector with its records and history; the assets and
-  findings it imported are kept.
-* The import API is not affected. Scripts and pipelines that send reports to `/api/v2/import-scan/` and
+  findings it brought in are kept.
+* The upload API is not affected. Scripts and pipelines that send reports to `/api/v2/import-scan/` and
   `/api/v2/reimport-scan/` keep working; `product_name` and `product_type_name` are still accepted in place of
   `asset_name` and `organization_name` ([Send results from CI/CD](#send-results-from-cicd)).
 
 ## Send results from CI/CD
 
-Pipelines import through the REST API with the same options as the Add Findings page.
+Pipelines upload through the REST API with the same options as the **Upload scan** page. The API keeps its paths and
+field names in 1.1.29 (`import-scan`, `engagement`, `test` …), so existing pipelines work unchanged.
 
 1. **Get a token.** For a pipeline, ask your administrator for a service user with the API_Importer role: the
    administrator clicks **Create token** on that user's page and gives you the token. For your own scripts, choose
@@ -646,18 +651,19 @@ Pipelines import through the REST API with the same options as the Add Findings 
    A token is shown once, when it is created: Yaqiz keeps only a fingerprint and cannot show it again. A token carries
    all of its user's permissions, so treat it like a password; **Replace token** stops the old one at once.
 2. **Store it** in your CI system as a secret, for example `YAQIZ_API_TOKEN`.
-3. **Build the command.** On **Add Findings**, choose the scan type, destination and options; the **Automate from
-   CI/CD** card shows the matching `curl` command to copy into your pipeline.
+3. **Build the command.** On **Upload scan**, choose the scan type, destination and options; the **Automate from a
+   pipeline** card shows the matching `curl` command to copy into your pipeline.
 
-`POST /api/v2/import-scan/` creates a new test on every call. `POST /api/v2/reimport-scan/` updates a test: pass its
-`test` id, or names as below. With names, Yaqiz re-imports into the newest test of that scan type in the engagement
-(with that `test_title`, if given) or creates it on the first run. Send the token as `Authorization: Token …`:
+`POST /api/v2/import-scan/` creates a new scan on every call. `POST /api/v2/reimport-scan/` updates a scan: pass its
+`test` id (the scan's id), or names as below. With names, Yaqiz updates the newest scan of that scanner in the
+assessment named by `engagement_name` (with that `test_title`, if given) or creates it on the first run. Send the token
+as `Authorization: Token …`:
 
 ```bash
 curl --fail -X POST "https://vm.example.com/api/v2/reimport-scan/" \
   -H "Authorization: Token $YAQIZ_API_TOKEN" \
   -F "file=@trivy-report.json" \
-  -F "scan_type=Trivy Scan" \
+  -F "scan_type=Trivy" \
   -F "organization_name=Retail" \
   -F "asset_name=Web shop" \
   -F "engagement_name=CI/CD Pipeline" \
@@ -665,26 +671,31 @@ curl --fail -X POST "https://vm.example.com/api/v2/reimport-scan/" \
   -F "commit_hash=$COMMIT_SHA"
 ```
 
-Other fields mirror the page: `engagement`, `test_title`, `scan_date`, `minimum_severity`, `active`, `verified`,
-`tags`, `close_old_findings`, `do_not_reactivate`, `group_by`, `service`, `version`, `branch_tag`, `build_id`,
-`environment`, `background_import`. Success returns HTTP 201 with the test id and the created, closed, reactivated and
-untouched counts; 202 means it was queued (reports over 8 MB, `background_import=true`, or the field left out while
-**Background imports from the API** is on in the system settings). Refusals return 400 (a field problem), 403 (not
+`scan_type` takes the scanner names that `/api/v2/scan-types/` lists, such as `Trivy`, `ZAP`, `SARIF (any tool)` or
+`Generic findings file`; the names used before 1.1.29 (`Trivy Scan`, `ZAP Scan`, `Generic Findings Import` …) still
+work and land on the same scanner. Other fields mirror the page: `engagement` (the assessment's id), `test_title` (the
+**Scan title**), `scan_date`, `minimum_severity`, `active` (**Open**), `verified` (**Confirmed**), `tags`,
+`close_old_findings`, `do_not_reactivate` (**Do not reopen**), `group_by` (**Bundle findings by**), `service`,
+`version`, `branch_tag` (**Branch**), `build_id`, `environment`, `background_import`. Success returns HTTP 201 with the
+test id (the scan's id) and the created, closed, reactivated (reopened) and untouched counts; 202 means it was queued
+(reports over 8 MB, `background_import=true`, or the field left out while **Background uploads from the API** is on in
+the system settings). Refusals return 400 (a field problem), 403 (not
 allowed) or 404 (target not found). *(New in 1.1.21)* While Yaqiz has no valid license, every request with an API
-token answers 403 (`license_read_only`): pipelines stop until a license is installed. The book icon in the top bar
-opens the full API reference.
+token answers 403 (`license_read_only`): pipelines stop until a license is installed. *(Changed in 1.1.26)* So does a
+request for a token with a user name and password, and the pipeline's stored token is kept. The book icon in the top
+bar opens the full API reference.
 
 For a report that covers many servers, `POST /api/v2/import-scan/split/` puts each server's findings on its own asset
 ([One upload for many assets](#one-upload-for-many-assets)). It returns 200 for a check (`dry_run=true`), 201 after
-the import and 202 when the import was queued.
+the upload and 202 when the upload was queued.
 
 ## Add a single finding by hand
 
 For a finding from a manual review, open any list under **Inventory › Findings** and click **New Finding** (you need
-permission to add findings). Choose the **Test** it belongs to, fill in **Title**, **Severity** and **Description
-(markdown)**, optionally the classification, location and **Assignee**, and click **Create finding**. Reusable
-write-ups are kept as [finding templates](04-working-with-findings.md#finding-templates): *(new in 1.1.19)* choose one
-under **Start from template** to fill the form from it. Required **Custom fields**, if your administrator added any,
+permission to add findings). Choose the **Scan** it belongs to, fill in **Title**, **Severity** and **Description
+(markdown)**, optionally the classification, location and **Assignee**, and click **Create finding**. Reusable texts
+are kept as [write-ups](04-working-with-findings.md#write-ups): *(new in 1.1.19)* choose one under **Start from a
+write-up** to fill the form from it. Required **Custom fields**, if your administrator added any,
 must be filled in too.
 
 Next: [4. Working with findings](04-working-with-findings.md)

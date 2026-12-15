@@ -4,9 +4,10 @@
 
 Two things decide what someone can do in Yaqiz: where they hold a role (globally, or on an organization or asset) and
 which permissions that role contains. This page explains the built-in roles, the configuration permissions for the
-administration pages, custom roles, and how to manage users, service users and groups. How people sign in is covered in
-[Sign-in](02-sign-in.md). Giving people a role on one organization or asset is covered in
-[Owners and members](../assets/04-owners-and-members.md).
+administration pages, custom roles, and how to manage users, service users and groups. It also explains what Yaqiz
+shows before an action takes access away from an owner, and how to hand their work over *(new in 1.1.28)*. How people
+sign in is covered in [Sign-in](02-sign-in.md). Giving people a role on one organization or asset, and the owners of an
+asset, are covered in [Owners and members](../assets/04-owners-and-members.md).
 
 ## Where a role applies
 
@@ -14,30 +15,51 @@ A **role** is a set of permissions. You grant it in three ways:
 
 * as the **Global role** of a user: it applies to every organization and asset;
 * as the **Global role** of a group: every member of the group gets it everywhere;
-* as a **membership** on one organization or asset: open it, go to the **Members** tab and click **Add member**. A role
-  on an organization applies to all its assets.
+* as a **membership** on one organization or asset: open it, go to the **Members** tab and click **Add member**, or
+  select assets on **Inventory › Assets › All** and choose **Give access…**. A role on an organization applies to all
+  its assets.
 
-Everything below an asset (engagements, tests, findings) follows. Superusers see and may do everything.
+Everything below an asset (assessments, scans, findings) follows. Superusers see and may do everything.
+
+*(Changed in 1.1.28)* A role gives access, not ownership. Members of an asset or an organization can see it; they do
+not own it or its vulnerabilities. An asset's owners are its **Server owner**, **Database owner**, **Application
+owner** and **Business owner**, and a vulnerability is owned only by its owner team and its assignee
+([Owners and members](../assets/04-owners-and-members.md)). A team or a person can hold an owner role only while it can
+see the asset and its vulnerabilities.
 
 People see only what their roles allow *(new in 1.1.21)*. Buttons, menus and bulk selection for actions they may not
-take are not shown: **New asset**, **Edit**, **Delete**, **Import scan**, **Bulk edit**, **Assign owner**, **Export**,
-**Change status** and the other triage actions, adding and removing members, uploads. A list offers no selection
-checkboxes when none of its bulk actions is allowed. Pages that exist only to do one thing, such as **New finding** or
-**Import › Add Findings**, say which permission is needed instead of showing a form, and the menu leaves out pages a
-person cannot read (**Findings** needs the finding view permission). What people may do has not changed: the server
-refused these actions before as well.
+take are not shown: **New asset**, **Edit**, **Delete**, **Upload scan**, **Bulk edit**, **Give access…** (called
+**Assign owner…** before 1.1.28), **Export**, **Change status** and the other triage actions, adding and removing
+members, uploads. A list offers no selection checkboxes when none of its bulk actions is allowed. Pages that exist only
+to do one thing, such as **New finding** or **Upload › Upload scan**, say which permission is needed instead of
+showing a form, and the menu leaves out pages a person cannot read (**Findings** needs the finding view permission).
+What people may do has not changed: the server refused these actions before as well.
 
 ## Built-in roles
 
 | Role | What it allows |
 |---|---|
 | **Reader** | View everything in scope |
-| **API_Importer** | View, plus import and re-import scans (for CI/CD service users) |
-| **Writer** | View, import, triage and edit findings, engagements and tests; generate reports and export |
-| **Maintainer** | Writer, plus edit assets, delete objects, manage members, approve risk acceptances |
-| **Owner** | Maintainer, plus delete assets, edit and delete organizations, manage owners |
+| **API_Importer** | View, plus upload and update scans (for CI/CD service users) |
+| **Writer** | View, upload scans, triage and edit findings, assessments and scans; generate reports and export |
+| **Maintainer** | Writer, plus edit assets, delete objects, give and remove access and choose the owners of assets, approve risk acceptances |
+| **Owner** | Maintainer, plus delete assets, edit and delete organizations, give and remove the **Owner** role |
 
 Maintainer and Owner as a **global** role also allow creating organizations. Built-in roles cannot be changed.
+*(Changed in 1.1.28)* The descriptions say what a membership is: the **Owner** role reads "Full control of the asset,
+including deleting it and choosing its owners. Membership is access, not ownership." Holding the **Owner** role on an
+asset does not make anyone its owner.
+
+**Member permissions** *(changed in 1.1.28)*. Two special permissions decide who gives access and who chooses owners.
+In **Settings › Roles** they now read:
+
+| Permission | What it allows |
+|---|---|
+| **Give and remove access (except owner access roles) and choose the asset's owners** (`member.manage`) | Add and remove members, **Give access…** and **Remove access** on **Inventory › Assets › All**, and set or clear the Server, Database, Application and Business owner |
+| **Give and remove owner access roles** (`member.manage_owner`) | Also give or take away a role marked **Owner access role**, such as the built-in **Owner** |
+
+What they allow is otherwise unchanged. You can only give a role whose permissions you hold yourself. Held through a
+global role, `member.manage` is also needed to change the [Default owners](11-default-owners.md) rules.
 
 ## Configuration permissions
 
@@ -49,23 +71,25 @@ can grant them.
 | Manage users, Manage groups, Manage roles | `config.users`, `config.groups`, `config.roles` |
 | Edit system settings | `config.settings` |
 | Manage SLA configurations | `config.sla` |
-| Manage prioritization engines | `config.engines` |
-| Manage test types, Manage environments | `config.test_types`, `config.environments` |
+| Manage risk models | `config.engines` |
+| Manage scanners, Manage environments | `config.test_types`, `config.environments` |
 | Manage upstream and downstream connectors | `config.connectors` |
 | Manage triage rules | `config.rules` |
 | Manage system notifications | `config.notifications` |
-| Manage universal parsers | `config.parsers` |
+| Manage custom formats | `config.parsers` |
 | View audit logs | `config.audit` |
-| Manage finding and report templates | `config.templates` |
+| Manage write-ups and report templates | `config.templates` |
 
-**Edit system settings** covers System Settings, System Status, Matching Configuration, Dedupe Pools, Mitigation
-Policies, Finding Enrichment, Advisory Feeds, Custom Fields, Asset Attributes, Regulations, Note Types, *(new in
-1.1.13)* the [End-of-support list](04-end-of-support-list.md), *(new in 1.1.14)*
-[Vulnerability Aging](08-vulnerability-aging.md), *(new in 1.1.15)* [Software Check](09-software-check.md) and *(new
-in 1.1.24)* [Vulnerability routing](10-vulnerability-routing.md). Users who hold any configuration permission see the
+**Edit system settings** covers System settings, System status, Matching configuration, Dedupe pools, Mitigation
+policies, Finding enrichment, Advisory feeds, Custom fields, Asset attributes, Regulations, Comment types, *(new in
+1.1.13)* the [End-of-support list](04-end-of-support-list.md), *(new in 1.1.14)* [Vulnerability
+aging](08-vulnerability-aging.md), *(new in 1.1.15)* [Software check](09-software-check.md), *(new in 1.1.24)*
+[Vulnerability routing](10-vulnerability-routing.md) and *(new in 1.1.28)* [Default owners](11-default-owners.md)
+(changing the rules also needs `member.manage` held through a global role) and the fixes on **Inventory › Assets ›
+Data quality** ([Data quality](../assets/09-data-quality.md)). Users who hold any configuration permission see the
 **Settings** section; on pages they may not change, they read "You can view this configuration, but changing it
-requires … permission". Users who may configure assets but hold no configuration permission see only
-**Settings › Risk & Matching › Dedupe Pools**.
+requires … permission". Users who may configure assets but hold no configuration permission see only **Settings › Risk
+& matching › Dedupe pools**.
 
 ## Custom roles
 
@@ -73,18 +97,40 @@ requires … permission". Users who may configure assets but hold no configurati
 2. Enter a **Name** and a **Description**.
 3. Under **Object permissions**, click a cell to switch view, add, edit or delete for an object; click a row or column
    heading to switch all of it.
-4. Add **Special permissions** such as **Approve or reject risk acceptances**, **Generate reports** or **Import and
-   reimport scan reports**, and, as a superuser, **Configuration permissions**.
+4. Add **Special permissions** such as **Approve or reject risk acceptances**, **Generate reports** or **Upload scans
+   and update scans**, and, as a superuser, **Configuration permissions**.
 5. Click **Save**.
 
-**Owner role** marks roles whose holders may manage owners (superusers only). A role that is still assigned, as a
-global role, in a membership or in the default group, cannot be deleted.
+**Owner access role** *(called **Owner role** before 1.1.28)* marks roles that only holders of **Give and remove owner
+access roles** (`member.manage_owner`) may give or take away as a membership. Such a role gives access, not ownership;
+held globally, it also shows every change plan and endpoint upload. Only superusers can switch it. A role that is still
+assigned, as a global role, in a membership or in the default group, cannot be deleted.
+
+### Removing view permissions *(new in 1.1.28)*
+
+People and teams who can no longer see an asset or its vulnerabilities cannot own them. So before it saves a role that
+loses **view** on **Assets** or **Findings** (`asset.view`, `finding.view`), the role editor asks first, in a dialog
+named **Save** and the role's name: "Without asset.view, the holders of Analyst can no longer see assets or
+vulnerabilities through this role." It counts:
+
+* the people and teams that hold the role;
+* the owner roles (Server, Database, Application or Business owner) held on assets they could no longer see;
+* the open vulnerabilities that would lose their owner.
+
+Click **Save** to go ahead, or **Cancel**. There is no handover here: owners set by hand or by a connector stay owners,
+but routing skips them; owners set by the default owner rules move to the next rule that fits, or are cleared; open
+vulnerabilities they can no longer see lose them as owner and are routed again. This runs in the background ("Owners
+are being updated in the background."). To hand the work of one person or team over, change their access on their own
+page instead ([When someone loses access](#when-someone-loses-access-new-in-1128)). Giving a role `asset.view` or
+`finding.view` runs the default owner rules ([When someone gains access](#when-someone-gains-access-new-in-1128)).
 
 ### Short menu *(new in 1.1.21)*
 
 **Short menu** on a custom role gives the people who hold it a menu with only **Home**, **Dashboards**, **Insights**,
 **Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). The search box (**Ctrl K**)
 offers the same pages. Use it for people who only read, such as executives who follow dashboards, Insights and reports.
+*(Since 1.1.26)* **Calendar** is left out while it is turned off under **Settings › System settings**
+([System settings](07-system-settings.md)).
 
 ![A custom role with Short menu switched on](../images/role-short-menu.png)
 
@@ -109,8 +155,8 @@ offers the same pages. Use it for people who only read, such as executives who f
 ## Users
 
 1. Open **Settings › Users** and click **New user**.
-2. Fill in **Username**, **First name**, **Last name**, **Email**, **Password** and the **Global role**. Tick
-   **Active**, and **Superuser** or **Service user** where needed.
+2. Fill in **Username**, **First name**, **Last name**, **Email**, **Password** and the **Global role**. **Active** is
+   ticked; tick **Superuser** or **Service user** where needed.
 3. Click **Create user**.
 
 *(Changed in 1.1.21)* A person needs a first name, a last name, an email address and a password; a **Service user**
@@ -123,21 +169,29 @@ Directory and single sign-on accounts are created at their first sign-in and nee
 Only superusers can make someone a superuser, and other administrators can only grant roles whose permissions they
 hold themselves.
 
-A user's page shows **Profile & access** (where you can set a **New password**), **Effective permissions** with the
-access that comes through groups and memberships, the organization and asset memberships, the **Account** card (how they
-sign in, whether MFA is enabled, the last login) and their **Groups**. The header offers:
+A user's page shows **Profile & access** (where you can set a **New password** and change the **Global role**),
+**Effective permissions** with the access that comes through groups and memberships, the organization and asset
+memberships, the **Account** card (how they sign in, whether MFA is enabled, the last login) and their **Groups**. The
+header offers:
 
 * **Reset MFA**, when two-step verification is on for that user ([Sign-in](02-sign-in.md));
-* **Deactivate** (or **Reactivate**): they can no longer sign in or use their API token, and their history is kept;
+* **Deactivate**: they can no longer sign in or use their API token, and their history is kept. The list shows them as
+  **Inactive**. **Reactivate** gives the account back at once;
 * **Delete**: prefer **Deactivate**, which keeps their actions attributable.
 
-You cannot deactivate or delete yourself.
+*(Changed in 1.1.28)* **Profile & access** no longer has an **Active** checkbox: use **Deactivate** and **Reactivate**.
+**Deactivate** and **Delete** first show what they change for owners and offer a handover, and so does a **Save** that
+gives the user another global role or removes **Superuser** when it affects owners
+([When someone loses access](#when-someone-loses-access-new-in-1128)).
+
+You cannot deactivate or delete yourself. Deactivating or deleting an account that holds permissions you do not hold
+needs a superuser.
 
 ## Service users
 
 A service user is an account for a pipeline or an integration. It cannot sign in to the web interface and does not need
 two-step verification. Tick **Service user** when you create it, give it the **API_Importer** role on the organizations
-it imports into, then click **Create token** on its **API token** card. See
+it uploads into, then click **Create token** on its **API token** card. See
 [API tokens](../automation/03-api-tokens.md).
 
 ## Groups
@@ -147,14 +201,133 @@ it imports into, then click **Create token** on its **API token** card. See
 2. On the group's page, choose a **User** and a **Role in group** and click **Add member**.
 3. Give the group a role on organizations or assets through their **Members** tab, so all its members get it.
 
-One group per team is a good start: rules can make a group the **Owner team** of findings, and the findings filter
-**Owned by group ID** lists what a team owns. *(New in 1.1.24)* A group can also be the **Server owner** or
-**Application owner** of assets ([Server owner and Application
-owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)), and
-[Vulnerability routing](10-vulnerability-routing.md) can give a category to a team, such as the **Database team**.
-Under **Settings › System Settings**, section **Users**, the **Default
-group** and **Role in the default group** are given to every new user, including directory and single sign-on users at
-their first sign-in.
+One group per team is a good start. *(Changed in 1.1.28)* A team owns the open vulnerabilities it is the **Owner team**
+of (given by routing, a triage rule or by hand), and those assigned to one of its members while no team owns them; a
+membership of an organization or asset no longer makes anyone an owner. The findings filter **Owned by group ID (or
+none)** lists what a team owns. A group can also be the **Server owner**, *(new in 1.1.28)* **Database owner** or
+**Application owner** of assets ([Owners and members](../assets/04-owners-and-members.md)), the owner a
+[default owner rule](11-default-owners.md) gives, and the team of a route or the **If nobody can take it** team of
+[Vulnerability routing](10-vulnerability-routing.md), such as the **Database team**.
+
+*(New in 1.1.28)* A team owns only what the team itself can see. Give the group a role on the organizations (or the
+assets) it handles through their **Members** tab, or a global role, with a role that can see assets and
+vulnerabilities: what its members can see does not count. Otherwise default owner rules skip the team, routing passes
+it by, and an owner role set by hand shows as an owner problem on **Inventory › Assets › Data quality**.
+
+Removing a member (**Remove from group**), **Delete group** and a new **Global role** of the group show what they change
+for owners first ([When someone loses access](#when-someone-loses-access-new-in-1128)). A default owner rule left
+without any owner because its teams and people were deleted is turned off and says so; a route whose team was deleted
+leaves those vulnerabilities as they are, and the routing page warns.
+
+Under **Settings › System settings**, section **Users**, the **Default group** and **Role in the default group** are
+given to every new user, including directory and single sign-on users at their first sign-in.
+
+## When someone loses access *(new in 1.1.28)*
+
+An owner must be able to see what they own. These actions can take that away, so Yaqiz first shows what they change
+for owners:
+
+| Action | Where | Needs |
+|---|---|---|
+| **Deactivate**, **Delete** | The user's page | **Manage users** |
+| A new **Global role**, or **Superuser** removed, then **Save** | **Profile & access** on the user's page | **Manage users**; removing **Superuser** needs a superuser |
+| **Remove from group** on a member, **Delete group**, a new **Global role**, then **Save** | The group's page | **Manage groups** |
+| Removing a member | The **Members** tab of an organization or asset ([Owners and members](../assets/04-owners-and-members.md)) | Managing its members |
+
+Deactivating, deleting and removing a member always ask first. A role change asks only when it affects owners;
+otherwise it is saved at once. The dialog reads "Checking what this changes for owners…", then lists, under **What
+changes for owners, on N assets**:
+
+* owner roles set by hand or by a connector, which stay: "alice stays Server owner of srv01.example.com but can no
+  longer see it; its vulnerabilities go to Ops team until you hand over". Ops team is the **If nobody can take it**
+  team of the route; without a usable one the sentence ends "its vulnerabilities get no owner until you hand over",
+  or names each category when they go to different teams;
+* owner roles set by a default owner rule, which go to the next rule that fits ("Server owner of srv02.example.com
+  moves to Linux team") or are emptied ("Server owner of srv03.example.com is cleared");
+* the open vulnerabilities that would lose their owner: "12 open vulnerabilities would lose their owner, who could no
+  longer see them, and be routed again unless you hand them over";
+* owner roles on assets you cannot see, counted only.
+
+When nothing is affected, it reads "No owner role and no open vulnerability is affected." When the check fails, it
+says "What this changes for owners could not be checked: …" (with **Try again** where it can); you can still go ahead.
+
+Deleting a person or a team empties its owner roles: the default owner rules fill them where a rule fits, and its
+vulnerabilities are routed again.
+
+### Hand over
+
+**Hand over to** offers **Nobody** (the default), **A team** or **A person**, but not the one losing access. Choose the
+team or the person, then confirm. They take over:
+
+* the owner roles listed that are not set by a default owner rule;
+* the open vulnerabilities listed: a person becomes their assignee, a team their owner team, in place of the one
+  losing access. An assignee or owner team the vulnerability has besides them is kept.
+
+What a handover can and cannot do:
+
+* It changes only what you could change by hand: owner roles on assets where you may choose the owners
+  (`member.manage`), and vulnerabilities you may edit. The rest is handled as without a handover, and the dialog then
+  says so: "3 could not be handed over: you cannot edit them. They are handled as without a handover."
+* It never takes an owner role that a default owner rule set: that one follows its rule.
+* The business owner is a person: a team cannot take it over.
+* The team or the person must be able to see every asset concerned. Otherwise nothing is done and the dialog says, for
+  example, "Linux team cannot view 2 of these assets." Give them access first (**Give access…**), or choose someone
+  else.
+* What is handed over counts as set by hand: default owner rules and routing no longer change it.
+
+Without a handover, the open vulnerabilities lose that owner and are routed again: they get the owner routing gives
+now, or **No owner** ([Vulnerability routing](10-vulnerability-routing.md)). Owner roles set by hand or by a connector
+stay, shown as a problem on the asset's **Owners** card and counted on **Inventory › Assets › Data quality**, until
+you choose other owners ([Data quality](../assets/09-data-quality.md)).
+
+Every vulnerability that loses its owner gets a note, such as "Owner alice removed after deactivation: no longer able
+to see this vulnerability. Handed over to Linux team." The audit log records each change and a summary
+([System status and audit log](06-system-status-and-audit.md#audit-log)). When the change concerns many assets, it
+runs in the background: "Owners are being updated in the background."
+
+**Example.** Alice leaves the company. She is the **Server owner** (set by hand) of two servers, and 12 open
+vulnerabilities are assigned to her. Bob, her colleague, can see both servers.
+
+1. Open her page under **Settings › Users** and click **Deactivate**.
+2. Read the list: she stays Server owner of both servers but can no longer see them, and 12 open vulnerabilities would
+   lose their owner.
+3. Under **Hand over to**, choose **A person** and **bob**, then click **Deactivate**.
+
+Bob becomes the Server owner of both servers (set by hand) and the assignee of the 12 vulnerabilities. Without the
+handover, the vulnerabilities would be routed again, and the two servers would show an owner problem until someone
+chose a new Server owner.
+
+### From a script
+
+Each action has a read-only preview, `GET …/impact/`: `/api/v2/users/{id}/impact/?action=deactivate` (or `delete`, or
+`role` with `global_role` and `is_superuser`), `/api/v2/groups/{id}/impact/?action=delete` (or `role`),
+`/api/v2/groups/{id}/members/{member_id}/impact/`, `/api/v2/roles/{id}/impact/?permissions=…`, and the member
+previews of assets and organizations. A handover is `handover_user` or `handover_group` with the id: in the query
+string of a `DELETE`, in the body of a `PATCH`.
+
+```bash
+curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/users/42/impact/?action=deactivate"
+curl -s -X PATCH -H "Authorization: Token $YAQIZ_API_TOKEN" -H "Content-Type: application/json" \
+  -d '{"is_active": false, "handover_group": 7}' "https://vm.example.com/api/v2/users/42/"
+```
+
+The answer adds `handed_over` and `not_handed_over` (and `queued` when the work runs in the background). *(Changed in
+1.1.28)* A `DELETE` with a handover answers 200 with these counts instead of 204.
+
+## When someone gains access *(new in 1.1.28)*
+
+When someone gets access (a user reactivated or given a global role or **Superuser**, a person added to a group, a
+group given a global role, a new membership on an organization or asset, a role given `asset.view` or
+`finding.view`), Yaqiz:
+
+* runs the [default owner rules](11-default-owners.md) for the assets they can now see, so a rule that skipped them can
+  now give them an owner role;
+* routes the open vulnerabilities of the assets where an owner role they hold becomes usable, and, for a team, the
+  vulnerabilities without an owner that it can now take as the team or the **If nobody can take it** team of a route.
+
+A grant is not an **Apply** of [Vulnerability routing](10-vulnerability-routing.md): other vulnerabilities keep their
+owners. A directory or single sign-on account that joins the default group at its first sign-in is taken up by the
+nightly ownership check.
 
 ## Who sees whom
 
@@ -162,9 +335,19 @@ User pickers (assignee, reviewer, owner) and @mentions list the people who share
 your organizations and of their assets, the members of your groups, and the people who see every organization. User
 administrators, and people who manage members of an organization or asset, still find everyone.
 
+*(Changed in 1.1.28)* Where Yaqiz names a person (assignees, members, note authors, risk acceptance owners and
+approvers, assessment owners), their email address is shown only to those who hold **Manage users** and to the person
+themselves. Others see the name and the user name: a group's member list then shows **Username** instead of **Email**,
+and the people search of an Insights page's **Visible to** no longer matches email addresses. Through the API, these
+user details leave out `email`.
+
 ## Related
 
 * [Sign-in](02-sign-in.md)
 * [Owners and members](../assets/04-owners-and-members.md)
+* [Default owners](11-default-owners.md)
+* [Vulnerability routing](10-vulnerability-routing.md)
+* [Data quality](../assets/09-data-quality.md)
 * [API tokens](../automation/03-api-tokens.md)
 * [System status and audit log](06-system-status-and-audit.md)
+* [Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128)

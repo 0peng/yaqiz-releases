@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › [Automation & API](README.md)
 
-Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, import
+Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, upload
 reports, change statuses, manage risk acceptances, read dashboards. This page explains the basics every script needs:
 the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys. A ready-to-run
 call for every function is in [API queries](../support/03-api-queries.md), and every filter key in
@@ -47,7 +47,8 @@ Lists are paged with `limit` and `offset`: 25 rows by default, at most 1,000 per
 
 Follow `next` until it is `null`. A few short configuration lists (roles, SLA configurations, feature flags, …) answer
 a plain JSON list without paging, and the findings export (`GET /api/v2/findings/export/`) returns up to 50,000
-findings in one file.
+findings in one file. *(new in 1.1.28)* The default owner rules (`GET /api/v2/owner-rules/`) are not paged either:
+the answer is `{"results": […], "can_edit": …}`, every rule in its order.
 
 ## Errors
 
@@ -55,7 +56,7 @@ findings in one file.
 |---|---|
 | 400 | A value is missing or not acceptable; the answer names the field |
 | 401 | No token, or the token is not valid: "Invalid token.", "Token expired." |
-| 403 | Signed in, but not allowed; read-only mode answers 403 too, and without a valid license every request with an API token does *(1.1.21)* |
+| 403 | Signed in, but not allowed; read-only mode answers 403 too, and without a valid license every request with an API token does *(1.1.21)*, as does `POST /api/v2/api-token-auth/` *(1.1.26)* |
 | 404 | Not found, **or** you may not see it |
 | 429 | Too many requests; wait the seconds in the `Retry-After` header |
 
@@ -85,9 +86,9 @@ curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v
 ```
 
 In 1.1.12 and earlier, such a key was ignored and the call returned every finding, as if it were filtered. The check
-covers the findings list, its counts (`/findings/counts/`) and its export, the Vulnerability Explorer, Components, and
-the lists of assets, engagements and tests. Accepted besides the filter keys: `limit`, `offset`, `o` (or `ordering`),
-`format`, and on the export `format_type`.
+covers the findings list, its counts (`/findings/counts/`) and its export, the Vulnerability explorer, Components, and
+the lists of assets, assessments (`/engagements/`) and scans (`/tests/`). Accepted besides the filter keys: `limit`,
+`offset`, `o` (or `ordering`), `format`, and on the export `format_type`.
 
 Scripts that worked before can now get a 400. Typical causes:
 
@@ -102,6 +103,155 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 so does the list of change plans *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter keys of change
 plans."]}`.
 
+## New in 1.1.29
+
+The API does not change in 1.1.29: its paths and field names stay as they were, and values keep their earlier words,
+such as `Not Started`, so scripts, pipelines and connectors keep working. Only the pages use the new words, such as assessment for `engagement`, scan for `test`
+and scanner for `scan_type` ([Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129)). What a script may notice:
+
+* **Scanners**: each scanner has one name, such as `Trivy` or `Generic findings file`, and `GET /api/v2/scan-types/`
+  lists the new names. Uploads that send an earlier name, such as `scan_type=Trivy Scan`, still work
+  ([CI/CD pipelines](02-ci-cd.md)).
+* **Finding statuses**: `status_any` takes the new words (`Open`, `Confirmed`, `Fixed`, `In review` …) and still takes
+  the earlier ones.
+* **Assessment statuses**: the statuses `Scheduled`, `Blocked` and `Waiting for Resource` are merged. The API still
+  accepts them and stores `Not Started` (**Planned**) or `On Hold` (**On hold**).
+* **Custom formats** (`/api/v2/universal-parsers/`): the scanner of a custom format is named "*name* (custom
+  format)" instead of "Universal Parser - *name*". Uploads that send the earlier name keep working.
+
+## New in 1.1.28
+
+1.1.28 also brings the API changes of 1.1.27, which was not released on its own; they are marked as new in 1.1.28
+too. What to do around the upgrade is in [Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128), and examples of
+the calls in [API queries](../support/03-api-queries.md).
+
+### Changes that need a script update
+
+* **Ownership is only the owner team and the assignee.** Members of an asset or an organization no longer own its
+  vulnerabilities. `owned_by=<user id>` matches the findings assigned to that person, and those owned by one of the
+  person's teams while nobody is assigned; `owned_by_group=<team id>` matches the findings whose owner team it is, and
+  those assigned to one of its members while no team owns them. The findings list, its counts and export, widget data
+  (also grouped by `owner` or `owner_group`), Insights pages, report schedules, triage-rule scopes and My work
+  (`team_queue_count`) count the same way. **A script that filters by owner or group gets fewer findings than
+  before** ([Owners and members](../assets/04-owners-and-members.md)).
+* **Routing runs in the background.** `POST /api/v2/owner-routing/apply/` answers **202** `{"queued": true}` instead
+  of 200 `{"updated": …}`; read the result with `GET /api/v2/ownership/status/` (below). While routing is off it
+  answers 400: `{"enabled": ["Routing is off. Turn it on first."]}`.
+* **Home**: the `snapshot` item `unassigned` of `GET /api/v2/command-center/` is now `no_owner`, "Critical / High, no
+  owner": open Critical and High findings with neither an owner team nor an assignee (its `link` uses
+  `has_owner=false`). A finding with an owner team and nobody assigned is no longer counted there.
+* **Handover answers 200.** Deleting a member, a user or a team with `?handover_user=<id>` or `?handover_group=<id>`
+  answers 200 `{"handed_over": …, "not_handed_over": …}` instead of 204. Without a handover it still answers 204.
+* **E-mail addresses**: the user details nested in other answers (assignees, members, note authors, risk acceptance
+  owners and approvers, assessment owners in `lead`) leave out the `email` key unless the reader manages users or is
+  that user. Read it with a default.
+* **Routes to a role need an owner who can see the finding.** A route to the server, database or application owner
+  gives a finding only to an owner who can see its asset; otherwise to the route's `fallback` team (for `database`
+  without one, the team called **Database team**), if that team can see it, or to nobody. The finding then has no
+  owner, and its `owner_source_label` says why, for example "No owner: nobody can take Database on Billing DB".
+  Until 1.1.26 it kept the owner it had. The **Database** route to a team becomes a route to `database_owner` during
+  the upgrade, with that team as its `fallback`
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
+* **Code and dependency scanner findings**: findings of SAST, SCA, secrets, IaC, code, dependency and container tools
+  get the `category` `application`, even when they name a database, a web server or a network product. A script that
+  selects `"category": "database"` no longer gets an SCA finding about a database driver. Operating-system advisories
+  keep their category, and DAST findings stay `web`.
+* **Owner objects of an asset** have more keys than in 1.1.24 (below): read them by name. A write of an owner role or
+  the business owner without the `member.manage` permission answers 403 "Giving an owner role or the business owner
+  needs the member.manage permission."
+
+### New fields, filters and calls
+
+* **Asset category**: each asset has `category`, `category_label` and `category_manual`. The keys are `windows_os`,
+  `unix_os`, `application`, `software`, `web`, `database`, `network`, `tls_config` and `other`.
+  `POST /api/v2/assets/`, `PATCH /api/v2/assets/{id}/` and `POST /api/v2/assets/bulk_update/` (in `changes`) take
+  `category`: a key sets it by hand, `auto` works it out again from the asset type and the operating system. Sending
+  the category the asset already has changes nothing. The asset list filters with `?category=database,web` and
+  `?category_manual=true` and sorts with `o=category`; the findings list filters with `?asset_category=database`
+  ([The asset category](../assets/01-introduction.md#the-asset-category-new-in-1128)).
+* **Owners of an asset**: `server_owner`, `database_owner`, `application_owner` and `business_owner`, each `null` or
+  `{kind, id, name, inherited_from, source, source_label, rule, connector, problem}`. `source` is `manual`, `rule` or
+  `connector`, and `source_label` says it in words, for example "Set by rule Windows servers" or "Set by hand".
+  `problem` (filled in the answer for one asset) says why the owner cannot serve, for example "Server team cannot see
+  Payment Gateway". Writes: `database_owner_group` and `database_owner_user` as for the other roles, `business_owner`
+  (a user id; it reads back as the object), `<owner>_source` (only `"manual"`, which keeps the current owner as set by
+  hand) and `reset_owners` (a list of owners given back to the default owner rules). An owner who cannot see the asset
+  is refused: "… has no access to …. Give them access first with Give access… on the asset list." `null` for a role
+  makes it Nobody, set by hand. The list adds `owner_problem` and `owner_problems`; one asset adds `user_permissions`
+  and `possible_duplicates` ([Owners and members](../assets/04-owners-and-members.md)).
+* **Bulk owner changes**: `POST /api/v2/assets/bulk_update/` takes the same owner fields for up to 1,000 assets; a
+  refusal changes nothing ("Nothing was changed: …"). `POST /api/v2/assets/owner-preview/` with `{"ids": […],
+  "changes": {…}}` counts what the change would do to open vulnerabilities (`findings_new_owner`, `findings_cleared`,
+  `findings_kept_manual`) and writes nothing. `POST /api/v2/assets/bulk_members/` takes `"remove": true` to remove
+  access and `"dry_run": true` to count first (`assets`, `removed`, `findings_losing_owner`).
+* **Asset filters**: `database_owner_group`, `database_owner_user`, `has_database_owner`, `business_owner`,
+  `has_business_owner`, `owned_by`, `owned_by_group`, `missing_owner` (`server_owner`, `database_owner`,
+  `application_owner`, `business_owner`), `owner_without_access`, `owner_set_to_nobody`, `missing` (`asset_type`,
+  `operating_system`, `business_criticality`), `possible_duplicate` and `created_after` (a day or a date and time).
+* **Finding filters**: `has_owner`, `owner_without_access`, `asset_business_owner`, and `none` for `owned_by` and
+  `owned_by_group` (what no person, or no team, owns).
+* **Default owner rules**: `/api/v2/owner-rules/` lists, creates, changes and deletes them (settings permission; a
+  change also needs `member.manage` given globally). Each change queues their apply over every asset.
+  `POST /api/v2/owner-rules/reorder/` takes `{"ids": […]}`, every rule once, and `POST /api/v2/owner-rules/preview/`
+  counts what a draft, a deletion, an order or a switch would change (`assets`, `owners_changed`,
+  `findings_affected`) before it is saved ([Default owners](../administration/11-default-owners.md)).
+* **Vulnerability routing**: a route is `{"target", "group", "fallback"}`; `target` also takes `database_owner`.
+  `fallback`, a team id, is the **If nobody can take it** team of a route to a role; `null` clears it, and leaving it
+  out keeps it. `GET /api/v2/owner-routing/` adds `fallback`, `fallback_name`, `fallback_team` and `needs_fallback` to
+  each route, and the preview adds `new_owner` and `cleared`.
+* **Background owner updates**: `GET /api/v2/ownership/status/` answers `{"running", "last", "pending_assets"}`.
+  `running` is `{kind, started_at, by}` or `null`; `last` is `{kind, finished_at, result, by}`, where `result` of a
+  routing run is `{"updated", "cleared"}`. Poll it until `running` is `null`:
+
+  ```bash
+  curl -s -X POST -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/owner-routing/apply/"
+  curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/ownership/status/"
+  ```
+
+* **Data quality**: `GET /api/v2/data-quality/` lists every check with its `count`, the list it opens and its
+  `fixes`; `GET /api/v2/data-quality/summary/` answers `{"issues": …}`; `POST /api/v2/data-quality/fix/` with
+  `{"check": "findings_without_owner", "fix": "routing"}` answers 202 and runs in the background (settings
+  permission; the fix `rules` also needs `member.manage` given globally)
+  ([Data quality](../assets/09-data-quality.md)).
+* **What an access change does to owners**, read only: `GET …/impact/` on
+  `/api/v2/assets/{id}/members/{member_id}/`, `/api/v2/organizations/{id}/members/{member_id}/` and
+  `/api/v2/groups/{id}/members/{member_id}/`, and `/api/v2/users/{id}/impact/?action=deactivate|delete|role`,
+  `/api/v2/groups/{id}/impact/?action=delete|role` and `/api/v2/roles/{id}/impact/?permissions=…`. Deactivating a
+  user (`PATCH` with `"is_active": false`) and changing a global role take `handover_user` or `handover_group` in the
+  body. A handover to both, or to the one losing access, is refused before anything changes.
+* **Findings**: `POST /api/v2/findings/bulk/` takes `"only_unassigned": true`, which skips the findings someone is
+  assigned to (reason "already taken"). My work (`GET /api/v2/my-work/`) adds `team_items` (up to 100) and
+  `team_unclaimed_count`: what your teams own and nobody has taken yet.
+* **Widget data**: findings group by `owner_source` and `asset_category`; assets by `category`, and by
+  `server_owner`, `database_owner`, `application_owner` and `business_owner` (as `group_by` only, with a last row
+  "No … set"). A count tile takes a `description` of up to 200 characters.
+* **Permissions**: `GET /api/v2/organizations/{id}/` adds `user_permissions`, and `GET /api/v2/auth/me/` lists
+  `member.manage` in `permission_scopes`.
+* **Connectors**: the ManageEngine Endpoint Central option `owner_field_use` (`""` for information only, or
+  `business_owner`; setting it needs `member.manage` given globally). Connector records have `owner_problem`, and
+  `GET /api/v2/connectors/{id}/records/` takes `owner_problem=true`. Run statistics add `assets_created`,
+  `assets_created_without_owner`, `records_unmapped` and `owner_values_not_applied`.
+* **Dashboards**: `PATCH /api/v2/dashboards/{id}/` with `name` and `description` renames a dashboard, and a renamed
+  built-in dashboard keeps its name. `DELETE` deletes your own dashboard for good; superusers can also delete a
+  built-in one, for everyone. `GET /api/v2/dashboards/removed/` lists the deleted built-in dashboards and
+  `POST /api/v2/dashboards/{id}/restore/` brings one back (superusers). Each dashboard has `starter_key`: `default`,
+  `risk`, `end_of_life`, `endpoints`, `ownership`, `servers`, `software` or `applications` for a built-in one, empty
+  for the others ([Dashboards](../reports/03-dashboards.md)).
+
+## New in 1.1.26
+
+* **Tokens from a script**: while Yaqiz is view only, `POST /api/v2/api-token-auth/` answers 403 with the code
+  `license_read_only`, like `POST /api/v2/auth/api-token/` since 1.1.21. It is refused before the password is checked,
+  and the user's token is kept; before, the call replaced it with a token that nothing could use
+  ([Tokens from a script](03-api-tokens.md#tokens-from-a-script)).
+* **Bundles** (`/api/v2/finding-groups/`): while **Bundles** (called **Finding groups** before 1.1.29) is off under
+  **Settings › System settings**, `POST /api/v2/finding-groups/` and `PUT`, `PATCH` and
+  `DELETE /api/v2/finding-groups/{id}/` answer 403: "Bundles are turned off. An administrator can turn them on under
+  Settings › System Settings." (in 1.1.26 to 1.1.28 it began "Finding groups are turned off."). `GET` still lists and
+  reads the bundles. `POST /api/v2/findings/bulk/` with a `finding_group` (a bundle's id, `new:<name>` or `remove`)
+  answers 400 with the same message under `finding_group` and changes nothing, not even the other fields of the
+  request ([Bundles](../support/03-api-queries.md#finding-groups)).
+
 ## New in 1.1.25
 
 * **License**: `PUT /api/v2/license/` refuses a license that names no installation with 400: "This license is not
@@ -115,11 +265,11 @@ plans."]}`.
 * **Owners of an asset**: an asset has `server_owner` and `application_owner`, set with `server_owner_group`,
   `server_owner_user`, `application_owner_group` and `application_owner_user`. The asset filters `has_server_owner`,
   `has_application_owner`, `server_owner_group`, `server_owner_user`, `application_owner_group` and
-  `application_owner_user` find them
-  ([Owner roles of an asset](../support/03-api-queries.md#owner-roles-of-an-asset-new-in-1124)).
+  `application_owner_user` find them. 1.1.28 adds the database owner and the business owner (above)
+  ([API queries](../support/03-api-queries.md)).
 * **Vulnerability routing**: `GET` and `PUT /api/v2/owner-routing/`, `GET /api/v2/owner-routing/preview/` and
-  `POST /api/v2/owner-routing/apply/`
-  ([Vulnerability routing](../support/03-api-queries.md#vulnerability-routing-new-in-1124)).
+  `POST /api/v2/owner-routing/apply/` (which answers 202 and runs in the background since 1.1.28)
+  ([API queries](../support/03-api-queries.md)).
 * **Findings**: each finding has `owner_source` (`routing`, `manual`, or empty when nobody owns it) and
   `owner_source_label`; the filter `owner_source` takes `routing`, `manual` or `none`. `end_of_life` takes `yes`, `no`
   or `auto` in a `PATCH` and in a bulk change, and a bulk change also takes `owner_group`
@@ -165,7 +315,8 @@ plans."]}`.
 ## New in 1.1.20
 
 * **Widget data**: `POST /api/v2/widget-data/aggregate/` groups findings by `owner_group` and `owner` (as `group_by`
-  only), and such an answer says `"overlap": true`: a finding owned by two groups counts in both rows. `"totals": true`
+  only), and such an answer says `"overlap": true`: a finding owned by two groups counts in both rows. *(changed in
+  1.1.28)* Only the owner team and the assignee own a finding ([New in 1.1.28](#new-in-1128)). `"totals": true`
   adds `totals` (`value`, `series`, and `rows` for a split chart), which count each record once. A split chart of
   findings answers `cell_links`, the findings-list link of each cell. The **Table** widget is the widget type `pivot`
   ([Widget data](../support/03-api-queries.md#widget-data)).
@@ -173,13 +324,14 @@ plans."]}`.
 ## New in 1.1.19
 
 * **Findings**: `POST /api/v2/findings/` needs a `description`, and a `PATCH` cannot clear it: "Enter a description:
-  say what the finding is and where it was found." `template`, the id of a finding template, updates that template's
+  say what the finding is and where it was found." `template`, the id of a write-up, updates that write-up's
   last used date. Required custom fields are required in `custom_fields`
   ([Add a finding by hand](../support/03-api-queries.md#add-a-finding-by-hand-changes-data)).
 * **Bulk changes**: `POST /api/v2/findings/bulk/` answers `updated` and `skipped`, each skipped finding with its
   `reason`; a finding that was not changed is never counted as updated. A request that changes nothing is refused:
   "Choose at least one change."
-* **Universal parsers**: a parser needs the `title`, `severity` and `description` mappings, as the wizard does.
+* **Custom formats** (`/api/v2/universal-parsers/`): a custom format needs the `title`, `severity` and
+  `description` mappings, as the wizard does.
 * **Text values**: a NUL character in a JSON value is refused with "Must not contain control characters." instead of
   a server error.
 
@@ -199,11 +351,11 @@ plans."]}`.
 * **Change plans**: each plan has a `kind`, `assets` or `endpoints`. Send `kind=endpoints` with the file to
   `POST /api/v2/hierarchy/plans/` for an endpoint upload, and filter the list with `?kind=endpoints`. The list refuses
   unknown query keys (400), as the other lists do.
-* **Vulnerability Explorer**: each row has `assets_active`, the assets with an active finding of the vulnerability, and
+* **Vulnerability explorer**: each row has `assets_active`, the assets with an open finding of the vulnerability, and
   the list sorts by it with `o=-assets_active`.
 * **NVD feed files**: each row of `/api/v2/software/nvd-files/` has `source`, `upload` or `command`; `created_by` is
   empty for the files loaded with `import_nvd_files`
-  ([Software Check](../administration/09-software-check.md#from-a-script)).
+  ([Software check](../administration/09-software-check.md#from-a-script)).
 
 Examples of each call are in [API queries](../support/03-api-queries.md).
 
@@ -219,15 +371,16 @@ Examples of each call are in [API queries](../support/03-api-queries.md).
   `not_seen_past_days` and `open_findings_severity` ([Endpoints](../assets/08-endpoints.md#from-a-script)).
   `asset_type=Workstation` is stored and read back as `endpoint`; `OPTIONS /api/v2/assets/` lists the standard types.
 * **Findings**: the filter `asset_type`, and `asset_type` in the `asset` object of each finding.
-* **Many assets imports**: `unmatched_asset_type` (`server` or `endpoint`) with `unmatched=create`.
+* **Many assets uploads**: `unmatched_asset_type` (`server` or `endpoint`) with `unmatched=create`.
 
 Examples of each call are in [API queries](../support/03-api-queries.md#software-inventory).
 
 ## Limits
 
 An account may send 6,000 requests per minute by default; sign-in calls are limited to 20 per minute per address. A
-bulk change handles at most 5,000 findings. The server administrator sets the rates in `.env` (`YQ_API_RATE`,
-`YQ_LOGIN_RATE`); see [Server commands](../support/01-server-commands.md).
+bulk change handles at most 5,000 findings, and an asset bulk change or owner preview at most 1,000 assets. The
+server administrator sets the rates in `.env` (`YQ_API_RATE`, `YQ_LOGIN_RATE`); see
+[Server commands](../support/01-server-commands.md).
 
 ## Related
 

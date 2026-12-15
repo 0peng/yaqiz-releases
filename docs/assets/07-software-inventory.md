@@ -7,7 +7,7 @@ other end: you upload the software your organizations run, with its version and 
 Yaqiz shows which CVEs affect exactly those versions, on which assets. This page explains the software list, how to
 add software by hand or upload a whole list, how versions are matched to NVD's affected versions, the software page,
 **Inventory › Software › Vulnerabilities**, the **Software** tab of an asset, and the findings that the software check
-can create. Where the NVD data comes from, and the settings, are in [Software Check](../administration/09-software-check.md).
+can create. Where the NVD data comes from, and the settings, are in [Software check](../administration/09-software-check.md).
 
 ![Inventory › Software: tiles for Software 8, Affected 6 with 15 distinct CVEs, Known exploited 3, Critical 1, High 5,
 Medium 0, May be affected 1 and Highest CVSS 9.8, and the list with Apache Software Foundation HTTP Server 2.4.57 (5
@@ -116,7 +116,7 @@ The columns:
 | `delete` | `yes` deletes the software |
 
 * **Format the version column as text in Excel**, or `2.40` becomes `2.4`.
-* **Hosts are matched as Many assets imports match them**: the asset name first, then an IP address, a host name, an
+* **Hosts are matched as Many assets uploads match them**: the asset name first, then an IP address, a host name, an
   IP address in an asset's description and the short host name, over the assets you can see
   ([How hosts are matched](../import/02-one-or-many-assets.md#how-hosts-are-matched)). A host that matches no asset, or
   several, is listed under **Hosts not matched**, and the software is not installed on it; the other hosts of the row
@@ -207,14 +207,14 @@ an amber **CVEs unknown** banner on its page:
 
 | Reason | What to do |
 |---|---|
-| "NVD could not be reached to look up apache:http_server (…). The list of CVEs is unknown, not empty." | Allow NVD under **Settings › System Settings › Outbound connections**, or load NVD feed files |
+| "NVD could not be reached to look up apache:http_server (…). The list of CVEs is unknown, not empty." | Allow NVD under **Settings › System settings › Outbound connections**, or load NVD feed files |
 | "Online NVD lookups are switched off (Settings › Software Check) and no NVD data names this product." | Load NVD feed files, switch lookups on, or set a CPE name |
 | "There is no NVD feed (Settings › Advisory feeds) …" or "The NVD feed is switched off …" | Switch the NVD feed on, or load NVD feed files |
 | "Not looked up in NVD yet: the next check does it." | Wait for the next check, or click **Check now** |
 | "The vendor or product name is empty." | Fill them in |
 
 Once NVD feed files have been loaded, or a lookup of the product succeeded, Yaqiz has data for the product and a
-software item without CVEs shows **0**. See [Software Check](../administration/09-software-check.md).
+software item without CVEs shows **0**. See [Software check](../administration/09-software-check.md).
 
 ## The software page
 
@@ -256,13 +256,14 @@ The asset page has a **Software** tab: the software installed on the asset, with
 ## Findings from software
 
 The software inventory lists CVEs and changes nothing else. An administrator can make the matches findings, under
-**Settings › Risk & Matching › Software Check › Create findings from software matches** (off by default). Each asset
+**Settings › Risk & matching › Software check › Create findings from software matches** (off by default). Each asset
 then gets one finding per CVE that affects software installed on it, so SLAs, triage rules, tickets, Insights and
 reports count them:
 
 * the title is "CVE-2024-38476 in Apache Software Foundation HTTP Server 2.4.57", the severity and CVSS come from NVD,
   and the software is the finding's component;
-* the findings are in the engagement **Yaqiz software check** of the asset, test **Installed software**;
+* the findings are in the assessment **Yaqiz software check** of the asset, scan **Installed software**, made by the
+  scanner **Yaqiz software check**;
 * a finding closes by itself when the software is upgraded to a version the CVE does not affect, or removed from the
   asset, and reopens if it is affected again;
 * a risk-accepted, false positive or out-of-scope finding is never changed;
@@ -270,11 +271,14 @@ reports count them:
   so nothing is counted twice;
 * "may be affected (version unknown)" never makes a finding;
 * *(new in 1.1.24)* like any new vulnerability, each finding gets an owner by its category. Installed programs such as
-  browsers, Java and Office are in the category **Software**, which goes to the asset's server owner by default
-  ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
+  browsers, Java and Office are in the category **Software**, which goes to the asset's server owner by default.
+  *(Changed in 1.1.28)* When the server owner cannot see the asset and its vulnerabilities, the finding goes to the
+  team chosen under **If nobody can take it** for the route, if that team can, and otherwise it has no owner
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md)). The **Owner** and **Owner group** of a
+  software item do not own its findings.
 
-The findings of an asset are brought up to date after every check, after its software changes and after every import
-into the asset. See [Software Check](../administration/09-software-check.md#findings-from-software).
+The findings of an asset are brought up to date after every check, after its software changes and after every upload
+into the asset. See [Software check](../administration/09-software-check.md#findings-from-software).
 
 ## From a script
 
@@ -286,7 +290,7 @@ Everything on these pages has an API under `/api/v2/software/`: the list with th
 
 ## Related
 
-* [Software Check](../administration/09-software-check.md): NVD data, online lookups, NVD feed files, findings
+* [Software check](../administration/09-software-check.md): NVD data, online lookups, NVD feed files, findings
 * [Endpoints](08-endpoints.md): the workstations and laptops the software runs on
 * [One asset or many assets](../import/02-one-or-many-assets.md#how-hosts-are-matched): how hosts are matched
 * [Hierarchy and change plans](02-hierarchy-and-change-plans.md): add the assets first

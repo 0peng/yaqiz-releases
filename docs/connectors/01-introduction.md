@@ -16,10 +16,12 @@ what every connector needs from the network. To set one up, see [Scanner connect
 | Downstream | **Connect › Downstream** | Opens tickets in Jira and other trackers and keeps them in step. |
 | Notifications | **Settings › Notifications** | Sends events to the alert bell, email, Slack, Teams and webhooks. |
 
-Upstream connectors use the same import as an upload, so a synced finding is deduplicated, prioritized and given an
-SLA and, *(new in 1.1.24)*, an owner by its category like any other
-([Introduction to importing](../import/01-introduction.md#what-happens-on-import)). Downstream mappings and
-notifications work the same for findings from every source.
+Upstream connectors use the same processing as a scan upload, so a synced finding is deduplicated, prioritized and
+given an SLA and, *(new in 1.1.24)*, an owner by its category like any other
+([Introduction to uploading](../import/01-introduction.md#what-happens-on-upload)). *(changed in 1.1.28)* The asset's
+Server, Database or Application owner, or a team, gets a finding only when it can see it; when nobody can take it, the
+finding has **No owner** ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Downstream mappings
+and notifications work the same for findings from every source.
 
 ## How an upstream connector syncs
 
@@ -35,14 +37,17 @@ works in three steps:
    to map ([How existing assets are found](02-scanner-connectors.md#how-existing-assets-are-found-new-in-1123)).
    A record of one host that has no asset of its name there is first matched by its IP address and host name, as
    **Many assets** does *(new in 1.1.14)*
-   ([Discover, map and sync](02-scanner-connectors.md#discover-map-and-sync)).
-3. **Sync**: the connector fetches the findings of every mapped record and re-imports them into the engagement
-   "Connector - *name*" of the record's asset, one test per record. The findings of a server with applications go on
+   ([Discover, map and sync](02-scanner-connectors.md#discover-map-and-sync)). *(new in 1.1.28)* An asset the
+   discovery creates gets its owners from the default owner rules before any finding reaches it
+   ([Default owners](../administration/11-default-owners.md)), and is announced with an **Asset added** notification
+   ([Notifications](04-notifications.md#asset-added-new-in-1128)).
+3. **Sync**: the connector fetches the findings of every mapped record and updates them in the assessment
+   "Connector - *name*" of the record's asset, one scan per record. The findings of a server with applications go on
    to the application they were found on *(new in 1.1.14)*.
 
-The first sync of a record creates its test and closes nothing. Every later sync closes the findings that the tool no
-longer reports and reopens those that came back, as a re-import does
-([Re-imports and closing fixed findings](../import/05-reimport.md)).
+The first sync of a record creates its scan and closes nothing. Every later sync closes the findings that the tool no
+longer reports and reopens those that came back, as a scan update does
+([Updating a scan and closing fixed findings](../import/05-reimport.md)).
 
 Connectors of two kinds pull findings:
 
@@ -50,14 +55,16 @@ Connectors of two kinds pull findings:
   Endpoint. Yaqiz has 49 of them ([API connectors](../tools/02-api-connectors.md)). *(new in 1.1.23)* Two of them,
   **ManageEngine ServiceDesk Plus** and **ManageEngine Endpoint Central**, bring in your asset inventory: computers
   and servers with their user, model, serial number and addresses
-  ([Asset inventory connectors](02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
+  ([Asset inventory connectors](02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)). *(new in 1.1.28)*
+  Endpoint Central can also make each computer's owner the **Business owner** of its asset
+  ([Owner from Endpoint Central](02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
 * **Report-file connectors** collect the report files that a tool writes, from a web server, a shared folder on the
-  Yaqiz server, an S3 bucket or a CI system, and read them with the parser of any format Yaqiz imports
+  Yaqiz server, an S3 bucket or a CI system, and read them with the parser of any format Yaqiz can upload
   ([Collect report files](02-scanner-connectors.md#collect-report-files)).
 
 *(new in 1.1.23)* Before you save a connector, click **Test connection**: Yaqiz signs in with the settings of the form
 and says what the connector would find, or exactly what failed (the address, the certificate, the credentials, the
-outbound rules). Nothing is saved or imported ([Test connection](02-scanner-connectors.md#test-connection-new-in-1123)).
+outbound rules). Nothing is saved or uploaded ([Test connection](02-scanner-connectors.md#test-connection-new-in-1123)).
 
 ## Records
 
@@ -68,26 +75,33 @@ everything. Each record has a state:
 | State | Meaning |
 |---|---|
 | **New** | Discovered, not mapped yet. It is not synced. |
-| **Mapped** | Mapped to an asset. Every sync imports its findings. |
-| **Ignored** | You chose not to import it. |
+| **Mapped** | Mapped to an asset. Every sync brings in its findings. |
+| **Ignored** | You chose not to bring it in. |
 | **Missing upstream** | The tool no longer lists it. It is not synced, and its findings stay as they are. |
 
 Several records may be mapped to the same asset, for example the http and https addresses of one site. Each record has
-a test of its own, so their syncs never close each other's findings.
+a scan of its own, so their syncs never close each other's findings.
+
+*(new in 1.1.28)* A record of an Endpoint Central connector that gives business owners can also have an owner problem:
+the computer's owner could not be made the asset's business owner, and the record's **Owner** column says why. The
+**Owner problems** filter lists those records.
 
 ## Downstream: tickets for findings
 
 On **Connect › Downstream** you add an issue tracker, map assets or whole organizations to one of its projects, and
-choose whether findings are pushed by hand or automatically. Yaqiz then creates one ticket per finding (or per finding
-group), closes it when the finding is closed and reopens it when the finding comes back. The tracker's status of each
+choose whether findings are pushed by hand or automatically. Yaqiz then creates one ticket per finding (or per
+bundle), closes it when the finding is closed and reopens it when the finding comes back. The tracker's status of each
 ticket is read back every 30 minutes and shown in Yaqiz ([Issue trackers](03-issue-trackers.md)).
 
 ## Who can set them up
 
-* **Connect › Upstream** is shown when the **Upstream Connectors** module is on under **Settings › Feature Flags** (it
+* **Connect › Upstream** is shown when the **Upstream Connectors** module is on under **Settings › Feature flags** (it
   is by default) and you hold "Manage upstream and downstream connectors" (`config.connectors`).
 * **Connect › Downstream** is visible to everyone; adding trackers and mappings needs the same permission.
   *(new in 1.1.21)* Without it, the page says that you can only view it, and offers no buttons to add, change or test.
+* *(new in 1.1.28)* Choosing **Business owner** under **Owner from Endpoint Central** also needs `member.manage`
+  through a global role, such as **Maintainer** or **Owner**: the connector then chooses owners of assets
+  ([Owner from Endpoint Central](02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
 * System notifications need "Manage system notifications" (`config.notifications`). Every user chooses their own
   personal notifications.
 * While Yaqiz is view only for lack of a valid license, nobody can add, change, test, discover or sync, administrators
@@ -100,7 +114,7 @@ See [Users, groups and roles](../administration/01-users-groups-roles.md).
 ## Network and credentials
 
 * Yaqiz connects only to public addresses unless a superuser allows an internal server under **Settings › System
-  Settings › Outbound connections**. That applies to self-hosted scanners, trackers, web servers, S3 storage and
+  settings › Outbound connections**. That applies to self-hosted scanners, trackers, web servers, S3 storage and
   webhooks on your network ([System settings](../administration/07-system-settings.md)).
 * Cloud tools need the Yaqiz server to reach their API over HTTPS.
 * Keep **Verify TLS certificate** on. For a server with a certificate from an internal CA, the server administrator

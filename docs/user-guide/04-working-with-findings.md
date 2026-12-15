@@ -15,22 +15,22 @@ In this chapter:
 * [Assign findings and request reviews](#assign-findings-and-request-reviews)
 * [Bulk actions](#bulk-actions)
 * [Risk acceptances](#risk-acceptances)
-* [Finding groups](#finding-groups)
-* [Finding templates](#finding-templates)
-* [Vulnerability Explorer](#vulnerability-explorer)
+* [Bundles](#bundles)
+* [Write-ups](#write-ups)
+* [Vulnerability explorer](#vulnerability-explorer)
 * [Advisories](#advisories)
-* [Root Causes](#root-causes)
+* [Root causes](#root-causes)
 
 ## Find the findings you need
 
-**Inventory › Findings** offers four lists: **Open**, **Mitigated**, **Risk Accepted** and **All**. *Open* means
-actionable: active and not mitigated, false positive, out of scope, risk accepted or a duplicate. The findings tables
-on asset, engagement and test pages work the same way.
+**Inventory › Findings** offers four lists: **Open**, **Fixed**, **Risk accepted** and **All**. *Open* means
+actionable: open, and not fixed, a false positive, out of scope, risk accepted or a duplicate. The findings tables on
+asset, assessment and scan pages work the same way.
 
 1. Lists are sorted by priority, highest first. Click a column heading to sort by it instead.
 2. Click a severity button above the table (each shows its count) to show only that severity; click again to clear.
 3. Type in **Keyword search**, or click **Add filter** and pick a filter. Filters are grouped (Triage, SLA, Dates,
-   Details, Source, Exploitability, Asset context, People, Context). Active filters appear as chips: click one to
+   Details, Source, Exploitability, Asset context, People, Context). Applied filters appear as chips: click one to
    change it, click its × to remove it, or click **Clear filters**.
 4. Use **Columns** to show or hide columns. Your choice is remembered in your browser.
 5. Click **Export** and choose **Export as CSV**, **Export as XLSX** or **Export as JSON** to download every finding
@@ -50,25 +50,32 @@ To filter by what a finding is about, how old it is and who owns it:
   ([Findings on end-of-life servers](../assets/05-operating-system-and-end-of-life.md#findings-on-end-of-life-servers)).
 * **Age at least (days)** and **Age at most (days)** (group Dates): the age of a finding in days. Together they give a
   range, for example 31 and 60 for the findings that are one to two months old. Since 1.1.14 the age is counted as
-  **Settings › Risk & Matching › Vulnerability Aging** says: by default from the discovery date to today, or to the
+  **Settings › Risk & matching › Vulnerability aging** says: by default from the discovery date to today, or to the
   closing date of a closed finding.
 * **Aged (past the aging threshold)** (group Dates, new in 1.1.14): the findings older than the days your
   administrator allows for their severity, by default 30 for Critical, 60 for High, 90 for Medium and 180 for Low.
-* **Owned by user ID (or me)** and **Owned by group ID** (group Context): the findings a person or a group owns. A
-  person also owns what their groups own. Enter `me` for your own findings, or the ID of a user or group. You rarely
-  need to type them: a number on an Insights page filtered by **Owner** or **Group** opens the findings list with this
-  filter set ([chapter 6](06-dashboards-and-reports.md#insights)). *(Changed in 1.1.24)* A finding with an assignee or
-  an owner team is owned by them only; the members of its asset (on the asset or on its organization) own only the
-  findings that have neither ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+* **Owned by user ID (or me, or none)** and **Owned by group ID (or none)** (group Context): the findings a person or a
+  group owns. Enter `me` for your own findings, the ID of a user or group, or `none` for the findings no person or no
+  group owns. You rarely need to type them: a number on an Insights page filtered by **Owner** or **Group** opens the
+  findings list with this filter set ([chapter 6](06-dashboards-and-reports.md#insights)). *(Changed in 1.1.28)* Only
+  the owner team and the assignee own a finding; the members of its asset or its organization never do. A person owns
+  the findings assigned to them, and those whose owner team is one of their groups while nobody is assigned. A group
+  owns the findings whose owner team it is, and those assigned to one of its members while no team owns them
+  ([chapter 2](02-inventory.md#members-and-roles-who-can-see-what)).
+* **Has an owner** and **Owner cannot see it** (group People, new in 1.1.28): **Has an owner** = **No** keeps the
+  findings with neither an owner team nor an assignee. **Owner cannot see it** = **Yes** keeps those whose owner team
+  or assignee can no longer see them.
+* **Asset business owner (id or 'me')** (group People, new in 1.1.28): the findings on assets whose business owner is
+  that person. The business owner owns none of these findings; it is a filter of its own, never part of **Owned by**.
 * **Owner set** (group People, new in 1.1.24): how the finding got its owner. **Routed by category** (Yaqiz gave it
-  the owner by its category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **No
-  owner** (no owner team and no assignee). **Owner set** = **No owner** with **Open (actionable)** = **Yes** lists the
-  open findings nobody owns yet.
+  the owner by its category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **Not
+  set** (no owner team and no assignee; **No owner** before 1.1.28). **Owner set** = **Not set** with **Open
+  (actionable)** = **Yes** lists the open findings nobody owns yet.
 * **Asset type (endpoint, server …)** (group Asset context, since 1.1.15): the findings on assets of the types you
   choose. *(new in 1.1.23)* **Asset operating system (Windows, Unix/Linux …)** (group Asset context): the findings on
   assets of an operating-system family, **Windows**, **Unix/Linux**, **Other** or **Unknown**. **Application security
-  (applications and app-sec tools)** (group Source, new in 1.1.23): the findings on applications or from
-  application-security tools (SAST, SCA, DAST, API, secrets, IaC, container and mobile scanners).
+  (applications and app-sec scanners)** (group Source, new in 1.1.23): the findings on applications or from
+  application-security scanners (SAST, SCA, DAST, API, secrets, IaC, container and mobile scanners).
 
 **Opened from a number.** A number or a chart element on Home, a dashboard, an Insights page, an asset, location,
 component, vulnerability or advisory page, or a link in an SLA notification opens this list with exactly the findings it
@@ -78,26 +85,26 @@ such links set, and that you can also add yourself:
 
 * **Tags on finding or asset** (group Details): findings that carry one of the tags themselves or whose asset carries
   it, as Insights counts them. **Tags (any)** looks at the finding's own tags only.
-* **Tool (of the test)** and **Tool category** (group Source): the tool of the test the finding was imported with, and
-  that tool's category (for example Infrastructure or SAST, chosen from a list), as Insights, dashboards and Home
-  count. **Found by tool (any)** keeps the findings that a tool reported at any time, also when it was another tool's
-  test.
-* **Needs attention (open: past-SLA Critical/High or KEV)** and **In progress (under review or ticketed)** (group
-  Triage), **Mitigated within SLA** (group SLA) and **Highly exploitable (EPSS ≥ 20% or KEV)** (group
-  Exploitability): the findings behind the Home and Insights tiles of the same names.
-* **Status at the location** (group Context): the findings whose status at a location is, for example, **Active** or
-  **Mitigated**; together with **Location ID**, at that location only.
+* **Scanner (of the scan)** and **Scanner category** (group Source): the scanner of the scan the finding was uploaded
+  with, and that scanner's category (for example Infrastructure or SAST, chosen from a list), as Insights, dashboards
+  and Home count. **Found by scanner (any)** keeps the findings that a scanner reported at any time, also when it was
+  another scanner's scan.
+* **Needs attention (open: past-SLA Critical/High or KEV)** and **In progress (in review or ticketed)** (group
+  Triage), **Fixed within SLA** (group SLA) and **Highly exploitable (EPSS ≥ 20% or KEV)** (group Exploitability): the
+  findings behind the Home and Insights tiles of the same names.
+* **Status at the location** (group Context): the findings whose status at a location is, for example, **Open** or
+  **Fixed**; together with **Location ID**, at that location only.
 * **Vulnerability ID (exact)**, **Component (exact)** and **Component version (exact)** (group Details): an exact match,
   so CVE-2021-1234 does not also find CVE-2021-12345, and the component "portal" does not find "portal-2".
 
 There is no separate "saved view": filters, sorting and paging are kept in the page address, so bookmark the page or
-send the link to a colleague (who sees only what their own permissions allow). **Overview › My Work** has ready-made
-shortcuts such as "My open findings" and "Unassigned urgent findings".
+send the link to a colleague (who sees only what their own permissions allow). **Overview › My work** has ready-made
+shortcuts such as "My open findings" and "Urgent findings without an owner".
 
 The default columns are **Severity**, **Risk**, **Finding** (title plus component or file), **Vulnerability IDs**,
 **Asset**, **Status**, **Category** (with an **EOL** mark on end-of-life findings), **Age**, **SLA**, **EPSS**, **Found
 By** and **Tags**. You can add **Priority**, **Asset type** (since 1.1.15), **Organization**, **KEV**, **CWE**,
-**Assignee**, **Engagement**, **Unique ID From Tool**, **Discovered** and **Created**. The **Category** column came with
+**Assignee**, **Assessment**, **Tool's finding ID**, **Discovered** and **Created**. The **Category** column came with
 Yaqiz 1.1.8: if you opened the findings list in this browser before the upgrade, the browser keeps your earlier columns,
 so tick **Category** under **Columns** to show it.
 
@@ -105,33 +112,33 @@ so tick **Category** under **Columns** to show it.
 
 ## Read a finding
 
-Click a finding's title to open it. The breadcrumb shows where it lives (**Organization › Asset › Engagement › Test**),
-and the header shows its severity, status and badges such as **Verified** and **Known exploited**. A banner tells you
-when the finding is a duplicate (with a link to the original) or under review.
+Click a finding's title to open it. The breadcrumb shows where it lives (**Organization › Asset › Assessment ›
+Scan**), and the header shows its severity, status and badges such as **Confirmed** and **Known exploited**. A banner
+tells you when the finding is a duplicate (with a link to the original) or in review.
 
-- **Tabs**: **Description**, **Mitigation**, **Mitigation Policy** (your organization's standard guidance),
-  **Impact**, **References**, **Steps to Reproduce** (with the severity justification), **Notes**, **Files**,
-  **History**, and **Request / Response** when the scanner recorded HTTP traffic.
+- **Tabs**: **Description**, **How to fix**, **Mitigation policy** (your organization's standard guidance),
+  **Impact**, **References**, **How to reproduce** (with **Why this severity**), **Notes**, **Files**, **History**, and
+  **Request / Response** when the scanner recorded HTTP traffic.
 - **Details** card: **Status**, **Severity**, **Risk** (with a bar), **Priority**, **Age**, **Category** (marked
   **set by hand** when someone chose it), **End of life (EOS/EOL)** (also marked **set by hand** since 1.1.24),
   **SLA** and **SLA due date**, **Location** (file and line), **Component**, **Fix**, **Date discovered**, **Found
-  by**, **Assignee**, **Owner team**, **Owner set** *(new in 1.1.24)*, **Planned remediation**, **CWE**,
-  **Vulnerability IDs**, **CVSS v3**, **EPSS score / percentile**, **Known exploited**, **Service**, **Finding
-  group**, and after closing **Mitigated** and **Within SLA**.
+  by**, **Assignee**, **Owner team**, **Owner set** *(new in 1.1.24)*, **Planned fix date**, **Planned fix version**,
+  **CWE**, **Vulnerability IDs**, **CVSS v3**, **EPSS score / percentile**, **Known exploited**, **Service**,
+  **Bundle**, and after closing **Fixed on**, **Fixed by** and **Within SLA**.
 - **Custom fields** *(new in 1.1.19)*: the values of the custom fields your administrator added for findings, shown
   when one is set. **Edit** changes them; a required one must be filled in.
 - **Threat Intelligence**: the EPSS probability of exploitation in the next 30 days and its percentile, whether the
   CVE is listed in CISA KEV (with the federal due date), exploit maturity and reachability.
-- **Locations**: every affected URL, host, file or component with its status (for example Active or Mitigated).
+- **Locations**: every affected URL, host, file or component with its status (for example Open or Fixed).
 - **Duplicate & Similar Findings**: **Duplicate cluster** lists the original and all its duplicates; **Similar
   findings** lists findings with the same title, a shared vulnerability ID, or the same CWE and file path.
 - **Notes**: type a note and click **Add note**. Mention a colleague with @username to notify them; tick **Private**
   to keep the note to yourself. Notes you enter when closing a finding appear here too. *(New in 1.1.19)* Choose a
-  **Note type** if your administrator set some up; the pencil and bin next to a note edit and delete it.
+  **Comment type** if your administrator set some up; the pencil and bin next to a note edit and delete it.
 - **Files**: attach evidence (up to 50 MB; common document, image, report and archive types) and click **Upload**.
   *(New in 1.1.19)* The bin next to a file deletes it.
-- **History**: **Status changes** (from, to, when, who, and the source, such as import, reimport or bulk), **Field
-  changes** and **Imports**.
+- **History**: **Status changes** (from, to, when, who, and the source, such as `import` for an upload, `reimport`
+  for a scan update or `bulk`), **Field changes** and **Uploads**.
 
 ![Finding detail page with details, threat intelligence and locations](images/04-finding-detail.png)
 
@@ -141,18 +148,18 @@ when the finding is a duplicate (with a link to the original) or under review.
 **Priority** and **Risk** are what Yaqiz sorts by. At a high level:
 
 - **Priority** is a number that starts from the severity and grows with exploit evidence (EPSS score, a CISA KEV
-  listing, exploit maturity), exposure (number of active locations, whether the asset is internet accessible or has
-  an external audience), reachability, an open review, and the asset's business context (criticality and its share
-  of the organization's user records and revenue). The weights come from the prioritization engine assigned to the
-  asset. Priority uses the severity, not the CVSS score; **CVSS v3** is shown for reference.
+  listing, exploit maturity), exposure (number of open locations, whether the asset is internet accessible or used by
+  customers), reachability, an open review, and the asset's business context (criticality and its share of the
+  organization's records held and revenue). The weights come from the risk model assigned to the asset. Priority uses
+  the severity, not the CVSS score; **CVSS v3** is shown for reference.
 - **Risk** expresses the priority as a 0-100 risk score and puts it into one of four bands: **Urgent**, **Needs
-  Action**, **Medium** or **Low**. An engine can raise actively exploited findings to at least a given band and cap
+  Action**, **Medium** or **Low**. A risk model can raise actively exploited findings to at least a given band and cap
   unreachable ones.
 - **Priority override** and **Risk override** (in **Edit**) replace the computed values for one finding.
-- **EPSS and KEV** data is attached to findings with CVE identifiers when they are imported, if Yaqiz already knows
+- **EPSS and KEV** data is attached to findings with CVE identifiers when they are uploaded, if Yaqiz already knows
   the CVE, and otherwise by the daily enrichment run. When CISA adds a CVE to its KEV catalog, the findings that carry
   it are marked as known exploited within the hour, without waiting for the daily run, when the **CISA KEV** advisory
-  feed ([Advisories](#advisories)) and the **CISA KEV lookup** of Finding Enrichment are both on
+  feed ([Advisories](#advisories)) and the **CISA KEV lookup** of **Finding enrichment** are both on
   ([chapter 7](07-administration.md#advisory-feeds)).
 
 **SLA.** The SLA configuration of the asset (the default one unless your administrator chose another) sets how many
@@ -161,7 +168,7 @@ configuration can also cap the due date at the CISA KEV due date. Info findings 
 on severity. The **SLA** column counts the days left: amber within 7 days, "Due today", and a negative number in red
 once the finding is overdue. Use the **Outside of SLA** filter to list overdue findings; if an administrator turned on
 SLA breach notifications, you are also alerted. When a finding is closed, **Within SLA** records whether it was closed
-in time. Configuring SLAs and prioritization engines is covered in [chapter 7](07-administration.md#risk--matching).
+in time. Configuring SLAs and risk models is covered in [chapter 7](07-administration.md#risk--matching).
 
 ## Categories and end-of-life software
 
@@ -183,13 +190,13 @@ Findings about software past its end of life or end of support are flagged as en
 them by their title, for example Qualys "EOL/Obsolete …", "Unsupported Version Detection" or "End of Life / End of
 Support". *(Changed in 1.1.24)* Where the title misleads, set the flag by hand: **Edit › End of life (EOS/EOL)** or
 **Bulk edit (severity, category, EOL)…**, with **Yes**, **No** or **Automatic** (worked out from the title again). Yes
-or No set by hand stays on later imports and is marked **set by hand**; the filter, the **EOL** mark and the
+or No set by hand stays on later uploads and is marked **set by hand**; the filter, the **EOL** mark and the
 dashboards follow it.
 
 You find both in the **Category** column of the findings lists (with an **EOL** mark; click the heading to sort by
 category), on the finding's **Details** card and in the filters **Category** and **End of life (EOS/EOL)**
 ([above](#find-the-findings-you-need)). The Insights pages filter by **Category** and **EOS / EOL**, and
-**Overview › Insights › Executive** charts the open findings by category
+**Overview › Insights › Leadership** charts the open findings by category
 ([chapter 6](06-dashboards-and-reports.md#insights)).
 
 **Change a category.** Where the automatic choice is wrong, choose the category by hand:
@@ -198,7 +205,7 @@ category), on the finding's **Details** card and in the filters **Category** and
 * Many findings: tick them in a findings list, choose **Bulk actions › Bulk edit (severity, category, EOL)…** (called
   **Edit severity / plan…** before 1.1.24), pick the **Category** and click **Apply**.
 
-A category chosen by hand is kept when later imports update the finding, and the **Details** card marks it **set by
+A category chosen by hand is kept when later uploads update the finding, and the **Details** card marks it **set by
 hand**. To let Yaqiz work the category out again, choose **Automatic**. In the **Edit** dialog this option shows the
 current automatic category, for example **Automatic (Application)**, or reads **Automatic (recalculated)** when the
 category was chosen by hand.
@@ -210,12 +217,12 @@ you may not use are not shown. Open the finding and use the header buttons or th
 
 | Action | Where | Result |
 |---|---|---|
-| **Close** | Header, open findings | **Mitigated**. A note is required. |
-| **Reopen** | Header, closed findings | **Active**. A risk-accepted finding leaves its risk acceptance (you confirm first). |
-| **Mark verified** / **Mark unverified** | ⋯ menu | Adds or removes the **Verified** badge. Duplicates and false positives cannot be verified. |
-| **False positive** | ⋯ menu | **False Positive**. A note is required. |
-| **Out of scope** | ⋯ menu | **Out Of Scope**. A note is required. |
-| **Accept risk (simple)** / **Unaccept risk** | ⋯ menu | **Risk Accepted** without a formal record or expiry. Only open findings; the asset must allow simple risk acceptance. |
+| **Close** | Header, open findings | **Fixed**. A note is required. |
+| **Reopen** | Header, closed findings | **Open**. A risk-accepted finding leaves its risk acceptance (you confirm first). |
+| **Mark confirmed** / **Mark not confirmed** | ⋯ menu | Adds or removes the **Confirmed** badge. Duplicates and false positives cannot be confirmed. |
+| **False positive** | ⋯ menu | **False positive**. A note is required. |
+| **Out of scope** | ⋯ menu | **Out of scope**. A note is required. |
+| **Accept risk (quick)** / **Unaccept risk** | ⋯ menu | **Risk accepted** without a formal record or expiry. Only open findings; the asset must allow quick acceptance. |
 | **Add to risk acceptance…** | ⋯ menu | Opens a new formal risk acceptance for this finding ([below](#risk-acceptances)). |
 | **Mark as duplicate of…** | ⋯ menu | **Duplicate** of the **Original finding ID** you enter. |
 | **Reset duplicate status** / **Set as original** | ⋯ menu, duplicates | Makes the finding independent again, or makes it the original of its cluster. |
@@ -223,18 +230,17 @@ you may not use are not shown. Open the finding and use the header buttons or th
 The ⋯ menu also offers **Request review**, **Push to issue tracker** (see
 [chapter 5](05-automation.md#downstream-issue-trackers)), **Copy finding** and **Delete**. Use **Edit** to change the
 finding's text, severity, CWE, CVSS v3 vector, component, **Category**, **End of life (EOS/EOL)** *(new in 1.1.24)*,
-tags, **Planned remediation date**, **Effort for fixing** and *(new in 1.1.19)* the **Custom fields**.
+tags, **Planned fix date**, **Fix effort** and *(new in 1.1.19)* the **Custom fields**.
 
-*(New in 1.1.19)* If your administrator made a note type **Mandatory**, closing a finding, marking it a false positive
-or putting it out of scope needs a note of that type first: add it on the **Notes** tab, choosing the **Note type**.
-Otherwise Yaqiz refuses with, for example, "Add a Remediation evidence note before closing this finding." Imports and
-connectors close findings without it.
+*(New in 1.1.19)* If your administrator made a comment type **Mandatory**, closing a finding, marking it a false
+positive or putting it out of scope needs a note of that type first: add it on the **Notes** tab, choosing the
+**Comment type**. Otherwise Yaqiz refuses with, for example, "Add a Remediation evidence note before closing this
+finding." Uploads, scan updates and connectors close findings without it.
 
-A finding shows one status at a time: **Active**, **Inactive**, **Under Review**, **Mitigated**, **Risk Accepted**,
-**Out Of Scope**, **False Positive** or **Duplicate**. Duplicates cannot be reopened; reset the duplicate status
-first. Re-imports respect your decisions: they reopen Mitigated findings that reappear but never touch false
-positives, out-of-scope, risk-accepted or duplicate findings ([Re-import a
-scan](03-bringing-in-findings.md#re-import-a-scan)).
+A finding shows one status at a time: **Open**, **Inactive**, **In review**, **Fixed**, **Risk accepted**, **Out of
+scope**, **False positive** or **Duplicate**. Duplicates cannot be reopened; reset the duplicate status first. Scan
+updates respect your decisions: they reopen fixed findings that reappear but never touch false positives,
+out-of-scope, risk-accepted or duplicate findings ([Update a scan](03-bringing-in-findings.md#update-a-scan)).
 
 ## Assign findings and request reviews
 
@@ -245,32 +251,36 @@ scan](03-bringing-in-findings.md#re-import-a-scan)).
 2. Only open findings can be assigned, and the assignee and the owner team must be able to see the finding. Findings
    that fail are skipped with the reason, for example "the team Database team has no access to this finding". Accepting
    the risk of a finding removes its assignee.
-3. Assignees find their work under **Overview › My Work**, together with reviews they were asked for and risk
-   acceptances waiting for their decision. **My team's queue** there counts the open findings of your groups.
+3. Assignees find their work under **Overview › My work**, together with reviews they were asked for and risk
+   acceptances waiting for their decision. **My team's queue** there counts the open findings of your groups, and
+   *(new in 1.1.28)* **Unclaimed team work** lists those nobody has taken yet, with **Take it**
+   ([chapter 1](01-first-steps.md#my-work)).
 
-*(New in 1.1.24)* New findings get their owner by their category, from the server owner or the application owner of
-their asset or a team ([chapter 2](02-inventory.md#server-owner-and-application-owner) and
-[Vulnerability routing](../administration/10-vulnerability-routing.md)). An owner you set here, with **Assign…** or
-through a triage rule is set by hand, and routing never changes it. The **Owner set** line on the **Details** card
-tells which it is.
+*(New in 1.1.24, changed in 1.1.28)* New findings get their owner by their category, from the server owner, database
+owner or application owner of their asset, or a team ([chapter 2](02-inventory.md#the-owners-of-an-asset) and
+[Vulnerability routing](../administration/10-vulnerability-routing.md)). When nobody who can see a finding holds that
+owner, it goes to the team of **If nobody can take it**, or gets no owner. An owner you set here, with **Assign…** or
+through a triage rule is set by hand, and routing never changes it. *(Changed in 1.1.28)* An owner team or assignee
+that can no longer see the finding is removed from it, with a note on the finding, and the finding is routed again.
+The **Owner set** line on the **Details** card tells which it is.
 
 To get a second opinion, choose **⋯ › Request review**, pick the **Reviewers** (they must be able to see the finding),
-write a **Note** and click **Request review**. The finding becomes **Under Review** and the reviewers get an alert. A
-reviewer then chooses **⋯ › Clear review**, picks the **Resulting status** (**Keep active**, **Verified**, **False
-positive**, **Out of scope** or **Mitigated**), adds a **Note** and clicks **Clear review**.
+write a **Note** and click **Request review**. The finding becomes **In review** and the reviewers get an alert. A
+reviewer then chooses **⋯ › Clear review**, picks the **Resulting status** (**Keep open**, **Confirmed**, **False
+positive**, **Out of scope** or **Fixed**), adds a **Note** and clicks **Clear review**.
 
 ## Bulk actions
 
 1. In any findings list, tick the findings (the box in the header row selects the whole page). The toolbar shows how
    many are selected; one bulk action handles at most 5,000 findings.
 2. Click **Bulk actions** and choose:
-   - **Change status…**: **Mitigated (close)**, **False positive**, **Out of scope**, **Verified**, **Unverified**,
-     **Active (reopen)**, **Inactive** or **Under defect review**, with an optional **Note** kept when closing.
+   - **Change status…**: **Fixed (close)**, **False positive**, **Out of scope**, **Confirmed**, **Not confirmed**,
+     **Open (reopen)**, **Inactive** or **Fix in review**, with an optional **Note** kept when closing.
    - **Bulk edit (severity, category, EOL)…** (called **Edit severity / plan…** before 1.1.24): **Severity**,
      **Category** (one of the categories, or **Automatic**), **End of life (EOS/EOL)** *(new in 1.1.24)*: **Yes**,
-     **No** or **Automatic**, **Planned remediation date**, **Planned remediation version**.
+     **No** or **Automatic**, **Planned fix date**, **Planned fix version**.
    - **Tags…**: **Add**, **Remove** or **Replace all** tags.
-   - **Assign…**, **Request review…**, **Accept risk (simple)**, **Unaccept risk**, **Push to issue tracker** or
+   - **Assign…**, **Request review…**, **Accept risk (quick)**, **Unaccept risk**, **Push to issue tracker** or
      **Delete…**.
 3. Confirm the dialog (**Apply** for most actions). If some findings could not be changed, a dialog lists them with
    the reason, for example "closed findings cannot be assigned" or that you may not change that finding's asset.
@@ -282,66 +292,73 @@ you may use: **Change status…**, **Request review…** and the risk actions ne
 ## Risk acceptances
 
 A risk acceptance is a formal, documented decision about the risk of one or more findings of an asset, with an
-owner and an expiry date. It replaces the quick **Accept risk (simple)** when you need a record. **Act › Risk
-Acceptances** lists them with their **State**, **Decision**, number of findings, **Owner** and **Expires** date; filter
+owner and an expiry date. It replaces the quick **Accept risk (quick)** when you need a record. **Act › Risk
+acceptances** lists them with their **State**, **Decision**, number of findings, **Owner** and **Expires** date; filter
 by **State**, **Expiring within N days**, **Asset** or **Owner**.
 
 **Create one**
 
 1. Click **New risk acceptance** (or, on a finding, **⋯ › Add to risk acceptance…**).
-2. Enter a **Name** and choose the **Asset**. Full risk acceptance must be enabled for the asset (it is by default).
-3. Choose the **Recommendation** and the **Decision**: **Accept**, **Avoid**, **Mitigate**, **Fix** or **Transfer**.
+2. Enter a **Name** and choose the **Asset**. The asset must allow acceptance with approval (it does by default).
+3. Choose the **Recommendation** and the **Decision**: **Accept**, **Avoid**, **Reduce**, **Fix** or **Transfer**.
    Explain them under **Recommendation details** and **Decision details** (compensating controls, justification,
    ticket references).
 4. Enter **Accepted by** (name or role, for example CISO). You become the **Owner** of the risk acceptance.
 5. Check the **Expiration date** (proposed 90 days ahead; leave it empty for no expiry) and the toggles **Reactivate
    findings on expiry** and **Restart SLA on expiry**.
 6. Under **Accepted findings**, tick the open findings of the asset this decision covers (at most 5,000), then click
-   **Create risk acceptance**. The findings become **Risk Accepted**. A finding already in another risk acceptance is
+   **Create risk acceptance**. The findings become **Risk accepted**. A finding already in another risk acceptance is
    left out.
 
 **Approval.** If the **Risk Acceptance Approvals** feature flag is on (it is off by default, under **Settings ›
-Feature Flags**), a new risk acceptance starts as **Pending approval** and its findings are not accepted until an
+Feature flags**), a new risk acceptance starts as **Pending approval** and its findings are not accepted until an
 approver clicks **Approve** (or **Reject**, with a reason). Approving needs the permission "Approve or reject risk
 acceptances" (the Maintainer and Owner roles have it). By default you cannot approve your own request.
 
 **Expiry.** An alert is sent some days before the expiration date (10 by default). On the date, the risk acceptance
-becomes **Expired** and, if **Reactivate findings on expiry** is on, its findings are active again and their SLA clock
+becomes **Expired** and, if **Reactivate findings on expiry** is on, its findings are open again and their SLA clock
 resumes (or starts again from that day, with **Restart SLA on expiry**). On the risk acceptance page you can also
 **Expire now** an active one, **Reinstate** an expired one with a **New expiration date**, **Edit** it, use **⋯ › Add
 findings…**, remove a finding with its trash icon, or **Delete** it (its findings stop being risk accepted).
 
 ![New risk acceptance dialog with findings selected](images/04-risk-acceptance-new.png)
 
-## Finding groups
+## Bundles
 
-A finding group bundles related findings of one test, for example every vulnerability fixed by upgrading one
-component, so they can be triaged and ticketed together. Groups are created when a scan is imported with **Group
-findings by** (**Component name**, **Component name + version**, **File path** or **Finding title**; see [Import a
-scan report](03-bringing-in-findings.md#import-a-scan-report)), provided the **Finding groups** system setting is on
-(it is by default). Duplicates are not grouped.
+A bundle holds related findings of one scan, for example every vulnerability fixed by upgrading one component, so
+they can be triaged and ticketed together. Bundles are created when a scan is uploaded with **Bundle findings by**
+(**Component name**, **Component name + version**, **File path** or **Finding title**; see [Upload a scan
+report](03-bringing-in-findings.md#upload-a-scan-report)), provided the **Bundles** system setting is on (it is by
+default). Duplicates are not bundled.
 
-1. Open **Inventory › Findings › Groups** to see each group's **Max severity**, **Test**, **Asset**, **Findings** and
-   **Active** counts.
-2. Click a group to open the findings list filtered to it, then use filters and **Bulk actions** as usual.
+1. Open **Inventory › Findings › Bundles** to see each bundle's **Max severity**, **Scan**, **Asset**, **Findings** and
+   **Open** counts.
+2. Click a bundle to open the findings list filtered to it, then use filters and **Bulk actions** as usual.
 
-A finding's group is shown as **Finding group** on its detail page.
+A finding's bundle is shown as **Bundle** on its detail page.
 
-## Finding templates
+*(Changed in 1.1.26)* When an administrator turns **Bundles** off under **Settings › System settings**,
+**Inventory › Findings › Bundles** leaves the menu and the search, and the page itself, opened from a bookmark or a
+link, says "Bundles are turned off". Uploads offer no **Bundle findings by**, a finding's page does not show its
+bundle, and no bundle can be made, renamed or deleted. The bundles made before are kept with their findings, and an
+issue tracker set to **One ticket per bundle** keeps using the bundle's ticket. Turning the setting on brings
+everything back at once.
 
-Finding templates are reusable write-ups for manual findings from penetration tests and reviews: title, severity,
-CWE, CVSS v3 vector, description, mitigation, impact, references, vulnerability IDs and tags.
+## Write-ups
 
-1. Open **Inventory › Findings › Templates** and use **Search templates** to find one.
-2. Click a template to read it. To use it, choose it under **Start from template** on the **New Finding** form
+Write-ups are reusable texts for manual findings from penetration tests and reviews: title, severity, CWE, CVSS v3
+vector, description, how to fix, impact, references, vulnerability IDs and tags.
+
+1. Open **Inventory › Findings › Write-ups** and use **Search write-ups** to find one.
+2. Click a write-up to read it. To use it, choose it under **Start from a write-up** on the **New Finding** form
    ([chapter 3](03-bringing-in-findings.md#add-a-single-finding-by-hand)) *(new in 1.1.19)*: the form is filled from
-   the template and you change what is specific to this finding.
-3. To add or change templates, you need the permission "Manage finding and report templates": click **New
-   template**, or use a template's menu to **Edit** or **Delete** it. Deleting a template does not affect findings.
+   the write-up and you change what is specific to this finding.
+3. To add or change write-ups, you need the permission "Manage write-ups and report templates": click **New
+   write-up**, or use a write-up's menu to **Edit** or **Delete** it. Deleting a write-up does not affect findings.
 
-## Vulnerability Explorer
+## Vulnerability explorer
 
-**Act › Vulnerability Explorer** groups findings by CVE or advisory, with EPSS and CISA KEV intelligence. Use it to
+**Act › Vulnerability explorer** groups findings by CVE or advisory, with EPSS and CISA KEV intelligence. Use it to
 answer "where are we exposed to this vulnerability?" and to spot the exploited ones first. The page header shows when
 threat intelligence was last synced and how many CVEs are known exploited. It starts from your findings; to hear about
 new vulnerabilities as they are published, use [Advisories](#advisories).
@@ -349,11 +366,11 @@ new vulnerabilities as they are published, use [Advisories](#advisories).
 1. Search by **CVE / advisory ID**, or filter, for example by **Known exploited (KEV)**, **Used in ransomware**, **EPSS
    score ≥ (0-1)**, **Fix available**, **Asset criticality** or **Asset internet accessible**.
 2. Read the row: **Max severity**, **EPSS** (bar and score), **Exploitation** (**KEV** and **Ransomware** badges with
-   the date added), the number of **Active** and **Total** findings, **Assets** and **Engagements** affected, and when
-   it was **First seen** and **Last seen**. Rows are sorted by active findings; click a heading to re-sort.
-3. Click a row to list all its findings, or the **Active** count to list only the active ones. Since 1.1.16 every
-   count opens the findings it counts, and **Columns** can add **Assets affected**, the assets with an active finding
-   of the vulnerability.
+   the date added), the number of **Open** and **Total** findings, **Assets** and **Assessments** affected, and when
+   it was **First seen** and **Last seen**. Rows are sorted by open findings; click a heading to re-sort.
+3. Click a row to list all its findings, or the **Open** count to list only the open ones. Since 1.1.16 every count
+   opens the findings it counts, and **Columns** can add **Assets affected**, the assets with an open finding of the
+   vulnerability.
 
 Since 1.1.16 the vulnerabilities of your endpoints have their own page, **Inventory › Endpoints › Vulnerabilities**,
 sorted by the number of endpoints affected
@@ -361,7 +378,7 @@ sorted by the number of endpoints affected
 
 Superusers also see **Sync KEV/EPSS**, which downloads the latest CISA KEV catalog and EPSS scores and applies them.
 
-![Vulnerability Explorer filtered to known exploited vulnerabilities](images/04-vulnerability-explorer.png)
+![Vulnerability explorer filtered to known exploited vulnerabilities](images/04-vulnerability-explorer.png)
 
 ## Advisories
 
@@ -370,7 +387,7 @@ An advisory is one such notice: a new CVE, a vulnerability exploited in the wild
 or a vendor's security advisory. Yaqiz polls the advisory feeds every hour: by default **CISA KEV** (the catalog of
 known exploited vulnerabilities), **NVD** (every new CVE) and the **GitHub Advisory Database**, plus the RSS feeds your
 administrator turned on or added, for example a vendor's security advisories. An administrator chooses the feeds and
-keeps the watchlist of the products and vendors you run under **Settings › Risk & Matching › Advisory Feeds**
+keeps the watchlist of the products and vendors you run under **Settings › Risk & matching › Advisory feeds**
 ([chapter 7](07-administration.md#advisory-feeds)); with the permission "Edit system settings",
 **Feeds and watchlist** on this page takes you there.
 
@@ -424,11 +441,11 @@ If the page says **No advisories yet**, no feed has delivered any advisories so 
 and the server must be able to reach them; ask your administrator to check them
 ([chapter 7](07-administration.md#advisory-feeds)).
 
-## Root Causes
+## Root causes
 
-**Act › Root Causes** correlates open findings into the vulnerable component versions and CVEs behind them: fix one
+**Act › Root causes** correlates open findings into the vulnerable component versions and CVEs behind them: fix one
 root cause, close many findings. The menu entry appears only when the **Root Cause Correlation** feature flag is on
-(it is by default, under **Settings › Feature Flags**).
+(it is by default, under **Settings › Feature flags**).
 
 1. Read the tiles: **Root causes**, **Findings covered**, **Fix available** (root causes with a known upgrade) and
    **Urgent**.

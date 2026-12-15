@@ -4,20 +4,23 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 1.1.25**. The walkthrough was first written for 1.1.12; the passages that later releases changed
-say so, marked *(new in 1.1.x)* or *(changed in 1.1.x)*. What changed since 1.1.12:
+Written for **Yaqiz 1.1.26**, with the names its screens use since 1.1.29 (Assessments, Scans, Upload scan, Open,
+Fixed …; see [what was renamed](../upgrade-notes.md#upgrading-to-1129)). The changes of 1.1.27 and 1.1.28 are not
+walked through here yet: see the [documentation home](../README.md) and the [upgrade notes](../upgrade-notes.md). The
+walkthrough was first written for 1.1.12; the passages that later releases changed say so, marked *(new in 1.1.x)* or
+*(changed in 1.1.x)*. What changed since 1.1.12:
 
 * **1.1.13**: the operating system of an asset, the end-of-support list and a finding for each end-of-life server.
 * **1.1.14**: vulnerability aging and the **Aging** page of Insights, the **Age** calendar, findings on end-of-life
   servers, background checks of large reports, and the addresses, owners and applications of change plans.
 * **1.1.15**: asset types and endpoints, the **Asset type** filter and the **Endpoints** page of Insights, the software
-  inventory, and new hosts of an import created as servers or endpoints.
+  inventory, and new hosts of an upload created as servers or endpoints.
 * **1.1.16**: **Inventory › Endpoints** with its vulnerabilities and uploads, the regulations of the UAE, Saudi Arabia
   and Egypt, and the **Asset type** of a rule's asset scope.
 * **1.1.17**: the starter dashboards listed without *(template)*.
 * **1.1.18**: Insights pages that superusers add, rename, move and remove.
-* **1.1.19**: the **Team name** in the sidebar and in reports, the **Landing page**, **Start from template** on New
-  Finding, custom fields on findings, note types, and editing and deleting notes and files.
+* **1.1.19**: the **Team name** in the sidebar and in reports, the **Landing page**, **Start from a write-up** on
+  **New Finding**, custom fields on findings, comment types, and editing and deleting notes and files.
 * **1.1.20**: the **Table** widget and the **Ownership** dashboard.
 * **1.1.21**: buttons and menus that follow your permissions, the **Short menu** of a role, Insights pages for chosen
   people, the Installation ID and view only without a license.
@@ -28,6 +31,12 @@ say so, marked *(new in 1.1.x)* or *(changed in 1.1.x)*. What changed since 1.1.
 * **1.1.24**: the **Server owner** and **Application owner** of assets, vulnerability routing by category, whose work a
   finding is, the **Software** category, the owner team in **Assign**, and the end of life set by hand.
 * **1.1.25**: a license must name its installation.
+* **1.1.26**: the new sign-in page and mark, the **Calendar** and **Bundles** switches that hide their pages, and no
+  API token for scripts while Yaqiz is view only.
+* **1.1.29**: new names on the screens, for example assessments and scans (before: engagements and tests), **Upload
+  scan** and **Update scan** (import and reimport), bundles (finding groups), write-ups (finding templates), risk models
+  (prioritization engines), and **Open**, **Confirmed** and **Fixed** (active, verified and mitigated). Each scanner
+  appears once. The API keeps its names.
 
 Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on, email, backups) is covered by
 the installation guide, `docs/on-prem-installation.md`, in the release package, and summarized in
@@ -42,10 +51,10 @@ dashboards and reports with ready-made queries, the API calls, read-only databas
 ```
   Scanners and reports            Yaqiz                                             Your teams
  ──────────────────────  ┌──────────────────────────────────────────────────┐  ─────────────────────
-  Nessus, ZAP, Trivy,  ──▶  Import      deduplicate, enrich (EPSS, KEV),   ──▶  My Work, findings lists
-  Semgrep, … 143 types   │  Connectors  prioritize by business context,     │   Jira and other trackers
+  Nessus, ZAP, Trivy,  ──▶  Upload      deduplicate, enrich (EPSS, KEV),   ──▶  My work, findings lists
+  Semgrep, … 143 tools   │  Connectors  prioritize by business context,     │   Jira and other trackers
   Excel / Word / CSV   ──▶  CI/CD API   set SLA due dates                  ──▶  email, Slack, Teams
-  pentest reports        │              Triage Engine rules act on them     │   dashboards and reports
+  pentest reports        │              Triage engine rules act on them     │   dashboards and reports
   advisory feeds       ──▶  Advisories  match new CVEs to your findings    ──▶  alerts on new CVEs
                          └──────────────────────────────────────────────────┘
 ```
@@ -55,8 +64,8 @@ dashboards and reports with ready-made queries, the API calls, read-only databas
    with exploit data (EPSS probability, CISA known exploited vulnerabilities).
 3. Each finding gets a **priority** from its severity, exploitability and the business context of its asset, and an
    **SLA due date**.
-4. Analysts **triage** the findings: confirm, assign, accept the risk or mark false positives. **Rules** in the Triage
-   Engine do the routine part automatically: assign owners, open tickets, notify people.
+4. Analysts **triage** the findings: confirm, assign, accept the risk or mark false positives. **Rules** in the
+   **Triage engine** do the routine part automatically: assign owners, open tickets, notify people.
 5. **Dashboards, insights and scheduled reports** show the posture, the trends and who needs to act.
 6. **Advisory feeds** (CISA KEV, NVD, the GitHub Advisory Database and the RSS feeds you turn on or add) bring in new
    CVEs and zero-days. The **Advisories** page shows which of your open findings and assets each one affects and which
@@ -66,27 +75,29 @@ dashboards and reports with ready-made queries, the API calls, read-only databas
 
 | Chapter | What you learn | For |
 |---|---|---|
-| [1. First steps](01-first-steps.md) | Sign in, two-step verification, signing out after inactivity, the layout, Home and My Work, why menus differ between users, the short menu and view only without a license *(new in 1.1.21)* | Everyone |
-| [2. Inventory](02-inventory.md) | Organizations, assets, the hierarchy and change plans, engagements and tests, members and roles, assigning an owner to many assets at once, the server owner and application owner *(new in 1.1.24)* | Everyone; asset owners |
-| [3. Bringing in findings](03-bringing-in-findings.md) | Importing scanner reports, one upload for many assets (matched by host or by an Asset column), Excel / Word / CSV findings, the Universal Parser, the 49 API connectors and the tool catalog, **Test connection** *(new in 1.1.23)*, collecting report files, CI/CD | Analysts, DevOps |
-| [4. Working with findings](04-working-with-findings.md) | Finding lists and filters (category, end of life, age, owner), what a number opens, the finding page, statuses, risk acceptances, groups, the Vulnerability Explorer, Advisories | Analysts, asset owners |
-| [5. Automation and integrations](05-automation.md) | Triage Engine rules, runs and deliveries, webhook receivers, Jira, ServiceDesk Plus and other issue trackers, Slack and Teams, advisory alerts | Analysts, team leads |
+| [1. First steps](01-first-steps.md) | Sign in, two-step verification, signing out after inactivity, the layout, Home and My work, why menus differ between users, the short menu and view only without a license *(new in 1.1.21)* | Everyone |
+| [2. Inventory](02-inventory.md) | Organizations, assets, the hierarchy and change plans, assessments and scans, members and roles, giving access to many assets at once, the server owner and application owner *(new in 1.1.24)* | Everyone; asset owners |
+| [3. Bringing in findings](03-bringing-in-findings.md) | Uploading scanner reports, one upload for many assets (matched by host or by an Asset column), Excel / Word / CSV findings, custom formats, updating a scan, the 49 API connectors and the tool catalog, **Test connection** *(new in 1.1.23)*, collecting report files, CI/CD | Analysts, DevOps |
+| [4. Working with findings](04-working-with-findings.md) | Finding lists and filters (category, end of life, age, owner), what a number opens, the finding page, statuses, risk acceptances, bundles and write-ups, the Vulnerability explorer, Advisories | Analysts, asset owners |
+| [5. Automation and integrations](05-automation.md) | Triage engine rules, runs and deliveries, webhook receivers, Jira, ServiceDesk Plus and other issue trackers, Slack and Teams, advisory alerts | Analysts, team leads |
 | [6. Dashboards and reports](06-dashboards-and-reports.md) | Home and the posture score, the **Snapshot** *(new in 1.1.23)*, dashboards, insights with their filters (owner, category, age), Insights pages of your own *(new in 1.1.18)*, cards and charts that open the findings they count, reports and schedules, the calendar | Team leads, managers |
-| [7. Administration](07-administration.md) | Users, groups and roles, sign-in and sign-out after inactivity, resetting two-step verification, the landing page *(new in 1.1.19)*, SLAs and prioritization, the end-of-support list, vulnerability routing *(new in 1.1.24)*, advisory feeds, notifications, license, System Status, audit log, command-line help | Administrators |
+| [7. Administration](07-administration.md) | Users, groups and roles, sign-in and sign-out after inactivity, resetting two-step verification, the landing page *(new in 1.1.19)*, the **Calendar** and **Bundles** switches *(changed in 1.1.26)*, SLAs and risk models, the end-of-support list, vulnerability routing *(new in 1.1.24)*, advisory feeds, notifications, license, System status, audit logs, command-line help | Administrators |
 
-New to Yaqiz? Read chapters 1 to 4 in order: after them you can import your first report and work through its
+New to Yaqiz? Read chapters 1 to 4 in order: after them you can upload your first report and work through its
 findings. Administrators setting up a new installation start with [chapter 7](07-administration.md), section
 "Your first week".
 
 ## Conventions
 
-* Menu paths use **›**: **Connect › Import › Add Findings** means the **Import** entry in the **Connect** section of the
-  sidebar, then **Add Findings**. Button and field names are in **bold**, exactly as on screen.
+* Menu paths use **›**: **Connect › Upload › Upload scan** means the **Upload** entry in the **Connect** section of the
+  sidebar, then **Upload scan**. Button and field names are in **bold**, exactly as on screen.
 * What you see depends on your role and on the modules your administrator enabled: buttons for actions your roles do
   not allow are not shown *(changed in 1.1.21)*. When a page or button described here is missing, check **Profile ›
   Your permissions** or ask your administrator (chapter 1 explains why).
 * The screenshots were taken on a test installation filled with fictional sample data: the organizations, people,
   assets and findings in them are made up. Your own installation starts empty and shows only your organization's
   data (the **Advisories** page also lists public advisories from the feeds, once the server can reach them).
-* Many screenshots come from earlier releases. They can show the old logo (a blue square with a "Y", replaced in
-  1.1.23), fewer menu entries and fewer pages than your installation; the text describes 1.1.25.
+* Many screenshots come from earlier releases. They can show an older logo (a blue square with a "Y" before 1.1.23,
+  then a ring in five colors until 1.1.25), fewer menu entries and fewer pages than your installation, and most show
+  the names used before 1.1.29 (for example **Engagements** where the menu now says **Assessments**). The text uses the
+  names of 1.1.29.
