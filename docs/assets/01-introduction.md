@@ -323,10 +323,10 @@ cannot see the new organization lose its vulnerabilities".
    and asks "Apply the changes to the 5 selected assets?". Click **Apply** again, or **Back**. A message says how many
    assets were updated.
 
-![The Bulk edit 1 assets dialog: Server owner A team, Server team; Application owner Unchanged; the note that only a
-team or a person with access to the asset can hold a role, and that nothing is changed if one of the selected assets is
-refused; then Asset type, Department, Business criticality, Internet accessible, Used by customers, Add tags and
-Operating system, all Unchanged](../images/assets-bulk-edit-owners.png)
+![The Bulk edit 1 assets dialog: Server owner A team, Platform Engineering; Database owner, Application owner and
+Business owner Unchanged; the note that only a team or a person who can see the asset can be an owner, and that nothing
+is changed if one of the selected assets is refused; then Asset type, Department, Category, Business criticality,
+Internet accessible, Used by customers, Add tags and Operating system, all Unchanged](../images/assets-bulk-edit-owners.png)
 
 At most 1,000 assets at once. Assets you may not edit are skipped, and a warning says how many. *(New in 1.1.24)* The
 owners are all or nothing: if one of the selected assets is refused, nothing is changed, and the message names the

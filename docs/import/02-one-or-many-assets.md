@@ -152,8 +152,8 @@ The **Matched by** column of the preview says where each finding goes, and **on*
 | **Application URL https://192.0.2.20/intranet** on srv01.example.com | whose URL path starts the finding's URL |
 
 ![Preview of a Many assets upload into the assessment Quarterly infrastructure scan: 6 findings will go to 6 assets,
-three of them applications of srv01.example.com matched by Application host name hr.example.com, Application URL
-https://192.0.2.20/intranet and Application port 8443, three servers matched by IP address (asset inventory), and one
+three of them applications of fin-web-01.example.com matched by Application URL https://192.0.2.41/portal, Application
+port 8443 and Application host name treasury.example.com, three servers matched by IP address (asset inventory), and one
 host under No matching asset](../images/import-many-assets-applications.png)
 
 Connector syncs route the findings of a server to its applications the same way
