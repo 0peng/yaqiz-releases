@@ -190,7 +190,7 @@ in a rule's menu. Click a run to open its details:
 If a rule changed nothing, check these points in order:
 
 1. Is the rule enabled and in **Live** mode?
-2. Is **Considered** zero? Then the trigger's scope matched nothing, or the matching findings are outside the owner's
+2. Is **Items considered** zero? Then the trigger's scope matched nothing, or the matching findings are outside the owner's
    permissions.
 3. In **Node statistics**, which node's **Out** drops to zero? Usually it is an **If / Filter** whose conditions do
    not match.
