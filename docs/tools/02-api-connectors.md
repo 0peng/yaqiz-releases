@@ -26,7 +26,9 @@ Endpoint Central**. Searching for Desktop Central or UEM also finds Endpoint Cen
 * **Optional** are the fields you may leave empty, such as filters that limit what is discovered. **Verify TLS
   certificate** is on unless you turn it off; for an internal CA, the server administrator installs the CA certificate
   instead ([Certificates](../support/05-troubleshooting.md#certificates)).
-* **Imported as** is the scan type of the findings, the same as for a file upload of that format.
+* **Imported as** is the scan type of the findings, the same as for a file upload of that format. *(new in 1.1.28)*
+  The findings of SAST, SCA, Secrets, IaC and Container scan types are filed in the category **Application**
+  ([Categories](01-report-formats.md#categories)).
 * Every connector also has the common settings **Name**, **Sync schedule**, **Minimum severity**, **Default
   organization** and automatic mapping
   ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)). *(new in 1.1.23)* ManageEngine
@@ -34,9 +36,10 @@ Endpoint Central**. Searching for Desktop Central or UEM also finds Endpoint Cen
 * Secrets are stored encrypted and never shown again. Cloud tools need the Yaqiz server to reach their API over HTTPS;
   servers on your network must be allowed under **Settings › System Settings › Outbound connections**.
 
-This list is generated from the connector registry of Yaqiz 1.1.13. Up to 1.1.26, only 1.1.23 adds connectors: *(new
+This list is generated from the connector registry of Yaqiz 1.1.13. Up to 1.1.28, only 1.1.23 adds connectors: *(new
 in 1.1.23)* the group **Asset inventory** is added, and every connector has **Test connection** in its form
-([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)).
+([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)). *(new in 1.1.28)* ManageEngine
+Endpoint Central has the option **Owner from Endpoint Central** ([below](#manageengine-endpoint-central)).
 
 | Group | API connectors |
 |---|---|
@@ -179,6 +182,8 @@ ServiceDesk Plus are set up in **Connect › Downstream**; the card links there 
   not computers are skipped unless named here), **Skip assets in these states** (default `Disposed, Retired`),
   **Organization for servers** (empty: the default organization), **Verify TLS certificate**.
 * **Imported as**: no findings; assets only.
+* *(new in 1.1.28)* It has no option for the business owner: its user fields name the person who uses the device, not
+  its owner. The assigned user it fills in is for information only.
 
 ### ManageEngine Endpoint Central
 
@@ -192,10 +197,15 @@ installed software and their open vulnerabilities. One record per computer.
 * **Optional**: **API auth token**, **Or: technician username**, **Password**, **Sign-in type**, **AD domain (Active
   Directory sign-in)**, **Bring in** (all three ticked by default: **Computer details: operating system, addresses,
   user, last contact**, **Installed software (Inventory › Software)** and **Open vulnerabilities as findings
-  (Vulnerability Manager Plus add-on, build 11.3.2430.01 or later)**), **Organization for servers**, **Verify TLS
-  certificate**.
+  (Vulnerability Manager Plus add-on, build 11.3.2430.01 or later)**), **Organization for servers**, *(new in 1.1.28)*
+  **Owner from Endpoint Central** (**Information only (Assigned user)**, the default, or **Business owner**), **Verify
+  TLS certificate**.
 * **Imported as**: ManageEngine Vulnerability Manager Plus, for the open vulnerabilities. The installed software goes
   into **Inventory › Software**.
+* *(new in 1.1.28)* With **Owner from Endpoint Central** set to **Business owner**, the computer's owner in Endpoint
+  Central (its e-mail address or user name, never the logged-on user) becomes the asset's business owner when it
+  matches an active Yaqiz account that can see the asset. Choosing it needs `member.manage` through a global role
+  ([Owner from Endpoint Central](../connectors/02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
 
 ## Web application scanning (DAST)
 

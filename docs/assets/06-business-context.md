@@ -155,6 +155,9 @@ one of the three fields, with a **Missing** column.
    **External audience**.
 3. Click **Save**. Yaqiz rescores the asset's findings. The asset leaves the list once all three fields are set.
 
+*(New in 1.1.28)* **Inventory › Assets › Data Quality** counts these assets too, as **Priority data missing**, next to
+the other gaps of your inventory such as missing owners and possible duplicates ([Data quality](09-data-quality.md)).
+
 The **Needs attention** tile on Home is something else: it counts urgent findings
 ([Home and the Posture Score](../reports/01-home-and-posture.md)).
 
@@ -196,5 +199,6 @@ The grade changes after an import, when findings are triaged, and when the end-o
 
 * [SLAs and prioritization](../administration/03-slas-and-prioritization.md)
 * [Organizations and assets](01-introduction.md)
+* [Data quality](09-data-quality.md)
 * [Operating system and end of life](05-operating-system-and-end-of-life.md)
 * [Insights](../reports/02-insights.md): the **Priority** page shows where risk concentrates.

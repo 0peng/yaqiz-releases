@@ -45,12 +45,14 @@ The other nodes, by palette group:
   (**Match**: **All conditions** or **Any condition**). **Limit** passes at most N items, highest priority first.
 * **Findings**: Set Severity, Set a Field, Set Status, Add Tags, Remove Tags, Add a Note, **Assign**, **Set Owner
   Team**, Request Review, Accept Risk, Set Mitigation Policy, Change Priority, Set Risk, Set Planned Remediation Date.
-  *(new in 1.1.24)* An owner that **Assign** or **Set Owner Team** gives counts as set by hand, even when it is the
-  owner that vulnerability routing chose: routing by category never changes it. Rules run after an import, so on an
-  imported vulnerability the rule wins over the route of its category
-  ([Vulnerability routing](../administration/10-vulnerability-routing.md#an-owner-set-by-hand-is-never-changed)).
+  **Assign** and **Set Owner Team** change only open findings that the user or the team can see; *(changed in 1.1.28)*
+  **Set Owner Team** now skips closed vulnerabilities too, as **Assign** does. *(new in 1.1.24)* An owner they give
+  counts as set by hand, even when it is the owner that vulnerability routing chose: routing by category never changes
+  it. See [Rules and owners](#rules-and-owners).
 * **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Prioritization
-  Engine.
+  Engine. *(new in 1.1.28)* When **Set an Asset Field** changes the `asset_type`, or **Add Asset Tags** gives an asset a
+  new tag, the default owner rules run again for that asset, as they do after an edit by hand
+  ([Default owners](../administration/11-default-owners.md)). A dry run does not.
 * **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,
   Raise an In-App Alert.
 
@@ -100,13 +102,75 @@ The finding scope also offers **Asset operating system (Windows, Unix/Linux …)
 (applications and app-sec tools)**. In **Raw JSON**, an asset scope also takes `os_family` (`windows`, `unix`, `other`,
 `unknown`) and `never_scanned`.
 
-*(new in 1.1.24)* The asset scope has a group **Owners**: **Has a server owner**, **Has an application owner**, **Server
-owner team ids**, **Server owner user ids (or me)**, **Application owner team ids** and **Application owner user ids (or
-me)** (`has_server_owner`, `server_owner_group`, `server_owner_user` and the same for `application_owner`). An
-application without a role of its own matches with its server's. A rule **On a Schedule** over the servers without a
-server owner, for example, takes `{"asset_type": "server", "has_server_owner": "false"}` ([Server owner and Application
-owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)). The finding scope also
-offers **Owner set** (`owner_source`): `{"owner_source": "none"}` keeps the findings without an owner.
+*(new in 1.1.24, changed in 1.1.28)* The asset scope has a group **Owners**: **Has a server owner**, **Has a database
+owner**, **Has an application owner**, **Has a business owner**, **Server owner team ids**, **Server owner user ids**,
+**Database owner team ids**, **Database owner user ids**, **Application owner team ids**, **Application owner user
+ids** and **Business owner user ids** (`has_server_owner`, `server_owner_group`, `server_owner_user`, the same for
+`database_owner` and `application_owner`, `has_business_owner` and `business_owner`). The database owner and the
+business owner are new in 1.1.28, and the user ids no longer offer `me`, which matches nobody in a rule. An application
+without a role of its own matches with its server's; the business owner is never inherited. A rule **On a Schedule**
+over the servers without a server owner, for example, takes `{"asset_type": "server", "has_server_owner": "false"}`
+([Owners and members](../assets/04-owners-and-members.md)).
+
+*(new in 1.1.28)* The asset scope also has:
+
+* **Category** in the group **Asset** (`category`): **Windows OS**, **Unix / Linux OS**, **Application**,
+  **Software**, **Web (servers, CMS, web apps)**, **Database**, **Network / hardware**, **TLS & configuration** or
+  **Other**, the category of the asset
+  ([The asset category](../assets/01-introduction.md#the-asset-category-new-in-1128)).
+* **Never scanned** and **Not seen in last N days (or never)** in the group **Scanning** (`never_scanned`,
+  `not_seen_past_days`).
+* A group **Data quality**, with the checks of **Inventory › Assets › Data Quality**: **Missing owner**
+  (`missing_owner`: **Server owner**, **Database owner**, **Application owner** or **Business owner**), **An owner
+  cannot see it** (`owner_without_access`), **Missing information** (`missing`: **Asset type** or **Operating system
+  (servers and endpoints)**) and **Owner left empty on purpose** (`owner_set_to_nobody`)
+  ([Data quality](../assets/09-data-quality.md)).
+
+*(new in 1.1.28)* The finding scope offers:
+
+* **Asset category (Windows OS, Database …)** (`asset_category`): the findings on assets of a category, for example
+  `{"asset_category": "database"}`. A finding keeps its own **Category**; this filter reads the category of its asset.
+* **Has an owner** (`has_owner`): **No** keeps the findings with neither an owner team nor an assignee.
+* **Owner cannot see it** (`owner_without_access`): the owner team or the assignee can no longer see the finding.
+* **Asset business owner (id)** (`asset_business_owner`).
+* **Owned by user ID (or none)** and **Owned by group ID (or none)** (`owned_by`, `owned_by_group`): `none` keeps what
+  no person, or no team, owns.
+
+*(new in 1.1.24)* **Owner set** (`owner_source`) is **Routed by category**, **Set by hand** or **Not set**:
+`{"owner_source": "none"}` keeps the findings without an owner.
+
+## Rules and owners
+
+*(changed in 1.1.28)* Only the owner team and the assignee own a vulnerability. Members of an asset or an organization
+have access to its vulnerabilities but do not own them. In a scope:
+
+* **Owned by user ID** (`owned_by`) matches the findings assigned to that person, and those owned by one of the
+  person's teams while nobody is assigned;
+* **Owned by group ID** (`owned_by_group`) matches the findings whose owner team it is, and those assigned to one of
+  its members while no team owns them.
+
+Before 1.1.28 these filters also matched the findings on assets and organizations that the person or team was a member
+of. **A rule whose scope uses them now matches fewer vulnerabilities**: open it, click **Dry run**, and compare
+**Considered** with earlier runs ([Owners and members](../assets/04-owners-and-members.md)).
+
+**Assign** and **Set Owner Team** set the owner by hand: vulnerability routing never changes it later, and rules run
+after an import, so on an imported vulnerability the rule wins over the route of its category
+([Vulnerability routing](../administration/10-vulnerability-routing.md)). They skip findings that the user, or the team
+through its own access, cannot see; the run lists them under its warnings, for example "Set Owner Team (n3): skipped
+for items they cannot see: Database team (4)." A team gets that access through a membership on the organization or
+the assets, or a global role.
+
+*(new in 1.1.28)* When the scope of a finding rule picks vulnerabilities without an owner (**Has an owner** = **No**, or
+**Owner set** = **Not set**), each **Assign** and **Set Owner Team** node of the rule warns "Sets the owner by hand:
+routing will not change it", and **Rule overview** lists the warning. The node's settings say "This rule's scope picks
+vulnerabilities without an owner. Assigning them here sets the owner by hand, and routing will not change it later. To
+catch vulnerabilities nobody can take, choose a fallback team in Vulnerability routing instead." The rule can still be
+saved. In most cases the better choice is an **If nobody can take it** team under **Settings › Risk & Matching ›
+Vulnerability routing**: routing then still moves those vulnerabilities to the right owner once their asset has one.
+
+To give assets their owners, use default owner rules under **Settings › Risk & Matching › Default owners** rather than
+a triage rule ([Default owners](../administration/11-default-owners.md)). A triage rule changes vulnerabilities, not
+the owners of assets.
 
 ## Example: send new end-of-life findings to the server team
 
@@ -118,9 +182,12 @@ This rule gives every new end-of-life finding on a Windows server to the Windows
 3. Select the trigger. Set **Event** to **Created**. Under **Scope**, add **End-of-life software (EOS/EOL)** = **Yes**
    (called **End of life (EOS/EOL)** before 1.1.14) and **Category** = **Windows OS**.
 4. With the trigger selected, click **Set Owner Team** in the **Nodes** palette and choose the **Group**. The new node
-   is connected below the trigger. The findings' **Owner team** is set to that group.
+   is connected below the trigger. The findings' **Owner team** is set to that group. *(Since 1.1.28)* The group needs
+   access of its own to the servers, through a membership or a global role: a finding it cannot see is skipped.
 5. Click **Assign** and choose the **User**, for example the team lead. The user must be able to see the findings.
-   *(new in 1.1.24)* Both owners count as set by hand: vulnerability routing by category does not change them.
+   *(new in 1.1.24)* Both owners count as set by hand: vulnerability routing by category does not change them. If the
+   server team should get these findings anyway, a default owner rule or a route by category may be enough
+   ([Rules and owners](#rules-and-owners)).
 6. Click **Create a Ticket** and keep **Skip findings that already have a ticket** on.
 7. Click an empty part of the canvas: the **Rule overview** panel should show no warnings. Click **Save** (or press
    Ctrl+S).
@@ -153,8 +220,10 @@ confirm with **Run live**.
 
 **Versions.** Every save that changes the graph creates a version; **Versions** in the editor shows who saved each one,
 and **Restore** brings an old graph back as a new version. **From template** in the rules list offers ready-made rules,
-which start disabled and in dry-run mode. **Export JSON** downloads a rule (webhook URLs and secrets masked), and
-**Import** reads one back, disabled.
+which start disabled and in dry-run mode. *(changed in 1.1.28)* The template **Escalate known-exploited findings** now
+says what it does: "Raise the risk and tag known-exploited findings." It sets the risk of new known-exploited findings
+to **Urgent** and tags them `kev`; it sends no message to their owners. **Export JSON** downloads a rule (webhook URLs
+and secrets masked), and **Import** reads one back, disabled.
 
 ## Runs
 
@@ -170,7 +239,10 @@ which start disabled and in dry-run mode. **Export JSON** downloads a rule (webh
 | **Running** | Still in progress |
 
 If a rule changed nothing: check that it is enabled and **Live**; if **Considered** is zero, the scope matched nothing
-the owner may see; otherwise look in **Node statistics** for the node whose **Out** drops to zero.
+the owner may see; otherwise look in **Node statistics** for the node whose **Out** drops to zero. *(changed in
+1.1.28)* A scope with **Owned by user ID** or **Owned by group ID** matches fewer findings than before: only those the
+person or team owns ([Rules and owners](#rules-and-owners)). When the box of a **Success** run says "skipped for items
+they cannot see", the user or team it names needs access to those assets.
 
 ![Run details with the flow, the changes and the deliveries](../user-guide/images/05-run-details.png)
 

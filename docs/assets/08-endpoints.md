@@ -70,6 +70,12 @@ Where the type is set:
 On **Inventory › Assets › All** the type is shown under the asset name, the filter **Asset type** (group **Ownership**)
 keeps assets of one or more types, and **Columns** adds a **Type** column.
 
+*(New in 1.1.28)* The asset type and the operating system decide the asset category, unless the category was set by
+hand: an **Endpoint** or a **Server** with Windows 11 is **Windows OS**, one with Ubuntu or macOS is **Unix / Linux
+OS**, a **Network device** is **Network / hardware**. A custom type that names a kind of asset decides on its own:
+`Database server` is **Database**, `Printer` is **Network / hardware**
+([The asset category](01-introduction.md#the-asset-category-new-in-1128)).
+
 ## Endpoint details
 
 An endpoint carries what an endpoint inventory knows about the device:
@@ -86,7 +92,9 @@ An endpoint carries what an endpoint inventory knows about the device:
 The asset form shows these fields in its card **Endpoint** ("The device and the person using it") when **Asset type**
 is **Endpoint**, or when one of them is filled in on an asset of another type. **Last seen** counts too, so the form of a
 server that an import has reported shows the card as well. The assigned user is only a name: it gives no access to the
-endpoint or its findings ([Owners and members](04-owners-and-members.md)).
+endpoint or its findings, and does not make the person its owner. *(New in 1.1.28)* The person accountable for an
+endpoint is its **Business owner**, set in the **Owners** card of the form, in an endpoint upload (`business_owner`)
+or by ManageEngine Endpoint Central ([Owners and members](04-owners-and-members.md)).
 
 ## Last seen
 
@@ -121,7 +129,10 @@ The buttons at the top:
 * **Vulnerabilities** *(new in 1.1.16)*: **Inventory › Endpoints › Vulnerabilities**
   ([below](#inventory--endpoints--vulnerabilities)).
 * **Insights**: **Executive Insights** for endpoints only ([below](#endpoints-in-insights-dashboards-and-findings)).
-* **Dashboard**: the starter dashboard **Endpoints**.
+* **Dashboard**: the built-in dashboard **Endpoints**. *(Changed in 1.1.28)* The button opens it also after a
+  superuser renamed it; its tooltip names it, for example "Open the dashboard “Endpoints”". While a superuser has
+  deleted that dashboard, the button is not shown
+  ([The Endpoints dashboard](../reports/03-dashboards.md#the-endpoints-dashboard)).
 * **Uploads** *(new in 1.1.16)*: **Inventory › Endpoints › Uploads** ([below](#inventory--endpoints--uploads)).
 * **New endpoint**: the asset form titled **New endpoint**, with **Asset type** set to **Endpoint** and the card
   **Endpoint** open.
@@ -135,14 +146,18 @@ those who may add assets (`asset.add`).
 | **Assigned user**, **Department** | Who uses the device |
 | **Organization**, **Criticality**, **Grade** | As on the asset list |
 | **Open**, **Critical**, **High** | Open findings; a number opens them |
+| **Business owner** *(new in 1.1.28)* | The person accountable for the endpoint, with a warning icon when they cannot see it or are inactive |
 | **Last seen** | The date; amber after 30 days, **Never** when not reported |
 | **Tags**, **End of life** | As on the asset list |
 | **Operating system** | The endpoint's operating system |
 
-**Columns** adds **Type**, **Device model**, **Serial number**, **Platform**, **Lifecycle**, **SLA** and **Created**,
-and can hide any column (the image above hides **Criticality** and **Tags**). Click a heading to sort; endpoints never
-seen sort last, in both orders. The search box finds an endpoint by its name or description, its assigned user or its
-serial number ("Search endpoints, users or serial numbers").
+**Columns** adds **Category** *(new in 1.1.28)*, **Parent**, **Children**, **Locations**, **Server owner**, **Database
+owner** *(new in 1.1.28)*, **Application owner**, **Asset manager**, **Last scanned**, **Type**, **Device model**,
+**Serial number**, **Platform**, **Lifecycle**, **SLA** and **Created**, and can hide any column (the image above hides
+**Criticality** and **Tags**). *(Changed in 1.1.28)* If you used the list before, your choice of columns stays, and
+**Business owner** is added to it. Click a heading to sort; endpoints never seen sort last, in both orders. The search
+box finds an endpoint by its name or description, its assigned user or its serial number ("Search endpoints, users or
+serial numbers").
 
 **Add filter** shows the **Endpoint** group first, then **Operating system**, then the others:
 
@@ -157,10 +172,12 @@ serial number ("Search endpoints, users or serial numbers").
 | **End of life (EOS/EOL)**, **Operating system** … | As on the asset list ([Operating system and end of life](05-operating-system-and-end-of-life.md)) |
 
 The same filters work on **Inventory › Assets › All**, and `/assets?asset_type=endpoint` shows the endpoint columns
-too. **CSV (page)** downloads the rows of the page as `endpoints.csv`, with `asset_type`, `assigned_user`,
-`department`, `device_model`, `serial_number` and `last_seen` after the usual columns. **Bulk edit…** sets the
-**Asset type** or the **Department** of the ticked endpoints (**Set to…** or **Clear**), with the other bulk fields
-([Change many assets at once](01-introduction.md#change-many-assets-at-once)).
+too. **CSV (page)** downloads the rows of the page as `endpoints.csv`, with `asset_type`, `category` *(new in
+1.1.28)*, `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen` after the usual columns, then
+the owners `server_owner`, `application_owner`, `database_owner` and `business_owner`
+([Export assets](01-introduction.md#export-assets)). **Bulk edit…** sets the **Asset type** or the **Department** of
+the ticked endpoints (**Set to…** or **Clear**), with the other bulk fields, among them *(new in 1.1.28)* the
+**Business owner** and the **Category** ([Change many assets at once](01-introduction.md#change-many-assets-at-once)).
 
 ## The endpoint page
 
@@ -250,7 +267,8 @@ The columns, in the order of the template:
 | `department`, `device_model`, `serial_number` | For example `Finance`, `Acme Book 14`, `ACME-0042` |
 | `last_seen` | A date (`2026-11-30`, read as midnight) or a date and time in ISO 8601 (`2026-11-30T08:15:00Z`) |
 | `ip_addresses`, `hostnames` | Several values, separated by commas or semicolons. They are added to what the endpoint has, so scans find it |
-| `owner`, `owner_group` | User names or e-mail addresses, and group names: they get the **Owner** role on the endpoint |
+| `owner`, `owner_group` | User names or e-mail addresses, and group names. *(Changed in 1.1.28)* They give access only: they get the **Owner** role on the endpoint, and do not own its vulnerabilities. Also accepted as `access` and `access_group` |
+| `business_owner` *(new in 1.1.28)* | One person accountable for the endpoint, who can see it: a user name (an e-mail address only if you may manage users), set by hand; `null` clears it ([Owner columns](02-hierarchy-and-change-plans.md#owner-columns)) |
 | `business_criticality` | very high, high, medium, low, very low or none |
 | `tags_add` | Tags to add, comma-separated |
 | `asset_type` | `endpoint`, or empty ([below](#endpoints-and-other-asset-types)) |
@@ -321,6 +339,9 @@ upload needs `asset.edit`, as on **Software › Uploads**.
   tag), IP and MAC addresses and last seen. **ManageEngine Endpoint Central** brings in the computers it manages, with
   their operating system, addresses, user, installed software and open vulnerabilities
   ([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
+  *(New in 1.1.28)* With **Owner from Endpoint Central** set to **Business owner**, the computer's owner in Endpoint
+  Central becomes the endpoint's **Business owner**
+  ([Owner from Endpoint Central](../connectors/02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
 
 The two connectors decide the type from what the tool says about the device:
 
@@ -352,11 +373,13 @@ To mark existing assets as endpoints, filter **Inventory › Assets › All** (f
   every number, chart, table and link of every Insights page; the banner then says "Asset type: **Endpoints**".
   **Insights › Endpoints** in the sidebar opens **Executive Insights** for endpoints
   ([Insights](../reports/02-insights.md)).
-* **The starter dashboard Endpoints**: endpoints, endpoints with open Critical/High findings, open findings on
+* **The built-in dashboard Endpoints**: endpoints, endpoints with open Critical/High findings, open findings on
   endpoints, endpoints not seen in 30 days, endpoints on an end-of-life operating system, open findings on endpoints by
   severity, the 10 most vulnerable endpoints, the most widespread vulnerabilities across endpoints, endpoints by
   operating system and by department, and the endpoints not seen for the longest. Every number opens what it counts
-  ([Dashboards](../reports/03-dashboards.md#choose-a-dashboard)).
+  ([The Endpoints dashboard](../reports/03-dashboards.md#the-endpoints-dashboard)). *(New in 1.1.28)* A superuser can
+  rename it and delete it, and bring it back with **Restore built-in dashboards…**
+  ([Choose a dashboard](../reports/03-dashboards.md#choose-a-dashboard)).
 * **Findings**: the filter **Asset type (endpoint, server …)** in the group **Asset context**, on **Findings** and in
   the **Vulnerability Explorer**, and the column **Asset type** (**Columns**)
   ([Filters and saved views](../findings/06-filters-and-views.md#the-filter-groups)).

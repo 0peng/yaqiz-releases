@@ -1,7 +1,7 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.26, for administrators who script against Yaqiz and for the
-vendor's support engineers. Written for **Yaqiz 1.1.26**; what each release added or changed is marked with its version,
+The REST API calls behind every function of Yaqiz 1.1.28, for administrators who script against Yaqiz and for the
+vendor's support engineers. Written for **Yaqiz 1.1.28**; what each release added or changed is marked with its version,
 such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the permission it needs,
 its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11
 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked
@@ -21,7 +21,20 @@ groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2)
 changed from 1.1.18 to 1.1.26 (the Insights menu, finding descriptions, the default SLA configuration and engine, widget
 tables and owner groupings, short menus, people accounts, view only and the Installation ID, the Home period and
 Snapshot, a license that names no installation, a token for a script while view only, the Finding groups switch) were
-checked against the code of those versions; their example answers show the fields that code returns.
+checked against the code of those versions; their example answers show the fields that code returns. The calls new or
+changed in 1.1.28 (marked *(new in 1.1.28)* or *(changed in 1.1.28)*; they include the asset category and the
+renaming, deleting and restoring of dashboards, which 1.1.28 is the first release to ship) were checked against the
+1.1.28 code in the same way. What a script that worked with 1.1.26 must change is summed up in
+[Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128).
+
+**Owners in 1.1.28.** *(changed in 1.1.28)* Giving someone a role on an asset or an organization (a member, also with
+the **Owner** role) gives them **access**: they can see the asset and work on it. It no longer makes them the owner of
+its vulnerabilities. A vulnerability is owned by its owner team and its assignee, nobody else. An asset has three owner
+roles (`server_owner`, `database_owner`, `application_owner`, each a team or a person) and one `business_owner` (a
+person who is accountable for the asset; it is never routed and never inherited). Each owner records where it came
+from (`<owner>_source`: a default owner rule, a connector or by hand). The calls of this page that read, filter or
+change owners say so where they are described; the concepts are in
+[Owners and members of an asset](../assets/04-owners-and-members.md).
 
 **Conventions.** Paths are relative to the base URL, `https://yaqiz.example.com/api/v2/`: `GET /findings/` means
 `GET https://yaqiz.example.com/api/v2/findings/`. Every path ends with `/`. Calls marked **changes data** create,
@@ -320,6 +333,20 @@ on at least one asset. `auth_source` is `local`, `ldap` or `oidc`. `license` is 
 *(1.1.21)* `short_menu` is `true` when every role of the user has **Short menu**, and `any_permissions` lists every
 data and special permission.
 
+`permission_scopes` says where you hold `asset.add`, `asset.edit`, `asset.configure` and, *(new in 1.1.28)*,
+`member.manage`: `null` when you hold it everywhere (a global role, or a superuser), otherwise the organizations and the
+assets whose memberships give it. `member.manage` decides who may give access and choose the owners of an asset:
+
+```json
+"permission_scopes": {"asset.add": {"organizations": [2], "assets": []}, "asset.edit": {"organizations": [2], "assets": [15]},
+                      "asset.configure": {"organizations": [], "assets": []}, "member.manage": {"organizations": [2], "assets": []}}
+```
+
+*(changed in 1.1.28)* The user details that records carry (`assignee_detail` of a finding, `user_detail` of a member,
+`author_detail` of a note, `owner_detail` of a risk acceptance, the contacts of an asset, the `lead_detail` of an
+engagement …) leave out `email` unless you hold `config.users` (Manage users) or the details are your own. A script
+that read the email address of an assignee from a finding must read it with an account that manages users.
+
 ### Where an account's access comes from
 
 The roles an account holds and where they come from: global role, organizations and assets, directly or through a
@@ -406,7 +433,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/organizations/?o=
 ```
 
 `GET /organizations/{id}/` returns one organization in the same form. Open findings are counted over the assets you
-can see.
+can see. *(new in 1.1.28)* It also has `user_permissions`: `["member.manage"]` when you may give access on the
+organization and choose the owners of its assets, else `[]` (always `[]` in the list, and while Yaqiz is view only).
 
 ### Create an organization (**changes data**)
 
@@ -442,6 +470,8 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ### Members of an organization
 
 Who holds which role on an organization (the **Members** tab). A role on an organization covers all its assets.
+*(changed in 1.1.28)* A role is access: the members do not own the vulnerabilities of the assets. Since 1.1.28 the
+`user_detail` of a member has no `email` unless you manage users.
 
 `GET /organizations/{id}/members/` · `organization.view`
 
@@ -492,6 +522,75 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/organiz
 204
 ```
 
+*(new in 1.1.28)* When the person or team loses access, Yaqiz checks the owners of the assets they can no longer see.
+An open vulnerability they own there loses them as its assignee or owner team (with a note on it) and is routed again.
+An owner role they hold that was set by hand or by a connector stays, shown as an owner problem, until someone chooses
+another owner; one set by a default owner rule moves to the next rule that fits, or is cleared. Look first, then remove
+with a handover if someone should take over.
+
+#### What removing a member would change *(new in 1.1.28)*
+
+The preview of **Remove member** (the dialog lists the owner roles and the vulnerabilities that move). It writes
+nothing and counts only what you can see.
+
+`GET /organizations/{id}/members/{member id}/impact/` · `member.manage` on the organization (404 for a membership of
+another organization)
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/organizations/2/members/8/impact/"
+```
+
+```json
+{
+  "subject": {"kind": "person", "id": 3, "name": "carol"},
+  "roles": [
+    {"asset": {"id": 21, "name": "db01.example.com"}, "role": "database_owner", "role_label": "Database owner",
+     "outcome": "stays", "to": null, "findings_go_to": {"kind": "team", "id": 2, "name": "Database team"},
+     "findings_go_to_by_category": [{"category": "database", "label": "Database",
+                                     "go_to": {"kind": "team", "id": 2, "name": "Database team"}}]}
+  ],
+  "hidden": 0,
+  "roles_count": 1,
+  "findings": 4,
+  "assets": 1
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `roles` | at most 50 owner roles the subject holds on assets they would no longer see: `outcome` `stays` (set by hand or by a connector: it stays, as an owner problem), `moves` (a default owner rule gives it to `to`) or `cleared` (nobody holds it then) |
+| `findings_go_to_by_category` | for each category routed to that role, the team vulnerability routing falls back to (**If nobody can take it**), `go_to` `null` when there is none; `findings_go_to` is that team when every category goes to the same one |
+| `hidden`, `roles_count` | the roles not listed (more than 50) / all of them |
+| `findings`, `assets` | the open vulnerabilities the subject owns that lose that owner / the assets concerned |
+
+#### Remove a member and hand over (**changes data**) *(new in 1.1.28)*
+
+Add `handover_user` (a person id) or `handover_group` (a team id) to the `DELETE`: the owner roles and the open
+vulnerabilities the member loses go to that person or team instead. The answer is then 200 with the counts, not 204.
+
+```bash
+curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/organizations/2/members/8/?handover_group=2"
+```
+
+```json
+{"handed_over": 5, "not_handed_over": 0}
+```
+
+`"queued": true` is added when the work runs in the background; `GET /ownership/status/` (section 14) then shows it.
+A role set by a default owner rule is never handed over: it follows its rule. The business owner is handed over only
+to a person. The handover is checked before anything is written; a refusal is 400 and removes nothing:
+
+| Answer | Why |
+|---|---|
+| `{"handover_user": ["Choose a person or a team to hand over to, not both."]}` | both keys were sent |
+| `{"handover_user": ["Choose the person by their id."]}`, `{"handover_group": ["Choose the team by its id."]}` | not an id, or no such person or team |
+| `{"handover_user": ["Choose someone other than the one losing access."]}` | the member themself |
+| `{"handover_group": ["Database team cannot view 2 of these assets."]}` | give the team access first |
+
+The same impact preview and the same handover parameters work for a member of an asset, a member of a group, a user
+who is deactivated or deleted, and a group that is deleted (sections 3 and 13). How Yaqiz decides is described in
+[When someone loses or gains access](../assets/04-owners-and-members.md#when-someone-loses-or-gains-access-new-in-1128).
+
 ### Delete an organization (**changes data**)
 
 Deletes the organization **with all its assets, engagements, tests and findings**.
@@ -534,7 +633,20 @@ The assets you can see (**Inventory › Assets › All**), with their open findi
 | `assigned_user`, `department` / `department_exact` | *(new in 1.1.15)* text the assigned user or the department contains / the whole department, any case |
 | `last_seen_past_days` / `not_seen_past_days` | *(new in 1.1.15)* last seen within that many days / not seen for that many days, or never |
 | `open_findings_severity` | *(new in 1.1.15)* `Critical`, `High`, `Medium`, `Low`, `Info`: at least one open finding of those severities |
-| `o` | `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`, `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, and *(new in 1.1.15)* `asset_type`, `assigned_user`, `department`, `device_model`, `last_seen` (assets never seen come last in both orders) |
+| `category` | *(new in 1.1.28)* `windows_os`, `unix_os`, `application`, `software`, `web`, `database`, `network`, `tls_config`, `other`, comma-separated: the asset category (the names of the finding categories) |
+| `category_manual` | *(new in 1.1.28)* `true`: the category was set by hand; `false`: it is worked out from the asset type and operating system |
+| `server_owner_group`, `server_owner_user`, `application_owner_group`, `application_owner_user` | *(1.1.24)* group ids / user ids or `me`: the assets on which they hold that owner role (an application without its own holder counts under its server's) |
+| `database_owner_group`, `database_owner_user` | *(new in 1.1.28)* the same for the database owner |
+| `has_server_owner`, `has_application_owner`, `has_database_owner` | `true` / `false`: someone holds the role, or nobody (*has_database_owner new in 1.1.28*) |
+| `business_owner`, `has_business_owner` | *(new in 1.1.28)* user ids or `me` / `true` or `false`: the business owner (one person, never inherited) |
+| `missing_owner` | *(new in 1.1.28)* `server_owner`, `database_owner`, `application_owner`, `business_owner`, comma-separated: the assets where that owner is expected and nobody who can serve the asset holds it, leaving out an owner set to **Nobody** on purpose (the owner checks of **Data quality**) |
+| `owner_set_to_nobody` | *(new in 1.1.28)* the same owner names: the assets where that owner was set to **Nobody** by hand |
+| `owner_without_access` | *(new in 1.1.28)* `true`: an owner or the business owner cannot see the asset (an owner problem); `false`: all other assets |
+| `missing` | *(new in 1.1.28)* `asset_type`, `operating_system` (servers and endpoints only), `business_criticality`, comma-separated: the fact is missing |
+| `possible_duplicate` | *(new in 1.1.28)* `true`: assets that may be the same as another asset you can see, each pair together; `false`: the others |
+| `owned_by`, `owned_by_group` | *(new in 1.1.28)* user ids, `me` or `none` / group ids or `none`: the assets on which they hold an owner role they can serve, or own an open finding (as an Insights page scoped by **Owner** or **Group** counts assets; never the business owner). `none`: the assets of the open findings nobody (no team) owns |
+| `created_after` | *(new in 1.1.28)* a date and time (`2026-12-08T02:00:00Z`) or a day (`2026-12-08`): assets created then or later |
+| `o` | `name`, `created`, `open_findings`, `critical_findings`, `grade_numeric`, `last_scanned`, `business_criticality`, `operating_system`, `end_of_support_date`, *(new in 1.1.15)* `asset_type`, `assigned_user`, `department`, `device_model`, `last_seen` (assets never seen come last in both orders), and *(new in 1.1.28)* `category` |
 
 Any other parameter answers 400 (`{"severity": ["Unknown filter. Use the filter keys of assets."]}`): see "Unknown
 query parameters" in section 1.
@@ -625,6 +737,55 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/6/"
 | `end_of_support_date`, `end_of_support_entry`, `end_of_support_entry_name` | Read-only: the date, id and name of the matched entry, also when the date is still to come |
 | `end_of_life_state` | Read-only: `end_of_life`, `supported` (an entry matches, its date is ahead), `not_matched` (no entry matches) or `unknown` (no operating system) |
 
+### The category and the owners of an asset *(new in 1.1.28)*
+
+Every asset answer has the asset's category and its four owners (the **Owners** card of the asset page):
+
+```bash
+curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/21/"
+```
+
+```json
+{"id": 21, "name": "db01.example.com", "asset_type": "server", "operating_system": "Ubuntu 22.04.4 LTS",
+ "category": "database", "category_label": "Database", "category_manual": true,
+ "server_owner_group": 1, "server_owner_user": null,
+ "server_owner": {"kind": "team", "id": 1, "name": "Server team", "inherited_from": null, "source": "rule",
+                  "source_label": "Set by rule Linux servers", "rule": {"id": 2, "name": "Linux servers"},
+                  "connector": null, "problem": null},
+ "database_owner_group": null, "database_owner_user": 5,
+ "database_owner": {"kind": "person", "id": 5, "name": "dba.lee", "inherited_from": null, "source": "manual",
+                    "source_label": "Set by hand", "rule": null, "connector": null,
+                    "problem": "dba.lee cannot see db01.example.com"},
+ "application_owner_group": null, "application_owner_user": null, "application_owner": null,
+ "business_owner": {"kind": "person", "id": 2, "name": "app.owner", "inherited_from": null, "source": "manual",
+                    "source_label": "Set by hand", "rule": null, "connector": null, "problem": null},
+ "server_owner_source": "rule", "database_owner_source": "manual", "application_owner_source": "",
+ "business_owner_source": "manual",
+ "user_permissions": ["asset.edit", "asset.configure", "asset.delete", "member.manage"],
+ "possible_duplicates": [{"id": 24, "name": "DB01", "reason": "Same host name"}]}
+```
+
+| Field | Meaning |
+|---|---|
+| `category`, `category_label` | `windows_os`, `unix_os`, `application`, `software`, `web`, `database`, `network`, `tls_config` or `other`, and its name on screen (the names of the finding categories). Worked out from the asset type and the operating system unless it was set by hand |
+| `category_manual` | Read-only: `true` when the category was set by hand (the asset form, **Bulk edit…**, a change plan or the API) |
+| `server_owner`, `database_owner`, `application_owner` | Read-only: who holds the role that applies, a team or a person, or `null`. An application without its own holder shows its server's, with `inherited_from` naming the server |
+| `<role>_group`, `<role>_user` | The team id or the person id the asset holds itself (write one of them; see below) |
+| `business_owner` | The person accountable for the asset, in the same shape (read); a user id or `null` (write). Never inherited, never routed to |
+| `source`, `source_label`, `rule`, `connector` | Where the owner came from: `rule` (a default owner rule: "Set by rule Linux servers", or "Set by a default owner rule" when the rule was deleted), `connector` (only the business owner: "From Endpoint Central"), `manual` ("Set by hand") or `""` |
+| `<owner>_source` | The same source per owner, also when nobody holds it (`manual` with nobody: set to **Nobody** on purpose) |
+| `problem` | Only in the answer of one asset: why the holder cannot serve as an owner ("dba.lee is inactive", "dba.lee cannot see db01.example.com"), else `null` |
+| `owner_problem`, `owner_problems` | Only in the list: `true` and the owners concerned (`["database_owner"]`) when one of them cannot serve the asset |
+| `user_permissions` | Only in the answer of one asset: which of `asset.edit`, `asset.configure`, `asset.delete` and `member.manage` you hold on it (`[]` while Yaqiz is view only) |
+| `possible_duplicates` | Only in the answer of one asset: other assets you can see that may be the same one, with the reason |
+
+An owner can serve an asset when they can see it and its vulnerabilities (`asset.view` and `finding.view` there) and,
+for a person, the account is active. Who may be an owner, the order in which the owners apply and the **Owners** card
+are described in [Owners and members](../assets/04-owners-and-members.md).
+
+*(changed in 1.1.28)* `technical_contact`, `team_manager` and `asset_manager` are the **Contacts (information only)**
+of the asset: they own nothing and receive no vulnerabilities.
+
 ### The figures of an asset
 
 The tiles of the asset's **Overview** tab: open findings by severity and risk, past SLA, engagements, child assets.
@@ -694,11 +855,13 @@ configuration or engine other than the default also needs `asset.configure`
 | `business_criticality` | `very high`, `high`, `medium`, `low`, `very low` or `none` |
 | `user_records`, `revenue` | number of user records held, yearly revenue (a decimal) |
 | `internet_accessible`, `external_audience` | `true` / `false` |
-| `technical_contact`, `team_manager`, `asset_manager` | user ids |
+| `technical_contact`, `team_manager`, `asset_manager` | user ids: the **Contacts (information only)** (*changed in 1.1.28*: they are not owners) |
 | `platform`, `lifecycle`, `origin` | ids from `GET /platforms/`, `/lifecycles/`, `/origins/` |
 | `regulations` | ids from `GET /regulations/` (*1.1.16:* 40 built in, each with its `acronym`, `jurisdiction`, `description` and `reference`; the list is not paged) |
 | `sla_configuration`, `prioritization_engine` | ids (default when left out) |
 | `operating_system` | *(new in 1.1.13)* the operating system, set by hand: scans do not change it |
+| `category` | *(new in 1.1.28)* a category key, set by hand; left out (or `auto`), it is worked out from the type and operating system |
+| `server_owner_group` / `_user`, `database_owner_group` / `_user`, `application_owner_group` / `_user`, `business_owner` | *(new in 1.1.28 for the database and business owners)* a team id or a person id per role, a person id for the business owner. Owners given here are set by hand and need `member.manage` in the organization (403 "Giving an owner role or the business owner needs the member.manage permission."); the team or person needs access to the organization |
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/" -d '{"name": "Loyalty App", "organization": 2, "description": "Customer loyalty programme", "business_criticality": "high", "internet_accessible": true, "external_audience": true, "technical_contact": 3, "tags": ["pci"]}'
@@ -709,6 +872,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
  "internet_accessible": true, "external_audience": true, "user_records": null, "revenue": null, "tags": ["pci"],
  "missing_priority_fields": ["user_records", "revenue"], "sla_configuration_name": "Default"}
 ```
+
+*(new in 1.1.28)* The owners you do not give are filled in by the default owner rules when the asset is created
+(section 14, "Default owner rules"), before any vulnerability is routed to the asset.
 
 ### Set an asset's business context (**changes data**)
 

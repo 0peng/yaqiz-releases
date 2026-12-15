@@ -18,8 +18,10 @@ what every connector needs from the network. To set one up, see [Scanner connect
 
 Upstream connectors use the same import as an upload, so a synced finding is deduplicated, prioritized and given an
 SLA and, *(new in 1.1.24)*, an owner by its category like any other
-([Introduction to importing](../import/01-introduction.md#what-happens-on-import)). Downstream mappings and
-notifications work the same for findings from every source.
+([Introduction to importing](../import/01-introduction.md#what-happens-on-import)). *(changed in 1.1.28)* The asset's
+Server, Database or Application owner, or a team, gets a finding only when it can see it; when nobody can take it, the
+finding has **No owner** ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Downstream mappings
+and notifications work the same for findings from every source.
 
 ## How an upstream connector syncs
 
@@ -35,7 +37,10 @@ works in three steps:
    to map ([How existing assets are found](02-scanner-connectors.md#how-existing-assets-are-found-new-in-1123)).
    A record of one host that has no asset of its name there is first matched by its IP address and host name, as
    **Many assets** does *(new in 1.1.14)*
-   ([Discover, map and sync](02-scanner-connectors.md#discover-map-and-sync)).
+   ([Discover, map and sync](02-scanner-connectors.md#discover-map-and-sync)). *(new in 1.1.28)* An asset the
+   discovery creates gets its owners from the default owner rules before any finding is imported into it
+   ([Default owners](../administration/11-default-owners.md)), and is announced with an **Asset added** notification
+   ([Notifications](04-notifications.md#asset-added-new-in-1128)).
 3. **Sync**: the connector fetches the findings of every mapped record and re-imports them into the engagement
    "Connector - *name*" of the record's asset, one test per record. The findings of a server with applications go on
    to the application they were found on *(new in 1.1.14)*.
@@ -50,7 +55,9 @@ Connectors of two kinds pull findings:
   Endpoint. Yaqiz has 49 of them ([API connectors](../tools/02-api-connectors.md)). *(new in 1.1.23)* Two of them,
   **ManageEngine ServiceDesk Plus** and **ManageEngine Endpoint Central**, bring in your asset inventory: computers
   and servers with their user, model, serial number and addresses
-  ([Asset inventory connectors](02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
+  ([Asset inventory connectors](02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)). *(new in 1.1.28)*
+  Endpoint Central can also make each computer's owner the **Business owner** of its asset
+  ([Owner from Endpoint Central](02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
 * **Report-file connectors** collect the report files that a tool writes, from a web server, a shared folder on the
   Yaqiz server, an S3 bucket or a CI system, and read them with the parser of any format Yaqiz imports
   ([Collect report files](02-scanner-connectors.md#collect-report-files)).
@@ -75,6 +82,10 @@ everything. Each record has a state:
 Several records may be mapped to the same asset, for example the http and https addresses of one site. Each record has
 a test of its own, so their syncs never close each other's findings.
 
+*(new in 1.1.28)* A record of an Endpoint Central connector that gives business owners can also have an owner problem:
+the computer's owner could not be made the asset's business owner, and the record's **Owner** column says why. The
+**Owner problems** filter lists those records.
+
 ## Downstream: tickets for findings
 
 On **Connect › Downstream** you add an issue tracker, map assets or whole organizations to one of its projects, and
@@ -88,6 +99,9 @@ ticket is read back every 30 minutes and shown in Yaqiz ([Issue trackers](03-iss
   is by default) and you hold "Manage upstream and downstream connectors" (`config.connectors`).
 * **Connect › Downstream** is visible to everyone; adding trackers and mappings needs the same permission.
   *(new in 1.1.21)* Without it, the page says that you can only view it, and offers no buttons to add, change or test.
+* *(new in 1.1.28)* Choosing **Business owner** under **Owner from Endpoint Central** also needs `member.manage`
+  through a global role, such as **Maintainer** or **Owner**: the connector then chooses owners of assets
+  ([Owner from Endpoint Central](02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
 * System notifications need "Manage system notifications" (`config.notifications`). Every user chooses their own
   personal notifications.
 * While Yaqiz is view only for lack of a valid license, nobody can add, change, test, discover or sync, administrators

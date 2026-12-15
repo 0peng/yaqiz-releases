@@ -148,7 +148,8 @@ End-of-life findings that are risk accepted, false positive or out of scope are 
   the severity of the entry, flagged **End of life (EOS/EOL)**, in the test "Operating system end of support" of the
   engagement "Yaqiz end-of-life check". Its tool is "Yaqiz end-of-life check".
 * *(New in 1.1.24)* An owner for that finding, as for any new vulnerability: by default the server owner of the asset
-  ([Vulnerability routing](10-vulnerability-routing.md)).
+  ([Vulnerability routing](10-vulnerability-routing.md)). *(Changed in 1.1.28)* Only an owner who can see the asset
+  takes it; otherwise the team chosen under **If nobody can take it** does, or the finding gets no owner.
 * No second finding when a scanner already reports the same end-of-life operating system: the Yaqiz finding is then a
   duplicate of the scanner's.
 

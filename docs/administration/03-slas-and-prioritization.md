@@ -81,10 +81,13 @@ Each asset uses the default SLA configuration and engine unless you choose other
    notifications** silences the SLA alerts of this asset.
 3. Click **Save changes**.
 
-This needs the permission to configure the asset (the Maintainer and Owner roles have it). A triage rule can do the same
-for many assets with **Set SLA Configuration** and **Set Prioritization Engine**
-([Triage rules](../automation/01-triage-rules.md)). Business criticality, internet exposure, user records and revenue
-are set on the asset; see [Business context](../assets/06-business-context.md).
+This needs the permission to configure the asset (the Maintainer and Owner roles have it). *(Changed in 1.1.28)*
+Someone who may configure the asset (`asset.configure`) but not edit it (`asset.edit`) also gets **Edit**: the form
+then reads "You may change this asset's SLA configuration and prioritization engine (asset.configure). Its other details
+require asset.edit." and offers only those two (and the owners, with `member.manage`); **Disable SLA breach
+notifications** needs `asset.edit`. A triage rule can do the same for many assets with **Set SLA Configuration** and
+**Set Prioritization Engine** ([Triage rules](../automation/01-triage-rules.md)). Business criticality, internet
+exposure, user records and revenue are set on the asset; see [Business context](../assets/06-business-context.md).
 
 End-of-life servers *(new in 1.1.13)* get their "Unsupported operating system" finding with the severity of their
 end-of-support entry, High by default, and the SLA of their asset like any other finding. Change that severity in the

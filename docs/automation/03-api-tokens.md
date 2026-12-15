@@ -79,7 +79,14 @@ create or replace a token with `docker compose exec api python manage.py drf_cre
 
 Click **Revoke** on the card and confirm **Revoke token**. The token stops working at once: scripts and pipelines that
 use it are refused with "Invalid token.". Do this when a token may have leaked; it works even while the license has
-expired or read-only mode is on. Deactivating a user also stops their token.
+expired or read-only mode is on.
+
+Deactivating a user also stops their token: requests with it are refused with "User inactive or deleted.". *(changed
+in 1.1.28)* A user administrator does this with **Deactivate** on the user's page, which replaces the **Active**
+checkbox: "They will no longer be able to sign in or use their API token." The dialog also shows what becomes of the
+vulnerabilities and owner roles the user holds, and can hand them over to a person or a team
+([Users, groups and roles](../administration/01-users-groups-roles.md)). **Reactivate** lets the account sign in again,
+and the token it had works again unless it was revoked or has expired. Deleting a user deletes the token.
 
 *(Changed in 1.1.21)* Without a valid license (none installed, a license for another installation, or expired after
 its grace period) Yaqiz is view only: every request with an API token answers 403 with the code `license_read_only`,
@@ -109,7 +116,7 @@ stored token as soon as a license is installed.
 |---|---|
 | 401 "Invalid token." | The token was replaced or revoked, or mistyped: create a new one |
 | 401 "Token expired." | Replace it, and choose a longer expiry if needed |
-| 401 "User inactive or deleted." | The account was deactivated: ask a user administrator |
+| 401 "User inactive or deleted." | The account was deactivated: ask a user administrator to **Reactivate** it *(changed in 1.1.28: before, the **Active** checkbox)* |
 | 403 | The token works, but its user lacks the permission: check the user's roles |
 | 403 with the code `license_read_only` | *(Since 1.1.21)* Yaqiz is view only, without a valid license: an administrator installs one under **Settings › License**. *(Since 1.1.26)* Also the answer to `POST /api/v2/api-token-auth/`; keep the stored token |
 

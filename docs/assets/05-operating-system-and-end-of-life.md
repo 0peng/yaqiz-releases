@@ -72,6 +72,15 @@ through its agent. Its value replaces one from a scan or an upload, never one se
 **A scan never overwrites a value set by hand.** To let scans take over again, clear the field: an empty value is
 filled in by the next scan that states one.
 
+*(New in 1.1.28)* **A new operating system also changes what follows from it**, whoever sets it:
+
+* The [asset category](01-introduction.md#the-asset-category-new-in-1128) is worked out again: a server reinstalled
+  with Windows Server instead of CentOS becomes **Windows OS**. A category set by hand stays.
+* The default owner rules look at the asset again, since a rule can match the operating system or the category, and
+  may choose other owners for those not set by hand ([Default owners](../administration/11-default-owners.md)).
+* Only when an owner changes are the asset's open vulnerabilities routed again. A change of facts that changes no owner
+  routes nothing ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
+
 *(new in 1.1.23)* **Which value wins:**
 
 | The value now | A scan | An inventory connector | A person, **Bulk edit…** or the API | A change plan |
@@ -117,7 +126,9 @@ Every end-of-life asset gets one finding, for example:
   opens tickets where a mapping does that automatically. The findings filter **End of life (EOS/EOL)**, Insights,
   dashboards, reports and SLAs count it.
 * *(new in 1.1.24)* Like any new vulnerability, it gets an owner by its category: by default the server owner of the
-  asset ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
+  asset. *(Changed in 1.1.28)* When the server owner cannot see the asset and its vulnerabilities, it goes to the
+  team chosen under **If nobody can take it** for the route, if that team can, and otherwise it has no owner
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 Yaqiz keeps the finding in line with the asset:
 

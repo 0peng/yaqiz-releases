@@ -5,9 +5,10 @@
 Assets can have child assets: the servers of a platform, the services of an application. This page shows how to set
 a parent, how to read the hierarchy tree, and how change plans create, move, change and delete many assets at once
 from a CSV or Excel file, with a review before anything is written. A plan also records the IP addresses, host names
-and owners of each server and the applications running on it *(new in 1.1.14)*, so that imports find them. Endpoints
-have an upload of their own *(new in 1.1.16)*, described in [Endpoints](08-endpoints.md#inventory--endpoints--uploads).
-Single assets are added and edited as described in [Organizations and assets](01-introduction.md).
+and members of each server and the applications running on it *(new in 1.1.14)*, so that imports find them, and the
+owners and the category of each asset *(changed in 1.1.28)*. Endpoints have an upload of their own *(new in 1.1.16)*,
+described in [Endpoints](08-endpoints.md#inventory--endpoints--uploads). Single assets are added and edited as
+described in [Organizations and assets](01-introduction.md).
 
 ## Parent and child assets
 
@@ -19,7 +20,10 @@ the servers srv01.example.com and srv02.example.com under **HR System**.
 * Set the parent in the asset form (**Parent asset**, which needs `asset.edit` on the parent), with **Add child
   asset** in the **…** menu of the parent, or with a change plan.
 * A role on an asset does not reach its child assets; a role on the organization reaches all of them
-  ([Owners and members](04-owners-and-members.md)). **Assign owner…** can include the child assets.
+  ([Owners and members](04-owners-and-members.md)). *(Changed in 1.1.28)* **Give access…** on the asset list, formerly
+  **Assign owner…**, can include the child assets with **Also their child assets**.
+* An application without an owner of its own uses its server's **Server owner**, **Database owner** or **Application
+  owner** *(new in 1.1.24)*. The **Business owner** is not passed on *(new in 1.1.28)*.
 * Deleting a parent keeps its children; they become top-level.
 
 ## The hierarchy tree
@@ -56,18 +60,23 @@ and opens them on **Inventory › Endpoints › Uploads**. An asset upload can s
 2. Edit the file in Excel and keep only the rows you change. Each row needs `asset_id` or `asset_name`; the other
    columns are optional.
 
-The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_name`, `asset_type`,
-`business_criticality`, `user_records`, `revenue`, `external_audience`, `internet_accessible`,
+The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_name`, `asset_type`, `category`
+*(new in 1.1.28)*, `business_criticality`, `user_records`, `revenue`, `external_audience`, `internet_accessible`,
 `prioritization_engine`, `sla_configuration`, `lifecycle`, `operating_system` *(new in 1.1.13)*, `assigned_user`,
 `department`, `device_model`, `serial_number`, `last_seen` *(new in 1.1.15)*, `technical_contact`, `team_manager`,
-`asset_manager`, `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports`, `urls` *(new in 1.1.14, see
-[below](#addresses-owners-and-applications))*, `server_owner`, `application_owner` *(new in 1.1.24, see
-[below](#server-owner-and-application-owner-columns-new-in-1124))*, `tags_add`, `tags_remove` and `delete`.
+`asset_manager`, `owner`, `owner_group` *(new in 1.1.14, see [below](#addresses-owners-and-applications))*,
+`server_owner`, `application_owner` *(new in 1.1.24)*, `database_owner`, `business_owner` *(new in 1.1.28, see
+[below](#owner-columns))*, `ip_addresses`, `hostnames`, `ports`, `urls` *(new in 1.1.14)*, `tags_add`, `tags_remove`
+and `delete`.
 
 * An empty cell changes nothing; `null` clears a value. `null` in `parent_id` or `parent_name` makes the asset
   top-level.
-* Contacts are usernames, engines and SLA configurations are names, tags are comma-separated, and yes/no columns take
-  `true` or `false`.
+* Contacts (`technical_contact`, `team_manager`, `asset_manager`) are usernames, engines and SLA configurations are
+  names, tags are comma-separated, and yes/no columns take `true` or `false`. Contacts give no access and own no
+  vulnerabilities.
+* *(Changed in 1.1.28)* A column named `asset_owner` still sets the asset manager, and the review warns "asset_owner
+  will mean business_owner in a later release; rename the column to asset_manager or business_owner." A column named
+  `accountable_owner` sets the business owner ([Owner columns](#owner-columns)).
 * Changing `organization` moves the asset and its children. A row without `asset_id` whose `asset_name` does not exist
   yet, with an `organization`, becomes a new asset.
 * `operating_system` sets the operating system, so scans no longer change it; `null` clears it and lets scans fill it
@@ -78,12 +87,18 @@ The columns are `asset_id`, `asset_name`, `organization`, `parent_id`, `parent_n
 * `asset_type` *(new in 1.1.15)* takes `server`, `endpoint`, `application`, `network_device`, `cloud_resource`,
   `container`, `repository` or a custom type. Common words are stored as the standard type: `Workstation` becomes
   `endpoint`, `host` becomes `server` ([Endpoints](08-endpoints.md#asset-types)).
+* `category` *(new in 1.1.28)* takes a category by its name or key, such as `Windows OS`, `windows_os`, `Database` or
+  `TLS & configuration`, and sets it by hand: it stays when the type or the operating system changes. `auto` (or
+  `null`) works it out again from the asset type and the operating system. A cell with the category the asset already
+  has changes nothing. Any other value is an error that lists the categories
+  ([The asset category](01-introduction.md#the-asset-category-new-in-1128)).
 * The endpoint columns *(new in 1.1.15)*: `assigned_user` (a name or an e-mail address), `department`, `device_model`,
   `serial_number`, and `last_seen` as a date (`2026-11-30`) or a date and time (`2026-11-30T08:15:00Z`; without a time
   zone, the server's), not in the future. Scans, imports and connectors move **Last seen** forward afterwards
   ([Endpoints](08-endpoints.md#last-seen)).
 * `yes` in `delete` deletes the asset with its engagements, tests and findings; its other cells are ignored and its
-  child assets become top-level. Deleting needs the Owner role on the asset.
+  child assets become top-level. Deleting needs `asset.delete` on the asset; of the built-in roles, only **Owner** has
+  it.
 
 This file moves the existing asset 42 under **Web shop**, creates **Mobile app** in **Retail**, records the
 operating system of a server, and creates in **Retail** an endpoint used in the Finance department *(new in
@@ -115,8 +130,9 @@ asset_id,asset_name,organization,parent_name,asset_type,business_criticality,int
 
 ### Addresses, owners and applications
 
-*(new in 1.1.14)* A CMDB or asset inventory knows where each server is and who owns it. Six columns bring that into
-Yaqiz, so that the first scan finds each server by its IP address and each finding reaches the right owner:
+*(new in 1.1.14)* A CMDB or asset inventory knows where each server is and who works on it. Six columns bring that
+into Yaqiz, so that the first scan finds each server by its IP address and the right people can see its findings. Who
+owns the asset and its vulnerabilities is set with the [owner columns](#owner-columns) *(changed in 1.1.28)*:
 
 | Column | Takes | On a server (or any other asset) | On an application |
 |---|---|---|---|
@@ -124,11 +140,11 @@ Yaqiz, so that the first scan finds each server by its IP address and each findi
 | `hostnames` | DNS, FQDN or NetBIOS names | Its host names | A virtual host, optionally with a port: `hr.example.com`, `hr.example.com:8443` |
 | `ports` | Port numbers, 1 to 65535 | Refused: a port identifies an application | Its ports on the server: `8443` |
 | `urls` | `http` or `https` URLs | Its URLs | A URL or the start of one: `https://192.0.2.20/intranet` |
-| `owner` | User names or e-mail addresses of active users | The **Owner** role on the asset | The same |
-| `owner_group` | Group names | The **Owner** role on the asset, for the group | The same |
+| `owner` | User names or e-mail addresses of active users | Access with the **Owner** role on the asset | The same |
+| `owner_group` | Group names | Access with the **Owner** role on the asset, for the group | The same |
 
 * **Several values per cell**, separated by commas, semicolons or line breaks: `192.0.2.20; 198.51.100.20`. A cell holds
-  at most 100 values, and at most 20 owners. Host names are stored in lower case. A group name that contains a comma
+  at most 100 values, and at most 20 members. Host names are stored in lower case. A group name that contains a comma
   is read as one name when a group of that whole name exists.
 * **Values are added, never replaced.** What the asset already has stays, whether a scan, a person or an earlier plan
   added it. An empty cell changes nothing. To remove a value, undo the plan that added it, or use the API (fields
@@ -136,13 +152,17 @@ Yaqiz, so that the first scan finds each server by its IP address and each findi
 * **Addresses are stored when the plan runs.** They become the asset's locations, marked **Inventory** on the asset
   page and its **Locations** tab, and **Many assets** imports and connector syncs match the server by them: "IP
   address (asset inventory)" ([How hosts are matched](../import/02-one-or-many-assets.md#how-hosts-are-matched)).
-* **Owners** become members of the asset with the built-in **Owner** role, exactly as **Assign owner…** gives it: they
-  appear in the **Owner** and **Group** filters of the findings list and Insights
-  ([Owners and members](04-owners-and-members.md)). Owners the asset already has, with any role, stay. Giving the
-  Owner role needs the permission to manage the asset's members and owners. An unknown user or group is an error that
-  names the row: "User 'jdoe' was not found (give the user name or e-mail address of an active user)."
+* *(Changed in 1.1.28)* **`owner` and `owner_group` give access only.** The people and groups become members of the
+  asset with the built-in **Owner** role, exactly as **Give access…** on the asset list gives it: they can see the
+  asset and its findings, and manage it. They do not own the asset's vulnerabilities; the owner columns decide that
+  ([Owners and members](04-owners-and-members.md)). Members the asset already has, with any role, stay. Giving the
+  Owner role needs the permission to manage the asset's members and owners, otherwise the row is an error: "You may
+  not give or take the role Owner on 'srv02.example.com': that needs the permission to manage its owners." An unknown
+  user or group is an error that names the row: "User 'jdoe' was not found (give the user name or e-mail address of an
+  active user)."
 * Other names are accepted for the columns: `ip_address` and `ips` for `ip_addresses`; `hostname`, `host_names` and
-  `dns_names` for `hostnames`; `port`, `url`, `owners` and `owner_groups`.
+  `dns_names` for `hostnames`; `port`, `url`, `owners` and `owner_groups`; *(new in 1.1.28)* `access` for `owner` and
+  `access_group` for `owner_group`.
 
 **Applications on a server.** A row whose `asset_type` is `application` and that has a parent (`parent_name` or
 `parent_id`, or a parent the asset already has) is an application on that server. Its `ports`, `hostnames`,
@@ -152,7 +172,8 @@ or URL path it was found on, and keep the other findings on the server
 ([Applications on a server](../import/02-one-or-many-assets.md#applications-on-a-server)). The server's own addresses
 go on the server's row. An application needs no address: it is found through its server.
 
-This file records a server with its addresses and owners, and three applications on it, each told apart differently:
+This file records a server with its addresses and members, and three applications on it, each told apart
+differently:
 
 ```csv
 asset_name,organization,parent_name,asset_type,operating_system,owner,owner_group,ip_addresses,hostnames,ports,urls
@@ -179,10 +200,15 @@ and a value that is not an address, name, port or URL are errors that point at t
 ![Warnings of a change plan under review: 192.0.2.21 is also an IP address of srv02.example.com, and Payroll API and
 Timesheets on srv01.example.com are both identified by port 8443](../images/change-plan-warnings.png)
 
-**Undo** removes exactly the addresses, identifiers and owners the plan added, and nothing that was there before.
-**Download current state** writes each asset's owners (members with the Owner role on the asset), the addresses and
-host names from the asset inventory, and each application's identifiers, so the file can be uploaded again unchanged:
-such an upload is an empty plan. Addresses that only scans reported are not in the file.
+**Undo** removes exactly the addresses, identifiers and members the plan added, and nothing that was there before.
+*(New in 1.1.28)* When the access a plan removes, such as the undo of a plan that gave it, leaves open vulnerabilities
+with an owner who can no longer see them, the review says so before you run it: "The access this plan removes leaves 3
+open vulnerabilities with an owner who can no longer see them: they lose their owner and are routed again. Undo gives
+the access back, not these owners."
+
+**Download current state** writes each asset's members with the Owner role on the asset (`owner` and `owner_group`),
+the addresses and host names from the asset inventory, and each application's identifiers, so the file can be uploaded
+again unchanged: such an upload is an empty plan. Addresses that only scans reported are not in the file.
 
 **After upgrading to 1.1.14.** Asset inventories imported earlier often kept a server's address in its
 **Description** ("IP address: 192.0.2.20"). The upgrade made every IPv4 address in a description an address of that
@@ -190,44 +216,73 @@ asset, marked **Inventory**, so imports match the server by it at once. Left as 
 the description: an address written in the descriptions of several assets, an address that is already an IP address
 of another asset, and addresses that are no host's (loopback, multicast, reserved such as `255.255.255.0`).
 
-### Server owner and application owner columns *(new in 1.1.24)*
+<a name="server-owner-and-application-owner-columns-new-in-1124"></a>
 
-`server_owner` and `application_owner` set the **Server owner** and the **Application owner** of the asset, the roles
-that receive its vulnerabilities by category
-([Server owner and Application owner](04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
+### Owner columns
 
-* A cell takes one group name, or one user name or e-mail address. A name is looked up as a group and as a user, in any
-  letter case. When a name is both, write `group:` or `user:` in front: `group:Database team`, `user:alex.morgan`.
-  Otherwise the row is an error: "'dba' is both a group name and a user name: write group:dba or user:dba."
-* `null` clears the role. On an application, the server's role applies again.
-* The team or the person must have access to the asset. Otherwise the row is an error: "Database team has no access to
-  srv02.example.com. Give them access first with Assign owner…". The `owner` and `owner_group` columns of the same row
-  can give that access in the same plan.
-* Changing a role needs the permission to manage the asset's members: "You may not change the server owner of
+*(New in 1.1.24, changed in 1.1.28)* Four columns set the owners of the asset
+([Owners and members](04-owners-and-members.md)):
+
+| Column | Sets | Takes |
+|---|---|---|
+| `server_owner` *(new in 1.1.24)* | The **Server owner** | One team or one person |
+| `database_owner` *(new in 1.1.28)* | The **Database owner** | One team or one person |
+| `application_owner` *(new in 1.1.24)* | The **Application owner** | One team or one person |
+| `business_owner` *(new in 1.1.28)* | The **Business owner**, accountable for the asset's risk | One person |
+
+The server, database and application owner get the asset's vulnerabilities by category
+([Vulnerability routing](../administration/10-vulnerability-routing.md)); the business owner never gets
+vulnerabilities.
+
+* `server_owner`, `database_owner` and `application_owner` take one group name or one user name. A name is looked up
+  as a group and as a user, in any letter case. When a name is both, write `group:` or `user:` in front: `group:Database
+  team`, `user:alex.morgan`. Otherwise the row is an error: "'dba' is both a group name and a user name: write group:dba
+  or user:dba."
+* `business_owner` takes one user name; `user:` in front is accepted too. A group is an error: "Give a user name, or
+  null to clear."
+* *(Changed in 1.1.28)* An e-mail address finds the person only if you may manage users; for anyone else it is
+  treated as an unknown name.
+* *(New in 1.1.28)* **An owner a plan writes is set by hand**: default owner rules no longer change it
+  ([Default owners](../administration/11-default-owners.md)). A cell with the owner the asset already has, as **Download
+  current state** writes it, changes nothing, so the owner keeps where it came from.
+* `null` clears the owner on purpose *(changed in 1.1.28)*: it stays empty, set by hand, and default owner rules leave
+  it so. On an owner that is already empty, the review shows the change as "Nobody (set by hand)". An application
+  with no server, database or application owner of its own still uses its server's.
+* The team or the person must be able to see the asset and its vulnerabilities. *(Changed in 1.1.28)* Otherwise the
+  row is an error: "Database team has no access to srv02.example.com. Give them access first with Give access… on the
+  asset list." The `owner` and `owner_group` columns of the same row can give that access in the same plan.
+* Changing an owner needs the permission to manage the asset's members: "You may not change the server owner of
   'srv02.example.com': that needs the permission to manage its members."
-* An unknown name is an error: "No group or active user named 'nobody' was found."
+* An unknown name is an error: "No group or active user named 'nobody' was found." In `business_owner`: "No active
+  user named 'nobody' was found."
 
 The review shows each change as, for example, "Database team (team)" or "alex.morgan (person)". When the plan runs,
 the open vulnerabilities of the changed assets are routed again
-([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)). **Download current state**
-writes the role set on each asset itself, so the file uploaded again unchanged is an empty plan. **Undo** puts the
-earlier roles back.
+([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)). *(New in 1.1.28)* When a
+plan changes the organization, asset type, operating system, category, tags or parent of an asset, or creates it, the
+default owner rules choose its owners first, for the owners not set by hand. **Download current state** writes the
+owners set on each asset itself, not those an application takes from its server, and the business owner as a user
+name, so the file uploaded again unchanged is an empty plan. **Undo** puts the earlier owners back, each with where it
+came from: an owner a default owner rule or a connector had set is theirs again, not set by hand *(changed in 1.1.28)*.
 
-This file makes the team Server team the server owner of srv01 and the person alex.morgan the application owner of
-Payroll API, after giving both access with the Owner role:
+This file makes the team Server team the server owner of srv01, the Database team its database owner and alex.morgan
+its business owner, and the person alex.morgan the application owner of Payroll API, after giving the teams and
+alex.morgan access with the Owner role:
 
 ```csv
-asset_name,owner,owner_group,server_owner,application_owner
-srv01.example.com,,Server team,Server team,
-Payroll API,alex.morgan,,,alex.morgan
+asset_name,owner,owner_group,server_owner,database_owner,application_owner,business_owner
+srv01.example.com,alex.morgan,Server team; Database team,Server team,Database team,,alex.morgan
+Payroll API,alex.morgan,,,,alex.morgan,
 ```
 
 ### Undo, stale and failed plans
 
 * **Undo** on an applied plan creates a draft that reverses every change and deletes the assets the plan created,
-  with everything recorded under them since. Addresses, identifiers and owners that the plan added are removed
-  *(new in 1.1.14)*, and the server owner and application owner roles it changed are put back *(new in 1.1.24)*.
-  Review it and run it. Organizations the plan created are kept, and assets deleted in the meantime are left out.
+  with everything recorded under them since. Addresses, identifiers and members that the plan added are removed
+  *(new in 1.1.14)*, and the owners it changed are put back *(new in 1.1.24)*, *(changed in 1.1.28)* each with where
+  it came from: set by hand, by a default owner rule or by a connector. Removing members the plan gave the Owner role
+  can leave open vulnerabilities with an owner who can no longer see them; the review of the undo says how many. Review
+  it and run it. Organizations the plan created are kept, and assets deleted in the meantime are left out.
   Deleted assets cannot be restored, not even by Undo.
 * **Stale** means the hierarchy changed after your review, for example findings were imported into an asset the plan
   deletes, so the plan did not run. Click **Re-run dry run** to review the current state in a new plan.

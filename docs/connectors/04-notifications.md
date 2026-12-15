@@ -3,9 +3,10 @@
 [Documentation](../README.md) › [Connectors](README.md)
 
 Notifications tell people and other systems what happened in Yaqiz: a scan was imported, an SLA was breached, a risk
-acceptance waits for approval, a connector failed, a new exploited vulnerability was published. This page covers the
-channels (the alert bell, email, Slack, Microsoft Teams and webhooks), the personal and system notification settings,
-notification webhooks and the advisory alerts. Messages that triage rules send are described in
+acceptance waits for approval, a connector failed, a connector or an import added assets, a new exploited vulnerability
+was published. This page covers the channels (the alert bell, email, Slack, Microsoft Teams and webhooks), the
+personal and system notification settings, the **Asset added** notification *(new in 1.1.28)*, notification webhooks
+and the advisory alerts. Messages that triage rules send are described in
 [Triage rules](../automation/01-triage-rules.md); tickets in [Issue trackers](03-issue-trackers.md).
 
 ## Channels
@@ -47,14 +48,16 @@ You only hear about what you may see: an event about an asset reaches you only w
 its findings. **Connector failure** and **Rule run failed** reach only holders of the matching configuration
 permission. New users start with in-app alerts for **Scan imported**, **SLA breached**, **Risk acceptance
 expiring/expired**, **Review requested**, **User mentioned**, **Risk acceptance requested**, **Connector failure**,
-**Rule run failed** and **Report generated**.
+**Rule run failed** and **Report generated**. *(new in 1.1.28)* **Asset added** is not among them: tick it yourself
+to hear about new assets ([Asset added](#asset-added-new-in-1128)).
 
 ## System notifications
 
 **Settings › Notifications › System** routes events for the whole installation to **Slack**, **Teams**, **Email** and
 **Webhooks**. Chips at the top show which channels are enabled; a column marked "channel off" delivers nothing until
 the channel is turned on in the system settings. Tick the events per channel and click **Save**. The page needs
-"Manage system notifications".
+"Manage system notifications". *(new in 1.1.28)* An **Asset added** column ticked before 1.1.28 starts sending with the
+upgrade, because the event is sent now: check it ([Asset added](#asset-added-new-in-1128)).
 
 *(new in 1.1.21)* While Yaqiz is view only for lack of a valid license, **Personal** and **System** show the events
 greyed out, without **Save**, and **Webhooks** offers no **New webhook** and no row menu
@@ -64,8 +67,8 @@ greyed out, without **Save**, and **Webhooks** offers no **New webhook** and no 
 
 The events are grouped as on the page:
 
-* **Inventory & imports**: Asset added, Engagement added, Test added, Scan imported, Scan imported with no findings,
-  Engagement closed, Upcoming engagement.
+* **Inventory & imports**: Asset added (sent *(new in 1.1.28)*: see [below](#asset-added-new-in-1128)), Engagement
+  added, Test added, Scan imported, Scan imported with no findings, Engagement closed, Upcoming engagement.
 * **Findings & SLAs**: Finding added, Finding closed, Finding reopened, SLA breached, SLA breach approaching. SLA
   notifications are sent only while **Notify on SLA breach** is on (**System Settings**, section **SLA & grading**).
 * **Risk acceptance & reviews**: Risk acceptance requested, Risk acceptance approved, Risk acceptance
@@ -76,6 +79,38 @@ The events are grouped as on the page:
   arrives as **Other**.
 
 An email's subject starts with `[Yaqiz]`; Slack and Teams messages carry an **Open in Yaqiz** link.
+
+## Asset added *(new in 1.1.28)*
+
+**Asset added** tells you that a connector or an import created assets. Before 1.1.28 the event could be ticked but
+was never sent.
+
+It is sent for the assets that are created by:
+
+* a connector's discovery, when it maps new records to new assets, in a scheduled run too
+  ([Scanner connectors](02-scanner-connectors.md#discover-map-and-sync));
+* an import: **Many assets** with **Create an asset for each one in organization**, or an upload **By name** that
+  creates its asset, from **Add Findings**, a pipeline or the API
+  ([One asset or many assets](../import/02-one-or-many-assets.md#unmatched-hosts-and-new-assets)).
+
+How many notifications a run or an import sends:
+
+* **Up to 10 new assets**: one for each asset, for example "Asset added: pc-0101" with "pc-0101 was added to Retail by
+  connector Endpoint Central (HQ)." (or "by an import"). It links to the asset.
+* **More than 10**: one per organization, for example "24 assets added to Retail". Its link opens those assets on
+  **Assets › All**, filtered by the organization and **Added on or after (date or time)**.
+
+Assets that a person creates are not announced: on the asset form, with a change plan or an endpoint upload, or with
+**Create asset** on a connector's page.
+
+Who receives it:
+
+* **Personal**: only those who tick **Asset added** under **Settings › Notifications › Personal**, and only about the
+  assets they may see. A summary counts only those assets, and nobody gets a summary of assets they may not see. Nobody
+  is subscribed by the upgrade, and new users are not subscribed by default.
+* **System**: the channels ticked for **Asset added** under **Settings › Notifications › System**. A column ticked
+  before 1.1.28 starts sending now ([Upgrade notes](../upgrade-notes.md#upgrading-to-1128)).
+* **Webhooks** receive the event as `asset_added`; a notification about one asset names it in `asset`.
 
 ## Notification webhooks
 

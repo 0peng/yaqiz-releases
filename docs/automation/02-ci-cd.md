@@ -115,7 +115,18 @@ as `Generic Findings Import` is refused with the scan type to use instead: **Qua
   new critical findings ([Triage rules](01-triage-rules.md)).
 * *(New in 1.1.24)* The new findings of a pipeline import get their owner by category, as those of any import
   ([Vulnerability routing](../administration/10-vulnerability-routing.md)). A rule that sets an owner runs after the
-  import and wins.
+  import and wins. *(changed in 1.1.28)* A route gives a finding only to an owner who can see it; with nobody who can,
+  it goes to the route's **If nobody can take it** team, if that team can see it, or stays with **No owner**.
+* *(new in 1.1.28)* An asset that the import creates (`auto_create_context=true`) gets its owners from the default
+  owner rules before its findings are routed, so the first import already reaches the right team
+  ([Default owners](../administration/11-default-owners.md)). Without a matching rule it has no owners, and
+  **Inventory › Assets › Data Quality** counts it ([Data quality](../assets/09-data-quality.md)). An **Asset added**
+  notification announces the new asset ([Notifications](../connectors/04-notifications.md)).
+* *(new in 1.1.28)* The findings of SAST, SCA, secrets, IaC, code, dependency and container scanners get the category
+  **Application**, even when they name a product: "redis-py" or "react-router" in a dependency scan is a library of
+  your application, not a database or a router. With the default routes they go to the **Application owner** of the
+  asset. Operating-system advisories keep their operating-system category, whatever the scanner, and DAST findings
+  stay **Web (servers, CMS, web apps)** ([Categories](../findings/01-introduction.md#categories)).
 
 ## Related
 
