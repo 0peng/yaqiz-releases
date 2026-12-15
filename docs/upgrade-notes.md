@@ -15,7 +15,7 @@ table in [Upgrading to 1.1.29](#upgrading-to-1129) gives today's name for each.
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
-| [1.1.29](#upgrading-to-1129) | Nothing to do, but the screens use new names: **Assessments**, **Scans**, **Upload scan**, **Open**, **Fixed** and more (the full list is in the section). Each scanner now has one name, and scans recorded under an earlier name move to it. Old browser addresses and bookmarks still work. Scripts and pipelines are unchanged: the API keeps its paths and fields, and earlier scanner names still upload |
+| [1.1.29](#upgrading-to-1129) | Nothing to do for most installations, but the screens use new names: **Assessments**, **Scans**, **Upload scan**, **Open**, **Fixed** and more (the full list is in the section). Each scanner now has one name, and scans recorded under an earlier name move to it. Old browser addresses and bookmarks still work. Uploads from scripts and pipelines are unchanged: the API keeps its paths and field names, and earlier scanner names still upload. Scripts that read finding statuses, scanner names or assessment statuses from the API must expect the new values |
 | [1.1.28](#upgrading-to-1128) | No owner changes during the upgrade, but **Owner** and **Group** now count only the owner team and the assignee: review triage rules, report schedules and widgets that filter by them. **After** the upgrade: give the **Database team** and every route team access, give owners access with **Give access…** (formerly **Assign owner…**), set owners with **Default owners**, **Bulk edit…** or a change plan, check **Data Quality**, read the routing preview before **Apply**. Rename the change plan column `asset_owner`. Scripts: routing **Apply** answers 202, Home `unassigned` is `no_owner`. Own PostgreSQL behind a pooler: `YQ_DATABASE_JIT_OFF` |
 | [1.1.27](#upgrading-to-1127) | Not released on its own: its changes (asset category; renaming, deleting and restoring dashboards) come with 1.1.28 |
 | [1.1.26](#upgrading-to-1126) | Nothing to do. **Calendar** and **Finding groups** under **Settings › System Settings** now take effect: while one is off, its page leaves the menu. While Yaqiz is view only, scripts no longer get an API token with a user name and password |
@@ -103,10 +103,22 @@ data):
 
 Built-in options and Insights pages are renamed only if you have not renamed them yourself.
 
-**Scripts and pipelines need no change.** The API keeps its paths (`/api/v2/engagements/`, `/api/v2/import-scan/` …),
-field names and values in 1.1.29. Earlier scanner names still upload: `scan_type=Trivy Scan` lands on **Trivy**, and
-`/api/v2/scan-types/` lists the new names. The finding status filters (`status_any` and the others) accept both the
-earlier and the new words. A triage rule condition written with an earlier scanner name still matches.
+**Uploads from scripts and pipelines need no change.** The API keeps its paths (`/api/v2/engagements/`,
+`/api/v2/import-scan/` …), its field names and the values a script sends. Earlier scanner names still upload:
+`scan_type=Trivy Scan` lands on **Trivy**, and `/api/v2/scan-types/` lists the new names with the earlier ones as
+`aliases`. The finding status filters (`status_any` and the others) accept both the earlier and the new words. A
+triage rule condition written with an earlier scanner name still matches.
+
+**Some values the API sends back change.** Check scripts that compare them:
+
+* a finding's `display_status` and its status history use the new words: `Open`, `Fixed`, `In review`,
+  `False positive`, `Out of scope`, `Risk accepted` (before: `Active`, `Mitigated`, `Under Review` …);
+* scanner names are the single new names: a scan uploaded as `Trivy Scan` comes back with `"scan_type": "Trivy"`;
+* assessment statuses: `Scheduled` is stored as `Not Started`, and `Blocked` and `Waiting for Resource` as `On Hold`;
+* the messages of refusals and alerts use the new words, and `url` and `link` fields point to `/assessments/<id>`
+  and `/scans/<id>`.
+
+[API queries](support/03-api-queries.md) shows the 1.1.29 answers.
 
 **One export changes.** The **CSV (page)** export of the asset list has a `health` column (the score, 0–100) in place
 of `grade` (the letter A–F). Update anything that reads that file. The API still returns `grade` and `grade_numeric`.

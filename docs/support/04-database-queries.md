@@ -417,8 +417,8 @@ ORDER BY o.name, a.name;
 
 ### 2.4 Assets with incomplete business context
 
-Purpose: the assets of **Inventory › Assets › Needs Attention**: business criticality, user records or revenue not
-set.
+Purpose: the assets of **Inventory › Assets › Needs attention**: business criticality, records held (`user_records`) or
+revenue not set.
 
 ```sql
 SELECT o.name AS organization,
@@ -1445,9 +1445,9 @@ no longer affected is closed at the asset's next check: **Check now** on the sof
 ## 4. Uploads
 
 Every scan upload, scan update, upload through the API and connector sync that completes is recorded in the upload
-history (`inventory_testimport`, **Connect › Upload › Scan history** and the scan's page). An upload that fails is
-rolled back completely and leaves no row: look for it in the logs (see [What is not in the
-database](#what-is-not-in-the-database)).
+history (`inventory_testimport`; the **Upload history** tab of a scan's page). An upload that fails is
+rolled back completely and leaves no row: look for it in the logs
+(see [What is not in the database](#what-is-not-in-the-database)).
 
 ### 4.1 Last upload per scanner and asset
 
@@ -1612,7 +1612,7 @@ itself is in the column `result` (JSON): leave it out of the query, it can be la
 
 ### 4.6 Software uploads
 
-Purpose: *(new in 1.1.15)* the software lists uploaded on **Inventory › Software › Upload**, their review and what
+Purpose: *(new in 1.1.15)* the software lists uploaded on **Inventory › Software › Uploads**, their review and what
 applying them changed. They are not scan uploads and are not in 4.1 or 4.2.
 
 ```sql

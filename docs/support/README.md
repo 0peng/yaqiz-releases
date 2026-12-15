@@ -7,9 +7,11 @@ vendor's support engineers. Written for **Yaqiz 1.1.26**; what each release adde
 the database tables keep their names in 1.1.29 (`/api/v2/engagements/`, `/import-scan/`, `test_type`,
 `inventory_engagement` …), so the commands, calls and queries of this guide work as before. A few stored values did
 change: the names of scanners, the merged assessment statuses and the status words of a finding's history
-([4. Database queries](04-database-queries.md#conventions)). Using Yaqiz day to day is described in the [documentation](../README.md) and the
-[user guide](../user-guide/README.md); installing and upgrading in [Installation](../installation.md) and in the
-installation guide in the release package (`docs/on-prem-installation.md`).
+(see [4. Database queries](04-database-queries.md#conventions)), and some API answers use the new words, such as a
+finding's `display_status` (see [3. API queries](03-api-queries.md)). Using Yaqiz day to day is described in the
+[documentation](../README.md) and the [user guide](../user-guide/README.md); installing and upgrading in
+[Installation](../installation.md) and in the installation guide in the release package
+(`docs/on-prem-installation.md`).
 
 | Page | What it holds | Where you use it |
 |---|---|---|
