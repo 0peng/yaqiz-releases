@@ -402,7 +402,7 @@ that someone set by hand, on the finding or with a rule, is never changed. A wor
 its application Payroll API is in [Who owns which
 vulnerability](../assets/04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124).
 
-![The Owners card of the asset form of Payroll API: Server owner Same as the server, Server team (team), the server
-owner of srv01.example.com; Application owner A person, Alex Morgan (app.owner)](../images/asset-owner-roles.png)
+![The Owners card of the asset form of Payroll: Server owner Same as the server, Platform Engineering (team), the server
+owner of fin-web-01.example.com; Application owner A person, Dana Ruiz (dana)](../images/asset-owner-roles.png)
 
 Next: [3. Bringing in findings](03-bringing-in-findings.md)

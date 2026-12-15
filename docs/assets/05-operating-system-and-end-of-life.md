@@ -15,7 +15,8 @@ operating systems and dates ([End-of-support list](../administration/04-end-of-s
 The **Operating system** is in the **Classification** card of the asset form. Below it, **End of life (EOS/EOL)** shows
 the state that the operating system gives. You cannot type the state: Yaqiz works it out.
 
-![Classification card: Operating system from a scan, End of life since 2020](../images/assets-classification-os.png)
+![Classification card of fin-legacy-01.example.com: Operating system Windows Server 2012 R2 Standard from an upload, End
+of life since Oct 10, 2023](../images/assets-classification-os.png)
 
 The line under the field says where the value comes from:
 
@@ -157,9 +158,9 @@ Workstations and laptops are checked the same way *(new in 1.1.15)*: **Inventory
 of life** and **Operating system** columns, for example for endpoints still on Windows 10, and the **Endpoints**
 dashboard counts the **Endpoints on an end-of-life operating system** ([Endpoints](08-endpoints.md)).
 
-![Asset list searched for srv: eight servers, each marked Server under its name, with the End of life column
-(CentOS Linux 7, Windows Server 2008 R2 and 2012 R2 past their end of life, Windows Server 2016 with End of support in
-41 days) and the Operating system column](../images/assets-list-end-of-life.png)
+![Asset list searched for fin: five assets, three servers and two applications, each type under its name, with the End
+of life column (fin-legacy-01.example.com on Windows Server 2012 R2, past its end of life since Oct 10, 2023) and the
+Operating system column](../images/assets-list-end-of-life.png)
 
 **Add filter** › **Operating system** offers:
 
@@ -182,7 +183,8 @@ findings of the asset: on an end-of-life server every finding is exposed, not on
 1.1.14; it opened the end-of-life findings only before)*. The **Details** card repeats both, with the source and date
 of the operating system.
 
-![Header of srv01.example.com: the operating system and a red End of life badge](../images/asset-page-end-of-life.png)
+![Header of fin-legacy-01.example.com: the operating system Windows Server 2012 R2 Standard and a red End of life
+badge](../images/asset-page-end-of-life.png)
 
 Elsewhere:
 

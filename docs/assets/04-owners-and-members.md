@@ -275,10 +275,10 @@ permission to manage the asset's members." On a new asset it reads "The default 
 owners) choose the owners of a new asset. Choosing them here needs the permission to manage members in its
 organization."
 
-![The Owners section of the asset form of the application Payroll API: Server owner Same as the server, with the hint
-Same as the server: Server team (team), the server owner of srv01.example.com; Application owner A person, Alex Morgan
-(app.owner); and the note that only a team or a person with access to the asset can hold a
-role](../images/asset-owner-roles.png)
+![The Owners section of the asset form of the application Payroll: Server owner Same as the server, with the hint Same
+as the server: Platform Engineering (team), the server owner of fin-web-01.example.com; Database owner Nobody;
+Application owner A person, Dana Ruiz (dana), Set by hand when you save; Business owner Nobody; and the note that only a
+team or a person who can see the asset can be an owner](../images/asset-owner-roles.png)
 
 *(Changed in 1.1.28)* The section **People** is now **Contacts (information only)**, "Who to contact about this asset;
 they are not its owners": **Technical contact**, **Team lead** and **Service manager**

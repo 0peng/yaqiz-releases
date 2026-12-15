@@ -12,10 +12,10 @@ them, from a spreadsheet). This page explains the asset types, the endpoint deta
 list and page, the endpoint vulnerabilities, the endpoint uploads, how endpoints get into Yaqiz, and where endpoints can
 be followed in Insights, dashboards and the findings list.
 
-![Inventory › Endpoints: seven endpoints with their assigned user, department, organization, health, open, Critical and
-High findings, last seen, end of life and operating system; Oct 25 and Oct 12, 2026 in amber (not seen for more than
-30 days), Never for laptop-071.example.com, and two Windows 10 desktops marked End of life; buttons Open findings,
-Vulnerabilities, Insights, Dashboard, Uploads and New endpoint](../images/endpoints-list.png)
+![Inventory › Endpoints: twelve endpoints with their assigned user, department, organization, health, open, Critical
+and High findings, last seen, end of life and operating system; Oct 12, Oct 19, Oct 25 and Oct 28, 2026 in amber (not
+seen for more than 30 days), Never for laptop-071.example.com, and three Windows 10 machines marked End of life; buttons
+Open findings, Vulnerabilities, Insights, Dashboard, Uploads and New endpoint](../images/endpoints-list.png)
 
 ## Asset types
 
@@ -193,9 +193,9 @@ The page of an endpoint is the asset page ([Organizations and assets](01-introdu
 * the tab **Software**: the software installed on it, with its CVEs
   ([Software inventory and CVE matching](07-software-inventory.md#the-software-tab-of-an-asset)).
 
-![The card Endpoint of laptop-055.example.com: assigned user jordan.diaz@example.com, department Finance, device model
-Acme Book 13, serial number ACME-0055, last seen Oct 12, 2026, 09:30 AM (51 days ago) in amber, the warning Not
-reported by a scan, upload or connector for over 30 days, and the open findings by severity, High 2](../images/asset-page-endpoint.png)
+![The card Endpoint of laptop-055.example.com: assigned user bob@example.com, department Retail Operations, device model
+Latitude 5440, no serial number, last seen Oct 12, 2026, 10:20 AM (63 days ago) in amber, the warning Not reported by a
+scan, upload or connector for over 30 days, and the open findings by severity, High 2](../images/asset-page-endpoint.png)
 
 An asset of another type shows the card **Endpoint** too when its assigned user, department, device model or serial
 number is filled in.
@@ -206,9 +206,9 @@ number is filled in.
 vulnerabilities**) is the [Vulnerability explorer](../findings/07-vulnerability-explorer.md) locked to the findings on
 endpoints: "The vulnerabilities found on your endpoints, grouped by CVE / advisory, with the endpoints affected."
 
-![Inventory › Endpoints › Vulnerabilities: seven fictional CVEs found on endpoints, sorted by Endpoints affected,
-CVE-2099-1005 Critical on 5 endpoints, CVE-2099-1006 Medium on 4, CVE-2099-1001 High on 3, CVE-2099-1002 Critical and
-CVE-2099-1007 Low on 2, CVE-2099-1004 High on 1, and CVE-2099-1003 with no open finding left; the column Type is
+![Inventory › Endpoints › Vulnerabilities: eleven CVEs found on endpoints, sorted by Endpoints affected: CVE-2023-38831,
+CVE-2023-4863 and CVE-2024-21412, High, on 3 endpoints; CVE-2024-0519 and CVE-2024-11477, High, and CVE-2024-38213 and
+CVE-2024-38217, Medium, on 2; and four on 1, among them CVE-2024-38063 and CVE-2024-4671, Critical; the column Type is
 hidden](../images/endpoints-vulnerabilities.png)
 
 * **Endpoints affected** counts the endpoints with an open finding of the vulnerability. The rows are sorted by it,
@@ -234,9 +234,9 @@ the software installed on them, from CSV or Excel: "Every change is reviewed bef
 uploads can be undone." The page has two steps, each with its recent uploads below it.
 
 ![Inventory › Endpoints › Uploads: step 1 Endpoints with the buttons Download template, Download current endpoints and
-Upload CSV / Excel, the columns, and three recent endpoint uploads, Department changes (draft, 1 warning), New laptops,
-December (applied, 4 endpoints added) and Laptops and desktops, November (applied); step 2 Software on your endpoints
-with the same buttons and two applied software uploads](../images/endpoints-uploads.png)
+Upload CSV / Excel, the columns, and the recent endpoint upload Department changes (draft, 4 fields changed, 1
+warning); step 2 Software on your endpoints with the same buttons and the software upload Endpoint software, December
+(to review, 1 host not matched)](../images/endpoints-uploads.png)
 
 ### Step 1: the endpoints
 

@@ -201,8 +201,8 @@ Several applications on one IP address with their own ports, host names or paths
 server host name with a port (`srv01.example.com:8443` on a server row), a port on a row that is not an application,
 and a value that is not an address, name, port or URL are errors that point at the row.
 
-![Warnings of a change plan under review: 192.0.2.21 is also an IP address of srv02.example.com, and Payroll API and
-Timesheets on srv01.example.com are both identified by port 8443](../images/change-plan-warnings.png)
+![Warnings of a change plan under review: 192.0.2.41 is also an IP address of fin-web-01.example.com, and Payroll and
+Treasury Dashboard on fin-web-01.example.com are both identified by port 8443](../images/change-plan-warnings.png)
 
 **Undo** removes exactly the addresses, identifiers and members the plan added, and nothing that was there before.
 *(New in 1.1.28)* When the access a plan removes, such as the undo of a plan that gave it, leaves open vulnerabilities

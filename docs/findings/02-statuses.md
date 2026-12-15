@@ -120,8 +120,8 @@ where each field left on **Unchanged** stays as it is:
 * **Assignee**: **Unchanged**, **Assign to…** a person, or **Unassign**;
 * **Owner team**: **Unchanged**, **Set team…**, or **Remove team**.
 
-![The Assign findings dialog: Assignee Unchanged, Owner team Set team… with Server team, and the note that closed
-findings are skipped, and so are findings the person or team may not see](../images/findings-assign-owner-team.png)
+![The Assign findings dialog: Assignee Unchanged, Owner team Set team… with Platform Engineering, and the note that
+closed findings are skipped, and so are findings the person or team may not see](../images/findings-assign-owner-team.png)
 
 "Closed findings are skipped, and so are findings the person or team may not see. An owner set here stays when
 vulnerabilities are routed by category." The dialog "N findings were skipped" gives each reason: "closed findings cannot

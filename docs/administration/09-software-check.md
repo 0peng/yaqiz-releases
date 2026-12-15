@@ -10,9 +10,9 @@ NVD feed files on an offline server, and what to check after the upgrade. *(New 
 the server with `import_nvd_files` are listed and counted like the files loaded on this page.
 
 ![Settings › Risk & matching › Software check: the card Findings with Create findings from software matches off and the
-rules of those findings, the card Checks against NVD with Look products up in NVD on, 18 CVEs with version data, 18
-affected-version criteria, 1 NVD feed file loaded and the last check, and the card NVD feed files with
-nvdcve-2.0-2025.json.gz loaded](../images/settings-software-check.png)
+rules of those findings, the card Checks against NVD with Look products up in NVD on, 81 CVEs with version data, 549
+affected-version criteria, 1 NVD feed file loaded and the last check, and the card NVD feed files with one file
+loaded](../images/settings-software-check.png)
 
 ## Who can see and change it
 
