@@ -2,8 +2,8 @@
 
 [Documentation](../README.md) › [Connectors](README.md)
 
-Notifications tell people and other systems what happened in Yaqiz: a scan was imported, an SLA was breached, a risk
-acceptance waits for approval, a connector failed, a connector or an import added assets, a new exploited vulnerability
+Notifications tell people and other systems what happened in Yaqiz: a scan was uploaded, an SLA was breached, a risk
+acceptance waits for approval, a connector failed, a connector or an upload added assets, a new exploited vulnerability
 was published. This page covers the channels (the alert bell, email, Slack, Microsoft Teams and webhooks), the
 personal and system notification settings, the **Asset added** notification *(new in 1.1.28)*, notification webhooks
 and the advisory alerts. Messages that triage rules send are described in
@@ -15,18 +15,18 @@ and the advisory alerts. Messages that triage rules send are described in
 |---|---|---|
 | **In-app alert** | A user, in the alert bell | **Settings › Notifications › Personal** |
 | **Email** | A user, at the address in their profile | **Settings › Notifications › Personal** |
-| **Email** (system) | The recipients for system emails | **Settings › System Settings**, **Notifications** |
-| **Slack** | One Slack channel, by its incoming webhook | **Settings › System Settings**, **Notifications** |
-| **Teams** | One Microsoft Teams channel, by its webhook | **Settings › System Settings**, **Notifications** |
+| **Email** (system) | The recipients for system emails | **Settings › System settings**, **Notifications** |
+| **Slack** | One Slack channel, by its incoming webhook | **Settings › System settings**, **Notifications** |
+| **Teams** | One Microsoft Teams channel, by its webhook | **Settings › System settings**, **Notifications** |
 | **Webhooks** | Your own systems, as JSON | **Settings › Notifications › Webhooks** |
 
 Which event goes to which system channel is chosen under **Settings › Notifications › System**.
 
 ## Set up the system channels
 
-1. Go to **Settings › System Settings**, section **Notifications**.
+1. Go to **Settings › System settings**, section **Notifications**.
 2. Turn on **Email** and enter the **Recipients for system emails** (comma separated, at most 50). Email also needs
-   the mail server of the installation; send a test email under **Settings › System Status**
+   the mail server of the installation; send a test email under **Settings › System status**
    ([System status and audit log](../administration/06-system-status-and-audit.md)).
 3. Turn on **Slack** and paste the **Slack incoming webhook URL**, and turn on **Microsoft Teams** and paste the
    **Teams webhook URL**. The URLs are secrets: only their start is shown after saving.
@@ -46,7 +46,7 @@ an administrator.
 
 You only hear about what you may see: an event about an asset reaches you only when you have access to that asset and
 its findings. **Connector failure** and **Rule run failed** reach only holders of the matching configuration
-permission. New users start with in-app alerts for **Scan imported**, **SLA breached**, **Risk acceptance
+permission. New users start with in-app alerts for **Scan uploaded**, **SLA breached**, **Risk acceptance
 expiring/expired**, **Review requested**, **User mentioned**, **Risk acceptance requested**, **Connector failure**,
 **Rule run failed** and **Report generated**. *(new in 1.1.28)* **Asset added** is not among them: tick it yourself
 to hear about new assets ([Asset added](#asset-added-new-in-1128)).
@@ -67,36 +67,36 @@ greyed out, without **Save**, and **Webhooks** offers no **New webhook** and no 
 
 The events are grouped as on the page:
 
-* **Inventory & imports**: Asset added (sent *(new in 1.1.28)*: see [below](#asset-added-new-in-1128)), Engagement
-  added, Test added, Scan imported, Scan imported with no findings, Engagement closed, Upcoming engagement.
+* **Inventory & uploads**: Asset added (sent *(new in 1.1.28)*: see [below](#asset-added-new-in-1128)), Assessment
+  added, Scan added, Scan uploaded, Scan uploaded with no findings, Assessment finished, Upcoming assessment.
 * **Findings & SLAs**: Finding added, Finding closed, Finding reopened, SLA breached, SLA breach approaching. SLA
-  notifications are sent only while **Notify on SLA breach** is on (**System Settings**, section **SLA & grading**).
+  notifications are sent only while **Notify on SLA breach** is on (**System settings**, section **SLA & health**).
 * **Risk acceptance & reviews**: Risk acceptance requested, Risk acceptance approved, Risk acceptance
   expiring/expired, Review requested, User mentioned.
 * **Advisories**: New exploited vulnerability (CISA KEV), New advisory matching the watchlist, New advisory affecting
   your findings (see [Advisory alerts](#advisory-alerts)).
-* **Automation & reports**: Connector failure, Rule run failed, Report generated, Other. A failed background import
+* **Automation & reports**: Connector failure, Rule run failed, Report generated, Other. A failed background upload
   arrives as **Other**.
 
 An email's subject starts with `[Yaqiz]`; Slack and Teams messages carry an **Open in Yaqiz** link.
 
 ## Asset added *(new in 1.1.28)*
 
-**Asset added** tells you that a connector or an import created assets. Before 1.1.28 the event could be ticked but
+**Asset added** tells you that a connector or an upload created assets. Before 1.1.28 the event could be ticked but
 was never sent.
 
 It is sent for the assets that are created by:
 
 * a connector's discovery, when it maps new records to new assets, in a scheduled run too
   ([Scanner connectors](02-scanner-connectors.md#discover-map-and-sync));
-* an import: **Many assets** with **Create an asset for each one in organization**, or an upload **By name** that
-  creates its asset, from **Add Findings**, a pipeline or the API
+* an upload: **Many assets** with **Create an asset for each one in organization**, or an upload **By name** that
+  creates its asset, from the **Upload scan** page, a pipeline or the API
   ([One asset or many assets](../import/02-one-or-many-assets.md#unmatched-hosts-and-new-assets)).
 
-How many notifications a run or an import sends:
+How many notifications a run or an upload sends:
 
 * **Up to 10 new assets**: one for each asset, for example "Asset added: pc-0101" with "pc-0101 was added to Retail by
-  connector Endpoint Central (HQ)." (or "by an import"). It links to the asset.
+  connector Endpoint Central (HQ)." (or "by a scan upload"). It links to the asset.
 * **More than 10**: one per organization, for example "24 assets added to Retail". Its link opens those assets on
   **Assets › All**, filtered by the organization and **Added on or after (date or time)**.
 
@@ -124,8 +124,8 @@ Who receives it:
 Each event arrives as a JSON `POST` with the event key in the `X-Yaqiz-Event` header and in the `event` field:
 
 ```json
-{"event": "scan_added", "title": "Trivy Scan imported into Web shop",
- "description": "3 new, 1 closed, 0 reactivated, 12 untouched.", "url": "https://vm.example.com/tests/42",
+{"event": "scan_added", "title": "New Trivy scan on Web shop",
+ "description": "3 new, 1 closed, 0 reopened, 12 unchanged.", "url": "https://vm.example.com/scans/42",
  "asset": {"id": 7, "name": "Web shop"}}
 ```
 
@@ -147,14 +147,14 @@ Everyone who subscribes receives the first two. The third reaches a person only 
 affected finding, and counts only those; the system channels get the total counts. Webhooks receive the events as
 `advisory_exploited`, `advisory_watchlist` and `advisory_affects_findings`. A feed's first successful poll fills the
 list without alerts, and more than 10 advisories for one event in one poll arrive as one summary. Administrators choose
-the feeds and keep the watchlist under **Settings › Risk & Matching › Advisory Feeds**. Advisory alerts are not rule
+the feeds and keep the watchlist under **Settings › Risk & matching › Advisory feeds**. Advisory alerts are not rule
 triggers: no triage rule starts on a new advisory.
 
 ## Messages from triage rules
 
 Triage rules send their own messages with the nodes **Send a Slack Message**, **Send a Microsoft Teams Message**,
 **Send an Email**, **Call a Webhook** and **Raise an In-App Alert**. Slack and Teams nodes with an empty **Webhook
-URL** use the URLs of the system settings. What a rule sent is listed under **Act › Triage Engine › Deliveries**
+URL** use the URLs of the system settings. What a rule sent is listed under **Act › Triage engine › Deliveries**
 ([Triage rules](../automation/01-triage-rules.md)).
 
 ## Related
