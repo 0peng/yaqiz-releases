@@ -88,8 +88,9 @@ vulnerabilities of workstations and laptops can be followed on their own: their 
 remediation and age. The **Insights** button on **Inventory › Endpoints › All** does the same.
 
 ![Insights › Endpoints, Leadership insights with Asset type Endpoints: the filter bar, the banner Last 90 days · Asset
-type: Endpoints, and the cards Open findings 19 (High 13, Medium 5, Low 1), Risk bands, SLA compliance 78.9% (15
-within SLA, 4 outside) and Fix progress with Scans run 8 and Assets scanned 6](../images/insights-asset-type.png)
+type: Endpoints, and the cards Open findings 26 (Critical 2,
+High 18, Medium 5, Low 1), Risk bands, SLA compliance 73.1% (19 within SLA, 7 outside) and Fix progress with Scans run
+13 and Assets scanned 11](../images/insights-asset-type.png)
 
 ## Age
 

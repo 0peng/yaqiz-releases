@@ -28,11 +28,11 @@ are left as they are: add the two widgets yourself ([below](#build-the-same-view
 still exactly as shipped, and keeps its title and place. A widget a superuser changed, and your copies, are left as
 they are: add `"asset_type": "server"` to their filters yourself, as in the table below.
 
-![End of life (EOS/EOL) dashboard: the tiles End-of-life servers 3, Open findings on end-of-life servers 19,
-Reaching end of support in 180 days 1, Open findings about end-of-life software 4 and Risk-accepted end-of-life
-findings 0; the chart Open findings per end-of-life server by severity, with the servers srv01, srv05 and srv02 and
-the applications HR Portal, Payroll API and Intranet; the servers by operating system version and by organization; and
-the two tables of servers with their end-of-support dates](../images/dashboard-end-of-life.png)
+![End of life (EOS/EOL) dashboard: the tiles End-of-life servers 1, Open findings on end-of-life servers 1,
+Reaching end of support in 180 days 0, Open findings about end-of-life software 4 and Risk-accepted end-of-life
+findings 0; the chart Open findings per end-of-life server by severity, with the server fin-legacy-01; the servers by
+operating system version and by organization; and the two tables of servers with their end-of-support dates, the first
+with fin-legacy-01.example.com on Windows Server 2012 R2 Standard](../images/dashboard-end-of-life.png)
 
 In the example, three servers are end of life and 19 findings are open on them and on the applications of
 srv01.example.com, while only 4 of those are about end-of-life software.
