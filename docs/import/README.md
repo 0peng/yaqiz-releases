@@ -20,12 +20,12 @@ themselves from a spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#
 | [Updating a scan and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
 | [Scan history](06-import-history.md) | The list of scans, the upload history of a scan, what each count opens |
 
-New in 1.1.29: the pages use Yaqiz's own words. **Connect › Import › Add Findings** is **Connect › Upload › Upload
-scan**, with the destinations **New scan**, **Update scan** and **Many assets**; **Import History** is **Scan
-history**, and **Universal Parser** is **Custom formats**. Engagements are **assessments** and tests are **scans**;
-the options **Active** and **Verified** are **Open** and **Confirmed**, and **Group findings by** is **Bundle findings
-by**. Each scanner has one name, such as **Trivy** or **Generic findings file**; the earlier names still work in
-uploads, pipelines and connectors, and an update of a scan may use any name of its scanner
+New in 1.1.29: the pages use Yaqiz's own words. Connect › Import › Add Findings is **Connect › Upload › Upload scan**,
+with the destinations **New scan**, **Update scan** and **Many assets**; Import History is **Scan history**, and
+Universal Parser is **Custom formats**. Engagements are **assessments** and tests are **scans**; the options Active and
+Verified are **Open** and **Confirmed**, and Group findings by is **Bundle findings by**. Each scanner has one name,
+such as **Trivy** or **Generic findings file**; the earlier names still work in uploads, pipelines and connectors, and
+an update of a scan may use any name of its scanner
 ([Report formats](../tools/01-report-formats.md), [Updating a scan](05-reimport.md)). Custom formats are named
 "*label* (custom format)" ([Custom formats](04-universal-parser.md)). The browser addresses are `/upload`, `/scans`
 and `/custom-formats`; the old ones open the new pages. The API does not change.
@@ -39,8 +39,8 @@ scanners (SAST, SCA, secrets, IaC and container tools) are filed as **Applicatio
 ([Categories](../findings/01-introduction.md#categories)). A scan update that reopens a finding routes it again
 ([How findings are matched](05-reimport.md#how-findings-are-matched)).
 
-New in 1.1.26: while **Finding groups** (now **Bundles**) is turned off under **Settings › System settings**, the
-upload page offers no **Group findings by** (now **Bundle findings by**), and its section is called **Build and
+New in 1.1.26: while Finding groups (now **Bundles**) is turned off under **Settings › System settings**, the
+upload page offers no Group findings by (now **Bundle findings by**), and its section is called **Build and
 environment** ([One asset or many assets](02-one-or-many-assets.md#upload-to-one-asset)).
 
 New in 1.1.24: vulnerability routing, on by default, gives every new finding of an upload, a scan update or a

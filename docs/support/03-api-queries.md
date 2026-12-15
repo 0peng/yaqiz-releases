@@ -1,7 +1,7 @@
 # 3. API queries
 
-The REST API calls behind every function of Yaqiz 1.1.28, for administrators who script against Yaqiz and for the
-vendor's support engineers. Written for **Yaqiz 1.1.28**; what each release added or changed is marked with its version,
+The REST API calls behind every function of Yaqiz, for administrators who script against Yaqiz and for the vendor's
+support engineers. Written for **Yaqiz 1.1.28**, with the words of 1.1.29; what each release added or changed is marked with its version,
 such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the permission it needs,
 its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run against a 1.1.11
 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in 1.1.13 (marked
@@ -20,12 +20,35 @@ installation with the fictional assets srv01.example.com, Payroll API, db01.exam
 groups Server team (id 1) and Database team (id 2) and the user app.owner (id 2). The other calls and fields new or
 changed from 1.1.18 to 1.1.26 (the Insights menu, finding descriptions, the default SLA configuration and engine, widget
 tables and owner groupings, short menus, people accounts, view only and the Installation ID, the Home period and
-Snapshot, a license that names no installation, a token for a script while view only, the Finding groups switch) were
+Snapshot, a license that names no installation, a token for a script while view only, the Bundles switch) were
 checked against the code of those versions; their example answers show the fields that code returns. The calls new or
 changed in 1.1.28 (marked *(new in 1.1.28)* or *(changed in 1.1.28)*; they include the asset category and the
 renaming, deleting and restoring of dashboards, which 1.1.28 is the first release to ship) were checked against the
 1.1.28 code in the same way. What a script that worked with 1.1.26 must change is summed up in
-[Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128).
+[Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128). The example answers show the words of 1.1.29 (statuses, scanner names, messages and addresses), checked against the 1.1.29 code.
+
+**Words in 1.1.29.** *(1.1.29)* The screens use new names; the API keeps its own. Its paths, field names and parameters stay as they were, and so do the values a script sends. This page names a field by its API name and the screen's name next to it where that helps:
+
+| API name | On screen since 1.1.29 |
+|---|---|
+| `engagement`, `/engagements/` | assessment (**Inventory › Assessments**) |
+| `test`, `/tests/` | scan (**Inventory › Scans**) |
+| `test_type`, `/test-types/`, `scan_type` | scanner (**Settings › Data model › Scanners**) |
+| `/import-scan/`, `/reimport-scan/`, `/test-imports/` | **Upload scan**, **Update scan**, upload history |
+| `finding_group`, `/finding-groups/` | bundle (**Inventory › Findings › Bundles**) |
+| `/finding-templates/` | write-up (**Inventory › Findings › Write-ups**) |
+| `/universal-parsers/` | custom format (**Connect › Upload › Custom formats**) |
+| `prioritization_engine`, `/prioritization-engines/` | risk model |
+| `note_type`, `/note-types/` | comment type |
+| `active`, `verified`, `is_mitigated`, `mitigation` | open, confirmed, fixed, how to fix |
+| `grade_numeric`, `grade` | health (0 to 100), its score band (`A` to `F`) |
+
+Some values that the API answers do read in the new words: `display_status` and the status history (`Open`, `Fixed`,
+`In review`, `False positive` …), the scanner names (`"scan_type": "Trivy"`), the assessment statuses (three were
+merged into others), the messages of refusals and alerts, and the addresses in `url` and `link` fields
+(`/assessments/23`, `/scans/51`). A script that compares these values must use the new ones. The filters and the upload
+calls take the earlier words too. The sections below say where; the whole list is in
+[Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129).
 
 **Owners in 1.1.28.** *(changed in 1.1.28)* Giving someone a role on an asset or an organization (a member, also with
 the **Owner** role) gives them **access**: they can see the asset and work on it. It no longer makes them the owner of
@@ -138,7 +161,7 @@ printf '%s' "$YQ_PASSWORD" | curl -s --cacert tls.crt "$YQ/api-token-auth/" --da
 Refusals: 400 `Invalid credentials.`; 400 `This account uses MFA: send the current authenticator code as 'code'.`;
 403 `MFA is required: sign in to the web UI once to enroll, then request a token with 'code'.` (two-step verification
 is enforced and the account has not enrolled yet); 403 `Password sign-in is disabled.` (single sign-on only, see
-**Settings › System Settings**); 429 after too many failed attempts (see "Rate limits" below). Single sign-on (OIDC)
+**Settings › System settings**); 429 after too many failed attempts (see "Rate limits" below). Single sign-on (OIDC)
 accounts have no password: they create their token under **Profile › API token**. *(1.1.26)* While Yaqiz is view only,
 without a valid license, the call answers 403 with the code `license_read_only` before the password is checked, and
 the account's token is kept; it works again once a license is installed. Before 1.1.26 the call replaced the token
@@ -223,7 +246,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/?limit=2&o
 ```
 
 Short configuration lists answer a plain JSON list without paging: roles, environments, SLA configurations,
-prioritization engines, feature flags, dashboards, note types, notification rules, platforms, lifecycles, origins,
+risk models (`/prioritization-engines/`), feature flags, dashboards, comment types (`/note-types/`), notification rules,
+platforms, lifecycles, origins,
 regulations, custom fields, dedupe pools and the end-of-support list. A few computed lists are not paged either and
 are capped: components (2,000 rows), root causes (1,000), an asset's components (1,000), the findings export (50,000
 findings).
@@ -240,7 +264,7 @@ findings).
 | 429 | Too many requests or failed sign-ins | `{"detail": "Request was throttled. Expected available in 42 seconds."}` |
 
 A refusal that names no field answers `{"detail": "…"}`, like every other error. In 1.1.11 and earlier some answered a
-bare list (`["…"]`): status changes, deleting yourself, bulk edit and merge, and deleting a tool, environment, SLA
+bare list (`["…"]`): status changes, deleting yourself, bulk edit and merge, and deleting a scanner, environment, SLA
 configuration or role that is in use.
 
 Objects of other organizations answer 404 exactly like objects that do not exist, so a 404 for an id that exists
@@ -248,7 +272,7 @@ usually means the account lacks the view permission on its asset (check section 
 `license_read_only` (the license expired, is missing, is for another installation or, *(1.1.25)*, names no installation:
 Yaqiz is view only, every request with an API token is refused and, *(1.1.26)*, so is `POST /api-token-auth/`; see
 **Settings › License**),
-`read_only_mode` (a superuser switched on read-only mode for maintenance in **Settings › System Settings**) and
+`read_only_mode` (a superuser switched on read-only mode for maintenance in **Settings › System settings**) and
 `license_limit` (the license allows no more assets or users).
 
 ### Unknown query parameters
@@ -266,7 +290,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?severty
 
 This covers the findings list, `/findings/counts/`, `/findings/export/`, `/vulnerability-explorer/` and
 `/components/` (the finding keys), `/assets/`, `/engagements/` and `/tests/` ("Use the filter keys of assets.",
-"… of engagements.", "… of tests."), and *(new in 1.1.16)* `/hierarchy/plans/` ("… of change plans."). Besides the filter keys, every one of them accepts `limit`, `offset`, `o` (or
+"… of assessments.", "… of scans."; before 1.1.29 "… of engagements." and "… of tests."), and *(new in 1.1.16)*
+`/hierarchy/plans/` ("… of change plans."). Besides the filter keys, every one of them accepts `limit`, `offset`, `o` (or
 `ordering`), `q` (or `search`), `format` (`json`, or `api` for the browsable API), and `page` and `page_size`, which
 are accepted and not used. The export also reads `format_type` (or `export_format`). The keys of each list are in
 [2. Filter queries](02-filter-queries.md). Other lists, such as `/locations/` or `/test-imports/`, do not refuse
@@ -297,7 +322,7 @@ unknown keys since 1.1.12.
 A throttled request answers 429 with a `Retry-After` header (seconds). A locked account answers 429 to sign-in calls
 (`Too many failed sign-in attempts for this account from your address. Wait a few minutes and try again.`) until the
 lock ends; `docker compose exec api python manage.py unlock_account <username>` lifts it. The current values
-are shown under **Settings › System Settings** (`sign_in_protection` in section 14).
+are shown under **Settings › System settings** (`sign_in_protection` in section 14).
 
 ---
 
@@ -344,7 +369,7 @@ assets whose memberships give it. `member.manage` decides who may give access an
 
 *(changed in 1.1.28)* The user details that records carry (`assignee_detail` of a finding, `user_detail` of a member,
 `author_detail` of a note, `owner_detail` of a risk acceptance, the contacts of an asset, the `lead_detail` of an
-engagement …) leave out `email` unless you hold `config.users` (Manage users) or the details are your own. A script
+assessment (its **Owner**) …) leave out `email` unless you hold `config.users` (Manage users) or the details are your own. A script
 that read the email address of an assignee from a finding must read it with an account that manages users.
 
 ### Where an account's access comes from
@@ -388,14 +413,16 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/roles/catalog/"
 {
   "objects": ["organization", "asset", "engagement", "test", "finding", "finding_group", "risk_acceptance", "location", "note"],
   "actions": ["view", "add", "edit", "delete"],
-  "special": {"import.scan": "Import and reimport scan reports", "finding.triage": "Change finding status (close, reopen, false positive, out of scope, accept risk, verify, duplicates, reviews)"},
+  "object_labels": {"engagement": "Assessments", "test": "Scans", "finding": "Findings", "finding_group": "Bundles"},
+  "special": {"import.scan": "Upload scans and update scans", "finding.triage": "Change finding status (close, reopen, false positive, out of scope, accept risk, confirm, duplicates, reviews)"},
   "configuration": {"config.users": "Manage users", "config.audit": "View audit logs"}
 }
 ```
 
 Object permissions (`finding.view`, `asset.edit`, …) count where the role is held: on an organization (all its assets),
 on one asset, or everywhere as a global role. Configuration permissions (`config.…`) only count in a global role.
-Superusers hold everything.
+Superusers hold everything. *(1.1.29)* `object_labels` gives the name each object has on screen (**Roles** lists the
+permissions by it); the permission names (`engagement.view`, `test.add` …) stay as they are.
 
 ---
 
@@ -593,7 +620,7 @@ who is deactivated or deleted, and a group that is deleted (sections 3 and 13). 
 
 ### Delete an organization (**changes data**)
 
-Deletes the organization **with all its assets, engagements, tests and findings**.
+Deletes the organization **with all its assets, assessments, scans and findings**.
 
 `DELETE /organizations/{id}/` · `organization.delete` on the organization (Owner)
 
@@ -607,7 +634,8 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/organiz
 
 ### List assets
 
-The assets you can see (**Inventory › Assets › All**), with their open finding counts, grade and business context.
+The assets you can see (**Inventory › Assets › All**), with their open finding counts, health and business context.
+`grade_numeric` is the **Health** (0 to 100) shown on screen; `grade` is its score band (`A` to `F`).
 
 `GET /assets/` · `asset.view`
 
@@ -615,14 +643,14 @@ The assets you can see (**Inventory › Assets › All**), with their open findi
 |---|---|
 | `organization` | organization ids, comma-separated |
 | `q` / `name` | text in the name or description (*1.1.15:* also the assigned user and serial number) / in the name |
-| `business_criticality` | `very high`, `high`, `medium`, `low`, `very low`, `none` (comma-separated) |
-| `internet_accessible`, `external_audience` | `true` / `false` |
+| `business_criticality` | `very high`, `high`, `medium`, `low`, `very low`, `none` (comma-separated); *(1.1.29)* also the names on screen: `Mission critical`, `High`, `Moderate`, `Low`, `Minimal`, `No business impact` |
+| `internet_accessible`, `external_audience` | `true` / `false` (`external_audience` is **Used by customers**) |
 | `has_open_findings` | `true`: assets with at least one open finding (the "Vulnerable assets" of Home) |
-| `missing_priority_data` | `true`: business criticality, user records or revenue missing (**Needs Attention**) |
-| `not_scanned_past_days` / `last_scanned_past_days` | no import for / an import within that many days |
+| `missing_priority_data` | `true`: business criticality, records held (`user_records`) or revenue missing (**Needs attention**) |
+| `not_scanned_past_days` / `last_scanned_past_days` | no scan upload for / a scan upload within that many days |
 | `parent`, `has_parent` | child assets of these assets / assets with or without a parent |
-| `tags`, `grade` | asset tags / grades (`A` to `F`), comma-separated |
-| `sla_configuration`, `prioritization_engine` | ids |
+| `tags`, `grade` | asset tags / score bands of the health (`A` to `F`, the **Health band** filter), comma-separated |
+| `sla_configuration`, `prioritization_engine` | ids (`prioritization_engine`: the risk model) |
 | `end_of_life` | *(new in 1.1.13)* `true`: the operating system matches an enabled end-of-support entry whose date has passed; `false`: all other assets |
 | `operating_system` / `operating_system_exact` | *(new in 1.1.13)* text the operating system contains / the whole text, any case |
 | `end_of_support_entry` | *(new in 1.1.13)* ids of end-of-support entries (section 14): the assets matched to them |
@@ -731,8 +759,8 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/6/"
 | Field | Meaning |
 |---|---|
 | `operating_system` | The operating system text (at most 255 characters): writable, see "Set an asset's operating system" below |
-| `operating_system_source` | Read-only: `scan` (set by an import), `manual` (set by hand, by **Bulk edit…** or the API: scans leave it alone), *(new in 1.1.23)* `upload` (set by a change plan or an endpoint upload; before 1.1.23 these set `manual`), `inventory` (set by an inventory connector such as ManageEngine Endpoint Central), or empty |
-| `operating_system_scan_type`, `operating_system_updated` | Read-only: the scan type that set it, and when it was last set |
+| `operating_system_source` | Read-only: `scan` (set by a scan upload), `manual` (set by hand, by **Bulk edit…** or the API: scans leave it alone), *(new in 1.1.23)* `upload` (set by a change plan or an endpoint upload; before 1.1.23 these set `manual`), `inventory` (set by an inventory connector such as ManageEngine Endpoint Central), or empty |
+| `operating_system_scan_type`, `operating_system_updated` | Read-only: the scanner that set it, and when it was last set |
 | `end_of_life` | Read-only: `true` when it matches an enabled end-of-support entry whose date has passed |
 | `end_of_support_date`, `end_of_support_entry`, `end_of_support_entry_name` | Read-only: the date, id and name of the matched entry, also when the date is still to come |
 | `end_of_life_state` | Read-only: `end_of_life`, `supported` (an entry matches, its date is ahead), `not_matched` (no entry matches) or `unknown` (no operating system) |
@@ -788,7 +816,8 @@ of the asset: they own nothing and receive no vulnerabilities.
 
 ### The figures of an asset
 
-The tiles of the asset's **Overview** tab: open findings by severity and risk, past SLA, engagements, child assets.
+The tiles of the asset's **Overview** tab: open findings by severity and risk, past SLA, assessments (`engagements`),
+child assets.
 
 `GET /assets/{id}/summary/` · `asset.view` on the asset
 
@@ -843,7 +872,7 @@ SLA days.
 ### Create an asset (**changes data**)
 
 `POST /assets/` · `asset.add` in the organization (a role on the organization, or a global role); choosing an SLA
-configuration or engine other than the default also needs `asset.configure`
+configuration or risk model other than the default also needs `asset.configure`
 
 | Field | Meaning |
 |---|---|
@@ -852,13 +881,13 @@ configuration or engine other than the default also needs `asset.configure`
 | `description`, `tags` | free text, list of tags |
 | `asset_type` | `server`, `endpoint`, `application`, `network_device`, `cloud_resource`, `container`, `repository`, or a custom type (at most 64 characters). *(changed in 1.1.15)* Common words are stored as the standard type: `Workstation` and `Laptop` become `endpoint`, `Host` and `VM` become `server` |
 | `assigned_user`, `department`, `device_model`, `serial_number`, `last_seen` | *(new in 1.1.15)* the endpoint details: see "Endpoints and asset types" below |
-| `business_criticality` | `very high`, `high`, `medium`, `low`, `very low` or `none` |
-| `user_records`, `revenue` | number of user records held, yearly revenue (a decimal) |
-| `internet_accessible`, `external_audience` | `true` / `false` |
-| `technical_contact`, `team_manager`, `asset_manager` | user ids: the **Contacts (information only)** (*changed in 1.1.28*: they are not owners) |
+| `business_criticality` | `very high`, `high`, `medium`, `low`, `very low` or `none` (on screen **Mission critical**, **High**, **Moderate**, **Low**, **Minimal**, **No business impact**) |
+| `user_records`, `revenue` | number of records held (**Records held**), yearly revenue (a decimal) |
+| `internet_accessible`, `external_audience` | `true` / `false` (`external_audience` is **Used by customers**) |
+| `technical_contact`, `team_manager`, `asset_manager` | user ids: the **Contacts (information only)**, shown as **Technical contact**, **Team lead** and **Service manager** (*changed in 1.1.28*: they are not owners) |
 | `platform`, `lifecycle`, `origin` | ids from `GET /platforms/`, `/lifecycles/`, `/origins/` |
 | `regulations` | ids from `GET /regulations/` (*1.1.16:* 40 built in, each with its `acronym`, `jurisdiction`, `description` and `reference`; the list is not paged) |
-| `sla_configuration`, `prioritization_engine` | ids (default when left out) |
+| `sla_configuration`, `prioritization_engine` | ids (default when left out; `prioritization_engine` is the risk model) |
 | `operating_system` | *(new in 1.1.13)* the operating system, set by hand: scans do not change it |
 | `category` | *(new in 1.1.28)* a category key, set by hand; left out (or `auto`), it is worked out from the type and operating system |
 | `server_owner_group` / `_user`, `database_owner_group` / `_user`, `application_owner_group` / `_user`, `business_owner` | *(new in 1.1.28 for the database and business owners)* a team id or a person id per role, a person id for the business owner. Owners given here are set by hand and need `member.manage` in the organization (403 "Giving an owner role or the business owner needs the member.manage permission."); the team or person needs access to the organization |
@@ -878,10 +907,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ### Set an asset's business context (**changes data**)
 
-The business context (the **Business context** dialog of **Needs Attention**, or the asset form) sets the priority of
-the asset's findings: business criticality, user records, revenue, internet access and external audience. Changing it
+The business context (the **Business context** dialog of **Needs attention**, or the asset form) sets the priority of
+the asset's findings: business criticality, records held, revenue, internet access and **Used by customers**. Changing it
 rescores the findings at once. Assets that lack any of the first three are listed under **Inventory › Assets › Needs
-Attention**.
+attention**.
 
 `PATCH /assets/{id}/` · `asset.edit` on the asset; `sla_configuration` and `prioritization_engine` need
 `asset.configure`; moving to another organization needs `asset.add` there
@@ -943,7 +972,7 @@ and `PATCH /assets/` read and write them with the asset permissions above.
 | `asset_type_label` | Read-only: `Endpoint`, `Network device` …; a custom type as it is |
 | `assigned_user` | The person using the device: a name or an e-mail address (at most 255 characters) |
 | `department`, `device_model`, `serial_number` | Text, at most 128 characters each |
-| `last_seen` | When a scan, import or connector last reported the device (ISO date and time). Imports and syncs only move it forward; set by hand or through the API it takes any time up to one day ahead. Empty (`null`) until something reports the asset |
+| `last_seen` | When a scan, an upload or a connector last reported the device (ISO date and time). Scan uploads and syncs only move it forward; set by hand or through the API it takes any time up to one day ahead. Empty (`null`) until something reports the asset |
 
 The endpoints of Finance not seen for 30 days, longest first:
 
@@ -994,7 +1023,7 @@ below.
 
 ### Assets that need attention
 
-The assets whose business context is incomplete (**Inventory › Assets › Needs Attention**).
+The assets whose business context is incomplete (**Inventory › Assets › Needs attention**).
 
 `GET /assets/needs_attention/` · `asset.view` (paged)
 
@@ -1020,7 +1049,7 @@ The bulk edit of **Inventory › Assets › All**. All or nothing: if one asset 
 `"dry_run": true` it answers the changes it would make (the same review as a change plan) and writes nothing.
 
 `POST /assets/bulk_update/` · `asset.edit` on every asset (`asset.configure` when only the SLA configuration or the
-engine changes)
+risk model changes)
 
 | Field | Meaning |
 |---|---|
@@ -1236,11 +1265,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/assets/hierarchy/
 ```json
 [
   {"id": 2, "name": "Retail", "assets": [
-    {"id": 6, "name": "Web shop", "parent": null, "grade": "F", "open_findings": 18, "critical_findings": 3,
+    {"id": 6, "name": "Web shop", "parent": null, "grade": "F", "grade_numeric": 19, "open_findings": 18, "critical_findings": 3,
      "children": [{"id": 7, "name": "Storefront", "parent": 6, "children": []}]}
   ]}
 ]
 ```
+
+*(1.1.29)* Each asset of the tree also has `grade_numeric`, its **Health**.
 
 ### Download the assets as a spreadsheet
 
@@ -1310,7 +1341,7 @@ The columns are described in [Endpoints](../assets/08-endpoints.md#step-1-the-en
 
 ### Change plans
 
-A change plan (**Inventory › Assets › Change Plans**) collects hierarchy changes, shows every effect before anything
+A change plan (**Inventory › Assets › Change plans**) collects hierarchy changes, shows every effect before anything
 is written, and is applied in one step; an applied plan can be undone. Creating a plan writes nothing.
 
 #### List change plans
@@ -1362,7 +1393,7 @@ organization); each operation is checked against your permissions
 | `set_fields` | `{"op": "set_fields", "asset": 7, "fields": {"business_criticality": "high", "tags_add": ["pci"]}}`; *(new in 1.1.13)* also `{"operating_system": "Ubuntu 18.04.6 LTS"}` (`null` clears it); *(new in 1.1.14)* also `ip_addresses`, `hostnames`, `ports`, `urls`, `owner`, `owner_group` and their `…_remove` forms (below); *(new in 1.1.15)* also `asset_type`, `assigned_user`, `department`, `device_model`, `serial_number`, `last_seen`; *(new in 1.1.24)* also `server_owner` and `application_owner`: a group name or a user name, `group:<name>` or `user:<name>` when a name is both, `{"group": <id>}` or `{"user": <id>}`, or `null` to clear |
 | `create_asset` | `{"op": "create_asset", "name": "payments-api", "organization": "Payments Platform", "parent": null}` |
 | `create_organization` | `{"op": "create_organization", "name": "Payments", "org_type": "team"}` |
-| `delete_asset` | `{"op": "delete_asset", "asset": 41}` (with its engagements, tests and findings) |
+| `delete_asset` | `{"op": "delete_asset", "asset": 41}` (with its assessments, scans and findings) |
 
 An asset or organization is referred to by id, `{"id": 12}`, `{"match": {"name": "…"}}` or its plain name.
 
@@ -1482,7 +1513,7 @@ A warning as it appears in `diff.warnings`:
 ```json
 {"op": 2, "row": 3, "code": "shared_host", "field": "ip_addresses", "asset_name": "srv04.example.com", "value": "192.0.2.21",
  "other_assets": ["srv02.example.com"],
- "message": "192.0.2.21 is also an IP address of srv02.example.com: imports and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only."}
+ "message": "192.0.2.21 is also an IP address of srv02.example.com: scan uploads and connector syncs cannot tell which asset a finding of 192.0.2.21 belongs to and leave it out. Keep it on one asset only."}
 ```
 
 To remove a value: `{"op": "set_fields", "asset": 15, "fields": {"hostnames_remove": "srv01"}}`. The spreadsheet
@@ -1634,7 +1665,7 @@ unknown query key: `{"severty": ["Unknown filter. Use the filter keys of softwar
 | `POST /software/check/`, `GET /software/status/` | **Check now** (202), the state of the checks and of the NVD data |
 | `GET /software/cves/`, `GET /software/cves/{cve_id}/` | **Inventory › Software › Vulnerabilities**: every CVE that affects your software / one CVE with its software and assets |
 | `GET /software/uploads/`, `POST /software/uploads/`, `GET /software/uploads/{id}/`, `POST …/apply/`, `…/discard/`, `…/undo/` | Uploads (**changes data**) |
-| `GET`, `PUT /software/settings/` | **Settings › Risk & Matching › Software Check** |
+| `GET`, `PUT /software/settings/` | **Settings › Risk & matching › Software check** |
 | `GET`, `POST /software/nvd-files/` | NVD feed files (servers without internet access) |
 
 #### List software
@@ -2113,10 +2144,10 @@ date. The same options as **Connect › Import › Add Findings**, whose **Autom
 | `environment`, `version`, `branch_tag`, `commit_hash`, `build_id`, `service`, `source_code_management_uri` | build details recorded on the test |
 | `close_old_findings` | `true`: close the findings of earlier imports of this tool in the engagement that the report no longer lists (default for reimports) |
 | `do_not_reactivate` | `true`: a closed finding found again stays closed |
-| `group_by` | `component_name`, `component_name+component_version`, `file_path` or `finding_title`: put findings in finding groups; ignored while **Finding groups** is off under **Settings › System Settings** |
+| `group_by` | `component_name`, `component_name+component_version`, `file_path` or `finding_title`: put findings in finding groups; ignored while **Finding groups** is off under **Settings › System settings** |
 | `deduplication_on_engagement` | `true`: match only within the engagement |
 | `push_to_tracker` | `true`: open tickets in the mapped issue tracker for the new findings |
-| `background_import` | `true` / `false`: run in the background worker; left out, **Background imports from the API** in **Settings › System Settings** decides. Reports over 8 MB always run in the background (`YQ_SYNC_IMPORT_MB`) |
+| `background_import` | `true` / `false`: run in the background worker; left out, **Background imports from the API** in **Settings › System settings** decides. Reports over 8 MB always run in the background (`YQ_SYNC_IMPORT_MB`) |
 
 Other options are ignored, so scripts written for other tools' import APIs keep working (`product_name` and
 `product_type_name` are read as `asset_name` and `organization_name`).
@@ -2527,7 +2558,7 @@ names in dashboards, report templates and saved views, is in [2. Filter queries]
 | `known_exploited`, `highly_exploitable` | `true`: in CISA KEV / EPSS 20 % or more, or in KEV |
 | `test_type`, `found_by` | tool ids or names: the tool of the finding's test / any tool that reported it (also tools matched by deduplication) |
 | `vulnerability_id`, `vulnerability_id_exact` | CVE or other id contains / is exactly (comma-separated) |
-| `component_name_exact`, `component_version_exact` | the component exactly, as **Components** and **Root Causes** count them |
+| `component_name_exact`, `component_version_exact` | the component exactly, as **Components** and **Root causes** count them |
 | `tags`, `any_tags` | tags of the finding / tags of the finding or of its asset (as the **Tags** filter of Insights) |
 | `category`, `end_of_life` | `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config`, `other` / `true`: about end-of-life software |
 | `asset_end_of_life` | *(new in 1.1.14)* `true`: on an end-of-life server or an application on one, whatever the finding is about; `false`: every other finding |
@@ -2581,7 +2612,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?organiz
 }
 ```
 
-The open findings assigned to you that are known exploited or past SLA (as **Overview › My Work** counts them):
+The open findings assigned to you that are known exploited or past SLA (as **Overview › My work** counts them):
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/?assignee=me&is_open=true&needs_attention=true"
@@ -2926,7 +2957,7 @@ are skipped and listed with the reason.
 | `tags`, `tags_mode` | a list of tags; `append` (default), `replace` or `remove` |
 | `planned_remediation_date`, `planned_remediation_version` | the fix plan |
 | `risk_accept` | `accept` or `unaccept` (simple risk acceptance) |
-| `finding_group` | a group id, `"new:<name>"` to create one, or `"remove"` (groups stay within one test). *(1.1.26)* While **Finding groups** is off under **Settings › System Settings**, the request answers 400 `{"finding_group": "Finding groups are turned off. …"}` and changes nothing, not even its other fields |
+| `finding_group` | a group id, `"new:<name>"` to create one, or `"remove"` (groups stay within one test). *(1.1.26)* While **Finding groups** is off under **Settings › System settings**, the request answers 400 `{"finding_group": "Finding groups are turned off. …"}` and changes nothing, not even its other fields |
 | `review` | `{"reviewers": [<user ids>], "note": "…"}` |
 | `push_to_tracker` | `true`: open or update tickets in the mapped issue tracker |
 | `delete` | `true` to delete the findings |
@@ -3029,7 +3060,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/risk-acceptances/
 ### Request a risk acceptance (**changes data**)
 
 Accepts the risk of findings of one asset until an end date. When **Risk Acceptance Approvals** is on (feature flag
-`risk_acceptances_v2`, **Settings › Feature Flags**), it starts as `pending` and an approver must approve it; otherwise
+`risk_acceptances_v2`, **Settings › Feature flags**), it starts as `pending` and an approver must approve it; otherwise
 it is `active` at once and its findings show **Risk Accepted**. The requester always owns the request.
 
 `POST /risk-acceptances/` · `risk_acceptance.add` on the asset, and `finding.edit` for the findings
@@ -3087,7 +3118,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/risk-acceptances/
 
 ### Approve or reject a request (**changes data**)
 
-Only with **Risk Acceptance Approvals** on. With **Block self-approval** (**Settings › System Settings**, on by
+Only with **Risk Acceptance Approvals** on. With **Block self-approval** (**Settings › System settings**, on by
 default), the requester cannot approve their own request: 400 "You requested this risk acceptance: … needs another
 approver." *(Since 1.1.14 this applies to superusers too; 1.1.13 let them approve their own requests.)*
 
@@ -3140,7 +3171,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 Groups of findings of one test that are handled together, for example one ticket per group (**Inventory › Findings ›
 Groups**). Findings join a group with the bulk action `finding_group` (section 6), or at import with `group_by`.
 
-*(1.1.26)* While **Finding groups** is off under **Settings › System Settings**, `POST /finding-groups/` and `PUT`,
+*(1.1.26)* While **Finding groups** is off under **Settings › System settings**, `POST /finding-groups/` and `PUT`,
 `PATCH` and `DELETE /finding-groups/{id}/` answer 403 `{"detail": "Finding groups are turned off. An administrator can
 turn them on under Settings › System Settings."}`, and the bulk action `finding_group` answers 400 with the same
 message. `GET` still lists and reads the groups made before, and their findings stay in them. An import with
@@ -3194,7 +3225,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ### Vulnerability Explorer
 
-Findings grouped per vulnerability id (CVE, GHSA, …) with EPSS and CISA KEV data (**Act › Vulnerability Explorer**).
+Findings grouped per vulnerability id (CVE, GHSA, …) with EPSS and CISA KEV data (**Act › Vulnerability explorer**).
 Takes the findings filters of section 6 to narrow the findings counted; `q` searches the id. Another parameter answers
 400 (1.1.13).
 
@@ -3241,7 +3272,7 @@ known exploited.
 ### Root Causes
 
 Open findings correlated into root causes: one vulnerable component version (fixing it closes all its findings), or a
-CVE without a component (**Act › Root Causes**). Each row has the findings-list `link` that shows exactly the findings
+CVE without a component (**Act › Root causes**). Each row has the findings-list `link` that shows exactly the findings
 it counted.
 
 `GET /root-causes/` · `finding.view` · `q` filters the keys · at most 1,000 rows, highest priority first
@@ -3362,7 +3393,7 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/advisor
 
 ### Advisory feeds
 
-The feeds Yaqiz polls every hour (**Settings › Risk & Matching › Advisory Feeds**): CISA KEV, NVD, the GitHub Advisory
+The feeds Yaqiz polls every hour (**Settings › Risk & matching › Advisory feeds**): CISA KEV, NVD, the GitHub Advisory
 Database and RSS feeds.
 
 `GET /advisory-sources/` · `config.settings`; `PATCH /advisory-sources/{id}/` (for example `enabled`) and
@@ -3389,7 +3420,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/advisory-
 ```
 
 A failed poll answers `"ok": false` with the reason in `error`, for example `Connection timed out (www.cisa.gov)`:
-check **Settings › System Settings › Outbound connections** and the server's proxy settings.
+check **Settings › System settings › Outbound connections** and the server's proxy settings.
 
 ---
 
@@ -3613,7 +3644,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/command-center/?w
 
 ### My Work
 
-Your queue (**Overview › My Work**): overdue and soon-due findings assigned to you, reviews waiting for you, and what
+Your queue (**Overview › My work**): overdue and soon-due findings assigned to you, reviews waiting for you, and what
 waits on others.
 
 `GET /my-work/` · any signed-in user
@@ -3656,7 +3687,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/calendar/?start_d
   "status": "Scheduled", "asset": "Marketing Site", "lead": "carol", "url": "/engagements/23"}]
 ```
 
-*(1.1.26)* The **Calendar** switch under **Settings › System Settings** hides the calendar in the web interface only:
+*(1.1.26)* The **Calendar** switch under **Settings › System settings** hides the calendar in the web interface only:
 `GET /calendar/` still answers while the switch is off.
 
 ---
@@ -3966,7 +3997,7 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ## 11. Triage Engine rules
 
 Rules act on findings and assets automatically: a trigger (a new finding, an import, a schedule, a webhook, a manual
-run), conditions and actions (**Act › Triage Engine**). A rule is visible to its owner, to its owner group
+run), conditions and actions (**Act › Triage engine**). A rule is visible to its owner, to its owner group
 (`visibility: group`) or to every rules administrator (`visibility: global`); only its owner or a superuser changes
 or runs it. Rules are built in the editor: the API is mostly for reading what a rule did.
 
@@ -4042,7 +4073,7 @@ a disabled rule from one. `GET /rules/templates/` lists the ready-made rules of 
 
 ### Runs and their results
 
-What each run did and why (**Act › Triage Engine › Runs**): trigger, counts, per-node counts, every change, and the
+What each run did and why (**Act › Triage engine › Runs**): trigger, counts, per-node counts, every change, and the
 error of a failed run.
 
 `GET /rule-runs/` · `config.rules` (runs of the rules you can see) · filters `rule`, `status` (`running`, `success`,
@@ -4070,7 +4101,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/rule-runs/30/"
 
 ### Deliveries
 
-The messages rules sent (Slack, Teams, email, webhook, alert, ticket), with their status (**Act › Triage Engine ›
+The messages rules sent (Slack, Teams, email, webhook, alert, ticket), with their status (**Act › Triage engine ›
 Deliveries**). Destinations are masked, and only the HTTP status of the answer is kept.
 
 `GET /deliveries/` · `config.rules`; the deliveries of your own rules (all for superusers) · filters `run`, `channel`
@@ -4139,7 +4170,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/connector
 
 A failure answers 200 with `"status": "failed"` and the reason, for example
 `"log": "GET https://nessus.example.com:8834/scans failed: ConnectionError"`: check the address, the credentials and
-**Settings › System Settings › Outbound connections**.
+**Settings › System settings › Outbound connections**.
 
 #### Sync now (**changes data**)
 
@@ -4384,7 +4415,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/notificat
 
 ### Slack and Microsoft Teams
 
-The Slack and Teams addresses for platform events are system settings (**Settings › System Settings**, section
+The Slack and Teams addresses for platform events are system settings (**Settings › System settings**, section
 **Notifications**); there is no API call that sends a test message to Slack or Teams. Rules can post to other
 addresses (section 11).
 
@@ -4467,7 +4498,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/alerts/ma
 ### Webhook receivers (inbound)
 
 A receiver gives an outside system (a SOAR, a ticketing tool) a URL that starts a rule with a **Webhook** trigger
-(**Act › Triage Engine › Webhook Receivers**). The token in the URL is shown once, when the receiver is created or the
+(**Act › Triage engine › Webhook receivers**). The token in the URL is shown once, when the receiver is created or the
 token rotated.
 
 `GET`, `POST`, `PATCH`, `DELETE /webhook-receivers/` and `POST /webhook-receivers/{id}/rotate_token/` · `config.rules`;
@@ -4527,7 +4558,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/users/?is_active=
 ### Create a user or a service user (**changes data**)
 
 A service user is an account for a pipeline or an integration: it cannot sign in to the web interface and works only
-with its API token. New accounts join the default group of **Settings › System Settings** (section **Users**) when you
+with its API token. New accounts join the default group of **Settings › System settings** (section **Users**) when you
 may give what it grants.
 
 `POST /users/` · `config.users`; only superusers create superusers, and you can only give a global role whose
@@ -4710,7 +4741,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ### System status
 
-The checks of **Settings › System Status**: background jobs, database, disk, backups, stored credentials, email, TLS
+The checks of **Settings › System status**: background jobs, database, disk, backups, stored credentials, email, TLS
 certificate, license, vulnerability feeds, sign-in, site address and clock. `?summary=1` gives only the counts.
 
 `GET /system-status/` · superuser or `config.settings`
@@ -4762,7 +4793,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ### Audit log
 
-Who changed what and when, sign-ins included (**Settings › Audit Logs**).
+Who changed what and when, sign-ins included (**Settings › Audit logs**).
 
 `GET /audit-logs/` · `config.audit` (View audit logs) · newest first
 
@@ -4834,7 +4865,7 @@ on the installation it names. Ask your vendor for a license for YQI-7KQ2-M9XD-4T
 
 ### System settings (reading)
 
-Every value of **Settings › System Settings**: team name, notifications, deduplication, SLA and grading options, risk
+Every value of **Settings › System settings**: team name, notifications, deduplication, SLA and grading options, risk
 acceptance defaults, sign-in protection and outbound connections. Secrets (Slack and Teams addresses) show only their
 start.
 
@@ -4866,13 +4897,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/system-settings/"
 }
 ```
 
-The **Software Check** settings (**Settings › Risk & Matching › Software Check**) have their own address,
+The **Software check** settings (**Settings › Risk & matching › Software check**) have their own address,
 `/software/settings/`, and NVD feed files `/software/nvd-files/` *(new in 1.1.15)*: see "Software inventory" in
 section 3.
 
 ### Outbound connections
 
-Which internal addresses connectors, trackers, webhooks and feeds may reach (**Settings › System Settings › Outbound
+Which internal addresses connectors, trackers, webhooks and feeds may reach (**Settings › System settings › Outbound
 connections**). By default Yaqiz refuses private and internal addresses (`outbound_block_private`); `outbound_allow`
 lists the hosts, IP addresses and networks a superuser allowed, `outbound_env_allow` those allowed in `.env`
 (`YQ_OUTBOUND_ALLOW`). They are read with `GET /system-settings/` above.
@@ -4893,7 +4924,7 @@ To check one address without sending anything, see [1. Server commands](01-serve
 ### SLA configurations
 
 The days to fix a finding, per severity or per risk, for the assets that use each configuration (**Settings › Risk &
-Matching › Service Level Agreements**).
+matching › Service level agreements**).
 
 `GET /sla-configurations/` · any signed-in user (not paged); `PATCH /sla-configurations/{id}/` · `config.sla` (Manage
 SLA configurations) (**changes data**: the SLA due dates of the assets' findings are recalculated)
@@ -4929,7 +4960,7 @@ for an engine). Send `"is_default": true` to another one instead, as **Make defa
 ### End-of-support list
 
 *(new in 1.1.13)* The operating systems and the dates their vendors stop supporting them (**Settings › Risk &
-Matching › End of Support (EOS/EOL)**). An asset whose operating system matches an enabled entry is end of life from
+matching › End of support (EOS/EOL)**). An asset whose operating system matches an enabled entry is end of life from
 that date on and gets one "Unsupported operating system" finding. 28 entries are built in.
 
 | Call | Who may call it |
@@ -5017,7 +5048,7 @@ section 3).
 
 ### Vulnerability aging methodology
 
-*(new in 1.1.14)* How the age of a finding is counted (**Settings › Risk & Matching › Vulnerability Aging**): where age
+*(new in 1.1.14)* How the age of a finding is counted (**Settings › Risk & matching › Vulnerability aging**): where age
 starts, whether risk-accepted findings count in the aging views, the age ranges, and the days after which a finding of
 each severity is aged. Every age, age filter, `age_bucket` grouping and Insights age follows it.
 
@@ -5070,7 +5101,7 @@ A wrong value answers 400 and names the field: `{"age_ranges": ["The ranges must
 
 ### Vulnerability routing *(new in 1.1.24)*
 
-Who owns a new vulnerability, by its category (**Settings › Risk & Matching › Vulnerability routing**). Each category
+Who owns a new vulnerability, by its category (**Settings › Risk & matching › Vulnerability routing**). Each category
 goes to the asset's `server_owner`, its `application_owner`, a `team`, or `none` (leave as is)
 ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
@@ -5152,7 +5183,7 @@ and it is recorded in the audit log. Run again, it answers `{"updated": 0}`. Whi
 
 ### Feature flags
 
-The optional modules of **Settings › Feature Flags** (Locations, Upstream Connectors, Triage Engine, Risk Acceptance
+The optional modules of **Settings › Feature flags** (Locations, Upstream Connectors, Triage Engine, Risk Acceptance
 Approvals, …).
 
 `GET /feature-flags/` · any signed-in user (not paged); `PATCH /feature-flags/{id}/` with `enabled` · superusers only

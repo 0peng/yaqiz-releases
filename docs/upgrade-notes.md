@@ -306,7 +306,7 @@ No configuration change and no database change: run the upgrade as usual
   show its group, the API makes, renames and deletes no group (403 from `/api/v2/finding-groups/`), and a bulk edit of
   findings that would change their group is refused as a whole (400, naming `finding_group`). The groups made before
   are kept with their findings and can still be read through the API, and an issue tracker set to **One ticket per
-  finding group** keeps using the group's ticket ([Finding groups](user-guide/04-working-with-findings.md#finding-groups)).
+  finding group** keeps using the group's ticket ([Bundles](user-guide/04-working-with-findings.md#bundles)).
 * **No API token for scripts while view only.** While Yaqiz is view only for lack of a valid license, a script that
   asks for a token with a user name and password (`POST /api/v2/api-token-auth/`) is refused with 403
   `license_read_only`, before the password is checked. Before, it got a new token that nothing could use, and the

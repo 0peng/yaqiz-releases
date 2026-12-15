@@ -405,7 +405,7 @@ The page lists your **Configured connectors** first, each with its **State** (**
 records failed, **Error**, **Never run** or **Disabled**), its mapped records, its last discovery and sync and its
 **Schedule**. A report-file connector shows the tool whose files it collects, for example "Trivy · Web server (URL)".
 
-Below, the **Tool catalog** lists every tool whose reports Yaqiz reads (143 tools), one card per report format, in
+Below, the **Tool catalog** lists every tool whose reports Yaqiz reads (143 tools), one card per tool, in
 groups: Vulnerability management, Endpoint security, Asset inventory *(new in 1.1.23)*, Web application scanning
 (DAST), Code (SAST), Dependencies (SCA), Code and dependencies (SAST / SCA), Secrets, Infrastructure as code, Cloud
 and containers, Mobile, Pentests and bug bounty, and Platforms and report feeds.

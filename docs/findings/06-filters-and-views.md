@@ -33,7 +33,7 @@ findings tables of asset, assessment and scan pages.
   (closed)**, **False positive**, **Out of scope**, **Risk accepted**, **In review**, **In progress (in review or
   ticketed)**, **Needs attention (open: past-SLA Critical/High or KEV)**, **Category**, **End-of-life software
   (EOS/EOL)** (called **End of life (EOS/EOL)** before 1.1.14), **On end-of-life server (EOS/EOL)** *(new in 1.1.14)*
-  and **Duplicate**. **Not closed** was called **Active** until 1.1.28.
+  and **Duplicate**. **Not closed** was called Active until 1.1.28.
 * **SLA**: **Outside of SLA**, **SLA days remaining ≤**, **Has an SLA date**, **Fixed within SLA**, **SLA date on or
   after**, **SLA date on or before**.
 * **Dates**: **Discovered in last N days**, **Created in last N days**, **Fixed in last N days**, **Discovered
@@ -131,8 +131,9 @@ support?", **On end-of-life server** is "what stays exposed on the servers that 
 
 * **Assignee (id or 'me')**: `me` for your own findings, a user id, or `none` for unassigned findings.
 * **Reviewer (id or 'me')**: the findings whose review was requested from that person.
-* **Owned by user ID (or me, or none)** and **Owned by group ID (or none)**: the findings a person or a group owns. A person also owns
-  what their groups own. A number on an Insights page filtered by owner opens the list with this filter set.
+* **Owned by user ID (or me, or none)** and **Owned by group ID (or none)**: the findings a person or a group owns. A
+  person also owns what their groups own. A number on an Insights page filtered by owner opens the list with this filter
+  set.
   *(New in 1.1.20)* So does a row of a table or chart grouped by **Owner group** or **Owner**, for example on the
   **Ownership** dashboard ([Dashboards](../reports/03-dashboards.md#the-ownership-dashboard)).
   *(Changed in 1.1.24)* A finding with an assignee or an owner team is owned by them only. Only a finding with neither
