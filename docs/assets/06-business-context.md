@@ -5,8 +5,8 @@
 The same vulnerability matters more on a payment gateway open to the internet than on an internal test server.
 Yaqiz weighs every finding by the business context of its asset: how critical it is, how much data and revenue
 depend on it, and who can reach it. This page explains these fields, the regulations an asset falls under, the
-**Needs Attention** list of assets that miss them, the **Priority drivers** card that shows their effect, and the asset
-grade. How priorities and SLA dates are calculated is described in
+**Needs attention** list of assets that miss them, the **Priority drivers** card that shows their effect, and the
+asset's health. How priorities and SLA dates are calculated is described in
 [SLAs and prioritization](../administration/03-slas-and-prioritization.md).
 
 ## The fields
@@ -15,21 +15,23 @@ They are in the **Business context** card of the asset form ([Organizations and 
 
 | Field | What to enter | Effect on priority |
 |---|---|---|
-| **Business criticality** | **Very High** down to **Very Low**, or **None** | Raises or lowers it |
-| **User records** | The user records the asset stores or processes | Its share of the organization's total |
+| **Business criticality** | **Mission critical**, **High**, **Moderate**, **Low** or **Minimal**, or **No business impact** | Raises or lowers it |
+| **Records held** | The number of customer, employee or other personal records the asset stores or processes | Its share of the organization's total |
 | **Annual revenue (USD)** | The revenue that depends on the asset, up to 9,999,999,999,999.99 with two decimals | Its share of the organization's total |
 | **Internet accessible** | On when it can be reached from the internet | Raises it when on |
-| **External audience** | On when customers or partners use it | Raises it when on |
+| **Used by customers** | On when customers or partners use it | Raises it when on |
 | **Regulations** | For example PCI DSS, or UAE IAS | None: recorded only |
 
-The regulations to choose from are kept under **Settings › Data Model › Regulations** ([below](#regulations)).
+The regulations to choose from are kept under **Settings › Data model › Regulations** ([below](#regulations)).
 
-* Changing any of them rescores the asset's findings. For user records and revenue, the other assets of the
+* Changing any of them rescores the asset's findings. For records held and revenue, the other assets of the
   organization are rescored too, because the shares change.
 * To set them for many assets at once, use **Bulk edit…** (criticality and exposure) or a change plan (all of them)
   ([Hierarchy and change plans](02-hierarchy-and-change-plans.md)).
-* The asset list filters by **Business criticality**, **Internet accessible**, **External audience** and **Missing
+* The asset list filters by **Business criticality**, **Internet accessible**, **Used by customers** and **Missing
   priority data**.
+* The API and change plans keep the field names: `business_criticality` stores `very high`, `high`, `medium`, `low`,
+  `very low` or `none`, **Records held** is `user_records` and **Used by customers** is `external_audience`.
 
 ## Regulations
 
@@ -43,11 +45,12 @@ it, click it again to clear it. *(new in 1.1.16)* The regulations are grouped by
 International, Saudi Arabia, United Arab Emirates, United States …), those without a jurisdiction last under **Other**.
 Point at an acronym, in the form or on the asset page, to see the regulation's name and jurisdiction.
 
-### Settings › Data Model › Regulations
+### Settings › Data model › Regulations
 
-**Settings › Data Model › Regulations** lists the regulations to choose from ("Compliance frameworks that apply to
+**Settings › Data model › Regulations** lists the regulations to choose from ("Compliance frameworks that apply to
 assets"), with the columns **Regulation** (the acronym, the name and the start of the description), **Category**
-(Privacy, Finance, Education, Medical, Corporate, Security, Government or Other), **Jurisdiction** and **Reference**
+(Privacy, Financial, Education, Healthcare, Corporate, Cybersecurity, Public sector or Other), **Jurisdiction** and
+**Reference**
 (**Open** opens the official page). Adding, changing and deleting regulations needs **Edit system settings**
 (`config.settings`).
 
@@ -56,7 +59,7 @@ regulations…**) also searches the descriptions. A country includes its emirate
 Emirates** lists the regulations of the whole country and those of Dubai, Abu Dhabi, DIFC and ADGM. To keep only one
 of them, choose it, for example **United Arab Emirates (Dubai)**.
 
-![Settings › Data Model › Regulations filtered to the jurisdiction United Arab Emirates: 16 results, among them ADGM
+![Settings › Data model › Regulations filtered to the jurisdiction United Arab Emirates: 16 results, among them ADGM
 DPR, FSRA Cyber Risk, ADHICS, CBUAE ORM, DFSA Cyber Risk, DIFC DPL, the four DESC standards of Dubai, UAE PDPL, UAE
 Health ICT Law, UAE CIIP, UAE IAS, UAE Cloud Policy and UAE IoT Policy, each with its description, category,
 jurisdiction and an Open link](../images/settings-regulations-uae.png)
@@ -78,25 +81,25 @@ the regulator's or the official page.
 
 | Acronym | Name | Jurisdiction | Category |
 |---|---|---|---|
-| UAE IAS | UAE Information Assurance Standard | United Arab Emirates | Security |
-| UAE Cloud Policy | UAE National Cloud Security Policy | United Arab Emirates | Security |
-| UAE IoT Policy | UAE National Internet of Things Security Policy | United Arab Emirates | Security |
-| UAE CIIP | UAE Critical Information Infrastructure Protection (CIIP) Policy | United Arab Emirates | Security |
-| DESC ISR | Dubai Information Security Regulation | United Arab Emirates (Dubai) | Security |
-| DESC CSP | Dubai Cloud Service Provider (CSP) Security Standard | United Arab Emirates (Dubai) | Security |
-| DESC IoT | Dubai Internet of Things (IoT) Security Standard | United Arab Emirates (Dubai) | Security |
-| DESC ICS | Dubai Industrial Control Systems (ICS) Security Standard | United Arab Emirates (Dubai) | Security |
-| ADHICS | Abu Dhabi Healthcare Information and Cyber Security Standard | United Arab Emirates (Abu Dhabi) | Medical |
-| CBUAE ORM | CBUAE Operational Risk Management Regulation | United Arab Emirates | Finance |
-| DFSA Cyber Risk | DFSA Cyber Risk Management Rules | United Arab Emirates (DIFC) | Finance |
-| FSRA Cyber Risk | ADGM FSRA Cyber Risk Management Rules | United Arab Emirates (ADGM) | Finance |
+| UAE IAS | UAE Information Assurance Standard | United Arab Emirates | Cybersecurity |
+| UAE Cloud Policy | UAE National Cloud Security Policy | United Arab Emirates | Cybersecurity |
+| UAE IoT Policy | UAE National Internet of Things Security Policy | United Arab Emirates | Cybersecurity |
+| UAE CIIP | UAE Critical Information Infrastructure Protection (CIIP) Policy | United Arab Emirates | Cybersecurity |
+| DESC ISR | Dubai Information Security Regulation | United Arab Emirates (Dubai) | Cybersecurity |
+| DESC CSP | Dubai Cloud Service Provider (CSP) Security Standard | United Arab Emirates (Dubai) | Cybersecurity |
+| DESC IoT | Dubai Internet of Things (IoT) Security Standard | United Arab Emirates (Dubai) | Cybersecurity |
+| DESC ICS | Dubai Industrial Control Systems (ICS) Security Standard | United Arab Emirates (Dubai) | Cybersecurity |
+| ADHICS | Abu Dhabi Healthcare Information and Cyber Security Standard | United Arab Emirates (Abu Dhabi) | Healthcare |
+| CBUAE ORM | CBUAE Operational Risk Management Regulation | United Arab Emirates | Financial |
+| DFSA Cyber Risk | DFSA Cyber Risk Management Rules | United Arab Emirates (DIFC) | Financial |
+| FSRA Cyber Risk | ADGM FSRA Cyber Risk Management Rules | United Arab Emirates (ADGM) | Financial |
 
 **United Arab Emirates: data protection and health data**
 
 | Acronym | Name | Jurisdiction | Category |
 |---|---|---|---|
 | UAE PDPL | Federal Decree-Law No. 45 of 2021 Concerning the Protection of Personal Data | United Arab Emirates | Privacy |
-| UAE Health ICT Law | Federal Law No. 2 of 2019 Concerning the Use of Information and Communication Technology in Health Fields | United Arab Emirates | Medical |
+| UAE Health ICT Law | Federal Law No. 2 of 2019 Concerning the Use of Information and Communication Technology in Health Fields | United Arab Emirates | Healthcare |
 | DIFC DPL | DIFC Data Protection Law No. 5 of 2020 | United Arab Emirates (DIFC) | Privacy |
 | ADGM DPR | ADGM Data Protection Regulations 2021 | United Arab Emirates (ADGM) | Privacy |
 
@@ -104,23 +107,23 @@ the regulator's or the official page.
 
 | Acronym | Name | Category |
 |---|---|---|
-| NCA ECC | Essential Cybersecurity Controls | Security |
-| NCA CSCC | Critical Systems Cybersecurity Controls | Security |
-| NCA CCC | Cloud Cybersecurity Controls | Security |
-| NCA DCC | Data Cybersecurity Controls | Security |
-| NCA OTCC | Operational Technology Cybersecurity Controls | Security |
+| NCA ECC | Essential Cybersecurity Controls | Cybersecurity |
+| NCA CSCC | Critical Systems Cybersecurity Controls | Cybersecurity |
+| NCA CCC | Cloud Cybersecurity Controls | Cybersecurity |
+| NCA DCC | Data Cybersecurity Controls | Cybersecurity |
+| NCA OTCC | Operational Technology Cybersecurity Controls | Cybersecurity |
 | KSA PDPL | Saudi Personal Data Protection Law | Privacy |
-| SAMA CSF | SAMA Cyber Security Framework | Finance |
-| CST CRF | CST Cybersecurity Regulatory Framework for ICT Service Providers | Security |
-| NDMO Standards | NDMO Data Management and Personal Data Protection Standards | Government |
+| SAMA CSF | SAMA Cyber Security Framework | Financial |
+| CST CRF | CST Cybersecurity Regulatory Framework for ICT Service Providers | Cybersecurity |
+| NDMO Standards | NDMO Data Management and Personal Data Protection Standards | Public sector |
 
 **Egypt**
 
 | Acronym | Name | Category |
 |---|---|---|
 | Egypt PDPL | Personal Data Protection Law No. 151 of 2020 | Privacy |
-| Egypt Cybercrime Law | Anti-Cyber and Information Technology Crimes Law No. 175 of 2018 | Security |
-| EG-FinCSF | Egyptian Financial Cybersecurity Framework | Finance |
+| Egypt Cybercrime Law | Anti-Cyber and Information Technology Crimes Law No. 175 of 2018 | Cybersecurity |
+| EG-FinCSF | Egyptian Financial Cybersecurity Framework | Financial |
 
 The description of each says who it applies to and, where it matters, which edition it is, for example that the UAE
 Information Assurance Standard succeeds the UAE Information Assurance Regulation and that the NCA's ECC is ECC-2:2024.
@@ -141,21 +144,22 @@ The upgrade adds the new regulations when Yaqiz starts. Your own regulations are
 
 The assets keep the regulations they had.
 
-## Needs Attention: assets with missing context
+## Needs attention: assets with missing context
 
-When **Business criticality**, **User records** or **Annual revenue (USD)** is not set, the asset's findings are
-scored as if that field had no weight. The asset page then warns "Prioritization is using incomplete business
-context" with a **Fill in now** link, and the asset list marks the row **incomplete**.
+When **Business criticality**, **Records held** or **Annual revenue (USD)** is not set, the asset's findings are
+scored as if that field had no weight. The asset page then warns "The risk model is using incomplete business context:
+missing Records held" (with the missing fields) and a **Fill in now** link, and the asset list marks the row
+**incomplete**.
 
-**Inventory › Assets › Needs Attention** (page **Assets needing attention**) lists every asset you can see that misses
+**Inventory › Assets › Needs attention** (page **Assets needing attention**) lists every asset you can see that misses
 one of the three fields, with a **Missing** column.
 
 1. Click a row, or its **Fill in** button.
 2. In the **Business context** dialog, fill in the fields marked **missing**, and check **Internet accessible** and
-   **External audience**.
+   **Used by customers**.
 3. Click **Save**. Yaqiz rescores the asset's findings. The asset leaves the list once all three fields are set.
 
-*(New in 1.1.28)* **Inventory › Assets › Data Quality** counts these assets too, as **Priority data missing**, next to
+*(New in 1.1.28)* **Inventory › Assets › Data quality** counts these assets too, as **Priority data missing**, next to
 the other gaps of your inventory such as missing owners and possible duplicates ([Data quality](09-data-quality.md)).
 
 The **Needs attention** tile on Home is something else: it counts urgent findings
@@ -164,35 +168,41 @@ The **Needs attention** tile on Home is something else: it counts urgent finding
 ## Priority drivers
 
 The **Priority drivers** card on the asset's **Overview** shows, for each field, its value and its **Effect on
-priority**. The engine and its maximum priority are named at the top, and the SLA days per severity at the bottom.
+priority**. The risk model and its maximum priority are named at the top, and the SLA days per severity at the bottom.
 
 | Factor | Effect shown |
 |---|---|
-| **Business criticality** | A factor, from × 0.75 (**Very Low**) to × 1.25 (**Very High**) |
-| **User records** | The asset's share of the user records of its organization, in percent |
+| **Business criticality** | A factor, from × 0.75 (**Minimal**) to × 1.25 (**Mission critical**) |
+| **Records held** | The asset's share of the records held by the assets of its organization, in percent |
 | **Revenue** | The asset's share of the revenue of its organization, in percent |
-| **External audience** | **+35%** when on |
+| **Used by customers** | **+35%** when on |
 | **Internet accessible** | **+65%** when on |
 
-**High** shows × 1.13, **Medium** and **None** × 1.00, **Low** × 0.88. A missing field shows **Missing**, and the
-card offers **Complete business context**. How much each factor counts in the end also depends on the asset's
-prioritization engine ([SLAs and prioritization](../administration/03-slas-and-prioritization.md)).
+**High** shows × 1.13, **Moderate** and **No business impact** × 1.00, **Low** × 0.88. A missing field shows
+**Missing**, and the card offers **Complete business context**. How much each factor counts in the end also depends on
+the asset's risk model ([SLAs and prioritization](../administration/03-slas-and-prioritization.md)).
 
-## Grades
+<a name="grades"></a>
 
-Each asset has a grade from **A** to **F** that summarizes its open findings. It appears in the asset list, the
-hierarchy, the asset page (**Posture**), Insights, dashboards and reports.
+## Asset health
+
+Each asset has a health score from 0 to 100 that summarizes its open findings, shown in the colour of its score band.
+Before 1.1.29 it was shown as a grade from **A** to **F**. It appears in the asset list (**Health**), the hierarchy,
+the asset page (**Posture**, such as **Health 87 / 100**), Insights, dashboards and reports.
 
 * The score starts at 100. The most severe open finding caps it: Critical at 40, High at 60, Medium at 80, Low at 95.
   Every further open finding takes off a few points (Critical more than Low), less and less as the backlog grows.
 * Only open findings count: risk-accepted, false positive, out-of-scope, duplicate and closed findings do not.
-* The letter follows the **Grade thresholds** under **Settings › System Settings › SLA & grading**: by default **A**
-  from 90, **B** from 80, **C** from 70, **D** from 60, and **F** below. An administrator can also count only verified
-  findings.
-* **Not graded** (shown as —): an asset that has never been scanned has no grade. It is not shown as an A, and the
-  grade filters do not match it. Since 1.1.12.
+* The colour follows the **Score bands** under **Settings › System settings › SLA & health**: by default green from
+  90, lime from 80, yellow from 70, orange from 60, and red below. An administrator can also switch on **Only confirmed
+  findings count towards health**.
+* **No health score** (shown as —): an asset that has never been scanned has no score. It is not shown as 100, and the
+  **Health band** filter does not match it. Since 1.1.12.
+* The **Health band** filter of the asset list and of triage rules offers **Green (top band)**, **Lime**, **Yellow**,
+  **Orange** and **Red (below the bands)**. The API keeps its names: `grade_numeric` is the score, and `grade` the
+  band, from `A` (green) to `D` (orange), and `F` (red).
 
-The grade changes after an import, when findings are triaged, and when the end-of-life check adds or closes a finding
+The score changes after an upload, when findings are triaged, and when the end-of-life check adds or closes a finding
 *(new in 1.1.13)*.
 
 ## Related
@@ -201,4 +211,4 @@ The grade changes after an import, when findings are triaged, and when the end-o
 * [Organizations and assets](01-introduction.md)
 * [Data quality](09-data-quality.md)
 * [Operating system and end of life](05-operating-system-and-end-of-life.md)
-* [Insights](../reports/02-insights.md): the **Priority** page shows where risk concentrates.
+* [Insights](../reports/02-insights.md): the **Risk** page shows where risk concentrates.

@@ -22,8 +22,8 @@ are in code blocks below the tables. Add `sudo` in front of each when you are no
 | Service | What it is | Typical problem it explains |
 |---|---|---|
 | `web` | nginx: the web interface and the HTTPS endpoint (ports 80 / 443) | the site does not open, certificate warnings |
-| `api` | the application (gunicorn); runs database migrations when it starts | errors on pages, sign-in, imports |
-| `worker` | background jobs (Celery): imports, syncs, reports, emails, enrichment | imports stay "queued", emails not sent |
+| `api` | the application (gunicorn); runs database migrations when it starts | errors on pages, sign-in, scan uploads |
+| `worker` | background jobs (Celery): scan uploads, syncs, reports, emails, enrichment | uploads stay "queued", emails not sent |
 | `beat` | the scheduler: nightly and hourly jobs, connector syncs, advisory feeds | nothing happens on a schedule |
 | `postgres` | the bundled PostgreSQL 19 database (with an external database it still starts, empty, and the API waits for it) | the API cannot start |
 | `redis` | the job queue (Valkey 9.2); holds no business data | jobs are not picked up |
@@ -219,13 +219,13 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 | `reset_mfa <username>` | Remove an account's two-step verification (authenticator and recovery codes), e.g. for the only administrator after losing the phone. Confirm the person's identity first. Recorded in the audit log. Other users: Settings › Users › the user › **Reset MFA**. | yes |
 | `changepassword <username>` | Set a new password for an account (asks for it twice). | yes |
 | `createsuperuser` | Create an extra administrator account, e.g. when the only one was deleted. | yes |
-| `drf_create_token [-r] [--expires-in-days 30\|90\|180\|365] <username>` | Create an API token for an account and print it once, e.g. for a service user that imports from CI/CD. Only a digest of the token is stored (1.1.10), so it cannot be printed again: for an account that has a token, `-r` replaces it (the old one stops working at once). `--expires-in-days`: the token expires (default: never). Treat the token like a password. | yes (token) |
+| `drf_create_token [-r] [--expires-in-days 30\|90\|180\|365] <username>` | Create an API token for an account and print it once, e.g. for a service user that uploads scans from a build pipeline. Only a digest of the token is stored (1.1.10), so it cannot be printed again: for an account that has a token, `-r` replaces it (the old one stops working at once). `--expires-in-days`: the token expires (default: never). Treat the token like a password. | yes (token) |
 | `rotate_data_key` | Re-encrypt every stored credential (connector credentials, issue-tracker tokens, webhook secrets and headers, Slack/Teams URLs, secrets in rule steps, advisory feed tokens, two-step verification secrets) with the first key in `YQ_DATA_KEYS`. In this order: put the new key first in `YQ_DATA_KEYS` (keep the old one after a comma), run `docker compose up -d` (a running container keeps the keys it started with), run `rotate_data_key`, check Settings › System status › Stored credentials, then remove the old key and run `docker compose up -d` again. Removing the old key before the containers know the new one makes the credentials unreadable. | yes |
 | `enrich [--epss-file /app/feeds/<file>] [--kev-file /app/feeds/<file>]` | Refresh EPSS and CISA KEV data now: downloads the feeds, or loads them from files on air-gapped servers. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `--epss-file /app/feeds/epss_scores-current.csv.gz`). | yes (intelligence) |
-| `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, engines, environments, test types, built-in end-of-support entries, built-in regulations, feature flags) if missing. Idempotent; install and upgrade run it. *(1.1.16)* It also fills the empty jurisdiction, description and reference of the built-in regulations; it renames and deletes nothing. | adds missing rows only (and fills empty regulation fields) |
-| `recompute_end_of_life [--asset ID] [--check "OS text"]` | Recompute now which assets run an operating system past its end of support (Settings › Risk & Matching › End of Support (EOS/EOL)) and create, close or reopen their "Unsupported operating system" findings, as the daily job does (it runs once a day, checked every hour by the `beat` service). Use it after restoring a backup, or when an asset's end-of-life badge looks wrong. `--asset` (repeatable): only those assets. `--check`: only print which entry an operating system text matches (e.g. `--check "Windows Server 2012 R2 Standard"`), nothing is changed. Idempotent: running it twice changes nothing more; risk-accepted findings are never touched. | yes (asset state, findings) |
-| `check_software [--item ID] [--no-lookups] [--force-lookups]` *(new in 1.1.15)* | Check the software inventory (Inventory › Software) against NVD now, as the daily job does (it runs once a day, checked every hour by the `beat` service): look the products up in NVD, match every version against the affected versions and the CISA KEV list, and create, close or reopen the software check's findings when **Create findings from software matches** is on (Settings › Risk & Matching › Software Check). `--item` (repeatable): only those software items. `--no-lookups`: match with the NVD data at hand, without asking NVD (servers without internet access). `--force-lookups`: ask NVD again about every product, even those looked up this week (at most 200 products per run, 6 seconds apart without an NVD API key). Idempotent; risk-accepted findings are never touched. | yes (matches, findings) |
-| `import_nvd_files <file> [<file> …]` *(new in 1.1.15)* | Load NVD JSON 2.0 feed files (`nvdcve-2.0-YYYY.json` or `.json.gz`, from the NVD data feeds page) on servers that cannot reach NVD, so the software inventory knows which versions each CVE affects. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz`). Files too large to upload in Settings › Risk & Matching › Software Check (200 MB) go this way. The software is checked again afterwards. *(1.1.16)* Each file is listed in Settings › Risk & Matching › Software Check › NVD feed files with **By** **Command line**, as an upload is. | yes (NVD data) |
+| `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, risk models, environments, scanners, built-in end-of-support entries, built-in regulations, feature flags) if missing. Idempotent; install and upgrade run it. *(1.1.16)* It also fills the empty jurisdiction, description and reference of the built-in regulations; it renames and deletes nothing. | adds missing rows only (and fills empty regulation fields) |
+| `recompute_end_of_life [--asset ID] [--check "OS text"]` | Recompute now which assets run an operating system past its end of support (Settings › Risk & matching › End of support (EOS/EOL)) and create, close or reopen their "Unsupported operating system" findings, as the daily job does (it runs once a day, checked every hour by the `beat` service). Use it after restoring a backup, or when an asset's end-of-life badge looks wrong. `--asset` (repeatable): only those assets. `--check`: only print which entry an operating system text matches (e.g. `--check "Windows Server 2012 R2 Standard"`), nothing is changed. Idempotent: running it twice changes nothing more; risk-accepted findings are never touched. | yes (asset state, findings) |
+| `check_software [--item ID] [--no-lookups] [--force-lookups]` *(new in 1.1.15)* | Check the software inventory (Inventory › Software) against NVD now, as the daily job does (it runs once a day, checked every hour by the `beat` service): look the products up in NVD, match every version against the affected versions and the CISA KEV list, and create, close or reopen the software check's findings when **Create findings from software matches** is on (Settings › Risk & matching › Software check). `--item` (repeatable): only those software items. `--no-lookups`: match with the NVD data at hand, without asking NVD (servers without internet access). `--force-lookups`: ask NVD again about every product, even those looked up this week (at most 200 products per run, 6 seconds apart without an NVD API key). Idempotent; risk-accepted findings are never touched. | yes (matches, findings) |
+| `import_nvd_files <file> [<file> …]` *(new in 1.1.15)* | Load NVD JSON 2.0 feed files (`nvdcve-2.0-YYYY.json` or `.json.gz`, from the NVD data feeds page) on servers that cannot reach NVD, so the software inventory knows which versions each CVE affects. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz`). Files too large to upload in Settings › Risk & matching › Software check (200 MB) go this way. The software is checked again afterwards. *(1.1.16)* Each file is listed in Settings › Risk & matching › Software check › NVD feed files with **By** **Command line**, as an upload is. | yes (NVD data) |
 | `showmigrations --plan` | The database schema migrations and whether each is applied (`[X]`). The `api` service applies them when it starts. | no |
 | `check --deploy` | Django's production configuration checks. | no |
 | `purge_demo [--dry-run] [--yes] [--include-audit]` | Remove the demo organizations, users and data of an evaluation installation. | yes |
@@ -270,7 +270,7 @@ dashboard) are migrations that the `api` service applies when it starts after th
 (`inventory` 0009 and 0010, `advisories` 0003, `software` 0001, `insights` 0004). `inventory` 0010 stores the asset
 types as standard types (host, VM, laptop, workstation … become `server` or `endpoint`); it writes no log line, and
 it cannot be undone: the original spelling is not kept. The software check's settings are changed in the web interface
-(**Settings › Risk & Matching › Software Check**) or the API, not on the server.
+(**Settings › Risk & matching › Software check**) or the API, not on the server.
 
 **Software check (1.1.15).** `check_software` answers with what it did, for example `8 items checked; 6 affected.`,
 with `12 products looked up in NVD, 0 failed` when it asked NVD and, when findings from software are on, the findings
@@ -304,7 +304,7 @@ Each file answers with a line such as `nvdcve-2.0-2025.json.gz: 14820 CVEs with 
 `/app/feeds/<file>: no such file.`, and the command ends with `1 of 2 files could not be loaded.` (exit status 1); the
 other files are loaded. Loading the same file again counts 0 criteria: only new or changed criteria are written.
 
-*(1.1.16)* Each file loaded with the command is listed on **Settings › Risk & Matching › Software Check** under **NVD
+*(1.1.16)* Each file loaded with the command is listed on **Settings › Risk & matching › Software check** under **NVD
 feed files**, with its status, CVE and criteria counts and time, and **By** shows **Command line**; a loaded file counts
 in **NVD feed files loaded**. A file that cannot be read is listed as **Failed** with the reason the command prints,
 for example `nvdcve-2.0-2025.json.gz: The file is damaged: it could not be unpacked (gzip).` A load stopped with Ctrl+C
@@ -326,7 +326,7 @@ docker compose logs api | grep "IP addresses in asset descriptions"
 It answers, for example, `IP addresses in asset descriptions: 42 became IP locations of 40 assets; 3 left to description
 matching (in the descriptions of several assets); 1 skipped (already an IP location of another asset); 0 already IP
 locations of their asset.` No line means that no description held an IP address. The vulnerability aging settings are
-changed in the web interface (**Settings › Risk & Matching › Vulnerability Aging**) or the API, not on the server.
+changed in the web interface (**Settings › Risk & matching › Vulnerability aging**) or the API, not on the server.
 
 **End of life (1.1.13).** `recompute_end_of_life` answers with what it did, for example
 `8 assets checked; 5 end-of-life; 5 findings created.`; a second run changes nothing more. It also restores missing
@@ -402,12 +402,12 @@ data with SQL: use Yaqiz, or ask the vendor.
 | Worker statistics | `docker compose exec worker celery -A yaqiz inspect stats` |
 | Scheduler log (scheduled syncs, feeds, nightly jobs) | `docker compose logs --since 2h beat` |
 
-A growing `llen celery` with a live worker means the worker is busy (large imports); with no answer to
-`inspect ping`, restart it: `docker compose restart worker`. Background imports and connector syncs are listed in the
-application too: Import › Import History and Connect › Upstream.
+A growing `llen celery` with a live worker means the worker is busy (large uploads); with no answer to
+`inspect ping`, restart it: `docker compose restart worker`. Background scan uploads and connector syncs are listed in the
+application too: Upload › Scan history and Connect › Upstream.
 
 *(1.1.14)* The worker also runs **Check matches** of **Many assets** reports larger than `YQ_SYNC_IMPORT_MB`: while it
-is busy, the page shows **Checking matches…** and, after a minute in the queue, points to **Settings › System Status**.
+is busy, the page shows **Checking matches…** and, after a minute in the queue, points to **Settings › System status**.
 A failed check is logged as `Background check of matches <id> failed`:
 
 ```bash
@@ -429,7 +429,7 @@ docker compose logs --since 1h worker | grep -i "check of matches"
 | Can the server reach NVD (software check lookups, 1.1.15)? | `curl -sv https://services.nvd.nist.gov/ -o /dev/null` on the host, then the last row of this table with `https://services.nvd.nist.gov/` |
 | Is the mail server's port open? | `timeout 5 bash -c '</dev/tcp/<smtp-host>/587' && echo open` on the host (587, 465 or 25, as in `YQ_EMAIL_PORT`) |
 | Does Yaqiz's mail reach the server? | `docker compose exec api python manage.py system_status --test-email you@company.com` (shows the mail server's answer) |
-| Destinations Yaqiz blocks or allows on purpose | **Settings → System Settings → Outbound connections** (internal destinations a superuser allowed); `grep '^YQ_OUTBOUND' .env` (`YQ_OUTBOUND_ALLOW`, `YQ_OUTBOUND_BLOCK_PRIVATE`) |
+| Destinations Yaqiz blocks or allows on purpose | **Settings › System settings › Outbound connections** (internal destinations a superuser allowed); `grep '^YQ_OUTBOUND' .env` (`YQ_OUTBOUND_ALLOW`, `YQ_OUTBOUND_BLOCK_PRIVATE`) |
 | Report files the Shared folder connector sees | `docker compose exec api ls -la /app/imports/` (on the host: `ls -la imports/`; the files must be readable by group 1001) |
 | May Yaqiz connect to an address, and if not, why? | `docker compose exec -T api python manage.py shell -c "from apps.core import outbound; print(outbound.explain('https://<tool-host>/'))"` (checks only: nothing is sent) |
 
@@ -464,13 +464,13 @@ Without systemd the schedule is in `/etc/cron.d/yaqiz-backup`.
 | Show the settings without secrets | `grep -v -e PASSWORD -e SECRET -e KEY -e TOKEN .env` |
 | One setting | `grep '^YQ_SITE_URL=' .env` |
 | Apply a changed setting | edit `.env`, then `docker compose up -d` (recreates the services whose settings changed) |
-| Size up to which **Check matches** and direct imports work while the browser waits (default 8 MB) | `YQ_SYNC_IMPORT_MB`, see below |
+| Size up to which **Check matches** and direct uploads work while the browser waits (default 8 MB) | `YQ_SYNC_IMPORT_MB`, see below |
 
-**`YQ_SYNC_IMPORT_MB`** is the size of a report, in MB, up to which **Check matches** (**Many assets**) checks it and an
-upload or API import runs while the browser or the script waits (default `8`). A larger report is imported in the
-background, and since 1.1.14 **Check matches** checks it in the background too (1.1.13 said it "is too large to check
-matches here"). `.env` does not contain the setting until you add it. To raise it to 16 MB, remove any earlier line, add
-the new one, and recreate the services:
+**`YQ_SYNC_IMPORT_MB`** is the size of a report, in MB, up to which **Check matches** (**Many assets**) checks it and a
+scan upload, in the browser or through the API, runs while the browser or the script waits (default `8`). A larger
+report is uploaded in the background, and since 1.1.14 **Check matches** checks it in the background too (1.1.13 said
+it "is too large to check matches here"). `.env` does not contain the setting until you add it. To raise it to 16 MB,
+remove any earlier line, add the new one, and recreate the services:
 
 ```bash
 sed -i '/^YQ_SYNC_IMPORT_MB=/d' .env
@@ -504,12 +504,12 @@ section 9.
 | "Too many failed sign-in attempts" | `docker compose exec api python manage.py unlock_account <username>` |
 | Lost authenticator app | `docker compose exec api python manage.py reset_mfa <username>` |
 | A script or pipeline gets 401 "Invalid token." or "Token expired." | the token was replaced, revoked or has expired (tokens are shown once and cannot be displayed again): create a new one under Profile › API token or on the service user's page, or `docker compose exec api python manage.py drf_create_token -r <username>`, and store it in the CI system |
-| Imports stay "queued" | section 6; `docker compose restart worker` |
+| Scan uploads stay "queued" | section 6; `docker compose restart worker` |
 | **Check matches** stays on **Checking matches…** (1.1.14: reports over `YQ_SYNC_IMPORT_MB` are checked by the worker) | section 6: `docker compose exec worker celery -A yaqiz inspect ping`, `docker compose restart worker`; or raise `YQ_SYNC_IMPORT_MB` (section 9) to check larger reports while the browser waits |
 | **Check matches** says the report "is too large to check matches here" (1.1.13 and earlier) | **Import without checking**, or raise `YQ_SYNC_IMPORT_MB` (section 9); 1.1.14 checks such reports in the background |
 | A server's end-of-life badge looks wrong | `docker compose exec api python manage.py recompute_end_of_life --check "<operating system>"`, then `recompute_end_of_life --asset <id>` (section 3) |
-| Software shows no CVEs, or "NVD cannot be reached from this server" *(1.1.15)* | the server must reach `services.nvd.nist.gov` (section 7, Settings › System Settings › Outbound connections); without internet access: `import_nvd_files` with the files in `deploy/feeds/`, then `check_software --no-lookups` (section 3) |
-| An NVD feed file is too large to upload in Settings › Software Check *(1.1.15)* | copy it into `deploy/feeds/` and run `docker compose exec api python manage.py import_nvd_files /app/feeds/<file>` (section 3) |
+| Software shows no CVEs, or "NVD cannot be reached from this server" *(1.1.15)* | the server must reach `services.nvd.nist.gov` (section 7, Settings › System settings › Outbound connections); without internet access: `import_nvd_files` with the files in `deploy/feeds/`, then `check_software --no-lookups` (section 3) |
+| An NVD feed file is too large to upload in Settings › Risk & matching › Software check *(1.1.15)* | copy it into `deploy/feeds/` and run `docker compose exec api python manage.py import_nvd_files /app/feeds/<file>` (section 3) |
 | Scheduled syncs or feeds do not run | `docker compose ps beat`; `docker compose logs --since 2h beat` |
 | Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@company.com` |
 | Disk full | `df -h`; `docker system df`; `du -sh backups/`; lower the retention: `./deploy/schedule-backups.sh --keep 7` |

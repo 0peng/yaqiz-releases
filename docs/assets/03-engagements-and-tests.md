@@ -1,89 +1,104 @@
-# Engagements and tests
+# Assessments and scans
 
 [Documentation](../README.md) › [Model Your Assets](README.md)
 
-Below each asset, findings are grouped by engagement and test. An engagement is a time-boxed activity on one asset: a
-penetration test, a review, a CI/CD pipeline. A test is the result of one scan import into an engagement. This page
-explains both, how to create an engagement, and what the engagement and test pages show. Importing reports into them
-is covered in [Introduction to importing](../import/01-introduction.md) and [Re-imports](../import/05-reimport.md).
+Below each asset, findings are grouped by assessment and scan. An assessment is a time-boxed activity on one asset: a
+penetration test, a review, a CI/CD pipeline. A scan is the result of one upload into an assessment. This page
+explains both, how to create an assessment, and what the assessment and scan pages show. Uploading reports into them
+is covered in [Introduction to uploading](../import/01-introduction.md) and [Update a scan](../import/05-reimport.md).
+Before 1.1.29, assessments were called engagements and scans were called tests; the API keeps those names.
 
 ## How they fit together
 
 ```
 Web shop                      asset
-└─ Q4 penetration test        engagement  Interactive, 1 Oct to 15 Oct, lead: Maria Lopez
-   ├─ ZAP Scan                test        the first import of the ZAP report
-   └─ Burp Enterprise Scan    test        another tool, same engagement
+└─ Q4 penetration test        assessment  Manual, 1 Oct to 15 Oct, owner: Maria Lopez
+   ├─ ZAP                     scan        the first upload of the ZAP report
+   └─ Burp Suite              scan        another tool, same assessment
 ```
 
-* An engagement belongs to one asset, and its name is unique there.
-* A test belongs to one engagement. A finding belongs to a test, and through it to the asset.
-* An import creates a test, or updates one when you reimport. Imports from pipelines and the **Import scan** button of
-  an asset can create the engagement on the fly ([Introduction to importing](../import/01-introduction.md)).
+* An assessment belongs to one asset, and its name is unique there.
+* A scan belongs to one assessment. A finding belongs to a scan, and through it to the asset.
+* An upload creates a scan, or updates one when you choose **Update scan**. Uploads from pipelines and the **Upload
+  scan** button of an asset can create the assessment on the fly
+  ([Introduction to uploading](../import/01-introduction.md)).
 
-## Engagements
+<a name="engagements"></a>
 
-**Inventory › Engagements › Active** shows the engagements whose status is not **Completed** or **Cancelled**;
-**Inventory › Engagements › All** shows every one. The buttons **Active**, **Overdue** (active, past the target end)
-and **All** switch between these views, and **Calendar** shows the engagements on a calendar
+## Assessments
+
+**Inventory › Assessments › Active** shows the assessments whose status is not **Done** or **Cancelled**;
+**Inventory › Assessments › All** shows every one. The buttons **Active**, **Overdue** (active, past the end date)
+and **All** switch between these views, and **Calendar** shows the assessments on a calendar
 ([Calendar](../reports/06-calendar.md)). *(Changed in 1.1.26)* While the calendar is turned off under **Settings ›
-System Settings**, the button opens a page that says "The calendar is turned off".
+System settings**, the button opens a page that says "The calendar is turned off".
 
-### Create an engagement
+<a name="create-an-engagement"></a>
 
-1. Click **New engagement**, or use **New engagement** on an asset's **Engagements** tab or **…** menu.
+### Create an assessment
+
+1. Click **New assessment**, or use **New assessment** on an asset's **Assessments** tab or **…** menu.
 2. Choose the **Asset** (`Web shop`) and enter a **Name** (`Q4 penetration test`).
-3. Choose the **Type**: **Interactive** for manual work such as a pentest, **CI/CD** for a pipeline.
-4. Set **Status**, **Target start** and **Target end** (by default today and two weeks later).
-5. Optionally fill in **Lead**, **Version**, **Description**, the **Build & source** fields (**Branch / tag**,
-   **Build ID**, **Commit hash**, **Source code repository URL**) and **Tags**.
-6. Leave **Deduplicate only within this engagement** off, unless findings must not be matched against the rest of the
-   asset ([Duplicates](../findings/03-duplicates.md)).
-7. Click **Create engagement**.
+3. Choose the **Type**: **Manual** for manual work such as a pentest, **Pipeline** for a CI/CD pipeline.
+4. Set **Status**, **Starts** and **Ends** (by default today and two weeks later).
+5. Optionally fill in **Owner**, **Version**, **Description**, the **Build & source** fields (**Branch**, **Build
+   ID**, **Commit**, **Repository URL**) and **Tags**.
+6. Leave **Match findings within this assessment only** off, unless findings must not be matched against the rest of
+   the asset ([Duplicates](../findings/03-duplicates.md)).
+7. Click **Create assessment**.
 
-*(Changed in 1.1.21)* **New engagement** is shown only to people who may create engagements (`engagement.add`).
+*(Changed in 1.1.21)* **New assessment** is shown only to people who may create assessments (`engagement.add`).
 
-The statuses are **Not Started**, **Scheduled**, **In Progress**, **On Hold**, **Waiting for Resource**, **Blocked**,
-**Completed** and **Cancelled**.
+The statuses are **Planned**, **In progress**, **On hold**, **Done** and **Cancelled**. *(Changed in 1.1.29)* The
+upgrade turns **Scheduled** into **Planned**, and **Blocked** and **Waiting for Resource** into **On hold**
+([Upgrade notes](../upgrade-notes.md#upgrading-to-1129)).
 
-### The engagement page
+<a name="the-engagement-page"></a>
 
-The page shows tiles, **Details** and the tabs **Tests** and **Findings**.
+### The assessment page
 
-* **Import scan** imports a report into this engagement.
-* **Close** sets the status to **Completed** without changing its findings; **Reopen** sets it to **In Progress**.
-* The **…** menu offers **Open in test list** and **Delete engagement**, which deletes its tests and findings too.
+The page shows tiles, **Details** and the tabs **Scans** and **Findings**.
 
-## Tests
+* **Upload scan** uploads a report into this assessment.
+* **Finish** asks "Mark … as done?" and, with **Finish assessment**, sets the status to **Done** without changing its
+  findings; **Reopen** sets it to **In progress**.
+* The **…** menu offers **Open in scan list** and **Delete assessment**, which deletes its scans and findings too.
 
-**Inventory › Tests**, also opened by **Connect › Import › Import History**, lists every test with its test type,
-category, asset, engagement, environment and finding counts. Filter by **Test type**, **Category**, **Organization**,
-**Asset** or **Engagement**; **Import scan** opens the import page.
+<a name="tests"></a>
 
-The test page shows **Total findings**, **Open**, **Duplicates** and **Imports**, the **Details**, the **Matching
-policy** used for deduplication, and the tabs **Findings** and **Import history**. The import history lists what each
-import created, closed and reactivated ([Import history](../import/06-import-history.md)).
+## Scans
 
-* **Reimport** loads a newer report of the same scan into this test ([Re-imports](../import/05-reimport.md)).
-* The **…** menu offers **Import a new scan into engagement** and **Delete test**.
+**Inventory › Scans**, also opened by **Connect › Upload › Scan history**, lists every scan with its scanner, scanner
+category, asset, assessment, environment and finding counts. Filter by **Scanner**, **Scanner category**,
+**Organization**, **Asset** or **Assessment**; **Upload scan** opens the upload page.
 
-## The end-of-life check engagement
+The scan page shows **Total findings**, **Open**, **Duplicates** and **Uploads**, the **Details**, the **Matching
+policy** used for deduplication, and the tabs **Findings** and **Upload history**. The upload history lists what each
+upload created, closed and reactivated ([Scan history](../import/06-import-history.md)).
+
+* **Update scan** loads a newer report of the same scan into this scan ([Update a scan](../import/05-reimport.md)).
+* The **…** menu offers **Upload a new scan into the assessment** and **Delete scan**.
+
+<a name="the-end-of-life-check-engagement"></a>
+
+## The end-of-life check assessment
 
 *(new in 1.1.13)* When an asset's operating system is past its end of support, Yaqiz itself creates a finding for it
-([Operating system and end of life](05-operating-system-and-end-of-life.md)). That finding lives in an engagement
-and a test that Yaqiz creates on the asset:
+([Operating system and end of life](05-operating-system-and-end-of-life.md)). That finding lives in an assessment
+and a scan that Yaqiz creates on the asset:
 
 | What | Name | Notes |
 |---|---|---|
-| Engagement | **Yaqiz end-of-life check** | Type **CI/CD**, status **In Progress** |
-| Test | **Operating system end of support** | Tool **Yaqiz end-of-life check**, tool category **Infrastructure** |
+| Assessment | **Yaqiz end-of-life check** | Type **Pipeline**, status **In progress** |
+| Scan | **Operating system end of support** | Scanner **Yaqiz end-of-life check**, scanner category **Infrastructure** |
 
-Keep them: Yaqiz updates, closes and reopens the finding there. To filter these findings, use the tool
-**Yaqiz end-of-life check** (`"test_type": "Yaqiz end-of-life check"`).
+Keep them: Yaqiz updates, closes and reopens the finding there. To filter these findings, use the scanner
+**Yaqiz end-of-life check** (the filter **Scanner (of the scan)**, `"test_type": "Yaqiz end-of-life check"` in the
+API).
 
 ## Related
 
 * [Organizations and assets](01-introduction.md)
-* [Introduction to importing](../import/01-introduction.md) and [Re-imports](../import/05-reimport.md)
-* [Calendar](../reports/06-calendar.md): engagements and tests by date.
-* [CI/CD pipelines](../automation/02-ci-cd.md): engagements created by pipelines.
+* [Introduction to uploading](../import/01-introduction.md) and [Update a scan](../import/05-reimport.md)
+* [Calendar](../reports/06-calendar.md): assessments and scans by date.
+* [CI/CD pipelines](../automation/02-ci-cd.md): assessments created by pipelines.

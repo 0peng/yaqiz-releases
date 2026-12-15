@@ -19,7 +19,7 @@ A **role** is a set of permissions. You grant it in three ways:
   select assets on **Inventory › Assets › All** and choose **Give access…**. A role on an organization applies to all
   its assets.
 
-Everything below an asset (engagements, tests, findings) follows. Superusers see and may do everything.
+Everything below an asset (assessments, scans, findings) follows. Superusers see and may do everything.
 
 *(Changed in 1.1.28)* A role gives access, not ownership. Members of an asset or an organization can see it; they do
 not own it or its vulnerabilities. An asset's owners are its **Server owner**, **Database owner**, **Application
@@ -28,10 +28,10 @@ owner** and **Business owner**, and a vulnerability is owned only by its owner t
 see the asset and its vulnerabilities.
 
 People see only what their roles allow *(new in 1.1.21)*. Buttons, menus and bulk selection for actions they may not
-take are not shown: **New asset**, **Edit**, **Delete**, **Import scan**, **Bulk edit**, **Give access…** (called
+take are not shown: **New asset**, **Edit**, **Delete**, **Upload scan**, **Bulk edit**, **Give access…** (called
 **Assign owner…** before 1.1.28), **Export**, **Change status** and the other triage actions, adding and removing
 members, uploads. A list offers no selection checkboxes when none of its bulk actions is allowed. Pages that exist only
-to do one thing, such as **New finding** or **Import › Add Findings**, say which permission is needed instead of
+to do one thing, such as **New finding** or **Upload › Upload scan**, say which permission is needed instead of
 showing a form, and the menu leaves out pages a person cannot read (**Findings** needs the finding view permission).
 What people may do has not changed: the server refused these actions before as well.
 
@@ -40,8 +40,8 @@ What people may do has not changed: the server refused these actions before as w
 | Role | What it allows |
 |---|---|
 | **Reader** | View everything in scope |
-| **API_Importer** | View, plus import and re-import scans (for CI/CD service users) |
-| **Writer** | View, import, triage and edit findings, engagements and tests; generate reports and export |
+| **API_Importer** | View, plus upload and update scans (for CI/CD service users) |
+| **Writer** | View, upload scans, triage and edit findings, assessments and scans; generate reports and export |
 | **Maintainer** | Writer, plus edit assets, delete objects, give and remove access and choose the owners of assets, approve risk acceptances |
 | **Owner** | Maintainer, plus delete assets, edit and delete organizations, give and remove the **Owner** role |
 
@@ -71,25 +71,25 @@ can grant them.
 | Manage users, Manage groups, Manage roles | `config.users`, `config.groups`, `config.roles` |
 | Edit system settings | `config.settings` |
 | Manage SLA configurations | `config.sla` |
-| Manage prioritization engines | `config.engines` |
-| Manage test types, Manage environments | `config.test_types`, `config.environments` |
+| Manage risk models | `config.engines` |
+| Manage scanners, Manage environments | `config.test_types`, `config.environments` |
 | Manage upstream and downstream connectors | `config.connectors` |
 | Manage triage rules | `config.rules` |
 | Manage system notifications | `config.notifications` |
-| Manage universal parsers | `config.parsers` |
+| Manage custom formats | `config.parsers` |
 | View audit logs | `config.audit` |
-| Manage finding and report templates | `config.templates` |
+| Manage write-ups and report templates | `config.templates` |
 
-**Edit system settings** covers System Settings, System Status, Matching Configuration, Dedupe Pools, Mitigation
-Policies, Finding Enrichment, Advisory Feeds, Custom Fields, Asset Attributes, Regulations, Note Types, *(new in
+**Edit system settings** covers System settings, System status, Matching configuration, Dedupe pools, Mitigation
+policies, Finding enrichment, Advisory feeds, Custom fields, Asset attributes, Regulations, Comment types, *(new in
 1.1.13)* the [End-of-support list](04-end-of-support-list.md), *(new in 1.1.14)* [Vulnerability
-Aging](08-vulnerability-aging.md), *(new in 1.1.15)* [Software Check](09-software-check.md), *(new in 1.1.24)*
+aging](08-vulnerability-aging.md), *(new in 1.1.15)* [Software check](09-software-check.md), *(new in 1.1.24)*
 [Vulnerability routing](10-vulnerability-routing.md) and *(new in 1.1.28)* [Default owners](11-default-owners.md)
 (changing the rules also needs `member.manage` held through a global role) and the fixes on **Inventory › Assets ›
-Data Quality** ([Data quality](../assets/09-data-quality.md)). Users who hold any configuration permission see the
+Data quality** ([Data quality](../assets/09-data-quality.md)). Users who hold any configuration permission see the
 **Settings** section; on pages they may not change, they read "You can view this configuration, but changing it
 requires … permission". Users who may configure assets but hold no configuration permission see only **Settings › Risk
-& Matching › Dedupe Pools**.
+& matching › Dedupe pools**.
 
 ## Custom roles
 
@@ -97,8 +97,8 @@ requires … permission". Users who may configure assets but hold no configurati
 2. Enter a **Name** and a **Description**.
 3. Under **Object permissions**, click a cell to switch view, add, edit or delete for an object; click a row or column
    heading to switch all of it.
-4. Add **Special permissions** such as **Approve or reject risk acceptances**, **Generate reports** or **Import and
-   reimport scan reports**, and, as a superuser, **Configuration permissions**.
+4. Add **Special permissions** such as **Approve or reject risk acceptances**, **Generate reports** or **Upload scans
+   and update scans**, and, as a superuser, **Configuration permissions**.
 5. Click **Save**.
 
 **Owner access role** *(called **Owner role** before 1.1.28)* marks roles that only holders of **Give and remove owner
@@ -109,7 +109,7 @@ assigned, as a global role, in a membership or in the default group, cannot be d
 ### Removing view permissions *(new in 1.1.28)*
 
 People and teams who can no longer see an asset or its vulnerabilities cannot own them. So before it saves a role that
-loses **view** on **Asset** or **Finding** (`asset.view`, `finding.view`), the role editor asks first, in a dialog
+loses **view** on **Assets** or **Findings** (`asset.view`, `finding.view`), the role editor asks first, in a dialog
 named **Save** and the role's name: "Without asset.view, the holders of Analyst can no longer see assets or
 vulnerabilities through this role." It counts:
 
@@ -129,7 +129,7 @@ page instead ([When someone loses access](#when-someone-loses-access-new-in-1128
 **Short menu** on a custom role gives the people who hold it a menu with only **Home**, **Dashboards**, **Insights**,
 **Reporting** and **Calendar** (and **Settings** if they hold a configuration permission). The search box (**Ctrl K**)
 offers the same pages. Use it for people who only read, such as executives who follow dashboards, Insights and reports.
-*(Since 1.1.26)* **Calendar** is left out while it is turned off under **Settings › System Settings**
+*(Since 1.1.26)* **Calendar** is left out while it is turned off under **Settings › System settings**
 ([System settings](07-system-settings.md)).
 
 ![A custom role with Short menu switched on](../images/role-short-menu.png)
@@ -191,7 +191,7 @@ needs a superuser.
 
 A service user is an account for a pipeline or an integration. It cannot sign in to the web interface and does not need
 two-step verification. Tick **Service user** when you create it, give it the **API_Importer** role on the organizations
-it imports into, then click **Create token** on its **API token** card. See
+it uploads into, then click **Create token** on its **API token** card. See
 [API tokens](../automation/03-api-tokens.md).
 
 ## Groups
@@ -212,14 +212,14 @@ none)** lists what a team owns. A group can also be the **Server owner**, *(new 
 *(New in 1.1.28)* A team owns only what the team itself can see. Give the group a role on the organizations (or the
 assets) it handles through their **Members** tab, or a global role, with a role that can see assets and
 vulnerabilities: what its members can see does not count. Otherwise default owner rules skip the team, routing passes
-it by, and an owner role set by hand shows as an owner problem on **Inventory › Assets › Data Quality**.
+it by, and an owner role set by hand shows as an owner problem on **Inventory › Assets › Data quality**.
 
 Removing a member (**Remove from group**), **Delete group** and a new **Global role** of the group show what they change
 for owners first ([When someone loses access](#when-someone-loses-access-new-in-1128)). A default owner rule left
 without any owner because its teams and people were deleted is turned off and says so; a route whose team was deleted
 leaves those vulnerabilities as they are, and the routing page warns.
 
-Under **Settings › System Settings**, section **Users**, the **Default group** and **Role in the default group** are
+Under **Settings › System settings**, section **Users**, the **Default group** and **Role in the default group** are
 given to every new user, including directory and single sign-on users at their first sign-in.
 
 ## When someone loses access *(new in 1.1.28)*
@@ -277,7 +277,7 @@ What a handover can and cannot do:
 
 Without a handover, the open vulnerabilities lose that owner and are routed again: they get the owner routing gives
 now, or **No owner** ([Vulnerability routing](10-vulnerability-routing.md)). Owner roles set by hand or by a connector
-stay, shown as a problem on the asset's **Owners** card and counted on **Inventory › Assets › Data Quality**, until
+stay, shown as a problem on the asset's **Owners** card and counted on **Inventory › Assets › Data quality**, until
 you choose other owners ([Data quality](../assets/09-data-quality.md)).
 
 Every vulnerability that loses its owner gets a note, such as "Owner alice removed after deactivation: no longer able
@@ -336,7 +336,7 @@ your organizations and of their assets, the members of your groups, and the peop
 administrators, and people who manage members of an organization or asset, still find everyone.
 
 *(Changed in 1.1.28)* Where Yaqiz names a person (assignees, members, note authors, risk acceptance owners and
-approvers, engagement leads), their email address is shown only to those who hold **Manage users** and to the person
+approvers, assessment owners), their email address is shown only to those who hold **Manage users** and to the person
 themselves. Others see the name and the user name: a group's member list then shows **Username** instead of **Email**,
 and the people search of an Insights page's **Visible to** no longer matches email addresses. Through the API, these
 user details leave out `email`.

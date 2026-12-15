@@ -5,7 +5,7 @@
 Yaqiz accepts three kinds of accounts: local accounts with a Yaqiz password, directory accounts (LDAP or Active
 Directory) and single sign-on accounts (OpenID Connect). This page explains each of them, two-step verification and how
 to reset it, signing out after inactivity, and the protection against password guessing. The settings are in
-**Settings › System Settings**, section **Users**, except LDAP and single sign-on, which are set on the server. Who may
+**Settings › System settings**, section **Users**, except LDAP and single sign-on, which are set on the server. Who may
 do what once signed in is covered in [Users, groups and roles](01-users-groups-roles.md).
 
 ![Sign-in page with a heading and four highlights on the left, and the Yaqiz mark, an administrator message and
@@ -13,7 +13,7 @@ the username and password form on the right](../user-guide/images/01-sign-in.png
 
 *(Changed in 1.1.26)* On a wide screen, the left half of the sign-in page says what Yaqiz is for, with a short summary
 and four highlights; the form is on the right, under the Yaqiz mark, a lime ring on a near-black disc. The message
-above the form is the **Login banner** (**Settings › System Settings**, section **Banners**).
+above the form is the **Login banner** (**Settings › System settings**, section **Banners**).
 
 ## Local accounts
 
@@ -39,7 +39,7 @@ accounts; single sign-on users rely on their identity provider, and service user
   (their own or a group's) may manage users, roles or system settings. It is on for new installations.
 * Any settings administrator can switch these options on; only a superuser can switch them off. Nobody is locked out:
   an account without two-step verification sets it up at its next sign-in.
-* **Settings › System Status** warns while administrators sign in with a password alone.
+* **Settings › System status** warns while administrators sign in with a password alone.
 
 ![Two-step verification card with the QR code and setup key](../user-guide/images/01-two-step-setup.png)
 

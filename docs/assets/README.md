@@ -6,31 +6,39 @@ Every finding in Yaqiz belongs to an asset, and every asset to an organization. 
 which findings, who owns them, how each finding is prioritized and how the numbers add up on dashboards and reports.
 This section explains organizations and assets with their category *(new in 1.1.28)*, the asset hierarchy and bulk
 changes, the IP addresses, host names, owners and applications of a server that an asset upload brings *(new in
-1.1.14)*, engagements and tests, the members who can see an asset and the owners who are responsible for it: the
+1.1.14)*, assessments and scans, the members who can see an asset and the owners who are responsible for it: the
 server owner and the application owner, who get its vulnerabilities by category *(new in 1.1.24)*, the database owner
 and the business owner *(new in 1.1.28)*, then business context, the operating system of a server with its
 end-of-life state *(new in 1.1.13)*, the software inventory with its CVEs, asset types and endpoints *(new in 1.1.15)*,
 with their own uploads and vulnerabilities *(new in 1.1.16)*, also brought in from your asset inventory without
 duplicate assets *(new in 1.1.23)*, and the data quality checks of the inventory and its owners *(new in 1.1.28)*.
-Written for Yaqiz 1.1.28, which also brings the changes of 1.1.27; what each release added is marked with its
-version, such as *(new in 1.1.28)*. Buttons and bulk actions follow your permissions, and without a valid license
-Yaqiz is view only *(changed in 1.1.21)*.
+Written for Yaqiz 1.1.29, with the names its screens use since 1.1.29 ([what was
+renamed](../upgrade-notes.md#upgrading-to-1129)); 1.1.28 also brings the changes of 1.1.27. What each release added is
+marked with its version, such as *(new in 1.1.28)*. Buttons and bulk actions follow your permissions, and without a
+valid license Yaqiz is view only *(changed in 1.1.21)*.
 
 | Page | What it covers |
 |---|---|
 | [Organizations and assets](01-introduction.md) | The data model, lists, the asset page (addresses and applications *(new in 1.1.14)*), the form with asset types *(new in 1.1.15)*, bulk edit, CSV, buttons and bulk actions that follow your permissions *(changed in 1.1.21)*, the filters **Asset type is not**, **Never scanned**, **Last scanned on or after**, **Last scanned on or before** and **Operating system family** *(new in 1.1.23)*, the server owner and application owner columns, filters and fields *(new in 1.1.24)*; [the asset category](01-introduction.md#the-asset-category-new-in-1128), the **Owners** card, the database owner and business owner columns and filters, **Owned by person** and **Owned by team**, the **Data quality** filters, **Added on or after (date or time)**, **Give access…** (formerly **Assign owner…**) and the **ownership problems** button *(new in 1.1.28)* |
 | [Hierarchy and change plans](02-hierarchy-and-change-plans.md) | Parent and child assets, changes from a spreadsheet, [addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications) *(new in 1.1.14)*, endpoint columns *(new in 1.1.15)*, endpoint uploads marked *(new in 1.1.16)*, the operating system **From an upload** *(changed in 1.1.23)*, [owner columns](02-hierarchy-and-change-plans.md#owner-columns) `server_owner` and `application_owner` *(new in 1.1.24)*, `database_owner`, `business_owner` and `category`, `access` and `access_group`, and the warning on `asset_owner` *(new in 1.1.28)* |
-| [Engagements and tests](03-engagements-and-tests.md) | Engagements for a pentest or a pipeline, and their tests, the end-of-life check engagement *(new in 1.1.13)*, **New engagement** only for those who may create engagements *(changed in 1.1.21)*, the **Calendar** button while the calendar is turned off *(changed in 1.1.26)* |
+| [Assessments and scans](03-engagements-and-tests.md) | Assessments for a pentest or a pipeline, and their scans, the end-of-life check assessment *(new in 1.1.13)*, **New assessment** only for those who may create assessments *(changed in 1.1.21)*, the **Calendar** button while the calendar is turned off *(changed in 1.1.26)* |
 | [Owners and members](04-owners-and-members.md) | Who sees what, roles, members who can see an asset but do not own it *(changed in 1.1.28)*, removing a member with a handover *(new in 1.1.28)*, [Give access…](04-owners-and-members.md#give-access-a-role-on-many-assets-at-once) and **Remove access** *(changed in 1.1.28, formerly **Assign owner…**)*, [the four owners of an asset](04-owners-and-members.md#the-four-owners-of-an-asset): server owner and application owner *(new in 1.1.24)*, database owner and business owner, who can be an owner, where an owner came from, the **Owners** card, setting owners by hand, in bulk, by rule or by connector, and what happens when someone loses or gains access *(new in 1.1.28)*; [an example](04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124) *(new in 1.1.24)*, whose work a finding is *(changed in 1.1.28)*, contacts, owners and assignees, the **Members** tab without **Add member** for those who may not manage members *(changed in 1.1.21)* |
 | [Operating system and end of life](05-operating-system-and-end-of-life.md) | EOS/EOL servers *(new in 1.1.13)*, all the findings on them *(new in 1.1.14)*, the operating system from inventory connectors and uploads, which value wins, and the **Operating system family** filter *(new in 1.1.23)*, the owner of the end-of-life finding by category and the end-of-life flag set by hand *(new in 1.1.24)* |
-| [Business context](06-business-context.md) | Criticality, exposure, **Needs Attention**, priority drivers, grades, [regulations](06-business-context.md#regulations) by country *(new in 1.1.16)* |
+| [Business context](06-business-context.md) | Criticality, exposure, **Needs attention**, priority drivers, asset health, [regulations](06-business-context.md#regulations) by country *(new in 1.1.16)* |
 | [Software inventory and CVE matching](07-software-inventory.md) | *(New in 1.1.15)* Upload your software, CVEs by exact version (versions ending in "v" *(fixed in 1.1.16)*), **Software** tab, findings from software; installed software from ManageEngine Endpoint Central and the filters **Vendor (exactly)**, **Product (exactly)** and **Version known** *(new in 1.1.23)*; the owner of each finding by category *(new in 1.1.24)* |
 | [Endpoints](08-endpoints.md) | *(New in 1.1.15)* Asset types, **Inventory › Endpoints › All**, assigned user, department, last seen; [Vulnerabilities](08-endpoints.md#inventory--endpoints--vulnerabilities) and [Uploads](08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*; endpoints from ManageEngine ServiceDesk Plus and Endpoint Central, the **MAC address**, and connectors that reuse existing assets *(new in 1.1.23)* |
-| [Data quality](09-data-quality.md) | *(New in 1.1.28)* **Inventory › Assets › Data Quality**: assets without an owner, owners who cannot see their assets or vulnerabilities, vulnerabilities without an owner, [possible duplicates](09-data-quality.md#possible-duplicates) and missing facts; the fixes **Apply default owner rules**, **Give them an owner** and **Check owners**; the **ownership problems** button, the **Data quality** filters and the API |
+| [Data quality](09-data-quality.md) | *(New in 1.1.28)* **Inventory › Assets › Data quality**: assets without an owner, owners who cannot see their assets or vulnerabilities, vulnerabilities without an owner, [possible duplicates](09-data-quality.md#possible-duplicates) and missing facts; the fixes **Apply default owner rules**, **Give them an owner** and **Check owners**; the **ownership problems** button, the **Data quality** filters and the API |
+
+New in 1.1.29: the pages use Yaqiz's own words. Engagements are now **assessments** and tests are **scans**, an asset
+shows its **health**, a score from 0 to 100, instead of a grade from A to F
+([Asset health](06-business-context.md#asset-health)), and the business context reads **Records held**, **Used by
+customers**, **Runs on**, **Stage** and **Built by**. The contacts are the **Team lead** and the **Service manager**,
+and prioritization engines are **risk models**. Menus and page titles are in sentence case, such as **Inventory ›
+Assets › Needs attention**. The API keeps its names, such as `engagement`, `test` and `grade`.
 
 New in 1.1.28: every asset has four owners, and a vulnerability is owned by its owner team and its assignee, never by
 the members of its asset ([Owners and members](04-owners-and-members.md)). Default owner rules give assets their owners
-([Default owners](../administration/11-default-owners.md)), and **Inventory › Assets › Data Quality** lists what is
+([Default owners](../administration/11-default-owners.md)), and **Inventory › Assets › Data quality** lists what is
 missing ([Data quality](09-data-quality.md)). Assets have a category with the names of the finding categories
 ([The asset category](01-introduction.md#the-asset-category-new-in-1128)).
 
@@ -42,11 +50,11 @@ the UAE, Saudi Arabia and Egypt, and the asset form groups them by country
 
 ## Related sections
 
-* [Import Data](../import/01-introduction.md): bring findings into your assets, also one report for many servers.
+* [Upload Data](../import/01-introduction.md): bring findings into your assets, also one report for many servers.
 * [Triage Findings](../findings/01-introduction.md): work through the findings of an asset.
 * [Metrics & Reports](../reports/README.md): dashboards and reports by organization, asset, asset type and operating
   system.
 * [Administration](../administration/01-users-groups-roles.md): users, groups and roles, SLAs, the end-of-support list,
-  the [Software Check](../administration/09-software-check.md), [Vulnerability
+  the [Software check](../administration/09-software-check.md), [Vulnerability
   routing](../administration/10-vulnerability-routing.md) and *(new in 1.1.28)* [Default
   owners](../administration/11-default-owners.md).

@@ -14,7 +14,7 @@ same view with your own widgets. How Yaqiz decides that a server is end of life 
 
 Open **Overview › Dashboards** and choose **End of life (EOS/EOL)** in the drop-down list of the title.
 The dashboard appears for everyone after the upgrade to 1.1.13; dashboards that existed before are not changed. It
-stays empty until assets have an operating system: import a scan of your servers or set their operating system with
+stays empty until assets have an operating system: upload a scan of your servers or set their operating system with
 **Bulk edit…**.
 
 *(new in 1.1.14)* The upgrade to 1.1.14 adds the tile **Open findings on end-of-life servers** and the chart **Open
@@ -100,9 +100,9 @@ any asset, as before.
   entry, up to 15 bars. "Windows Server 2012 R2 Standard" and "Windows Server 2012 R2 Datacenter" are one bar,
   **Windows Server 2012 R2**. A bar opens the servers of that entry (`end_of_support_entry` in the address). For one
   bar per spelling, group by **Operating system** instead: it uses the exact text written on each asset.
-* The two tables rank by end-of-support date, oldest first (**Rank by** `end_of_support_date`, **Order** **Lowest
-  first**). Each row shows the asset, its organization, its operating system, its grade and the date, in red when the
-  date has passed.
+* The two tables rank by end-of-support date, oldest first (**Rank by** **End of support date**, **Order** **Lowest
+  first**). Each row shows the asset, its organization, its operating system, its health score and the date, in red
+  when the date has passed.
 
 Click a count tile to open the assets or findings it counted, a bar to open the assets of that operating system
 version or organization, and a table row to open the asset.
@@ -128,7 +128,7 @@ Examples:
 * **How old the exposure is**: a **Stacked bar** of findings, **Group by** **Age range**, **Split series by**
   **Severity**, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}`
   *(new in 1.1.14)*.
-* **A new widget**: **Horizontal bar**, **Data model** `asset`, **Group by** **Business criticality**, filters
+* **A new widget**: **Horizontal bar**, **Data model** **Assets**, **Group by** **Business criticality**, filters
   `{"asset_type": "server", "end_of_life": "true"}`, to see how critical the end-of-life servers are.
 * **Endpoints as well** *(new in 1.1.23)*: remove `"asset_type": "server"` from a widget to count every end-of-life
   asset, as before 1.1.23. The **Endpoints** dashboard already shows the end-of-life endpoints.
@@ -139,14 +139,14 @@ Any dashboard can hold the same widgets. Add them with **Add widget** ([Dashboar
 
 | Widget | **Widget type** | **Data model** | Settings |
 |---|---|---|---|
-| End-of-life servers | **Count tile** | `asset` | **Unit label** `Assets`, **Color** `red` |
-| Open findings on end-of-life servers | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `critical`, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}` |
-| Open end-of-life findings | **Count tile** | `finding` | **Unit label** `Findings`, **Color** `high` |
-| Open findings per end-of-life server | **Stacked bar** | `finding` | **Group by** **Asset**, **Split series by** **Severity**, **Limit** 25, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}` |
-| End-of-life servers by OS | **Horizontal bar** | `asset` | **Group by** **Operating system version**, **Limit** 15 |
-| End-of-life servers by organization | **Horizontal bar** | `asset` | **Group by** **Organization**, **Limit** 15 |
-| End-of-life servers | **Top records** | `asset` | **Rank by** `end_of_support_date`, **Lowest first**, **Limit** 25 |
-| End-of-life servers or not | **Donut** | `asset` | **Group by** **End of life**, no filters |
+| End-of-life servers | **Count tile** | **Assets** | **Unit label** `Assets`, **Color** `red` |
+| Open findings on end-of-life servers | **Count tile** | **Findings** | **Unit label** `Findings`, **Color** `critical`, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}` |
+| Open end-of-life findings | **Count tile** | **Findings** | **Unit label** `Findings`, **Color** `high` |
+| Open findings per end-of-life server | **Stacked bar** | **Findings** | **Group by** **Asset**, **Split series by** **Severity**, **Limit** 25, filters `{"is_open": "true", "asset_end_of_life": "true", "asset_type": "server,application"}` |
+| End-of-life servers by OS | **Horizontal bar** | **Assets** | **Group by** **Operating system version**, **Limit** 15 |
+| End-of-life servers by organization | **Horizontal bar** | **Assets** | **Group by** **Organization**, **Limit** 15 |
+| End-of-life servers | **Top records** | **Assets** | **Rank by** **End of support date**, **Lowest first**, **Limit** 25 |
+| End-of-life servers or not | **Donut** | **Assets** | **Group by** **End of life**, no filters |
 
 Use the filters of the table above. The asset list offers the same filters, so a count can be checked on
 **Inventory › Assets › All** with **Add filter** › **Asset type** › **Server**, then **End of life (EOS/EOL)** or **End

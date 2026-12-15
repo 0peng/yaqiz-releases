@@ -35,7 +35,7 @@ The **Generated** list keeps the reports you requested, with their template, for
 
 **Overview › Reporting › Templates** lists the templates, which are shared with everyone. Anyone can **View** a
 template; with **Generate reports** you can click **Generate**. Creating and changing templates needs the **Manage
-finding and report templates** (`config.templates`) permission. A new installation has no templates.
+write-ups and report templates** (`config.templates`) permission. A new installation has no templates.
 
 1. Click **New template**. Enter a **Name**, a **Default format** and a **Description**.
 2. Under **Add block**, click the blocks you need. Reorder them with the arrows, duplicate or remove them.
@@ -82,7 +82,7 @@ choice. The other columns are **Priority**, **Organization**, **Discovered**, **
 ### Assets table columns
 
 *(new in 1.1.13)* The **Assets table** has a **Columns** choice too. The default set is **Name**, **Organization**,
-**Grade**, **Critical**, **High** and **Open** (open findings). You can add:
+**Health**, **Critical**, **High** and **Open** (open findings). You can add:
 
 | Column | Shows |
 |---|---|
@@ -90,18 +90,20 @@ choice. The other columns are **Priority**, **Organization**, **Discovered**, **
 | **End of life** | `yes` or `no` |
 | **End of support date** | The date of the matching end-of-support entry, also when it is still to come |
 | **Type** | The asset type: **Server**, **Endpoint** … or a custom type *(the label, new in 1.1.15)* |
-| **Business criticality** | Very High to None |
+| **Business criticality** | **Mission critical** to **No business impact** |
 | **Assigned user**, **Department**, **Device model**, **Serial number**, **Last seen** | *(new in 1.1.15)* The endpoint details ([Endpoints](../assets/08-endpoints.md#endpoint-details)) |
 
-The table lists up to 1,000 assets, by name; an asset without a grade shows — (Not graded). It takes asset keys in
-**Asset filters (JSON)**, for example `{"organization": "1", "grade": "F", "tags": "pci"}` or, for end-of-life
-servers, `{"end_of_life": "true"}`. A finding key is refused.
+*(1.1.29)* **Health** is the asset's health score from 0 to 100, colored by its score band in an HTML report; an asset
+without a health score (nothing scanned on it yet) shows — (**No health score**). Before 1.1.29 the column was
+**Grade** (A to F). The table lists up to 1,000 assets, by name. It takes asset keys in **Asset filters (JSON)**, for example
+`{"organization": "1", "grade": "F", "tags": "pci"}` (`grade` keeps the assets of a score band, `F` the lowest) or,
+for end-of-life servers, `{"end_of_life": "true"}`. A finding key is refused.
 
 ### Chart of findings or assets
 
 *(new in 1.1.13)* **Chart of** chooses **Findings** or **Assets**. Findings are grouped with **Group findings by**
 (**Severity**, **Risk**, **Category**, **Tool**, **Asset**, **Organization**, and more), assets with **Group assets
-by** (**Organization**, **Business criticality**, **Grade**, **Operating system version**, **Operating system**,
+by** (**Organization**, **Business criticality**, **Score band**, **Operating system version**, **Operating system**,
 **End of life**, **Asset type**, **Department** *(new in 1.1.15)*, and more); findings also group by **Asset type**,
 **Title** and **Vulnerability ID (CVE)** *(new in 1.1.15)*, by **Owner group** and **Owner** *(new in 1.1.20)*, and
 findings and assets by **Operating system family** *(new in 1.1.23)*, as on dashboards
@@ -160,7 +162,7 @@ deleted.
 
 Yaqiz checks for due schedules every 15 minutes. The report is generated as you: you need **Generate reports**, and
 the report shows what you may view (`me` in a filter means you). It is attached to the email and listed under
-**Generated**. Without a mail server, recipients receive nothing; **Settings › System Status** shows whether mail
+**Generated**. Without a mail server, recipients receive nothing; **Settings › System status** shows whether mail
 works. The **Enabled** switch pauses a schedule; **Next run** shows when it runs again.
 
 ## Other ways to export

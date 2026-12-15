@@ -18,13 +18,13 @@ external pentest team every quarter:
 ```
 Retail                        organization  a business unit, team, portfolio or compliance scope
 └─ Web shop                   asset         something you scan and fix: application, service, host…
-   └─ Q4 penetration test     engagement    a time-boxed activity: a pentest, a review, a CI/CD pipeline
-      └─ ZAP Scan             test          one scan import; a reimport of the next report updates it
+   └─ Q4 penetration test     assessment    a time-boxed activity: a pentest, a review, a CI/CD pipeline
+      └─ ZAP                  scan          one uploaded report; Update scan with the next report updates it
          └─ 37 findings       findings      the individual issues the report contained
 ```
 
-You do not need to build this tree before importing: an import can create a missing organization, asset and
-engagement, and one report of many servers can create an asset per server
+You do not need to build this tree before uploading: an upload can create a missing organization, asset and
+assessment, and one report of many servers can create an asset per server
 ([One asset or many assets](../import/02-one-or-many-assets.md)).
 
 ## Organizations
@@ -41,9 +41,9 @@ To create an organization you need the global permission `organization.add` (glo
 
 The organization page shows its details, finding tiles and the tabs **Assets**, **Findings** and **Members**. **Add
 asset** creates an asset in it and **Edit** changes it. The trash icon deletes the organization with all of its
-assets, engagements, tests and findings. *(Changed in 1.1.21)* These three are shown only to people whose roles allow
+assets, assessments, scans and findings. *(Changed in 1.1.21)* These three are shown only to people whose roles allow
 them. *(Changed in 1.1.28)* The **Assets** tab shows the **Server owner**, **Application owner** and **Business
-owner** of each asset; **Columns** adds the **Database owner** and the **Asset manager**. The members of an
+owner** of each asset; **Columns** adds the **Database owner** and the **Service manager**. The members of an
 organization can see it and its assets; they are not their owners ([Owners and members](04-owners-and-members.md)).
 
 ## The asset list
@@ -51,7 +51,7 @@ organization can see it and its assets; they are not their owners ([Owners and m
 **Inventory › Assets › All** lists the assets you can see. Click a row to open the asset, or a count to open those
 findings. The buttons at the top open **Hierarchy**, **Needs attention** and **New asset**. *(New in 1.1.28)* While
 there are ownership problems, an amber button such as **3 ownership problems** opens **Inventory › Assets › Data
-Quality**: owners missing or unable to see their assets, and vulnerabilities without an owner
+quality**: owners missing or unable to see their assets, and vulnerabilities without an owner
 ([Data quality](09-data-quality.md)).
 
 | Column | Shows |
@@ -59,16 +59,16 @@ Quality**: owners missing or unable to see their assets, and vulnerabilities wit
 | **Asset** | Name, asset type (**Server**, **Endpoint** … *(new in 1.1.15)*), an **internet** mark and an **incomplete** mark when business context is missing |
 | **Organization**, **Parent**, **Children** | Where the asset sits in the hierarchy |
 | **Category** *(new in 1.1.28)* | The [asset category](#the-asset-category-new-in-1128), such as **Windows OS** or **Database**; the tooltip says whether it was set by hand or worked out |
-| **Criticality**, **Grade** | Business criticality, and the grade **A** to **F** (— when not graded) |
+| **Criticality**, **Health** | Business criticality, and the health score from 0 to 100 in the colour of its band (— when the asset has no health score) |
 | **Open**, **Critical**, **High** | Open findings |
 | **Locations** | How many locations the asset has; the number opens its **Locations** tab |
 | **Server owner**, **Application owner** *(new in 1.1.24, shown by default since 1.1.28)*, **Business owner** *(new in 1.1.28)* | Who owns the asset, such as "Server team (team)", with "from srv01.example.com" when an application uses its server's owner. A warning icon marks an owner who cannot see the asset or its vulnerabilities, or is inactive |
 | **Last scanned**, **Tags** | As named; **Never** when not scanned |
 | **End of life** | A red or amber badge for an end-of-life server *(new in 1.1.13)* |
 
-**Columns** shows more: **Operating system** *(new in 1.1.13)*, **Platform**, **Lifecycle**, **SLA** and **Created**,
+**Columns** shows more: **Operating system** *(new in 1.1.13)*, **Runs on**, **Stage**, **SLA** and **Created**,
 *(new in 1.1.15)* **Type**, **Assigned user**, **Department**, **Last seen**, **Device model** and **Serial number**,
-*(new in 1.1.28)* **Database owner**, and *(changed in 1.1.28)* **Asset manager**, which is a contact and no longer
+*(new in 1.1.28)* **Database owner**, and *(changed in 1.1.28)* **Service manager**, which is a contact and no longer
 shown by default. Your choice is kept in this browser. *(Changed in 1.1.28)* If you used the list before, your choice
 stays as it was, and the owner columns shown by default are added to it; add **Category** with **Columns**. Click a
 heading to sort; rows without a value sort last in both orders.
@@ -95,14 +95,15 @@ vulnerabilities, or is inactive. Open the asset to see why." The **Owners** card
 * **Data quality** *(new in 1.1.28)*: **Missing owner** and **Owner left empty on purpose** (each for one of the four
   owners), **An owner cannot see it**, **Possible duplicate** and **Missing information** (**Asset type**, or
   **Operating system (servers and endpoints)**).
-  **Inventory › Assets › Data Quality** opens the list with them ([Data quality](09-data-quality.md)).
-* **Posture**: **Grade**, **Scanned in last N days**, **Not scanned in last N days**, *(new in 1.1.23)* **Never
-  scanned**, *(new in 1.1.28)* **Added on or after (date or time)**, *(new in 1.1.23)* **Last scanned on or after**
-  and **Last scanned on or before** (a day), **Has open findings**, **Has open findings of severity** *(new in
-  1.1.15)*.
+  **Inventory › Assets › Data quality** opens the list with them ([Data quality](09-data-quality.md)).
+* **Posture**: **Health band** (**Green (top band)**, **Lime**, **Yellow**, **Orange** or **Red (below the bands)**,
+  see [Asset health](06-business-context.md#asset-health)), **Scanned in last N days**, **Not scanned in last N
+  days**, *(new in 1.1.23)* **Never scanned**, *(new in 1.1.28)* **Added on or after (date or time)**, *(new in
+  1.1.23)* **Last scanned on or after** and **Last scanned on or before** (a day), **Has open findings**, **Has open
+  findings of severity** *(new in 1.1.15)*.
   **Added on or after (date or time)** takes a day such as `2026-12-01`, or a moment such as `2026-12-01T08:30:00Z`;
   the link of a notification such as "12 assets added to Retail" uses it.
-* **Business context**: **Business criticality**, **Internet accessible**, **External audience**, **Missing priority
+* **Business context**: **Business criticality**, **Internet accessible**, **Used by customers**, **Missing priority
   data**.
 * **Operating system** *(new in 1.1.13)*: **End of life (EOS/EOL)**, **On an end-of-life server (the server or its
   applications)** *(new in 1.1.14)*, **Operating system**, **End of support within N days**, **Operating system
@@ -125,30 +126,31 @@ reported with the filter's name as you see it, not its key, for example "Scanned
 
 ![Asset page of Web shop on the Overview tab](../user-guide/images/02-asset-detail.png)
 
-The header shows the grade, the business criticality, the asset type, *(new in 1.1.28)* the asset category, the
+The header shows the health score, the business criticality, the asset type, *(new in 1.1.28)* the asset category, the
 operating system and its end-of-life badge *(new in 1.1.13)*, the assigned user and the department of an endpoint
 *(new in 1.1.15)*, the exposure marks and the tags. The category opens the list of the assets of the same category.
 The red **End of life** badge opens all the open findings of the asset *(new in 1.1.14)*; an application whose server
-is end of life shows a **Server end of life** badge that opens the server. **Import scan** imports a report straight
-into this asset, and **Edit** opens the form. The **…** menu offers **New engagement**, **New risk acceptance**, **Add
+is end of life shows a **Server end of life** badge that opens the server. **Upload scan** uploads a report straight
+into this asset, and **Edit** opens the form. The **…** menu offers **New assessment**, **New risk acceptance**, **Add
 child asset**, **Copy asset ID** and **Delete asset**. *(Changed in 1.1.21)* Each of them except **Copy asset ID** is
 shown only to people whose roles allow it. *(Changed in 1.1.28)* **Edit** is shown to those who may edit the asset,
-change its SLA configuration and prioritization engine, or choose its owners (`asset.edit`, `asset.configure` or
+change its SLA configuration and risk model, or choose its owners (`asset.edit`, `asset.configure` or
 `member.manage` on the asset). **Delete asset** needs `asset.delete` on the asset.
 
 *(New in 1.1.28)* When another asset of the same organization has the same name, host name, IP address, serial number
 or MAC address, an amber note says "Possible duplicate of" that asset, with the reason, and **All possible
 duplicates** opens the list of them ([Data quality](09-data-quality.md)).
 
-The tabs are **Overview**, **Findings**, **Engagements**, **Tests**, **Locations**, **Components**, **Software**
-*(new in 1.1.15)*, **Members** and **Risk Acceptances**. **Software** lists the software installed on the asset with its
+The tabs are **Overview**, **Findings**, **Assessments**, **Scans**, **Locations**, **Components**, **Software**
+*(new in 1.1.15)*, **Members** and **Risk acceptances**. **Software** lists the software installed on the asset with its
 CVEs ([Software inventory and CVE matching](07-software-inventory.md#the-software-tab-of-an-asset)). **Members** lists
 who can see the asset; *(changed in 1.1.28)* members are not its owners. The **Overview** holds:
 
-* tiles **Open**, **Past SLA**, **Known exploited**, **Mitigated** (closed as fixed), **Engagements** and **Tests**,
+* tiles **Open**, **Past SLA**, **Known exploited**, **Fixed** (closed as fixed), **Assessments** and **Scans**,
   each opening what it counts;
 * charts of the open findings by severity and by risk;
-* **Posture**: the grade and its score out of 100, or **Not graded** until the asset has been scanned;
+* **Posture**: the health score, such as **Health 87 / 100**, in the colour of its band, or **No health score** until
+  the asset has been scanned ([Asset health](06-business-context.md#asset-health));
 * **Owners** *(new in 1.1.28)*: the **Server owner**, **Database owner**, **Application owner** and **Business
   owner**, each with where it came from (**Set by hand**, **Set by rule** and the rule's name, **From** and the
   connector's name, or **Not set**), and a warning for an owner who cannot see the asset or its vulnerabilities, or is
@@ -159,7 +161,7 @@ who can see the asset; *(changed in 1.1.28)* members are not its owners. The **O
 * **Priority drivers**: how each business field changes the priority of the asset's findings
   ([Business context](06-business-context.md#priority-drivers));
 * on an endpoint, the card **Endpoint** *(new in 1.1.15)*: the assigned user, department, device model, serial number
-  and **Last seen**, a warning when no scan, import or connector has reported it for over 30 days, and its open findings
+  and **Last seen**, a warning when no scan, upload or connector has reported it for over 30 days, and its open findings
   by severity ([Endpoints](08-endpoints.md#the-endpoint-page));
 * **Addresses and host names** *(new in 1.1.14)*: the asset's IP addresses and host names, and the URLs the asset
   inventory declared. Those from a change plan, or from its description at the upgrade to 1.1.14, are marked
@@ -171,17 +173,17 @@ who can see the asset; *(changed in 1.1.28)* members are not its owners. The **O
   server is end of life, and **Told apart on its server by** its port, host name or URL;
 * **Child assets**, **Description** and **Details**, among them **Category** *(new in 1.1.28)*, with "Set by hand" or
   "Worked out from the asset type and operating system", **Operating system**, **End of life (EOS/EOL)** and the
-  contacts **Technical contact**, **Team manager** and **Asset manager**. *(Changed in 1.1.28)* The owners are on the
+  contacts **Technical contact**, **Team lead** and **Service manager**. *(Changed in 1.1.28)* The owners are on the
   **Owners** card, no longer under **Details**.
 
 ![The cards Addresses and host names, with 192.0.2.20 and srv01.example.com marked Inventory, and Applications on this
 server, with HR Portal (hr.example.com), Intranet (https://192.0.2.20/intranet) and Payroll API (port
 8443)](../images/asset-page-addresses-applications.png)
 
-How addresses and applications are set, and what they do for imports, is in
+How addresses and applications are set, and what they do for uploads, is in
 [Addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications).
 
-Deleting an asset deletes its engagements, tests and findings. Its child assets are kept and become top-level.
+Deleting an asset deletes its assessments, scans and findings. Its child assets are kept and become top-level.
 
 ## The asset category *(new in 1.1.28)*
 
@@ -209,7 +211,7 @@ A type of your own is checked in the order of the table, so `Web application` is
 **Database**. **TLS & configuration** is never worked out: you choose it by hand.
 
 The category is worked out again whenever the asset type or the operating system changes: in the asset form, with
-**Bulk edit…**, in a change plan, through the API, and when a scan, an import or an inventory connector reports
+**Bulk edit…**, in a change plan, through the API, and when a scan, an upload or an inventory connector reports
 another operating system
 ([Operating system and end of life](05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
 
@@ -255,18 +257,18 @@ The form has six cards, and a seventh for endpoints:
   ([Endpoints](08-endpoints.md#asset-types)). For an **Application**, choose its server as the **Parent asset**.
   **Category** offers **Automatic**, with the category worked out today in brackets, and the nine categories
   ([The asset category](#the-asset-category-new-in-1128)).
-* **Business context**: **Business criticality**, **User records**, **Annual revenue (USD)**, **Internet
-  accessible**, **External audience** and **Regulations**, grouped by country *(new in 1.1.16)*. The prioritization
-  engine weighs the asset's findings with them ([Business context](06-business-context.md)); the regulations are
+* **Business context**: **Business criticality**, **Records held**, **Annual revenue (USD)**, **Internet
+  accessible**, **Used by customers** and **Regulations**, grouped by country *(new in 1.1.16)*. The risk model
+  weighs the asset's findings with them ([Business context](06-business-context.md)); the regulations are
   recorded only ([Regulations](06-business-context.md#regulations)).
 * **Endpoint** *(new in 1.1.15)*, "The device and the person using it": **Assigned user**, **Department**, **Device
   model**, **Serial number** and **Last seen**. Shown when **Asset type** is **Endpoint**, or when one of these fields
   is filled in ([Endpoints](08-endpoints.md#endpoint-details)).
-* **Classification**: **Platform**, **Lifecycle** and **Origin**, from lists that administrators keep under
-  **Settings › Data Model › Asset Attributes**, and the **Operating system** with the **End of life (EOS/EOL)** state
+* **Classification**: **Runs on**, **Stage** and **Built by**, from lists that administrators keep under
+  **Settings › Data model › Asset attributes**, and the **Operating system** with the **End of life (EOS/EOL)** state
   it gives *(new in 1.1.13)* ([Operating system and end of life](05-operating-system-and-end-of-life.md)).
 * **Contacts (information only)** *(renamed from **People** in 1.1.28)*, "Who to contact about this asset; they are
-  not its owners": **Technical contact**, **Team manager** and **Asset manager**. They give no access and own no
+  not its owners": **Technical contact**, **Team lead** and **Service manager**. They give no access and own no
   vulnerabilities ([Owners and members](04-owners-and-members.md)).
 * **Owners** *(new in 1.1.24, changed in 1.1.28)*, "Who owns this asset's vulnerabilities (by category: Settings ›
   Vulnerability routing) and who is accountable for its risk": the **Server owner**, **Database owner** and
@@ -279,15 +281,15 @@ The form has six cards, and a seventh for endpoints:
   vulnerabilities can be an owner, and choosing owners needs `member.manage`; without it the card shows the owners
   read-only ([Owners and members](04-owners-and-members.md),
   [Default owners](../administration/11-default-owners.md)).
-* **Risk & SLA**: **SLA configuration** and **Prioritization engine** (empty means the default; choosing another
-  needs `asset.configure`), and the switches **Allow simple risk acceptance**, **Allow full risk acceptance** and
-  **Disable SLA breach notifications**.
+* **Risk & SLA**: **SLA configuration** and **Risk model** (empty means the default; choosing another needs
+  `asset.configure`), and the switches **Allow quick acceptance**, **Allow acceptance with approval** and **Mute SLA
+  breach alerts**.
 
 ## Edit or move an asset
 
 Click **Edit** on the asset page, change the fields and click **Save changes**. Changing business context rescores the
 asset's findings. *(Changed in 1.1.28)* Without `asset.edit`, an amber note says what you may still change, for
-example "You may change this asset's SLA configuration and prioritization engine (asset.configure) and its owners
+example "You may change this asset's SLA configuration and risk model (asset.configure) and its owners
 (member.manage). Its other details require asset.edit."
 
 *(New in 1.1.28)* When you change the server, database or application owner, Yaqiz first checks what that does to
@@ -313,7 +315,7 @@ cannot see the new organization lose its vulnerabilities".
    * **Department**: **Set to…** a value, or **Clear** it *(new in 1.1.15)*;
    * **Category** *(new in 1.1.28)*: one of the nine categories, set by hand, or **Automatic (from the asset type and
      operating system)** ([The asset category](#the-asset-category-new-in-1128));
-   * **Business criticality** (or **Clear (not set)**), **Internet accessible**, **External audience**;
+   * **Business criticality** (or **Clear (not set)**), **Internet accessible**, **Used by customers**;
    * **Add tags**;
    * **Operating system**: **Set to…** a value, or **Clear** it *(new in 1.1.13)*.
 4. Click **Apply**. *(New in 1.1.28)* When the owners you change touch open vulnerabilities, a second step says how
@@ -323,7 +325,7 @@ cannot see the new organization lose its vulnerabilities".
 
 ![The Bulk edit 1 assets dialog: Server owner A team, Server team; Application owner Unchanged; the note that only a
 team or a person with access to the asset can hold a role, and that nothing is changed if one of the selected assets is
-refused; then Asset type, Department, Business criticality, Internet accessible, External audience, Add tags and
+refused; then Asset type, Department, Business criticality, Internet accessible, Used by customers, Add tags and
 Operating system, all Unchanged](../images/assets-bulk-edit-owners.png)
 
 At most 1,000 assets at once. Assets you may not edit are skipped, and a warning says how many. *(New in 1.1.24)* The
@@ -345,12 +347,13 @@ Without any of them, the list has no tick boxes.
 ## Export assets
 
 **CSV (page)** downloads the rows on the current page of the list, with the columns `id`, `name`, `organization`,
-`parent`, `business_criticality`, `grade`, `open_findings`, `critical_findings`, `high_findings`, `last_scanned`,
-`tags`, `operating_system`, `end_of_life` and `end_of_support_date`, then *(new in 1.1.15)* `asset_type`, *(new in
-1.1.28)* `category`, *(new in 1.1.15)* `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`,
-*(new in 1.1.24)* `server_owner` and `application_owner`, and *(new in 1.1.28)* `database_owner` and `business_owner`.
+`parent`, `business_criticality`, `health` (the health score), `open_findings`, `critical_findings`,
+`high_findings`, `last_scanned`, `tags`, `operating_system`, `end_of_life` and `end_of_support_date`, then *(new in
+1.1.15)* `asset_type`, *(new in 1.1.28)* `category`, *(new in 1.1.15)* `assigned_user`, `department`, `device_model`,
+`serial_number` and `last_seen`, *(new in 1.1.24)* `server_owner` and `application_owner`, and *(new in 1.1.28)*
+`database_owner` and `business_owner`.
 On **Inventory › Endpoints › All** the file is named `endpoints.csv`. To export every asset you may export, use
-**Download current state** on **Inventory › Assets › Change Plans**
+**Download current state** on **Inventory › Assets › Change plans**
 ([Hierarchy and change plans](02-hierarchy-and-change-plans.md#change-plans)). Since 1.1.14 that file also holds each
 asset's members with the **Owner** role, inventory addresses and host names, and the identifiers of each application;
 since 1.1.15 also the endpoint columns; since 1.1.24 the server owner and the application owner; since 1.1.28 also the
@@ -372,5 +375,6 @@ license, nobody can export or change assets, and the buttons for it are not show
 * [Data quality](09-data-quality.md): missing owners, owners who cannot see their assets, possible duplicates.
 * [Default owners](../administration/11-default-owners.md) and
   [Vulnerability routing](../administration/10-vulnerability-routing.md): who owns an asset and its vulnerabilities.
-* [One asset or many assets](../import/02-one-or-many-assets.md): how an import finds the asset of each server.
-* [Upgrade notes](../upgrade-notes.md#upgrading-to-1128): what changes for your assets and owners at the upgrade.
+* [One asset or many assets](../import/02-one-or-many-assets.md): how an upload finds the asset of each server.
+* [Upgrade notes](../upgrade-notes.md#upgrading-to-1128): what changes for your assets and owners at the upgrade to
+  1.1.28, and [which names change in 1.1.29](../upgrade-notes.md#upgrading-to-1129).
