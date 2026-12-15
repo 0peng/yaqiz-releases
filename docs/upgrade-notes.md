@@ -8,10 +8,14 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 [installation guide](installation.md#upgrade), and the full list of changes of each version is in its release notes on the
 [Releases page](https://github.com/0peng/yaqiz-releases/releases).
 
+The notes of versions before 1.1.29 use the screen names of their time (**Engagements**, **Import scan** …); the
+table in [Upgrading to 1.1.29](#upgrading-to-1129) gives today's name for each.
+
 ## At a glance
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.29](#upgrading-to-1129) | Nothing to do, but the screens use new names: **Assessments**, **Scans**, **Upload scan**, **Open**, **Fixed** and more (the full list is in the section). Each scanner now has one name, and scans recorded under an earlier name move to it. Old browser addresses and bookmarks still work. Scripts and pipelines are unchanged: the API keeps its paths and fields, and earlier scanner names still upload |
 | [1.1.28](#upgrading-to-1128) | No owner changes during the upgrade, but **Owner** and **Group** now count only the owner team and the assignee: review triage rules, report schedules and widgets that filter by them. **After** the upgrade: give the **Database team** and every route team access, give owners access with **Give access…** (formerly **Assign owner…**), set owners with **Default owners**, **Bulk edit…** or a change plan, check **Data Quality**, read the routing preview before **Apply**. Rename the change plan column `asset_owner`. Scripts: routing **Apply** answers 202, Home `unassigned` is `no_owner`. Own PostgreSQL behind a pooler: `YQ_DATABASE_JIT_OFF` |
 | [1.1.27](#upgrading-to-1127) | Not released on its own: its changes (asset category; renaming, deleting and restoring dashboards) come with 1.1.28 |
 | [1.1.26](#upgrading-to-1126) | Nothing to do. **Calendar** and **Finding groups** under **Settings › System Settings** now take effect: while one is off, its page leaves the menu. While Yaqiz is view only, scripts no longer get an API token with a user name and password |
@@ -45,6 +49,64 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System Status** and fix anything it lists.
+
+## Upgrading to 1.1.29
+
+1.1.29 gives Yaqiz its own words throughout: pages, menus, forms, filters, e-mails, reports, Insights and browser
+addresses. Nothing is removed and no data is lost. No configuration change: run the upgrade as usual
+([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-1.1.29-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+| Before | Now |
+|---|---|
+| Engagement / Engagements | Assessment / Assessments |
+| Test (the result of one scan upload) | Scan |
+| Test type | Scanner |
+| Import scan / Reimport | Upload scan / Update scan |
+| Import History | Scan history |
+| Universal Parsers | Custom formats |
+| Finding Groups / Finding Templates | Bundles / Write-ups |
+| Prioritization Engines / Note Types | Risk models / Comment types |
+| Active / Verified / Mitigated | Open / Confirmed / Fixed |
+| Under review / Under defect review | In review / Fix in review |
+| Mitigation | How to fix |
+| Hash code | Fingerprint |
+| Grade (A–F) | Health (0–100) |
+| Risk decision Mitigate | Reduce |
+| Insights pages Executive / Program / Remediation / Tool / Priority | Leadership / Coverage / Fix progress / Sources / Risk |
+
+The release notes on the [Releases page](https://github.com/0peng/yaqiz-releases/releases) list every renamed field,
+option and setting. The menus use sentence case, for example **Audit logs** and **Matching configuration**.
+
+**Browser addresses.** Pages moved to new addresses, for example `/assessments`, `/scans`, `/upload`,
+`/custom-formats`, `/bundles` and `/write-ups`. Old addresses, bookmarks and links in older e-mails open the new page.
+
+**One name per scanner.** Each scanner now appears once, with its product's name: for example **Trivy**, **ZAP**,
+**Semgrep**, **Tenable (Nessus, Tenable.io, Tenable.sc)**, **SARIF (any tool)** and **Generic findings file**. During
+the upgrade:
+
+* scans recorded under an earlier name move to the scanner's one entry, with their findings and history;
+* saved filters, triage rules and dashboards that named a scanner follow it to its new name;
+* a matching setup you changed for a scanner is kept;
+* custom formats are renamed **<name> (custom format)**, for example **Payroll audit (custom format)**.
+
+**Stored values that merge.** These cannot be told apart again after the upgrade (the upgrade's backup keeps the old
+data):
+
+* assessment statuses **Scheduled** becomes **Planned**; **Blocked** and **Waiting for Resource** become **On hold**;
+* assets that **Run on** the built-in option **Web service** move to **API or web service**.
+
+Built-in options and Insights pages are renamed only if you have not renamed them yourself.
+
+**Scripts and pipelines need no change.** The API keeps its paths (`/api/v2/engagements/`, `/api/v2/import-scan/` …),
+field names and values in 1.1.29. Earlier scanner names still upload: `scan_type=Trivy Scan` lands on **Trivy**, and
+`/api/v2/scan-types/` lists the new names. The finding status filters (`status_any` and the others) accept both the
+earlier and the new words. A triage rule condition written with an earlier scanner name still matches.
 
 ## Upgrading to 1.1.28
 

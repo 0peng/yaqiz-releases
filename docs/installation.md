@@ -58,7 +58,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.28
+VERSION=1.1.29
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -161,21 +161,21 @@ section 8, in the package.
 
    Full access starts at once, without a restart. The page then shows who the installation is licensed to, the
    expiry date and the usage.
-4. **Settings › System Status**: fix anything it lists, and send a test email.
+4. **Settings › System status**: fix anything it lists, and send a test email.
 5. Connect **LDAP / Active Directory** or **single sign-on**, and create users, groups and roles. To give a team
    access to many assets at once, tick them on **Inventory › Assets › All** and click **Give access…** *(changed in
    1.1.28; before: **Assign owner…**)*. Access is not ownership: give your assets their server, database and
-   application owners by rule under **Settings › Risk & Matching › Default owners** *(new in 1.1.28)*, then check
-   **Inventory › Assets › Data Quality** ([Owners and members](assets/04-owners-and-members.md),
+   application owners by rule under **Settings › Risk & matching › Default owners** *(new in 1.1.28)*, then check
+   **Inventory › Assets › Data quality** ([Owners and members](assets/04-owners-and-members.md),
    [Default owners](administration/11-default-owners.md)).
 6. Bring in findings:
    - connect your tools under **Connect › Upstream**: the tool catalog lists all 143 tools, with 49 API connectors,
      from Qualys, Rapid7 and Tenable to Microsoft Defender, Wiz and AWS Security Hub, and report-file collection from
      a web server, a shared folder, S3 or your CI pipelines;
-   - upload scanner reports under **Connect › Import › Add Findings**. For a report that covers many servers, or a
+   - upload scanner reports under **Connect › Upload › Upload scan**. For a report that covers many servers, or a
      findings spreadsheet with an **Asset** column, choose **Many assets**: each finding goes to its own asset;
    - or send results from CI/CD with an API token.
-7. **Settings › Risk & Matching › Advisory Feeds**: add the products and vendors you run to the watchlist, then
+7. **Settings › Risk & matching › Advisory feeds**: add the products and vendors you run to the watchlist, then
    subscribe to the advisory alerts under **Settings › Notifications › Personal** (for Slack, Teams and webhooks:
    **Settings › Notifications › System**). The feeds need outbound HTTPS to `www.cisa.gov`, `services.nvd.nist.gov`,
    `api.github.com` and the RSS feeds you turn on.
@@ -187,7 +187,7 @@ troubleshooting — is **`docs/on-prem-installation.md`** inside the package. Ev
 troubleshooting the server is in **`docs/cli-reference.md`**, also inside the package.
 
 **Using Yaqiz day to day?** The **[user guide](user-guide/README.md)** walks through the application with
-screenshots: signing in, organizing assets, importing scanner reports and Excel / Word findings, triaging findings,
+screenshots: signing in, organizing assets, uploading scanner reports and Excel / Word findings, triaging findings,
 advisories, automating with triage rules and tickets, dashboards and reports, and administration.
 
 ## Upgrade
@@ -201,7 +201,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=1.1.28
+   VERSION=1.1.29
    ```
 
    ```bash
@@ -212,7 +212,7 @@ the upgrade takes a backup first.
    cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
    ```
 
-4. **Reload** the browser tabs that were open during the upgrade, and check **Settings › System Status**.
+4. **Reload** the browser tabs that were open during the upgrade, and check **Settings › System status**.
 
 *(New in 1.1.25)* Coming from 1.1.24 or earlier, the upgrade stops before changing anything when the installed license
 names no installation (**Settings › License** shows **Issued for: Any installation**): install a license for this
@@ -236,7 +236,7 @@ Run these in `/opt/yaqiz`:
 
 | Task | Command |
 |---|---|
-| Status, configuration check and recent errors | `sudo ./deploy/status.sh` (the same as **Settings › System Status**) |
+| Status, configuration check and recent errors | `sudo ./deploy/status.sh` (the same as **Settings › System status**) |
 | Every command for operating and troubleshooting | `sudo ./deploy/help.sh` (one topic: `sudo ./deploy/help.sh backup`, or `database`, `queue`, `tls`, …), explained in **`docs/cli-reference.md`** in the package and in the [support guide](support/01-server-commands.md). Every script answers `--help` without changing anything |
 | Backup (database, files, settings, certificates), checked after writing | Nightly by default; now: `sudo ./deploy/backup.sh --keep 14` |
 | Check the backup settings / check a backup | `sudo ./deploy/backup.sh --check` / `sudo ./deploy/backup.sh --verify` (add `--identity <key file>` to also read the content of an encrypted backup) |
@@ -254,7 +254,7 @@ give again, the site address (`--host`), `--tls` and the ports included: for exa
 `sudo ./deploy/install.sh --smtp-host mail.example.com --smtp-from yaqiz@example.com` only sets up email. In a release
 package it runs the images it loaded, without `--offline` or `--no-build`.
 
-**Maintenance windows.** **Settings › System Settings › General › Read-only mode** pauses all changes by users other
+**Maintenance windows.** **Settings › System settings › General › Read-only mode** pauses all changes by users other
 than superusers. Everyone can still sign in, view and export, and a banner explains why changes are paused.
 
 ## Licenses
@@ -296,4 +296,4 @@ limits block.
 * [Upgrade notes](upgrade-notes.md)
 * [Server commands](support/01-server-commands.md)
 * [Troubleshooting](support/05-troubleshooting.md)
-* [System status and audit log](administration/06-system-status-and-audit.md)
+* [System status and audit logs](administration/06-system-status-and-audit.md)
