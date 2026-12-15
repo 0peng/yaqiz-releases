@@ -58,12 +58,12 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
       <h3>🔌 Unify every tool</h3>
       143 report formats and 49 API connectors: Tenable, Qualys, Rapid7, OpenVAS, Burp, ZAP, Nuclei, Snyk, Trivy,
       SonarQube, Checkmarx, Fortify, Wiz, Microsoft Defender, CrowdStrike, AWS Security Hub and more. Excel, Word and
-      CSV findings, and a no-code parser for anything else.
+      CSV findings, and custom formats for anything else, with no code.
     </td>
     <td width="33%" valign="top">
       <h3>🧹 One finding per issue</h3>
-      The same vulnerability reported by one tool or ten becomes a single finding. Re-imports close what was fixed and
-      reopen what came back, so the backlog shows what is really open.
+      The same vulnerability reported by one tool or ten becomes a single finding. Updating a scan closes what was fixed
+      and reopens what came back, so the backlog shows what is really open.
     </td>
     <td width="33%" valign="top">
       <h3>🎯 Prioritize by real risk</h3>
@@ -104,7 +104,7 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
     <td width="33%" valign="top">
       <h3>📊 Report at every level</h3>
       A Command Center with a posture score, drag-and-drop dashboards you can rename, delete and restore, an Ownership
-      dashboard that counts what has no owner, executive insights and scheduled reports in HTML, Excel, CSV and JSON.
+      dashboard that counts what has no owner, leadership insights and scheduled reports in HTML, Excel, CSV and JSON.
       Every number opens exactly the findings it counted.
     </td>
   </tr>
@@ -371,7 +371,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=1.1.28
+VERSION=1.1.29
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -422,13 +422,17 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.28
+VERSION=1.1.29
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Upgrading to 1.1.29? The screens use Yaqiz's own names (**Assessments**, **Scans**, **Upload scan**, **Open**,
+**Fixed** …) and each scanner has one name. Scripts, pipelines and old bookmarks keep working
+([Upgrading to 1.1.29](docs/upgrade-notes.md#upgrading-to-1129)).
 
 Upgrading to 1.1.28? Who owns a vulnerability changes: only its owner team and its assignee, no longer the members
 of its asset. The upgrade changes no owner; afterwards, give the routing teams access, set your assets' owners and
