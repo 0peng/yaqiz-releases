@@ -9,12 +9,14 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 [Releases page](https://github.com/0peng/yaqiz-releases/releases).
 
 The notes of versions before 1.1.29 use the screen names of their time (**Engagements**, **Import scan** …); the
-table in [Upgrading to 1.1.29](#upgrading-to-1129) gives today's name for each.
+table in [Upgrading to 1.1.29](#upgrading-to-1129) gives today's name for each, except the grade, which 1.1.30 brings
+back ([Upgrading to 1.1.30](#upgrading-to-1130)).
 
 ## At a glance
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [1.1.30](#upgrading-to-1130) | Nothing to do for most installations. The asset **Grade** (A–F) and **Deduplicate findings** are back. The **CSV (page)** export of the asset list has the `grade` column again in place of the `health` column of 1.1.29: update anything that reads it. Deleting findings now also removes the locations only they reported; locations that earlier deletes left on assets can be listed and removed with `prune_location_links` |
 | [1.1.29](#upgrading-to-1129) | Nothing to do for most installations, but the screens use new names: **Assessments**, **Scans**, **Upload scan**, **Open**, **Fixed** and more (the full list is in the section). Each scanner now has one name, and scans recorded under an earlier name move to it. Old browser addresses and bookmarks still work. Uploads from scripts and pipelines are unchanged: the API keeps its paths and field names, and earlier scanner names still upload. Scripts that read finding statuses, scanner names or assessment statuses from the API must expect the new values |
 | [1.1.28](#upgrading-to-1128) | No owner changes during the upgrade, but **Owner** and **Group** now count only the owner team and the assignee: review triage rules, report schedules and widgets that filter by them. **After** the upgrade: give the **Database team** and every route team access, give owners access with **Give access…** (formerly **Assign owner…**), set owners with **Default owners**, **Bulk edit…** or a change plan, check **Data Quality**, read the routing preview before **Apply**. Rename the change plan column `asset_owner`. Scripts: routing **Apply** answers 202, Home `unassigned` is `no_owner`. Own PostgreSQL behind a pooler: `YQ_DATABASE_JIT_OFF` |
 | [1.1.27](#upgrading-to-1127) | Not released on its own: its changes (asset category; renaming, deleting and restoring dashboards) come with 1.1.28 |
@@ -48,7 +50,67 @@ table in [Upgrading to 1.1.29](#upgrading-to-1129) gives today's name for each.
 * Database changes are applied by the upgrade itself.
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
-* Afterwards, open **Settings › System Status** and fix anything it lists.
+* Afterwards, open **Settings › System status** and fix anything it lists.
+
+## Upgrading to 1.1.30
+
+1.1.30 brings back two names that 1.1.29 changed, the asset **Grade** (A–F) and **Deduplicate findings**, and deleting
+findings now also clears the locations that only they reported. No configuration change. Back up before you upgrade, as
+for every release, then run the upgrade as usual; it makes these changes by itself
+([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-1.1.30-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+| 1.1.29 | Now |
+|---|---|
+| Health (0–100, coloured by its band) | **Grade** (A–F). The score from 0 to 100 shows when you point at the grade, for example "Grade B, score 72/100" |
+| No health score | **Not graded** (shown as —) |
+| Health band filter (Green, Lime, Yellow, Orange, Red) | **Grade** filter (A, B, C, D, F) |
+| **Settings › System settings › SLA & health**: **Asset health**, **Score bands** | **SLA & grading**: **Asset grading**, **Grade thresholds (minimum score)** |
+| Only confirmed findings count towards health | Only confirmed findings count towards grades |
+| Spot duplicates | **Deduplicate findings** |
+| Widget editor and report **Chart** block: **Tool**, **Tool category** | **Scanner**, **Scanner category**, as the lists and filters already said |
+| Report findings table: column **Tool** | Column **Scanner** |
+| **My work**: **Assigned to Me**, **Approval Requested**, **Acceptance Expiring** … | **Assigned to me**, **Approval requested**, **Acceptance expiring** … |
+
+The other names of 1.1.29 stay, for example **Prune old duplicates**, **Remember false positives** and **Keep at most**.
+A few messages, page titles and breadcrumbs that 1.1.29 missed now use the menu's names too, for example **Settings ›
+System settings**, **Triage engine**, **Advisory feeds** and **End of support (EOS/EOL)**. Saved widgets and reports keep
+working: only the words change, not the keys they store. Coming from 1.1.28 or earlier, you never see the
+health score: the grade and **Deduplicate findings** keep the names you know, and the rest of
+[Upgrading to 1.1.29](#upgrading-to-1129) applies.
+
+**Asset list export.** The **CSV (page)** export of the asset list has the `grade` column (A–F) again, in place of the
+`health` column of 1.1.29. Update anything that reads that file. Coming from 1.1.28 or earlier, the column stays
+`grade`: nothing to change. The API still returns `grade` and `grade_numeric`, unchanged.
+
+**Reports.** The **Assets** table of a report shows the grade (A–F) in a column called **Grade**, and **Not graded** for
+an asset that has not been scanned yet. The JSON of a report has the letter in `grade` again, not the score.
+
+**Starter dashboard.** The two asset tables of the starter dashboard **Default Dashboard** get their earlier titles
+back, **Top 10 Graded Assets** and **Bottom 10 Graded Assets** (1.1.29: **Healthiest 10 Assets** and **Least Healthy 10
+Assets**), unless you renamed them yourself. Copies of the dashboard are not changed.
+
+**Locations left by earlier deletes.** From 1.1.30, deleting findings (one, several selected, or with their scan or
+assessment) also removes the asset's locations (host names, IP addresses, URLs) that no remaining finding of the asset
+reports. Locations from the asset inventory (change plans) and locations added through the API stay, and merging findings is
+unchanged. The upgrade does not remove the locations that deletes before 1.1.30 left on assets. To list them:
+
+```bash
+cd /opt/yaqiz && sudo docker compose exec api python manage.py prune_location_links
+```
+
+The list shows each asset with the locations that none of its findings report. Nothing is changed. A location that
+someone added to an asset through the API before 1.1.30 looks the same as a leftover, so check the list first. To remove the
+links listed, run the command again with `--apply` (add `--asset <id>` to limit it to one asset). The locations
+themselves stay, with any other assets they belong to
+([Server commands](support/01-server-commands.md#3-management-commands-inside-the-api-container)).
+
+[1.1.30 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v1.1.30)
 
 ## Upgrading to 1.1.29
 
@@ -122,6 +184,8 @@ triage rule condition written with an earlier scanner name still matches.
 
 **One export changes.** The **CSV (page)** export of the asset list has a `health` column (the score, 0–100) in place
 of `grade` (the letter A–F). Update anything that reads that file. The API still returns `grade` and `grade_numeric`.
+1.1.30 brings `grade` back: going straight to 1.1.30 or later, change nothing
+([Upgrading to 1.1.30](#upgrading-to-1130)).
 
 ## Upgrading to 1.1.28
 
@@ -387,7 +451,7 @@ are never changed ([Vulnerability routing](administration/10-vulnerability-routi
 
 **Action needed after the upgrade: set up the owners, then apply routing.**
 
-*Going straight to 1.1.28?* Then follow the steps of [Upgrading to 1.1.28](#upgrading-to-1128) instead: the
+*Going straight to 1.1.28 or later?* Then follow the steps of [Upgrading to 1.1.28](#upgrading-to-1128) instead: the
 **Database** row goes to the **Database owner**, with the **Database team** as its fallback, **Assign owner…** is
 **Give access…**, and **Settings › Risk & Matching › Default owners** sets the owners by rule.
 

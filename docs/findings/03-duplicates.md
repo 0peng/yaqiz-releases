@@ -95,7 +95,7 @@ finding opens again. See [Operating system and end of life](../assets/05-operati
 
 ## For administrators
 
-* **Settings › System settings**, section **Deduplication**: **Spot duplicates** switches deduplication on or off.
+* **Settings › System settings**, section **Deduplication**: **Deduplicate findings** switches deduplication on or off.
   **Prune old duplicates** with **Keep at most** keeps only the newest duplicates of each original (once a day;
   originals are never deleted). **Remember false positives** marks new findings that match an earlier false positive
   as false positive.

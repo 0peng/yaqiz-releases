@@ -101,8 +101,8 @@ any asset, as before.
   **Windows Server 2012 R2**. A bar opens the servers of that entry (`end_of_support_entry` in the address). For one
   bar per spelling, group by **Operating system** instead: it uses the exact text written on each asset.
 * The two tables rank by end-of-support date, oldest first (**Rank by** **End of support date**, **Order** **Lowest
-  first**). Each row shows the asset, its organization, its operating system, its health score and the date, in red
-  when the date has passed.
+  first**). Each row shows the asset, its organization, its operating system, its grade and the date, in red when the
+  date has passed.
 
 Click a count tile to open the assets or findings it counted, a bar to open the assets of that operating system
 version or organization, and a table row to open the asset.

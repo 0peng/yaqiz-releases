@@ -86,7 +86,7 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
       <h3>🖥️ Servers and endpoints</h3>
       Servers, endpoints, applications, network devices, cloud resources, containers and repositories, each with a
       category, criticality, exposure and four owners: server, database, application and business owner, filled by
-      default owner rules. Every vulnerability goes by its category to an owner who can see it, and a Data Quality page
+      default owner rules. Every vulnerability goes by its category to an owner who can see it, and a Data quality page
       shows what is missing. Inventories upload from Excel or CSV, reviewed before anything changes, with undo.
     </td>
   </tr>
@@ -356,16 +356,16 @@ flowchart LR
 erDiagram
   ORGANIZATION ||--o{ ASSET : contains
   ASSET ||--o{ ASSET : "parent of"
-  ASSET ||--o{ ENGAGEMENT : has
-  ENGAGEMENT ||--o{ TEST : has
-  TEST ||--o{ FINDING : produces
+  ASSET ||--o{ ASSESSMENT : has
+  ASSESSMENT ||--o{ SCAN : has
+  SCAN ||--o{ FINDING : produces
   FINDING }o--o{ VULNERABILITY : references
   FINDING }o--o{ LOCATION : "found at"
   ASSET }o--o{ LOCATION : exposes
   RISK_ACCEPTANCE }o--o{ FINDING : accepts
   FINDING ||--o{ NOTE : has
   ASSET }o--|| SLA_CONFIGURATION : uses
-  ASSET }o--|| PRIORITIZATION_ENGINE : uses
+  ASSET }o--|| RISK_MODEL : uses
   USER }o--o{ ASSET : "member (role)"
   USER }o--o{ ORGANIZATION : "member (role)"
 ```
@@ -374,7 +374,7 @@ erDiagram
 ```mermaid
 flowchart TB
   subgraph fe["Frontend: React 18 + TypeScript + Vite + Tailwind"]
-    UI["Pages: Command Center, Findings, Inventory, Insights,<br/>Dashboards, Reports, Triage Engine, Settings"]
+    UI["Pages: Command Center, Findings, Inventory, Insights,<br/>Dashboards, Reports, Triage engine, Settings"]
     RQ["TanStack Query API client<br/>(session cookie + CSRF)"]
     UI --> RQ
   end
@@ -384,9 +384,9 @@ flowchart TB
     RBAC["Authorization (authz)<br/>roles on organizations / assets, config permissions"]
     subgraph apps["Django apps"]
       CORE["core<br/>users, roles, groups, settings,<br/>audit log, demo data"]
-      INV["inventory<br/>orgs, assets, engagements, tests,<br/>SLA, engines, locations"]
+      INV["inventory<br/>orgs, assets, assessments, scans,<br/>SLA, risk models, locations"]
       FIND["findings<br/>findings, vulnerabilities, risk acceptance,<br/>status, SLA, scoring, enrichment"]
-      ING["ingest<br/>parsers, import / reimport,<br/>dedupe, universal parser, connectors"]
+      ING["ingest<br/>parsers, upload / update scan,<br/>dedupe, custom formats, connectors"]
       AUTO["automation<br/>triage rules, runs, deliveries,<br/>inbound webhooks"]
       INS["insights<br/>dashboards, metrics, reports,<br/>search, calendar"]
       INT["integrations<br/>notifications, issue trackers"]
@@ -400,17 +400,19 @@ flowchart TB
   ING --> OUT
   FIND --> OUT
   apps --> DB[("PostgreSQL")]
-  apps --> Q[("Redis / Celery")]
+  apps --> Q[("Valkey / Celery")]
 ```
 | App | Responsibility |
 |---|---|
 | `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC backends, account lockout, system settings, feature flags, audit log, alerts, demo data seeding (development and beta builds only) and removal, outbound HTTP guard |
-| `inventory` | Organizations, assets, memberships, engagements, tests, test types, environments, import history, SLA configurations, prioritization engines, regulations, custom fields, dedupe pools, locations |
-| `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, finding groups, risk acceptances, templates, mitigation policies; status, SLA, scoring, grading and enrichment services |
-| `ingest` | Parser framework and 143 parsers, import/reimport engine, matching and deduplication, Universal Parser, upstream connectors |
-| `automation` | Triage Engine: rule graphs, node catalog, executor, event dispatch, runs, deliveries, inbound webhook receivers |
-| `insights` | Dashboards and widget engine, insights metrics, Command Center, posture score, My Work, search, calendar, report builder and schedules |
+| `inventory` | Organizations, assets, memberships, assessments, scans, scanners, environments, upload history, SLA configurations, risk models, regulations, custom fields, dedupe pools, locations |
+| `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, bundles, risk acceptances, write-ups, mitigation policies; status, SLA, scoring, grading and enrichment services |
+| `ingest` | Parser framework and 143 parsers, upload and update-scan engine, matching and deduplication, custom formats, upstream connectors |
+| `automation` | Triage engine: rule graphs, node catalog, executor, event dispatch, runs, deliveries, inbound webhook receivers |
+| `insights` | Dashboards and widget engine, insights metrics, Command Center, posture score, My work, search, calendar, report builder and schedules |
 | `integrations` | Notification routing (in-app, email, Slack, Teams, webhooks), notification rules, issue trackers and ticket links |
+| `advisories` | Advisory feeds (CISA KEV, NVD, GitHub, RSS / Atom), the watchlist, NVD's affected versions per CVE |
+| `software` | Software inventory, its uploads, version-aware CVE matching against NVD and KEV, the software check's findings |
 
 ## Built with
 
@@ -432,7 +434,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=1.1.29
+VERSION=1.1.30
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -483,13 +485,18 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.29
+VERSION=1.1.30
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Upgrading to 1.1.30? The asset **Grade** (A–F) and **Deduplicate findings** are back, and the asset list's **CSV
+(page)** export has its `grade` column again in place of the `health` column of 1.1.29. Locations that scans deleted
+before 1.1.30 left on assets can be listed and removed with a command
+([Upgrading to 1.1.30](docs/upgrade-notes.md#upgrading-to-1130)).
 
 Upgrading to 1.1.29? The screens use Yaqiz's own names (**Assessments**, **Scans**, **Upload scan**, **Open**,
 **Fixed** …) and each scanner has one name. Scripts, pipelines and old bookmarks keep working
@@ -506,7 +513,7 @@ installation and the upgrade stops before changing anything
 
 ## Support
 
-- **Status:** `sudo ./deploy/status.sh` in `/opt/yaqiz`, or **Settings › System Status**, shows the services, the
+- **Status:** `sudo ./deploy/status.sh` in `/opt/yaqiz`, or **Settings › System status**, shows the services, the
   configuration checks and the recent errors.
 - **Troubleshooting:** the [troubleshooting guide](docs/support/05-troubleshooting.md) lists symptoms with the check
   and the fix.

@@ -5,7 +5,7 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an upload works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how **Update scan** keeps a scan up to
-date and closes what was fixed, and where to see what each upload did. Written for Yaqiz 1.1.29, with the names its
+date and closes what was fixed, and where to see what each upload did. Written for Yaqiz 1.1.30, with the names its
 screens use since 1.1.29 ([what was renamed](../upgrade-notes.md#upgrading-to-1129)), and with the changes of 1.1.28
 and 1.1.27; what each release added is marked with its version, such as *(new in 1.1.24)*. To add or change endpoints
 themselves from a spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads)
@@ -19,6 +19,11 @@ themselves from a spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#
 | [Custom formats](04-universal-parser.md) | Teach Yaqiz a CSV, JSON or XML format without code, and who may create and use custom formats |
 | [Updating a scan and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
 | [Scan history](06-import-history.md) | The list of scans, the upload history of a scan, what each count opens |
+
+New in 1.1.30: deleting a scan, an assessment or findings also removes from the asset the locations (host names, IP
+addresses, URLs) that only those findings reported, so **Many assets** no longer matches a host to an asset through a
+deleted scan ([How hosts are matched](02-one-or-many-assets.md#how-hosts-are-matched),
+[The scan page](06-import-history.md#the-scan-page)).
 
 New in 1.1.29: the pages use Yaqiz's own words. Connect › Import › Add Findings is **Connect › Upload › Upload scan**,
 with the destinations **New scan**, **Update scan** and **Many assets**; Import History is **Scan history**, and

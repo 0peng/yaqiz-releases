@@ -5,14 +5,14 @@
 A finding is one vulnerability or weakness on one of your assets. The pages of this section explain how to read a
 finding, how to move it to a decision (fixed, false positive, out of scope or accepted risk), how Yaqiz handles
 duplicates, and how to find the findings that matter with filters, the Vulnerability explorer and advisories. They are
-for analysts and asset owners. Written for Yaqiz 1.1.26, with the names its screens use since 1.1.29
+for analysts and asset owners. Written for Yaqiz 1.1.30, with the names its screens use since 1.1.29
 ([what was renamed](../upgrade-notes.md#upgrading-to-1129)); what each release added is marked with its version, such
 as *(new in 1.1.24)*.
 
 | Page | What it covers |
 |---|---|
 | [Introduction to Findings](01-introduction.md) | What a finding is, the parts of a finding page (comment types, editing and deleting notes and files, custom fields, *new in 1.1.19*; **Owner set** and end of life set by hand, *new in 1.1.24*), the categories with **Software** *(new in 1.1.24)*, the findings lists |
-| [Finding statuses and triage](02-statuses.md) | Each status and how it is set, mandatory comment types *(new in 1.1.19)*, reviews, bulk actions and the findings they skip *(1.1.19)*, end of life in **Bulk edit** and the owner team in **Assign** *(new in 1.1.24)*, reopening |
+| [Finding statuses and triage](02-statuses.md) | Each status and how it is set, mandatory comment types *(new in 1.1.19)*, reviews, bulk actions and the findings they skip *(1.1.19)*, end of life in **Bulk edit** and the owner team in **Assign** *(new in 1.1.24)*, deleting and the locations it removes *(changed in 1.1.30)*, reopening |
 | [Duplicates and deduplication](03-duplicates.md) | How duplicates are found, one asset per host from connectors *(new in 1.1.23)*, clusters, correcting duplicates |
 | [Risk acceptances](04-risk-acceptances.md) | Quick acceptances and acceptances with approval, approvals, expiry (**Expire now** on active ones only, *1.1.19*), rules that accept risk |
 | [Creating findings by hand](05-creating-findings.md) | The **New finding** form, its fields (**Start from a write-up** and custom fields, *new in 1.1.19*; a required description, *1.1.19*), write-ups |
@@ -23,14 +23,21 @@ as *(new in 1.1.24)*.
 New to triage? Read the introduction, then [Finding statuses and triage](02-statuses.md) and
 [Filters and saved views](06-filters-and-views.md).
 
+New in 1.1.30: the setting that switches deduplication on is called **Deduplicate findings** again, as before 1.1.29
+([Duplicates](03-duplicates.md#for-administrators)). Deleting findings, one, several selected or with their scan or
+assessment, also removes from the asset the locations that no other finding of the asset reports; locations from the
+asset inventory and locations added by hand stay
+([Finding statuses and triage](02-statuses.md#change-the-status-of-one-finding)).
+
 New in 1.1.29: the pages use Yaqiz's own words. The statuses Active, Verified and Mitigated are now **Open**,
 **Confirmed** and **Fixed**, a finding under review is **In review**, and one under defect review is **Fix in review**.
 On a finding page, Mitigation is **How to fix** and Steps to Reproduce is **How to reproduce**; note types are
 **comment types**. Finding groups are **Bundles**, finding templates are **write-ups**, and engagements and tests are
 **assessments** and **scans**. Simple and full risk acceptances are **quick acceptances** and **acceptances with
 approval**, and the decision Mitigate is **Reduce**. The filter Active is **Not closed**. Links with `status_any`
-take the new words and still take the earlier ones, and the API does not change
-([Saved views](06-filters-and-views.md#saved-views-the-page-address)).
+take the new words and still take the earlier ones ([Saved views](06-filters-and-views.md#saved-views-the-page-address)).
+The API keeps its paths and field names, but a finding's `display_status` and status history use the new words
+*(corrected in 1.1.30)* ([API overview](../automation/04-api.md#new-in-1129)).
 
 New in 1.1.26: while an administrator has turned **Bundles** (then called Finding groups) off under **Settings › System
 settings**, **Inventory › Findings › Bundles** is not in the menu and a finding's page does not show its bundle; the

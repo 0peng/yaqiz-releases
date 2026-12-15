@@ -76,13 +76,13 @@ default set: **ID**, **Severity**, **Risk**, **Title**, **Asset**, **Status**, *
 **Vulnerability IDs**. **Age (days)** follows the aging methodology *(new in 1.1.14)*
 ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). **Reset to default** clears the
 choice. The other columns are **Priority**, **Organization**, **Discovered**, **CWE**, **EPSS**, **KEV**, **Component**,
-**Location**, **Tool**, **Assignee**, **Asset OS** *(new in 1.1.13)*, the operating system of the finding's asset, and
+**Location**, **Scanner** (**Tool** before 1.1.30), **Assignee**, **Asset OS** *(new in 1.1.13)*, the operating system of the finding's asset, and
 **Asset type** *(new in 1.1.15)*, such as **Server** or **Endpoint**.
 
 ### Assets table columns
 
 *(new in 1.1.13)* The **Assets table** has a **Columns** choice too. The default set is **Name**, **Organization**,
-**Health**, **Critical**, **High** and **Open** (open findings). You can add:
+**Grade**, **Critical**, **High** and **Open** (open findings). You can add:
 
 | Column | Shows |
 |---|---|
@@ -93,17 +93,18 @@ choice. The other columns are **Priority**, **Organization**, **Discovered**, **
 | **Business criticality** | **Mission critical** to **No business impact** |
 | **Assigned user**, **Department**, **Device model**, **Serial number**, **Last seen** | *(new in 1.1.15)* The endpoint details ([Endpoints](../assets/08-endpoints.md#endpoint-details)) |
 
-*(1.1.29)* **Health** is the asset's health score from 0 to 100, colored by its score band in an HTML report; an asset
-without a health score (nothing scanned on it yet) shows — (**No health score**). Before 1.1.29 the column was **Grade**
-(A to F). The table lists up to 1,000 assets, by name. It takes asset keys in **Asset filters (JSON)**, for example
-`{"organization": "1", "grade": "F", "tags": "pci"}` (`grade` keeps the assets of a score band, `F` the lowest) or, for
-end-of-life servers, `{"end_of_life": "true"}`. A finding key is refused.
+*(Changed in 1.1.30)* **Grade** is the asset's grade, **A** to **F**, colored in an HTML report; an asset not graded
+yet (nothing scanned on it) shows — (**Not graded**). In 1.1.29 the column was **Health**, with the score from 0 to 100;
+a JSON report has the letter in `grade` again ([Grades](../assets/06-business-context.md#grades)). The table lists up
+to 1,000 assets, by name. It takes asset keys in **Asset filters (JSON)**, for example
+`{"organization": "1", "grade": "F", "tags": "pci"}` or, for end-of-life servers, `{"end_of_life": "true"}`. A finding
+key is refused.
 
 ### Chart of findings or assets
 
 *(new in 1.1.13)* **Chart of** chooses **Findings** or **Assets**. Findings are grouped with **Group findings by**
-(**Severity**, **Risk**, **Category**, **Tool**, **Asset**, **Organization**, and more), assets with **Group assets
-by** (**Organization**, **Business criticality**, **Score band**, **Operating system version**, **Operating system**,
+(**Severity**, **Risk**, **Category**, **Scanner**, **Asset**, **Organization**, and more), assets with **Group assets
+by** (**Organization**, **Business criticality**, **Grade**, **Operating system version**, **Operating system**,
 **End of life**, **Asset type**, **Department** *(new in 1.1.15)*, and more); findings also group by **Asset type**,
 **Title** and **Vulnerability ID (CVE)** *(new in 1.1.15)*, by **Owner group** and **Owner** *(new in 1.1.20)*, and
 findings and assets by **Operating system family** *(new in 1.1.23)*, as on dashboards

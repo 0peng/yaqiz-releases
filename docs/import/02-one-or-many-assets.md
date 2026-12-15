@@ -116,6 +116,11 @@ name its asset after its host name or IP address. An IP address written in an as
 the third level. An application is never matched by its own name, addresses or locations: it is reached through its
 server, as below.
 
+*(Changed in 1.1.30)* An asset keeps a location of its findings only while one of its findings still reports it:
+deleting a scan, an assessment or findings also removes the hosts that only they reported, so a host of a deleted scan
+no longer matches by **Existing location**. Locations that deletes before 1.1.30 left on assets still match until they
+are removed with the command `prune_location_links` ([Upgrading to 1.1.30](../upgrade-notes.md#upgrading-to-1130)).
+
 ### Applications on a server
 
 *(new in 1.1.14)* One server often runs several applications, each with its own owners: a payroll API on port 8443, an
@@ -203,7 +208,7 @@ no rule gave, and add business context next ([Owners and members](../assets/04-o
 [Business context](../assets/06-business-context.md)). While an asset has no **Server owner**, **Database owner** or
 **Application owner**, the findings whose category goes to that role get no owner, unless the route names a usable
 **If nobody can take it** team; once you set the role, the open findings of its categories get it
-([When routing runs](../administration/10-vulnerability-routing.md#when-routing-runs)). **Assets › Data Quality** lists
+([When routing runs](../administration/10-vulnerability-routing.md#when-routing-runs)). **Assets › Data quality** lists
 the assets without an owner ([Data quality](../assets/09-data-quality.md)).
 
 *(new in 1.1.28)* The upload announces the new assets with the **Asset added** notification: one for each asset when it

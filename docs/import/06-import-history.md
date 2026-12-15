@@ -42,6 +42,9 @@ system settings.
 * **Update scan** (header) opens **Upload scan** with this scan chosen ([Updating a scan](05-reimport.md)).
 * **Upload a new scan into the assessment** (menu) opens **Upload scan** with the scan's assessment chosen.
 * **Delete scan** (menu) deletes the scan with its findings and its upload history. This cannot be undone.
+  *(Changed in 1.1.30)* It also removes the locations on the asset's **Locations** tab that only those findings
+  reported; locations from the asset inventory and those added by hand stay
+  ([The asset page](../assets/01-introduction.md#the-asset-page)).
 
 *(new in 1.1.21)* **Update scan** and **Upload a new scan into the assessment** are shown only to those who may
 upload, and **Delete scan** only to those who may delete scans, such as Maintainers and Owners.
