@@ -56,11 +56,12 @@ The other nodes, by palette group:
 * **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,
   Raise an In-App Alert.
 
-A condition compares a field, such as `finding.severity`, `finding.known_exploited`, `finding.epss_score` or
-`asset.internet_accessible`, with a value, using operators such as **equals**, **is one of**, **is at least** or **is
-more than N days ago**. *(Since 1.1.19)* A condition whose operator needs a value is refused without one when the rule
-is saved, and changing the operator clears a value of another kind. Texts accept tokens such as `{{count}}` and
-`{{rule.name}}`, and per-item texts finding fields such as `{{finding.title}}`.
+A condition compares a field, such as `finding.severity`, `finding.known_exploited`, `finding.epss_score`,
+`asset.internet_accessible` or, in a rule over assets, `asset.grade` (the grade, A to F), with a value, using operators
+such as **equals**, **is one of**, **is at least** or **is more than N days ago**. *(Since 1.1.19)* A condition whose
+operator needs a value is refused without one when the rule is saved, and changing the operator clears a value of
+another kind. Texts accept tokens such as `{{count}}` and `{{rule.name}}`, and per-item texts finding fields such as
+`{{finding.title}}`.
 
 ## Scope and asset scope
 
@@ -76,9 +77,9 @@ counts days as the aging methodology does
 standard type: `Workstation` becomes `endpoint`.
 
 The **Asset scope** says which assets the rule considers: on **On Asset Event**, and on **On a Schedule** and **Manual
-Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Health band**, **Business criticality**,
-**Internet accessible**, **Not scanned in last N days**, **Has open findings** and **Tags (any)**, and, in the group
-**Operating system** *(new in 1.1.13)*:
+Run** when **Entity** is **Assets**. Its filters include **Name contains**, **Grade** (A, B, C, D or F; called
+**Health band** in 1.1.29), **Business criticality**, **Internet accessible**, **Not scanned in last N days**, **Has
+open findings** and **Tags (any)**, and, in the group **Operating system** *(new in 1.1.13)*:
 
 * **End of life (EOS/EOL)**: **Yes** for servers whose operating system is past its end of support, **No** for others;
 * **Operating system contains**: a text such as `Windows Server` or `CentOS`.

@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 1.1.26**; what each release added is marked with its version, such as *(1.1.25)*.
+one topic). Written for **Yaqiz 1.1.30**; what each release added is marked with its version, such as *(1.1.25)*.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -52,12 +52,13 @@ installation: the volumes hold the database and the uploaded files.
 | Account locked after failed sign-ins | `docker compose exec api python manage.py unlock_account <username>` |
 | Forgotten password | `docker compose exec api python manage.py changepassword <username>` |
 | Lost authenticator (MFA) | `docker compose exec api python manage.py reset_mfa <username>` |
-| Send a test email | `docker compose exec api python manage.py system_status --test-email you@company.com` |
+| Send a test email | `docker compose exec api python manage.py system_status --test-email you@example.com` |
 | Is the web address answering? | `curl -fsSk https://<host>/api/v2/health/` |
 | Upgrade with a release package | `./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.gz` |
 | Work out the end-of-life servers now (normally once a day) | `docker compose exec api python manage.py recompute_end_of_life` |
 | Check the software inventory against NVD now (normally once a day) *(new in 1.1.15)* | `docker compose exec api python manage.py check_software` |
 | Load NVD feed files on a server without internet access *(new in 1.1.15)* | `docker compose exec api python manage.py import_nvd_files /app/feeds/<file>` |
+| List the host names and addresses still linked to assets after their scan was deleted *(new in 1.1.30)* | `docker compose exec api python manage.py prune_location_links` (`--apply` removes them) |
 
 ```bash
 docker compose logs --since 30m api worker | grep -i -e error -e traceback
@@ -78,7 +79,7 @@ later, `./deploy/install.sh --smtp-host mail.example.com --smtp-from yaqiz@examp
 ```
 ./deploy/install.sh --host vm.example.com [--tls self-signed|provided|none] [--http-port 80] [--https-port 443]
                     [--offline yaqiz-<version>-images.tar.gz | --no-build]
-                    [--license customer.lic] [--admin-email you@company.com] [--time-zone Asia/Dubai]
+                    [--license customer.lic] [--admin-email you@example.com] [--time-zone Asia/Dubai]
 ```
 
 Without `--offline` or `--no-build`, a git checkout builds the images and a release package runs the images it loaded
@@ -87,7 +88,7 @@ archive). `--no-build` still uses images already loaded or pulled from `YQ_IMAGE
 
 | Option group | Options |
 |---|---|
-| Email (SMTP) | `--smtp-host`, `--smtp-port 587`, `--smtp-security starttls`, `ssl` or `none`, `--smtp-user`, `--smtp-password-file FILE`, `--smtp-from`, `--smtp-test you@company.com` (sends a test email at the end; the install fails if it is refused) |
+| Email (SMTP) | `--smtp-host`, `--smtp-port 587`, `--smtp-security starttls`, `ssl` or `none`, `--smtp-user`, `--smtp-password-file FILE`, `--smtp-from`, `--smtp-test you@example.com` (sends a test email at the end; the install fails if it is refused) |
 | External PostgreSQL (14-19) | `--db-host`, `--db-port 5432`, `--db-name yaqiz`, `--db-user yaqiz`, `--db-password-file FILE`, `--db-sslmode require`, `verify-ca`, `verify-full` or `prefer`, `--db-move` (confirms moving an existing installation to another database server) |
 | Nightly backups | `--backup-time 02:30`, `--backup-keep 14`, `--no-backup-schedule`, `--backup-dir /mnt/backup/yaqiz [--backup-target share]`, `--backup-encrypt-to age1…`, `--backup-offsite user@host:/path [--backup-offsite-key FILE]`; `none` removes a setting (`--backup-offsite none`) |
 | After going back a version | `--use-database previous` or `--use-database current` (only when the script asks for it) |
@@ -224,6 +225,7 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 | `enrich [--epss-file /app/feeds/<file>] [--kev-file /app/feeds/<file>]` | Refresh EPSS and CISA KEV data now: downloads the feeds, or loads them from files on air-gapped servers. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `--epss-file /app/feeds/epss_scores-current.csv.gz`). | yes (intelligence) |
 | `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, risk models, environments, scanners, built-in end-of-support entries, built-in regulations, feature flags) if missing. Idempotent; install and upgrade run it. *(1.1.16)* It also fills the empty jurisdiction, description and reference of the built-in regulations; it renames and deletes nothing. | adds missing rows only (and fills empty regulation fields) |
 | `recompute_end_of_life [--asset ID] [--check "OS text"]` | Recompute now which assets run an operating system past its end of support (Settings › Risk & matching › End of support (EOS/EOL)) and create, close or reopen their "Unsupported operating system" findings, as the daily job does (it runs once a day, checked every hour by the `beat` service). Use it after restoring a backup, or when an asset's end-of-life badge looks wrong. `--asset` (repeatable): only those assets. `--check`: only print which entry an operating system text matches (e.g. `--check "Windows Server 2012 R2 Standard"`), nothing is changed. Idempotent: running it twice changes nothing more; risk-accepted findings are never touched. | yes (asset state, findings) |
+| `prune_location_links [--asset ID] [--apply]` *(new in 1.1.30)* | List the locations (host names, IP addresses, URLs …) still linked to an asset although no finding of the asset reports them any more. Before 1.1.30, deleting a scan or an assessment left these links behind; since 1.1.30 deleting findings, scans and assessments removes them. Links from the asset inventory and links added through the API since 1.1.30 are never listed. A location added through the API before 1.1.30 looks the same as a leftover: check the list before you remove anything. Without `--apply` nothing is changed; `--apply` removes the links listed (the locations themselves stay, with their other links). `--asset` (repeatable): only those assets. | only with `--apply` (links between assets and locations) |
 | `check_software [--item ID] [--no-lookups] [--force-lookups]` *(new in 1.1.15)* | Check the software inventory (Inventory › Software) against NVD now, as the daily job does (it runs once a day, checked every hour by the `beat` service): look the products up in NVD, match every version against the affected versions and the CISA KEV list, and create, close or reopen the software check's findings when **Create findings from software matches** is on (Settings › Risk & matching › Software check). `--item` (repeatable): only those software items. `--no-lookups`: match with the NVD data at hand, without asking NVD (servers without internet access). `--force-lookups`: ask NVD again about every product, even those looked up this week (at most 200 products per run, 6 seconds apart without an NVD API key). Idempotent; risk-accepted findings are never touched. | yes (matches, findings) |
 | `import_nvd_files <file> [<file> …]` *(new in 1.1.15)* | Load NVD JSON 2.0 feed files (`nvdcve-2.0-YYYY.json` or `.json.gz`, from the NVD data feeds page) on servers that cannot reach NVD, so the software inventory knows which versions each CVE affects. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz`). Files too large to upload in Settings › Risk & matching › Software check (200 MB) go this way. The software is checked again afterwards. *(1.1.16)* Each file is listed in Settings › Risk & matching › Software check › NVD feed files with **By** **Command line**, as an upload is. | yes (NVD data) |
 | `showmigrations --plan` | The database schema migrations and whether each is applied (`[X]`). The `api` service applies them when it starts. | no |
@@ -233,13 +235,19 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
 
-**1.1.17 to 1.1.29** add no management command. *(1.1.21)* `install_license` gained `--installation-id` and
+**1.1.30** adds one management command, `prune_location_links` (above); its migrations add no table or column
+(below). **1.1.17 to 1.1.29** add no management command. *(1.1.21)* `install_license` gained `--installation-id` and
 `--reset-clock`, which `./deploy/license.sh --id` and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22, 1.1.25
 and 1.1.26 change nothing in the database, and 1.1.27 was not released on its own: its migrations come with 1.1.28.
 The database changes of the others are migrations that the `api` service applies when it starts after the upgrade;
 `docker compose exec api python manage.py showmigrations core findings ingest insights integrations inventory software`
 lists them:
 
+* **1.1.30**: `insights` 0013_grade_titles (the two asset tables of the starter dashboard get back the titles **Top 10
+  Graded Assets** and **Bottom 10 Graded Assets**, where they are still as 1.1.29 named them) and
+  0014_software_starter_text (the description of the starter dashboard **Software** names the setting as the menu
+  does, where it is still as shipped); `inventory` 0018_location_link_manual (a location's link to an asset can be
+  marked as added by hand). None adds a table or a column or changes other data.
 * **1.1.29**: `core` 0019_own_names (the feature flags described in the new words); `findings` 0014_own_names (the
   status history in the new words) and 0015_risk_decision_words (the new descriptions of the risk decisions); `ingest`
   0006_scanner_names (one scanner per parser: the scans, findings and saved filters of the merged names move to it);
@@ -276,6 +284,21 @@ lists them:
 * **1.1.19**: `core` 0014_landing_path_home (the landing page `/dashboard`, which was not a page, becomes Home, `/`;
   another landing page is kept).
 * **1.1.18**: `insights` 0005_insights_pages (the Insights menu, filled with the built-in pages).
+
+**Leftover location links (1.1.30).** `prune_location_links` lists one line per link, for example
+`srv01.example.com (#21): IP address 192.0.2.15`, and ends with `2 links on 1 assets have no finding. Nothing changed:
+run again with --apply to remove them.`; with nothing to remove it answers `No links without findings.` Check the list
+first: a location added to an asset through the API before 1.1.30 is listed too. Then run it with `--apply`, with `--asset` for
+the assets whose links should all go; it answers `Removed 2 links on 1 assets.` An unknown asset id stops the command
+before it changes anything (`No asset with id 99.`):
+
+```bash
+docker compose exec api python manage.py prune_location_links
+```
+
+```bash
+docker compose exec api python manage.py prune_location_links --asset 21 --apply
+```
 
 **1.1.16** adds no management command. Its two database changes are migrations that the `api` service applies when it
 starts after the upgrade: `docker compose exec api python manage.py showmigrations inventory advisories` lists them
@@ -331,7 +354,7 @@ in **NVD feed files loaded**. A file that cannot be read is listed as **Failed**
 for example `nvdcve-2.0-2025.json.gz: The file is damaged: it could not be unpacked (gzip).` A load stopped with Ctrl+C
 is listed as **Failed** with "The load was stopped before the end." A file that is not there is not listed. Loads made
 with the command before 1.1.16 left no record and are not listed; their data is in use. See
-[Software Check](../administration/09-software-check.md#servers-without-internet-access).
+[Software check](../administration/09-software-check.md#servers-without-internet-access).
 
 **1.1.14** adds no management command. Its database changes (application identifiers and inventory addresses on assets,
 the IP addresses of asset descriptions, the aging methodology, background match checks, the new widgets of the starter
@@ -449,7 +472,7 @@ docker compose logs --since 1h worker | grep -i "check of matches"
 | Can the server reach a connector or ticketing tool? | `curl -sv https://<tool-host>/ -o /dev/null` on the host |
 | Can the server reach NVD (software check lookups, 1.1.15)? | `curl -sv https://services.nvd.nist.gov/ -o /dev/null` on the host, then the last row of this table with `https://services.nvd.nist.gov/` |
 | Is the mail server's port open? | `timeout 5 bash -c '</dev/tcp/<smtp-host>/587' && echo open` on the host (587, 465 or 25, as in `YQ_EMAIL_PORT`) |
-| Does Yaqiz's mail reach the server? | `docker compose exec api python manage.py system_status --test-email you@company.com` (shows the mail server's answer) |
+| Does Yaqiz's mail reach the server? | `docker compose exec api python manage.py system_status --test-email you@example.com` (shows the mail server's answer) |
 | Destinations Yaqiz blocks or allows on purpose | **Settings › System settings › Outbound connections** (internal destinations a superuser allowed); `grep '^YQ_OUTBOUND' .env` (`YQ_OUTBOUND_ALLOW`, `YQ_OUTBOUND_BLOCK_PRIVATE`) |
 | Report files the Shared folder connector sees | `docker compose exec api ls -la /app/imports/` (on the host: `ls -la imports/`; the files must be readable by group 1001) |
 | May Yaqiz connect to an address, and if not, why? | `docker compose exec -T api python manage.py shell -c "from apps.core import outbound; print(outbound.explain('https://<tool-host>/'))"` (checks only: nothing is sent) |
@@ -529,10 +552,11 @@ section 9.
 | **Check matches** stays on **Checking matches…** (1.1.14: reports over `YQ_SYNC_IMPORT_MB` are checked by the worker) | section 6: `docker compose exec worker celery -A yaqiz inspect ping`, `docker compose restart worker`; or raise `YQ_SYNC_IMPORT_MB` (section 9) to check larger reports while the browser waits |
 | **Check matches** says the report "is too large to check matches here" (1.1.13 and earlier) | **Import without checking**, or raise `YQ_SYNC_IMPORT_MB` (section 9); 1.1.14 checks such reports in the background |
 | A server's end-of-life badge looks wrong | `docker compose exec api python manage.py recompute_end_of_life --check "<operating system>"`, then `recompute_end_of_life --asset <id>` (section 3) |
+| A host name or address from a deleted scan still shows on the asset *(1.1.30)* | `docker compose exec api python manage.py prune_location_links --asset <id>` lists the links no finding reports (left by deletes before 1.1.30); check the list, then run it again with `--apply` (section 3) |
 | Software shows no CVEs, or "NVD cannot be reached from this server" *(1.1.15)* | the server must reach `services.nvd.nist.gov` (section 7, Settings › System settings › Outbound connections); without internet access: `import_nvd_files` with the files in `deploy/feeds/`, then `check_software --no-lookups` (section 3) |
 | An NVD feed file is too large to upload in Settings › Risk & matching › Software check *(1.1.15)* | copy it into `deploy/feeds/` and run `docker compose exec api python manage.py import_nvd_files /app/feeds/<file>` (section 3) |
 | Scheduled syncs or feeds do not run | `docker compose ps beat`; `docker compose logs --since 2h beat` |
-| Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@company.com` |
+| Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@example.com` |
 | Disk full | `df -h`; `docker system df`; `du -sh backups/`; lower the retention: `./deploy/schedule-backups.sh --keep 7` |
 | "View only" banner, or "No license is installed" / "license was not accepted" | `./deploy/license.sh` shows the status and the Installation ID; send the ID to your vendor and install the license with `./deploy/license.sh customer.lic` |
 | `upgrade.sh` stops with "The installed license names no installation" or "… is for installation …, and this installation is …" *(1.1.25)* | nothing was changed: `./deploy/license.sh --id` shows the ID to send to your vendor; install the license you receive with `./deploy/license.sh new.lic`, or run the upgrade again with `--license new.lic`; `--license-later` upgrades anyway (view only until the license is installed) (section 2) |

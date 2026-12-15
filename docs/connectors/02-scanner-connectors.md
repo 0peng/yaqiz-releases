@@ -87,7 +87,7 @@ fs02.example.local.](../images/connector-test-connection.png)
 | The TLS certificate of *host* is not trusted. Put the CA certificate into deploy/ca/ (recommended), or turn off certificate verification for this connector. | The server's certificate is signed by a CA that Yaqiz does not know ([Certificates](../support/05-troubleshooting.md#certificates)) |
 | Sign-in refused: *host* answered HTTP 401 Unauthorized. Check the credentials and that the account may use the API. | Wrong credentials (401), or the account may not use the API (403 Forbidden) |
 | *host* answered 404 Not Found for *path*: check the server URL, and that it is the product this connector is for (another product, or an older version, has no such API). | The address points to another product, or to a version without this API |
-| Yaqiz did not connect: Requests to 192.0.2.15 are not allowed: it is an internal address. A superuser can allow it under Settings › System Settings › Outbound connections. | The outbound rules block the address ([Outbound connections](../administration/07-system-settings.md#outbound-connections)) |
+| Yaqiz did not connect: Requests to 192.0.2.15 are not allowed: it is an internal address. A superuser can allow it under Settings › System settings › Outbound connections. | The outbound rules block the address ([Outbound connections](../administration/07-system-settings.md#outbound-connections)) |
 
 More causes and fixes are in
 [Troubleshooting](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories).

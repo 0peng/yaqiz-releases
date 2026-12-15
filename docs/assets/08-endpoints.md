@@ -12,7 +12,7 @@ them, from a spreadsheet). This page explains the asset types, the endpoint deta
 list and page, the endpoint vulnerabilities, the endpoint uploads, how endpoints get into Yaqiz, and where endpoints can
 be followed in Insights, dashboards and the findings list.
 
-![Inventory › Endpoints: twelve endpoints with their assigned user, department, organization, health, open, Critical
+![Inventory › Endpoints: twelve endpoints with their assigned user, department, organization, grade, open, Critical
 and High findings, last seen, end of life and operating system; Oct 12, Oct 19, Oct 25 and Oct 28, 2026 in amber (not
 seen for more than 30 days), Never for laptop-071.example.com, and three Windows 10 machines marked End of life; buttons
 Open findings, Vulnerabilities, Insights, Dashboard, Uploads and New endpoint](../images/endpoints-list.png)
@@ -144,7 +144,7 @@ those who may add assets (`asset.add`).
 |---|---|
 | **Asset** | The endpoint's name, with the **internet** and **incomplete** marks |
 | **Assigned user**, **Department** | Who uses the device |
-| **Organization**, **Criticality**, **Health** | As on the asset list |
+| **Organization**, **Criticality**, **Grade** | As on the asset list |
 | **Open**, **Critical**, **High** | Open findings; a number opens them |
 | **Business owner** *(new in 1.1.28)* | The person accountable for the endpoint, with a warning icon when they cannot see it or are inactive |
 | **Last seen** | The date; amber after 30 days, **Never** when not reported |

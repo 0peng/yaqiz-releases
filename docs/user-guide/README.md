@@ -4,9 +4,8 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 1.1.26**, with the names its screens use since 1.1.29 (Assessments, Scans, Upload scan, Open,
-Fixed …; see [what was renamed](../upgrade-notes.md#upgrading-to-1129)). The changes of 1.1.27 and 1.1.28 are not
-walked through here yet: see the [documentation home](../README.md) and the [upgrade notes](../upgrade-notes.md). The
+Written for **Yaqiz 1.1.30**, with the names its screens use since 1.1.29 (Assessments, Scans, Upload scan, Open,
+Fixed …; see [what was renamed](../upgrade-notes.md#upgrading-to-1129)). The
 walkthrough was first written for 1.1.12; the passages that later releases changed say so, marked *(new in 1.1.x)* or
 *(changed in 1.1.x)*. What changed since 1.1.12:
 
@@ -33,10 +32,16 @@ walkthrough was first written for 1.1.12; the passages that later releases chang
 * **1.1.25**: a license must name its installation.
 * **1.1.26**: the new sign-in page and mark, the **Calendar** and **Bundles** switches that hide their pages, and no
   API token for scripts while Yaqiz is view only.
+* **1.1.27** and **1.1.28**: the four owners of an asset (server, database, application and business owner), default
+  owner rules, **Give access…** (formerly **Assign owner…**), findings owned only by their owner team and assignee,
+  **Unclaimed team work** on **My work**, and the asset and owner groupings of dashboards.
 * **1.1.29**: new names on the screens, for example assessments and scans (before: engagements and tests), **Upload
   scan** and **Update scan** (import and reimport), bundles (finding groups), write-ups (finding templates), risk models
   (prioritization engines), and **Open**, **Confirmed** and **Fixed** (active, verified and mitigated). Each scanner
   appears once. The API keeps its names.
+* **1.1.30**: the asset **Grade** (A to F) and **Deduplicate findings** are back (1.1.29 showed a health score and
+  said **Spot duplicates**), and deleting findings, a scan or an assessment also removes from the asset the locations
+  that no other finding reports.
 
 Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on, email, backups) is covered by
 the installation guide, `docs/on-prem-installation.md`, in the release package, and summarized in
@@ -97,7 +102,6 @@ findings. Administrators setting up a new installation start with [chapter 7](07
 * The screenshots were taken on a test installation filled with fictional sample data: the organizations, people,
   assets and findings in them are made up. Your own installation starts empty and shows only your organization's
   data (the **Advisories** page also lists public advisories from the feeds, once the server can reach them).
-* Many screenshots come from earlier releases. They can show an older logo (a blue square with a "Y" before 1.1.23,
-  then a ring in five colors until 1.1.25), fewer menu entries and fewer pages than your installation, and most show
-  the names used before 1.1.29 (for example **Engagements** where the menu now says **Assessments**). The text uses the
-  names of 1.1.29.
+* Most screenshots were taken on 1.1.29. A few can still show a name that 1.1.30 changed, for example a health score
+  where the screen now shows the **Grade**, or **Triage Engine** where it now says **Triage engine**. The text uses the
+  names of 1.1.30.

@@ -194,7 +194,7 @@ or No set by hand stays on later uploads and is marked **set by hand**; the filt
 dashboards follow it.
 
 You find both in the **Category** column of the findings lists (with an **EOL** mark; click the heading to sort by
-category), on the finding's **Details** card and in the filters **Category** and **End of life (EOS/EOL)**
+category), on the finding's **Details** card and in the filters **Category** and **End-of-life software (EOS/EOL)**
 ([above](#find-the-findings-you-need)). The Insights pages filter by **Category** and **EOS / EOL**, and
 **Overview › Insights › Leadership** charts the open findings by category
 ([chapter 6](06-dashboards-and-reports.md#insights)).
@@ -288,6 +288,10 @@ positive**, **Out of scope** or **Fixed**), adds a **Note** and clicks **Clear r
 *(Changed in 1.1.21)* Check boxes appear only if you may edit or delete findings, and the menu shows only the actions
 you may use: **Change status…**, **Request review…** and the risk actions need "Change finding status" as well,
 **Delete…** the permission to delete findings.
+
+*(Changed in 1.1.30)* Deleting findings, with **Delete…** here or **Delete** in a finding's ⋯ menu, also removes from
+their asset the locations that no other finding of the asset reports; locations from a change plan or added by hand
+stay ([Locations and Components](02-inventory.md#locations-and-components)).
 
 ## Risk acceptances
 

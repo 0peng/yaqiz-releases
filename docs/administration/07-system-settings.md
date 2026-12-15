@@ -19,8 +19,8 @@ notifications**.
 | Section | Main settings |
 |---|---|
 | **General** | **Team name**, **Landing page**, **Calendar**, **Bundles**, **Read-only mode** |
-| **Deduplication** | **Spot duplicates**, **Prune old duplicates**, **Remember false positives**, **Keep at most** |
-| **SLA & health** | **Finding SLAs**, **Notify on SLA breach**, **Asset health** (a score from 0 to 100), **Only confirmed findings count towards health**, **Score bands** |
+| **Deduplication** | **Deduplicate findings**, **Prune old duplicates**, **Remember false positives**, **Keep at most** |
+| **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading** (grades A–F), **Only confirmed findings count towards grades**, **Grade thresholds (minimum score)** for A to D |
 | **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** |
 | **Assessments** | **Auto-finish assessments** and its **Days after the end date** |
 | **Uploads** | **Background uploads from the UI**, **Background uploads from the API**, **Background threshold** |
@@ -53,6 +53,11 @@ someone followed to the sign-in page still wins.
 * **Announcement** is shown at the top of every page; tick **Users can dismiss it** to let people hide it.
 * **Block self-approval** (section **Risk acceptance**) keeps the requester of a risk acceptance from approving it.
   Since 1.1.14 it applies to superusers too ([Risk acceptances](../findings/04-risk-acceptances.md)).
+* **Asset grading** (section **SLA & grading**) grades each asset A, B, C, D or F from its open findings. Each asset
+  gets a score from 0 to 100; **Grade thresholds (minimum score)** set the lowest score for A, B, C and D (90, 80, 70
+  and 60 by default), and scores below the D threshold are graded F. With **Only confirmed findings count towards
+  grades**, only confirmed findings lower the score. *(Changed in 1.1.30)* 1.1.29 called this section **SLA &
+  health** and showed the score in colored bands instead of the grade.
 * **Background uploads from the UI** (section **Uploads**) makes **Run in background** start switched on for uploads
   started on the **Upload scan** page; it can still be switched off for one upload. It takes effect since 1.1.14;
   before, the setting was saved but not used. **Background uploads from the API** runs in the background the API calls

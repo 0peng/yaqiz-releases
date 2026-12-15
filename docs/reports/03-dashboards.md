@@ -22,7 +22,7 @@ The starter dashboards are listed by their names *(new in 1.1.17; before, each h
 
 | Starter dashboard | Shows |
 |---|---|
-| **Default Dashboard** | Headline counts, findings by severity, risk, tool and month, the healthiest and least healthy assets |
+| **Default Dashboard** | Headline counts, findings by severity, risk, tool and month, best and worst graded assets |
 | **Risk & Exploitability** | Urgent and Needs Action findings, known exploited, EPSS, top CWEs, categories |
 | **End of life (EOS/EOL)** | End-of-life servers and their findings *(new in 1.1.13; every finding on them, new in 1.1.14)* |
 | **Endpoints** | Vulnerabilities from the endpoint perspective *(new in 1.1.15)*: [below](#the-endpoints-dashboard) |
@@ -41,7 +41,9 @@ them.
 widget's title is still as shipped: **Active Engagements** became **Active Assessments**, **Active Critical Findings**
 (and High, Medium, Low) became **Open Critical Findings** …, **Top 10 Graded Assets** and **Bottom 10 Graded Assets**
 became **Healthiest 10 Assets** and **Least Healthy 10 Assets**, and **Mitigated per Week** became **Fixed per Week**.
-A widget a superuser renamed, and your copies, keep their titles.
+A widget a superuser renamed, and your copies, keep their titles. *(1.1.30)* The upgrade gives the two asset tables of
+**Default Dashboard** their earlier titles back, **Top 10 Graded Assets** and **Bottom 10 Graded Assets**, where their
+titles are still as 1.1.29 shipped them.
 
 The dashboard menu (⋮) offers **New dashboard** and **Duplicate** and, on your own dashboards only, **Set as my
 default** *(only there since 1.1.19)* and **Delete**. The round-arrow button refreshes every widget; widgets keep their
@@ -238,10 +240,10 @@ narrow them to the software installed on those assets.
 
 | Data model | **Group by** |
 |---|---|
-| **Findings** | **Severity**, **Risk**, **Status**, **Tool**, **Category**, **Tool category**, **Asset**, … |
-| **Assets** | **Organization**, **Business criticality**, **Score band**, **Runs on**, **Stage**, **Built by**, … |
+| **Findings** | **Severity**, **Risk**, **Status**, **Scanner**, **Category**, **Scanner category**, **Asset**, … |
+| **Assets** | **Organization**, **Business criticality**, **Grade**, **Runs on**, **Stage**, **Built by**, … |
 | **Assessments** | **Status**, **Assessment type**, **Asset**, **Organization**, **Created**, **Starts** |
-| **Scans** | **Tool**, **Tool category**, **Asset**, **Environment**, **Created** |
+| **Scans** | **Scanner**, **Scanner category**, **Asset**, **Environment**, **Created** |
 | **Software** *(new in 1.1.23)* | **Vendor**, **Product**, **Organization**, **Worst severity** |
 
 * Findings also group by **Organization**, **Assessment**, **CWE**, **Component**, **Assignee**, **Reachability**,
@@ -250,9 +252,9 @@ narrow them to the software installed on those assets.
 * *(1.1.29)* The groups show the new words: a finding's **Status** is **Open**, **Fixed**, **In review**, **Risk
   accepted** …; **Business criticality** runs from **Mission critical** to **No business impact**; an assessment's
   **Status** is **Planned**, **In progress**, **On hold**, **Done** or **Cancelled**, and its type **Manual** or
-  **Pipeline**. **Score band** groups assets by the colour band of their health score (A to F, as **Settings ›
-  System settings** sets the bands); assets without a health score form the group **No health score**.
-* **Category** groups findings by vulnerability category (Windows OS, Web, Application, …); **Tool category** groups
+  **Pipeline**. *(Changed in 1.1.30)* **Grade** groups assets by their grade, **A** to **F** (1.1.29 called it **Score
+  band**); assets not graded yet form the group **Not graded** ([Grades](../assets/06-business-context.md#grades)).
+* **Category** groups findings by vulnerability category (Windows OS, Web, Application, …); **Scanner category** groups
   them by the category of the scanner (SAST, Infrastructure, …). Both since 1.1.12. *(New in 1.1.24)* Installed
   programs form the group **Software**, and **Application** keeps your own code and its libraries.
 * **Age range** *(new in 1.1.14)* groups findings by the age ranges of the aging methodology, in range order (by
@@ -379,7 +381,7 @@ for example a row per owner group and a column per severity. In the widget edito
 
 1. Choose **Table** as the **Widget type**. A new Table starts as open findings (`{"is_open": "true"}`) with **Rows**
    **Owner group** and **Columns** **Severity**.
-2. **Rows** takes any **Group by** of the data model: **Owner group**, **Owner**, **Organization**, **Asset**, **Tool**,
+2. **Rows** takes any **Group by** of the data model: **Owner group**, **Owner**, **Organization**, **Asset**, **Scanner**,
    **Age range** …
 3. **Columns** takes any other grouping except the dates, **Owner group** and **Owner**. **— (one count column)** gives
    a single count per row.
@@ -411,7 +413,7 @@ Other tables that answer common questions:
 | Age of each team's backlog | **Findings**, **Owner group** × **Age range**, `{"is_open": "true"}` |
 | Assets with Critical or High findings per team | **Findings**, **Owner group** × —, **Count** **Distinct assets**, `{"is_open": "true", "severity": "Critical,High"}` |
 | Open findings per organization, by severity | **Findings**, **Organization** × **Severity**, `{"is_open": "true"}` |
-| Open findings per tool, by status | **Findings**, **Tool** × **Status** |
+| Open findings per scanner, by status | **Findings**, **Scanner** × **Status** |
 
 ## Top records
 
@@ -419,7 +421,7 @@ A **Top records** widget ranks records:
 
 | **Data model** | **Rank by** |
 |---|---|
-| **Assets** | **Health**, **Open findings**, **Records held**, **Revenue**, **End of support date** *(new in 1.1.13)*, **Last seen** *(new in 1.1.15)* |
+| **Assets** | **Grade score**, **Open findings**, **Records held**, **Revenue**, **End of support date** *(new in 1.1.13)*, **Last seen** *(new in 1.1.15)* |
 | **Findings** | **Priority**, **Risk score**, **EPSS score**, **CVSS v3 score** |
 | **Assessments** | **open** (open findings) |
 | **Software** *(new in 1.1.23)* | **CVEs**, **Known exploited CVEs**, **Highest CVSS**, **Installations** |
@@ -429,14 +431,14 @@ A **Top records** widget ranks records:
   `cve_count`, `kev_count`, `highest_cvss` and `installations`
   ([Rank by](../support/02-filter-queries.md#rank-by-top-records)).
 * *(Fixed in 1.1.19)* Choosing **Top records** as the **Widget type** starts with **Data model** **Assets**, **Rank by**
-  **Health**, **Lowest first** and **Limit** 10, and empties the filters of a widget of another data model, so the
+  **Grade score**, **Lowest first** and **Limit** 10, and empties the filters of a widget of another data model, so the
   widget can be saved.
 * **Order**: **Highest first** or **Lowest first**. Records without a value come last in both orders.
 * **Limit**: the rows shown, 1 to 100 (10 by default).
-* Asset rows show the organization, the operating system when known, and the asset's health score (— while it has
-  none). Ranked by **End of support date**, the value is the date, in red for an end-of-life asset. Ranked by **Last
-  seen** *(new in 1.1.15)*, **Lowest first** puts the assets not seen for the longest first; assets never seen come
-  last.
+* Asset rows show the organization, the operating system when known, and the asset's grade (— while it has none;
+  point at it to see the score). Ranked by **End of support date**, the value is the date, in red for an end-of-life
+  asset. Ranked by **Last seen** *(new in 1.1.15)*, **Lowest first** puts the assets not seen for the longest first;
+  assets never seen come last.
 
 *(new in 1.1.13)* **Color** and **Large numbers** make a ranked table read like the count tiles next to it. **Color**
 takes the colors of count tiles (`critical`, `high`, `medium`, `low`, `green`, `red`, `amber`, `blue`); **Large
@@ -453,7 +455,7 @@ instead of a value, so these two options matter for asset and assessment ranking
   **Vulnerability ID (CVE)** chart opens the findings of that asset type, with exactly that title, or with exactly that
   vulnerability ID *(new in 1.1.15)*.
 * *(new in 1.1.13)* A bar or slice of an **asset** chart opens the matching assets when grouped by **Organization**,
-  **End of life**, **Operating system version**, **Operating system**, **Business criticality**, **Score band**, and
+  **End of life**, **Operating system version**, **Operating system**, **Business criticality**, **Grade**, and
   *(new in 1.1.15)* **Asset type** or **Department**. Other asset groupings do not link.
 * *(new in 1.1.20)* A cell of a **Table** of findings opens the findings of its row and column, a row total those of
   its row, and the grand total all the findings of the widget. A bar of an **Owner group** or **Owner** chart opens the

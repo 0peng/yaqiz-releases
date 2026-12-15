@@ -6,8 +6,11 @@ Connectors link Yaqiz with the tools around it. Upstream connectors pull finding
 report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; downstream
 connectors open tickets for findings in Jira, ServiceDesk Plus and other trackers and keep them in step; notifications
 reach people in the alert bell, by email, in Slack and Teams, and other systems through webhooks. Written for Yaqiz
-1.1.29; 1.1.28 also contains the changes of 1.1.27. What each release added is marked with its version, such as *(new
+1.1.30; 1.1.28 also contains the changes of 1.1.27. What each release added is marked with its version, such as *(new
 in 1.1.23)*. 1.1.27 changes nothing in this section.
+
+New in 1.1.30: **Notify on SLA breach**, which the SLA notifications need, is in the section **SLA & grading** of
+**Settings › System settings** again, as before 1.1.29 ([Events](04-notifications.md#events)).
 
 New in 1.1.29: the pages use Yaqiz's own words. The engagement "Connector - *name*" of a connector is now an assessment,
 and each record has a scan instead of a test; an issue tracker offers **Close tickets when findings are fixed** and
