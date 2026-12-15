@@ -179,7 +179,7 @@ findings are scored as if that field had no weight.
 how many open findings its children have (for example **2 children · +32 open below**). Type in **Find an asset** to
 filter the tree, and use **Expand all** and **Collapse all**.
 
-![Asset hierarchy tree with four organizations expanded, among them Retail with Web shop and its child assets Checkout API and Storefront](images/02-asset-hierarchy.png)
+![Asset hierarchy tree with Corporate Finance, Data Platform and Retail expanded, Retail showing Web shop with its child assets Checkout API and Storefront, and a Health column](images/02-asset-hierarchy.png)
 
 A parent and its child always belong to the same organization. Set a parent in the asset form (**Parent asset**,
 which needs `asset.edit` on the parent) or with a change plan.
