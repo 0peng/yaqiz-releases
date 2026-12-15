@@ -3,7 +3,7 @@
 Every finding in Yaqiz belongs to an asset, and every asset to an organization. This chapter explains that model with
 a running example, then shows how to create and maintain organizations and assets, reorganize them in bulk with
 change plans, how memberships and roles decide who sees which part of the inventory, how to give a team a role on
-many assets at once, and *(new in 1.1.24)* who receives an asset's vulnerabilities.
+many assets at once, and *(new in 1.1.24, changed in 1.1.28)* who owns an asset and receives its vulnerabilities.
 
 In this chapter:
 
@@ -17,8 +17,8 @@ In this chapter:
 * [Scans](#scans)
 * [Locations and Components](#locations-and-components)
 * [Members and roles: who can see what](#members-and-roles-who-can-see-what)
-* [Assign an owner to many assets](#assign-an-owner-to-many-assets)
-* [Server owner and application owner](#server-owner-and-application-owner) *(new in 1.1.24)*
+* [Give access to many assets](#give-access-to-many-assets) *(changed in 1.1.28)*
+* [The owners of an asset](#the-owners-of-an-asset) *(new in 1.1.24, changed in 1.1.28)*
 
 ## The data model
 
@@ -109,12 +109,11 @@ To create an asset you need `asset.add` in its organization, through a role on t
    ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)).
 5. Under **Contacts (information only)** *(changed in 1.1.28, formerly **People**)*, pick the **Technical contact**,
    **Team lead** and **Service manager**.
-6. *(New in 1.1.24)* Under **Owners**, choose the **Server owner** and the **Application owner**: **Nobody**, **A
-   team** or **A person**. They receive the asset's new vulnerabilities by category: the server owner the operating
-   system, the hardware and the installed software, the application owner your own code and the web
-   ([Server owner and Application
-   owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)). Only a team or a person
-   with access to the asset can hold a role, and setting one needs `member.manage`.
+6. *(New in 1.1.24, changed in 1.1.28)* Under **Owners**, choose the **Server owner**, **Database owner** and
+   **Application owner** (**Nobody**, **A team** or **A person**) and the **Business owner** (a person). An owner you
+   leave empty on a new asset is "Chosen by the default owner rules unless you choose one". Only a team or a person who
+   can see the asset can be an owner, and choosing one needs `member.manage`
+   ([The owners of an asset](#the-owners-of-an-asset)).
 7. Under **Risk & SLA**, choose the **SLA configuration** and **Risk model** (empty means the default; choosing
    others needs `asset.configure`), and set **Allow quick acceptance**, **Allow acceptance with approval** and **Mute
    SLA breach alerts**.
@@ -137,14 +136,14 @@ deletes its assessments, scans and findings; its child assets are kept and becom
 To change many assets at once, tick them in the list, click **Bulk edit…**, set **Business criticality**, **Internet
 accessible**, **Used by customers** or **Add tags**, since 1.1.13 the **Operating system** and since 1.1.15 the **Asset
 type** and **Department**, and click **Apply** (up to 1,000 assets; assets you may not edit are skipped). An operating
-system set here counts as set by hand: scans no longer change it. *(New in 1.1.24)* The same dialog sets the **Server
-owner** and **Application owner** of the ticked assets: **A team**, **A person** or **Nobody**. If one asset is refused,
-for example because the team has no access to it, nothing is changed and the message names the asset. **Give access…**
+system set here counts as set by hand: scans no longer change it. *(New in 1.1.24, changed in 1.1.28)* The same
+dialog sets the **Server owner**, **Database owner**, **Application owner** and **Business owner** of the ticked assets:
+**A team** (not for the business owner), **A person**, **Nobody** or **Use the default**. If one asset is refused, for
+example because the team has no access to it, nothing is changed and the message names the asset. **Give access…**
 *(changed in 1.1.28, formerly **Assign owner…**)*, next to it, gives one person or one group a role on the ticked
-assets (see
-[Assign an owner to many assets](#assign-an-owner-to-many-assets)). To move an asset to another organization, change its
-**Organization** in the edit form; its child assets move along, so you need `asset.add` in the target organization and
-`asset.edit` on every child.
+assets: access, not ownership (see [Give access to many assets](#give-access-to-many-assets)). To move an asset to
+another organization, change its **Organization** in the edit form; its child assets move along, so you need
+`asset.add` in the target organization and `asset.edit` on every child.
 
 **Servers in one report.** A vulnerability report that covers many servers can be uploaded at once
 (**Connect › Upload › Upload scan**, choose **Many assets**), and Yaqiz puts each server's findings on that server's
@@ -199,14 +198,15 @@ the page points to **Inventory › Endpoints › Uploads**, which has a template
    `parent_id`, `parent_name`, `asset_type`, `business_criticality`, `user_records`, `revenue`, `external_audience`,
    `internet_accessible`, `prioritization_engine`, `sla_configuration`, `lifecycle`, `technical_contact`,
    `team_manager`, `asset_manager`, `tags_add`, `tags_remove` and `delete`; since 1.1.13 also `operating_system`,
-   since 1.1.14 `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports` and `urls`, which record the owners and
-   addresses of a server and the applications on it
+   since 1.1.14 `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports` and `urls`, which give access with the
+   **Owner** role (access, not ownership; *changed in 1.1.28*) and record the addresses of a server and the
+   applications on it
    ([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)),
    and since 1.1.15 `assigned_user`, `department`, `device_model`, `serial_number` and `last_seen`, the details of an
-   endpoint ([Endpoints](../assets/08-endpoints.md#endpoint-details)). *(New in 1.1.24)* `server_owner` and
-   `application_owner` set the owner roles: a group name, or a user name or e-mail address (`group:` or `user:` in
-   front when a name is both), or `null` to clear ([Server owner and application owner
-   columns](../assets/02-hierarchy-and-change-plans.md#server-owner-and-application-owner-columns-new-in-1124)). Each
+   endpoint ([Endpoints](../assets/08-endpoints.md#endpoint-details)). *(New in 1.1.24, changed in 1.1.28)*
+   `server_owner`, `database_owner` and `application_owner` set those owners (a group name or a user name, with
+   `group:` or `user:` in front when a name is both), `business_owner` sets the business owner (a user name), and
+   `null` clears one on purpose ([Owner columns](../assets/02-hierarchy-and-change-plans.md#owner-columns)). Each
    row needs `asset_id` or `asset_name`; other columns are optional. The column names did not change in 1.1.29:
    `user_records` is **Records held**, `external_audience` **Used by customers**, `prioritization_engine` the **Risk
    model**, `lifecycle` the **Stage**, `team_manager` the **Team lead** and `asset_manager` the **Service manager**.
@@ -326,23 +326,30 @@ As global roles, Maintainer and Owner can also create organizations. Administrat
 ![Members tab of the Retail organization with the Add member dialog open](images/02-organization-members.png)
 
 Managing members needs `member.manage` there (Maintainer or Owner). You can only grant or remove a role whose
-permissions you hold there, and only owners can grant the Owner role. Your global permissions are listed under
+permissions you hold there, and *(changed in 1.1.28)* a role marked **Owner access role**, such as **Owner**, also
+needs `member.manage_owner`, which the **Owner** role has. A member can see the asset; a member is not its owner
+([The owners of an asset](#the-owners-of-an-asset)). Your global permissions are listed under
 **Profile › Your permissions**; administrators manage groups and global roles under **Settings › Groups** and
 **Settings › Users**.
 
 To give a person or a group a role on many assets at once, use **Give access…** (next section) instead of the
 **Members** tab of each asset.
 
-## Assign an owner to many assets
+<a name="assign-an-owner-to-many-assets"></a>
 
-A team that looks after a platform needs a role on the platform's asset and on the assets of all its servers. Instead
-of adding the team on one **Members** tab after another, give one person or one group a role on many assets at once:
+## Give access to many assets
+
+*(Changed in 1.1.28: formerly **Assign owner…**)* A team that looks after a platform needs a role on the platform's
+asset and on the assets of all its servers. Instead of adding the team on one **Members** tab after another, give one
+person or one group a role on many assets at once. This gives access, not ownership: to make someone responsible, make
+them an owner of the assets ([The owners of an asset](#the-owners-of-an-asset)).
 
 1. Open **Inventory › Assets › All** and tick the assets. Filter the list first if that helps, for example by
    **Organization**.
-2. Click **Give access…** *(changed in 1.1.28, formerly **Assign owner…**)* above the list. A dialog opens, titled
-   with the number of assets you ticked, for example **Give 3 assets access**.
-3. Choose **A group (team)** or **A person**, then pick the **Group** or the **Person**.
+2. Click **Give access…** above the list. A dialog opens, titled with the number of assets you ticked, for example
+   **Give 3 assets access**.
+3. Keep **Give access** selected. Choose **A group (team)** or **A person**, then pick the **Group** or the
+   **Person**.
 4. Choose the **Role on the assets**: what they may do there. **Reader** views, **Writer** also triages and edits
    findings, **Maintainer** also edits the assets and manages members. The list also offers the other roles, among
    them **Owner** and the roles your administrator created.
@@ -357,52 +364,83 @@ What happens:
 * The person or group becomes a member of each asset, exactly as if you had added them on the asset's **Members** tab:
   they see its findings and may do there what the role allows. Each new membership is recorded in the audit log.
 * Assets where they already have this role stay as they are. A different role they already hold on an asset is kept
-  and the new one is added next to it, so assigning never takes access away. To take a role away later, remove it on
-  the asset's **Members** tab.
+  and the new one is added next to it, so giving access never takes access away. *(New in 1.1.28)* To take roles away
+  from many assets at once, choose **Remove access** in the same dialog: it first counts the open vulnerabilities
+  that would lose an owner who could no longer see them
+  ([Remove access](../assets/04-owners-and-members.md#remove-access-new-in-1128)).
 * It is all or nothing. You need `member.manage` (Maintainer or Owner) on every asset, child assets included, and you
-  can only give a role whose permissions you hold there; only owners can give the Owner role. If one asset fails this
-  check, nothing is changed and the message names the asset: "Nothing was changed: you may not give the role … on …".
+  can only give a role whose permissions you hold there; a role marked **Owner access role**, such as **Owner**, also
+  needs `member.manage_owner`. If one asset fails this check, nothing is changed and the message names the asset:
+  "Nothing was changed: you may not give the role … on …".
 * At most 1,000 assets at once, child assets included.
 * **Give access…** is shown to everyone who may manage members of an organization or an asset (for example its
   **Maintainer** or **Owner**), through a global role or a membership. Every ticked asset is still checked, as above.
 
-Memberships also decide who owns which findings. A person owns the findings assigned to them or to one of their groups
-(as **Owner team**), and the findings on assets where they are members, directly or through a group, on the asset or on
-its organization. A group owns the findings whose **Owner team** it is or that are assigned to one of its members, and
-the findings on assets where the group is a member, on the asset or on its organization. *(Changed in 1.1.24)* The
-memberships count only for findings without an owner: a finding with an owner team or an assignee belongs to them
-alone. The **Owner** and **Group** filters of the Insights pages ([chapter 6](06-dashboards-and-reports.md#insights))
-and the **Owned by user ID (or me, or none)** and **Owned by group ID (or none)** filters of the findings list
-([chapter 4](04-working-with-findings.md#find-the-findings-you-need)) work this way, so once a team is assigned, its
-work shows up there.
+*(Changed in 1.1.28)* Memberships decide who may see findings, not who owns them. A member of an asset or of its
+organization owns none of its findings. A finding is owned only by its **Owner team** and its **Assignee**:
 
-## Server owner and application owner
+* a person owns the findings assigned to them, and the findings whose owner team is one of their groups while nobody
+  is assigned;
+* a group owns the findings whose owner team it is, and the findings assigned to one of its members while no team owns
+  them;
+* a finding with neither has **No owner**.
 
-*(new in 1.1.24)* Access says who may see an asset. The two owner roles say who receives its vulnerabilities:
+The **Owner** and **Group** filters of the Insights pages ([chapter 6](06-dashboards-and-reports.md#insights)) and the
+**Owned by user ID (or me, or none)** and **Owned by group ID (or none)** filters of the findings list
+([chapter 4](04-working-with-findings.md#find-the-findings-you-need)) count this way. A team's work shows up there once
+findings are routed or assigned to it ([Owner and
+group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
 
-* the **Server owner** gets the operating system, the hardware and the installed software (Windows OS, Unix / Linux
-  OS, Software, Network / hardware, TLS & configuration, Other);
+<a name="server-owner-and-application-owner"></a>
+
+## The owners of an asset
+
+*(New in 1.1.24, changed in 1.1.28)* Access says who may see an asset. Its four owners say who is responsible for it:
+
+* the **Server owner** gets the operating system, the hardware, the network, TLS and the installed software (Windows OS,
+  Unix / Linux OS, Software, Network / hardware, TLS & configuration, Other);
+* the **Database owner** *(new in 1.1.28)* gets the database software (Database);
 * the **Application owner** gets your own code and its libraries, and the web (Application, Web);
-* database vulnerabilities go to the **Database team**.
+* the **Business owner** *(new in 1.1.28)* is one person accountable for the asset's risk. Vulnerabilities are never
+  routed to the business owner.
 
-That is the default of **Settings › Risk & matching › Vulnerability routing**, which an administrator can change
+The server, database and application owner are each one team or one person. Which category goes to which owner is the
+default of **Settings › Risk & matching › Vulnerability routing**, which an administrator can change
 ([Vulnerability routing](../administration/10-vulnerability-routing.md)). A team becomes the finding's **Owner team**,
-a person its **Assignee**. An application on a server uses the server's roles unless it has its own.
+a person its **Assignee**. An application on a server uses the server's owners unless it has its own; the business
+owner is never taken from the server.
+
+An owner gets a vulnerability only when they can see it. When nobody can take it, because nobody holds that owner or
+the holder cannot see the asset, it goes to the team chosen under **If nobody can take it** for its category, if that
+team can see it. For **Database** without such a team, the team called **Database team** takes it. Otherwise the
+vulnerability gets no owner, and **Inventory › Assets › Data quality** lists it
+([Data quality](../assets/09-data-quality.md)).
 
 To set them up:
 
-1. Give the team or the person access first: **Give access…** (above), or the asset's **Members** tab. A role is
-   refused for someone without access: "Database team has no access to srv02.example.com. Give them access first with
+1. Give the team or the person access first: **Give access…** (above), or the asset's **Members** tab. An owner who
+   cannot see the asset is refused: "Database team has no access to srv02.example.com. Give them access first with
    Give access… on the asset list."
-2. Set the roles: **Edit** › **Owners** on one asset, **Bulk edit…** › **Server owner** and **Application owner** on
-   many, or the `server_owner` and `application_owner` columns of a change plan.
+2. Set the owners: **Edit** › **Owners** on one asset, **Bulk edit…** on many, or the `server_owner`,
+   `database_owner`, `application_owner` and `business_owner` columns of a change plan. Choosing owners needs
+   `member.manage` on the asset.
+3. *(New in 1.1.28)* Or let rules choose them: under **Settings › Risk & matching › Default owners**, an
+   administrator sets rules such as "Linux servers → Linux team". Rules fill only the owners that nobody set by hand
+   ([Default owners](../administration/11-default-owners.md)).
 
-The open vulnerabilities of the asset that have no owner, or were routed before, get the new owner at once. An owner
-that someone set by hand, on the finding or with a rule, is never changed. A worked example with srv01.example.com and
-its application Payroll API is in [Who owns which
+*(New in 1.1.28)* When a change of the server, database or application owner moves open vulnerabilities, the asset
+form first asks in the dialog **Save the owners**, for example "4 vulnerabilities move to a new owner, 1 loses its
+owner, 2 set by hand keep their owner." Click **Save changes** to go ahead. **Bulk edit…** asks the same in a second
+step. Then the open vulnerabilities of the asset that have no owner, or were routed before, go to the new owner. An
+owner that someone set by hand, on the finding or with a triage rule, is never changed.
+
+Where each owner came from, what happens when an owner loses access, and the **Owners** card of the asset page are
+described in [The four owners of an asset](../assets/04-owners-and-members.md#the-four-owners-of-an-asset). A worked
+example with srv01.example.com, its application Payroll API and db01.example.com is in [Who owns which
 vulnerability](../assets/04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124).
 
-![The Owners card of the asset form of Payroll: Server owner Same as the server, Platform Engineering (team), the server
-owner of fin-web-01.example.com; Application owner A person, Dana Ruiz (dana)](../images/asset-owner-roles.png)
+![The Owners section of the asset form of Payroll: Server owner Same as the server, Platform Engineering (team), the
+server owner of fin-web-01.example.com; Database owner Nobody; Application owner A person, Dana Ruiz (dana); Business
+owner Nobody](../images/asset-owner-roles.png)
 
 Next: [3. Bringing in findings](03-bringing-in-findings.md)

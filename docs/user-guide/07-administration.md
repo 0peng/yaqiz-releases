@@ -43,8 +43,10 @@ permission. Users who may configure assets (`asset.configure`) but hold no confi
 6. Grant access where people work: on an organization or asset, open the **Members** tab and add users or groups.
 7. **Settings › Risk & matching**: choose the default configuration under **Service level agreements** and the
    default risk model under **Risk models**, and check that **Finding enrichment** loads EPSS and KEV data. *(New in
-   1.1.24)* Check the routes of **Vulnerability routing**, and set the server owner and application owner of your
-   assets ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+   1.1.24, changed in 1.1.28)* Check the routes of **Vulnerability routing** and their **If nobody can take it** teams,
+   give the teams access to their assets, and set the server, database and application owners of your assets, by hand
+   or with rules under **Default owners** ([chapter 2](02-inventory.md#the-owners-of-an-asset)). Then check
+   **Inventory › Assets › Data quality**.
 8. **Settings › Risk & matching › Advisory feeds**: turn on the vendor feeds you use, put the products and vendors you
    run on the watchlist, and check under **Last poll** that the enabled feeds poll without errors.
 9. **Settings › Notifications › System**: choose which events go to Slack, Teams, email and webhooks, among them the
@@ -111,8 +113,11 @@ the **Global role**. **Active**, **Superuser** and **Service user** are checkbox
 person needs the first and last name, an email address no other account uses, and a password; a service user needs
 only a username. Only superusers can grant superuser status, and other administrators can only assign roles whose
 permissions they hold themselves. A user's page shows **Effective permissions**, including access through groups and
-memberships, and offers **Reset MFA**, **Deactivate** and **Delete**. Prefer **Deactivate**: it keeps the user's
-history attributable.
+memberships, and offers **Reset MFA**, **Deactivate** (**Reactivate** for an inactive user) and **Delete**. Prefer
+**Deactivate**: it keeps the user's history attributable. *(New in 1.1.28)* Before it deactivates or deletes a user,
+the dialog says what that changes for owners, and **Hand over to** passes the user's owner roles and open
+vulnerabilities to a team or a person
+([When someone loses access](../administration/01-users-groups-roles.md#when-someone-loses-access-new-in-1128)).
 
 **Reset two-step verification.** When someone has lost both their phone and their recovery codes, confirm who they are,
 open their page under **Settings › Users** and click **Reset MFA** (shown while their two-step verification is on).
@@ -292,6 +297,7 @@ server; the installation guide explains them.
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed. |
 | **License** | Valid, in trial, expiring, in grace or expired; a license for another installation, or *(new in 1.1.25)* one that names no installation; a server clock behind the latest date seen. |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded. Amber after 3 days without an update. |
+| **Owners and routing** *(new in 1.1.28)* | Amber when assets have waited more than an hour for their owners and vulnerability routing, usually because the background worker is stopped. The nightly ownership check takes them up ([System status](../administration/06-system-status-and-audit.md#system-status)). |
 | **Sign-in** | Which sign-in methods are active, and whether LDAP or single sign-on settings are incomplete. |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address. |
 | **Time zone and clock** | The server time zone and time. |
@@ -354,12 +360,21 @@ These pages are under **Settings › Risk & matching**.
   whether products are looked up in NVD, and the NVD feed files of servers without internet access. Since 1.1.16 the
   files loaded on the server with `import_nvd_files` are listed too, with **By** **Command line**, and counted in **NVD
   feed files loaded**; see [Software check](../administration/09-software-check.md).
-* **Vulnerability routing** (`config.settings`, new in 1.1.24): who owns a new finding, by its category: the asset's
-  **Server owner**, its **Application owner**, a team or nobody. **Route vulnerabilities by category** turns it on or
-  off; it is on after the upgrade. The **Open vulnerabilities** card shows how many open findings would get a new
-  owner, and **Apply** gives it to them. An owner set by hand never changes. Database findings go to a group called
-  **Database team**: create it with **Create Database team** (also needs `config.groups`) and give it access to the
-  database assets. See [Vulnerability routing](../administration/10-vulnerability-routing.md).
+* **Vulnerability routing** (`config.settings`, new in 1.1.24, changed in 1.1.28): who owns a new finding, by its
+  category: the asset's **Server owner**, **Database owner** or **Application owner**, a team or nobody. **Route
+  vulnerabilities by category** turns it on or off. A route to an owner can name a team under **If nobody can take
+  it**, which gets the vulnerabilities when nobody who can see them holds that owner; without one, they get no owner.
+  **Database** goes to the **Database owner** by default and, when nobody can take it and no other team is chosen, to
+  the team called **Database team**: create it with **Create Database team** (also needs `config.groups`) and give it
+  access to the database assets. A team or a person gets a vulnerability only when they can see it. The **Open
+  vulnerabilities** card counts how many open findings would get a new owner or lose their routed owner, and **Apply**
+  updates them in the background. Routing never changes an owner set by hand. See
+  [Vulnerability routing](../administration/10-vulnerability-routing.md).
+* **Default owners** (`config.settings`, new in 1.1.28): ordered rules that give assets their server, database,
+  application and business owners by organization, asset type, category, operating system and tags, for example
+  "Linux servers → Linux team". Rules fill only empty owners and never change an owner set by hand or by a connector.
+  Changing them also needs `member.manage` given globally. See
+  [Default owners](../administration/11-default-owners.md).
 
 ![The Default risk model with its multipliers for vulnerability, exposure and business context](images/07-prioritization-engine.png)
 

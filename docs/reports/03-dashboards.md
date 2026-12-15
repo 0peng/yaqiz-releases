@@ -84,9 +84,10 @@ change it.
 *(new in 1.1.20)* **Ownership**: "Open findings under each group and each person, by severity: who owns what is
 open." It answers how many vulnerabilities are open under each team and each person, with a row per group or person
 and a column per severity. A group or person owns a finding as the **Group** and **Owner** filters of the Insights pages
-decide ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(Changed in 1.1.24)*
-A finding with an owner team or an assignee is in their rows only; a finding with neither is in the rows of the members
-of its asset. Vulnerability routing gives new findings their owner team or assignee by category
+decide ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(Changed in 1.1.28)*
+A finding is in the rows of its owner team and its assignee only; a group also counts the findings assigned to its
+members while no team owns them. Being a member of the asset is not enough: a finding with neither owner is in the last
+row. Vulnerability routing gives new findings their owner team or assignee by category
 ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 | Widget | Counts | A click opens |
@@ -99,19 +100,20 @@ of its asset. Vulnerability routing gives new findings their owner team or assig
 | **Open findings by owner** (table) | Open findings per person, a column per severity, the 25 largest rows | The findings of a cell or a row |
 | **Past their SLA by owner group**, **Past their SLA by owner** (tables) | Open findings past their SLA per group and per person, by severity | The findings of a cell or a row |
 | **Open findings by age, per owner group** (table) | Open findings per group, a column per age range | The findings of a cell or a row |
+| **Assets without a server owner**, **Databases without a database owner**, **Applications without an application owner** *(new in 1.1.28)* | Assets where that owner is expected and nobody who can serve the asset holds it: "No owner, or one who cannot see the asset" (`missing_owner`) | Those assets |
+| **Open vulnerabilities with no owner** *(new in 1.1.28)* | Open findings with no owner team and no assignee (`has_owner` `false`) | Those findings |
 
 ![The Ownership dashboard: tiles My open findings 33, My open Critical and High 33, No owner — Critical and High 84
 and Open findings past their SLA 108; below them the table of open findings by owner group, with a column per severity
 and a Total column: AppSec Team 12 in total, Cloud Team 6, Platform Engineering 6, No group 188 (41 Critical, 76
 High, 54 Medium, 14 Low, 3 Info); and the All findings row, 200](../images/dashboard-ownership.png)
 
-* A finding owned by two groups counts in both rows, so the rows can add up to more than the **All findings** row. In
-  the sample data, AppSec Team is a member of every organization and owns all 199 open findings, and Platform
-  Engineering owns 46 of them: the rows add up to 245, the total is 199. The table says so under it. *(Changed in
-  1.1.24)* A finding with an owner team or an assignee counts only for them: a group does not own the findings that
-  have another owner team or an assignee outside the group.
-* Open findings nobody owns are in a last row, **No group** or **No owner**. That row has no link: the findings list
-  has no filter for "owned by nobody".
+* A finding owned by two groups counts in both rows, so the rows can add up to more than the **All findings** row.
+  *(Changed in 1.1.28)* This happens when no team owns a finding and its assignee is a member of two groups. The table
+  says so under it. A group does not own the findings that have another owner team, or an assignee outside the group
+  while no team owns them.
+* Open findings nobody owns are in a last row: **No group** in a table by owner group, **No person** in a table by
+  owner. *(Changed in 1.1.28)* That row opens its findings (`owned_by_group=none`, `owned_by=none`).
 * Every user sees the dashboard with only the findings they may see, and **My open findings** counts the findings of
   whoever looks at it.
 
@@ -261,14 +263,14 @@ narrow them to the software installed on those assets.
   (CVE)**: with **Count** **Distinct assets**, **Title** answers "on how many endpoints is each vulnerability?".
 * *(new in 1.1.20)* Findings also group by **Owner group** and **Owner**, with the rules of the **Group** and **Owner**
   filters of the Insights pages ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)):
-  * a group owns the findings whose **Owner team** it is, those assigned to one of its members, and *(since 1.1.24)*
-    the findings without an owner team or assignee on assets where it is a member, on the asset or on its
-    organization;
-  * a person owns the findings assigned to them, those without an owner on assets where they are a member, and
-    everything their groups own.
+  * *(changed in 1.1.28)* a group owns the findings whose **Owner team** it is, and those assigned to one of its
+    members while no team owns them;
+  * a person owns the findings assigned to them, and those whose **Owner team** is one of their groups while nobody is
+    assigned.
 
-  A finding owned by two groups counts under both, so the groups can add up to more than the findings. Findings nobody
-  owns form the last group, **No group** or **No owner**. These two can only be the **Group by** (the rows of a
+  Being a member of an asset or its organization owns nothing (before 1.1.28 it did, for findings without an owner). A
+  finding owned by two groups counts under both, so the groups can add up to more than the findings. Findings nobody
+  owns form the last group, **No group** or **No person**. These two can only be the **Group by** (the rows of a
   table), not the **Split series by**, and they count findings or distinct assets.
 * Assets also group by **Asset type**, **Department** *(new in 1.1.15)* and **Created** and, *(new in 1.1.13)*, by:
   * **Operating system version**: the end-of-support entry the asset matches, such as "Windows Server 2012 R2". The
@@ -392,9 +394,10 @@ show a grey 0. With many rows, the table scrolls under its header and totals.
 A table of findings links its numbers to the findings list, with the widget's filters: a cell opens the findings of its
 row and column, a row total those of its row, and the grand total (bottom right) all the findings of the widget. The
 column totals of the bottom row do not link. A row has no link when the list cannot select
-exactly it: the **No group** and **No owner** rows, or the rows of an owner grouping whose widget filters already name
-an owner of that kind (`owned_by_group` for **Owner group**, `owned_by` for **Owner**). On an Insights page, the
-page's filters narrow the table and its links.
+exactly it: the rows of an owner grouping whose widget filters already name an owner of that kind (`owned_by_group`
+for **Owner group**, `owned_by` for **Owner**). *(Changed in 1.1.28)* The **No group** and **No person** rows link to
+the findings no team or no person owns (`owned_by_group=none`, `owned_by=none`). On an Insights page, the page's
+filters narrow the table and its links.
 
 **Download CSV** (in the widget menu ⋮) gives the same table, with the **Total** column and the totals row.
 

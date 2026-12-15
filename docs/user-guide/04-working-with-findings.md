@@ -55,11 +55,18 @@ To filter by what a finding is about, how old it is and who owns it:
 * **Aged (past the aging threshold)** (group Dates, new in 1.1.14): the findings older than the days your
   administrator allows for their severity, by default 30 for Critical, 60 for High, 90 for Medium and 180 for Low.
 * **Owned by user ID (or me, or none)** and **Owned by group ID (or none)** (group Context): the findings a person or a
-  group owns. A person also owns what their groups own. Enter `me` for your own findings, or the ID of a user or group.
-  You rarely need to type them: a number on an Insights page filtered by **Owner** or **Group** opens the findings list
-  with this filter set ([chapter 6](06-dashboards-and-reports.md#insights)). *(Changed in 1.1.24)* A finding with an
-  assignee or an owner team is owned by them only; the members of its asset (on the asset or on its organization) own
-  only the findings that have neither ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+  group owns. Enter `me` for your own findings, the ID of a user or group, or `none` for the findings no person or no
+  group owns. You rarely need to type them: a number on an Insights page filtered by **Owner** or **Group** opens the
+  findings list with this filter set ([chapter 6](06-dashboards-and-reports.md#insights)). *(Changed in 1.1.28)* Only
+  the owner team and the assignee own a finding; the members of its asset or its organization never do. A person owns
+  the findings assigned to them, and those whose owner team is one of their groups while nobody is assigned. A group
+  owns the findings whose owner team it is, and those assigned to one of its members while no team owns them
+  ([chapter 2](02-inventory.md#members-and-roles-who-can-see-what)).
+* **Has an owner** and **Owner cannot see it** (group People, new in 1.1.28): **Has an owner** = **No** keeps the
+  findings with neither an owner team nor an assignee. **Owner cannot see it** = **Yes** keeps those whose owner team
+  or assignee can no longer see them.
+* **Asset business owner (id or 'me')** (group People, new in 1.1.28): the findings on assets whose business owner is
+  that person. The business owner owns none of these findings; it is a filter of its own, never part of **Owned by**.
 * **Owner set** (group People, new in 1.1.24): how the finding got its owner. **Routed by category** (Yaqiz gave it
   the owner by its category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **Not
   set** (no owner team and no assignee; **No owner** before 1.1.28). **Owner set** = **Not set** with **Open
@@ -245,13 +252,17 @@ out-of-scope, risk-accepted or duplicate findings ([Update a scan](03-bringing-i
    that fail are skipped with the reason, for example "the team Database team has no access to this finding". Accepting
    the risk of a finding removes its assignee.
 3. Assignees find their work under **Overview › My work**, together with reviews they were asked for and risk
-   acceptances waiting for their decision. **My team's queue** there counts the open findings of your groups.
+   acceptances waiting for their decision. **My team's queue** there counts the open findings of your groups, and
+   *(new in 1.1.28)* **Unclaimed team work** lists those nobody has taken yet, with **Take it**
+   ([chapter 1](01-first-steps.md#my-work)).
 
-*(New in 1.1.24)* New findings get their owner by their category, from the server owner or the application owner of
-their asset or a team ([chapter 2](02-inventory.md#server-owner-and-application-owner) and
-[Vulnerability routing](../administration/10-vulnerability-routing.md)). An owner you set here, with **Assign…** or
-through a triage rule is set by hand, and routing never changes it. The **Owner set** line on the **Details** card
-tells which it is.
+*(New in 1.1.24, changed in 1.1.28)* New findings get their owner by their category, from the server owner, database
+owner or application owner of their asset, or a team ([chapter 2](02-inventory.md#the-owners-of-an-asset) and
+[Vulnerability routing](../administration/10-vulnerability-routing.md)). When nobody who can see a finding holds that
+owner, it goes to the team of **If nobody can take it**, or gets no owner. An owner you set here, with **Assign…** or
+through a triage rule is set by hand, and routing never changes it. *(Changed in 1.1.28)* An owner team or assignee
+that can no longer see the finding is removed from it, with a note on the finding, and the finding is routed again.
+The **Owner set** line on the **Details** card tells which it is.
 
 To get a second opinion, choose **⋯ › Request review**, pick the **Reviewers** (they must be able to see the finding),
 write a **Note** and click **Request review**. The finding becomes **In review** and the reviewers get an alert. A

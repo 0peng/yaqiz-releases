@@ -243,7 +243,8 @@ organizations or assets). Chapters 2 and 3 cover these steps.
 * findings assigned to you that are open or in review (**Assigned to Me**),
 * findings whose review you were asked for (**Review Requested**),
 * active risk acceptances you own or approve that expire within 30 days (**Acceptance Expiring**),
-* pending risk acceptances you may approve (**Approval Requested**).
+* pending risk acceptances you may approve (**Approval Requested**),
+* *(new in 1.1.28)* the open findings your teams own that nobody has taken yet (**Unclaimed team work**).
 
 ![My work with the four counters and the Overdue section](images/01-my-work.png)
 
@@ -254,11 +255,18 @@ organizations or assets). Chapters 2 and 3 cover these steps.
    acceptance's expiration date. Switch between list and grid with the two icons at the top right.
 3. Click the button on an item (**Resolve finding**, **Complete review**, **Review acceptance** or **Approve
    acceptance**) to open it, or **Start triage** to open all your open assigned findings in the findings list.
-4. On the right, **My team's queue** counts open findings owned by your groups (**Open team queue**), and
-   **Shortcuts** link to **My open findings**, **Findings I review**, **Urgent findings without an owner** and
-   **Risk acceptances**. *(Changed in 1.1.24)* The team queue now counts what the **Group** filter of Insights counts:
-   the findings whose owner team is one of your groups or that are assigned to their members, and the findings
-   without an owner on your groups' assets.
+4. *(New in 1.1.28)* If you are a member of a team, **Unclaimed team work** lists the open findings whose **Owner
+   team** is one of your teams and that nobody is assigned to, those due first at the top. Click **Take it** to assign
+   a finding to yourself: your team stays its owner team, and the row reads "Assigned to you". If a colleague took it
+   first, the row reads "Taken by" and their name. Without the permission to edit the finding, the row offers **View**
+   instead. The link below the section opens them all in the findings list.
+5. On the right, **My team's queue** counts the open findings your teams own (**Open team queue** opens them) and how
+   many are "not taken by anyone yet". **Shortcuts** link to **My open findings**, **Findings I review**, **Urgent
+   findings without an owner** and **Risk acceptances**. *(Changed in 1.1.28)* The team queue counts what the
+   **Group** filter of Insights counts: the findings whose owner team is one of your teams, and the findings assigned
+   to one of their members while no team owns them. Being a member of an asset or an organization no longer counts:
+   members can see findings, they do not own them
+   ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
 
 When nothing is waiting, the page says **You're all caught up**.
 

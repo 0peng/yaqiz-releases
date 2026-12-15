@@ -53,8 +53,10 @@ findings tables of asset, assessment and scan pages.
   available**.
 * **Asset context**: **Asset type (endpoint, server …)** *(new in 1.1.15)*, **Asset internet accessible**, **Asset
   criticality**, **Asset operating system (Windows, Unix/Linux …)** *(new in 1.1.23)*: the operating system family of
-  the finding's asset, **Windows**, **Unix/Linux**, **Other** or **Unknown**.
-* **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has ticket**, **Owner set** *(new in 1.1.24)*.
+  the finding's asset, **Windows**, **Unix/Linux**, **Other** or **Unknown**. **Asset category (Windows OS, Database
+  …)** *(new in 1.1.28)*: the category of the finding's asset.
+* **People**: **Assignee (id or 'me')**, **Reviewer (id or 'me')**, **Has an owner**, **Owner cannot see it** and
+  **Asset business owner (id or 'me')** *(new in 1.1.28)*, **Has ticket**, **Owner set** *(new in 1.1.24)*.
 * **Context**: **Organization ID**, **Asset ID**, **Assessment ID**, **Scan ID**, **Location ID**, **Status at the
   location**, **Environment ID**, **Bundle ID**, **Owner team ID**, **Owned by user ID (or me, or none)**, **Owned by
   group ID (or none)**, **Upload ID** and **Upload action**.
@@ -131,14 +133,22 @@ support?", **On end-of-life server** is "what stays exposed on the servers that 
 
 * **Assignee (id or 'me')**: `me` for your own findings, a user id, or `none` for unassigned findings.
 * **Reviewer (id or 'me')**: the findings whose review was requested from that person.
-* **Owned by user ID (or me, or none)** and **Owned by group ID (or none)**: the findings a person or a group owns. A
-  person also owns what their groups own. A number on an Insights page filtered by owner opens the list with this filter
-  set.
+* **Owned by user ID (or me, or none)** and **Owned by group ID (or none)**: the findings a person or a group owns.
+  *(Changed in 1.1.28)* Only the owner team and the assignee own a finding; the members of its asset or its
+  organization never do. A person owns the findings assigned to them, and those whose owner team is one of their
+  groups while nobody is assigned. A group owns the findings whose owner team it is, and those assigned to one of its
+  members while no team owns them. `none` lists the findings no person (`owned_by`) or no group (`owned_by_group`)
+  owns ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). A number on an
+  Insights page filtered by owner opens the list with this filter set.
   *(New in 1.1.20)* So does a row of a table or chart grouped by **Owner group** or **Owner**, for example on the
-  **Ownership** dashboard ([Dashboards](../reports/03-dashboards.md#the-ownership-dashboard)).
-  *(Changed in 1.1.24)* A finding with an assignee or an owner team is owned by them only. Only a finding with neither
-  is owned by the members of its asset (on the asset or on its organization)
-  ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
+  **Ownership** dashboard ([Dashboards](../reports/03-dashboards.md#the-ownership-dashboard)); *(new in 1.1.28)* the
+  last row, **No group** or **No person**, opens the findings nobody owns.
+* **Has an owner** *(new in 1.1.28)*: **No** keeps the findings with neither an owner team nor an assignee, which their
+  page shows as **No owner**.
+* **Owner cannot see it** *(new in 1.1.28)*: **Yes** keeps the findings whose owner team or assignee can no longer see
+  them.
+* **Asset business owner (id or 'me')** *(new in 1.1.28)*: the findings on assets whose business owner is that person.
+  The business owner owns none of them: it is never part of **Owned by**.
 * **Owner team ID**: the findings whose **Owner team** is that group, for example as set by a rule or by routing.
 * **Owner set** *(new in 1.1.24)*: how the finding got its owner. **Routed by category** (Yaqiz routed it by its
   category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **Not set** (no owner team

@@ -12,11 +12,12 @@ a 1.1.14 test database with fictional data. 1.1.15 adds endpoints, the standard 
 and the NVD data it is checked against (sections 1.3, 1.4, 2.15 to 2.21, 3.12, 4.6 and 10.3 to 10.5): those queries
 were run on a 1.1.15 test database (PostgreSQL 16) with fictional data. 1.1.16 adds two columns, `kind` on
 `inventory_changeplan` (endpoint uploads) and `source` on `advisories_nvdfileimport` (sections 1.4 and 10.5): those
-changes were written from the 1.1.16 migrations and models. 1.1.17 to 1.1.26 add the tables and columns listed in
+changes were written from the 1.1.16 migrations and models. 1.1.17 to 1.1.28 add the tables and columns listed in
 section 1.4 (the Insights menu, short menus, the Installation ID, MAC addresses, vulnerability routing, the owner roles
-of assets, the `software` category and end of life set by hand); those changes, and section 3.9, were written from the
-migrations and models of those versions. Written for **Yaqiz 1.1.26**; what each release added is marked with its
-version, such as *(1.1.24)*. The queries use only SQL that PostgreSQL 14 to 19 support.
+of assets, the `software` category, end of life set by hand, the asset category and the default owner rules); those
+changes, and section 3.9, were written from the migrations and models of those versions. Written for **Yaqiz 1.1.26**;
+what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL that PostgreSQL 14 to
+19 support.
 
 *(1.1.29)* 1.1.29 gives the screens Yaqiz's own words (assessments, scans, scanners, **Open**, **Fixed** …) and keeps
 every table and column name. It rewrites a few stored values: the scanner names, the assessment statuses and the
@@ -220,18 +221,18 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.26 the Yaqiz parts show these latest migrations:
+On 1.1.29 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
 | `advisories` | `0004_nvd_file_import_source` |
 | `automation` | `0003_encrypt_rule_and_receiver_secrets` |
-| `core` | `0017_installation_id` |
-| `findings` | `0010_reclassify_software` |
-| `ingest` | `0004_import_check` |
-| `insights` | `0008_servers_software_applications_starters` |
-| `integrations` | `0005_alter_notificationrule_event` |
-| `inventory` | `0013_asset_owner_roles` |
+| `core` | `0019_own_names` |
+| `findings` | `0015_risk_decision_words` |
+| `ingest` | `0006_scanner_names` |
+| `insights` | `0012_own_names` |
+| `integrations` | `0006_own_names` |
+| `inventory` | `0017_own_names` |
 | `software` | `0002_softwareitem_source_connector` |
 
 1.1.17, 1.1.20, 1.1.22, 1.1.25 and 1.1.26 add none: 1.1.25 and 1.1.26 show the same as 1.1.24.
@@ -240,8 +241,34 @@ On 1.1.26 the Yaqiz parts show these latest migrations:
 words), `ingest 0006_scanner_names` (one scanner per parser, and the scans, findings and saved filters of the merged
 names moved to it), `inventory 0017_own_names` (the merged assessment statuses, and the assets of the platform
 "web service" moved to "API or web service"), `core 0019_own_names`, `findings 0015_risk_decision_words`,
-`insights 0012_own_names` and `integrations 0006_own_names` (labels and texts) are the latest of their parts on 1.1.29;
-`advisories`, `automation` and `software` show the same as in the table.
+`insights 0012_own_names` and `integrations 0006_own_names` (labels and texts) are the latest of their parts on 1.1.29.
+On 1.1.28 the latest were `core 0018_ownership_checked_on`, `findings 0013_reclassify_code_scanner_findings`, `ingest
+0005_connectorrecord_owner_problem`, `insights 0011_ownership_starter_no_owner`, `integrations
+0005_alter_notificationrule_event` and `inventory 0016_ownership_pending_since`; the others as on 1.1.29.
+
+*(1.1.28)* 1.1.28 added eleven; three of them (`insights 0009`, `insights 0010` and `inventory 0014`) were made for
+1.1.27, which was not released on its own. `core 0018_ownership_checked_on` (on `core_operationsstate` the columns
+`ownership_checked_on`, the day of the last daily ownership check, and `ownership_generation`), `findings
+0011_owner_routing_database_owner` (each route in `findings_ownerrouting` gets a fallback team; a stored database route
+to a team becomes the database owner, with that team as its fallback), `findings 0012_owner_source_without_owner`
+(`owner_source` is empty exactly when a finding has no owner team and no assignee), `findings
+0013_reclassify_code_scanner_findings` (the open findings of code and package scanners whose category was worked out
+automatically are classified again; a category set by hand is kept), `ingest 0005_connectorrecord_owner_problem` (the
+column `owner_problem` of `ingest_connectorrecord`: why the owner a connector names could not be given to its asset),
+`insights 0009_dashboard_starter_key` (the column `starter_key` of `insights_dashboardlayout`, which names each starter
+dashboard, so that it can be renamed), `insights 0010_dashboard_removed` (the column `removed` of
+`insights_dashboardlayout`: a starter dashboard deleted for everyone), `insights 0011_ownership_starter_no_owner` (the
+starter dashboard **Ownership** gets four counts of assets and vulnerabilities without an owner, and its count of
+unassigned urgent findings counts those with no owner, unless it was changed), `inventory 0014_asset_category` (on
+`inventory_asset` the columns `category` and `category_manual`), `inventory 0015_owner_roles_v2` (the table
+`inventory_ownerrule`, which holds the **Default owners** rules, with `inventory_ownerrule_organizations`; on
+`inventory_asset` the columns `database_owner_group_id`, `database_owner_user_id`, `business_owner_id`,
+`business_owner_connector_id` and `ownership_pending`, and for each of the four owners `…_source` (`rule`, `connector`,
+`manual`, or empty when not set) and `…_rule_id`; the server and application owners held before become `manual`) and
+`inventory 0016_ownership_pending_since` (the column `ownership_pending_since` of `inventory_asset`: since when an asset
+waits for its owners and routing). On 1.1.24 to 1.1.26 the latest were `core 0017_installation_id`, `findings
+0010_reclassify_software`, `ingest 0004_import_check`, `insights 0008_servers_software_applications_starters` and
+`inventory 0013_asset_owner_roles`; the others as on 1.1.28.
 
 *(1.1.24)* 1.1.24 added four: `findings 0008_owner_routing` (the table `findings_ownerrouting`, which holds the routes of
 **Vulnerability routing**; on `findings_finding` the columns `owner_source`, `routing` for an owner given by routing,

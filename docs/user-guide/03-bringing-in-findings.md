@@ -178,7 +178,7 @@ hosts with findings, so a missing server does not prove that its findings were f
 asset gets a new asset in that organization, named after its host name, or its IP address when it has none. Since
 1.1.15 the new assets are of the type you chose, **Server** or **Endpoint**. You need the permission to add assets in
 that organization. The new assets have only a name: give a team a role on them with
-**Give access…** ([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)) and fill in their business context
+**Give access…** ([chapter 2](02-inventory.md#give-access-to-many-assets)) and fill in their business context
 (until then they are listed under **Inventory › Assets › Needs attention**, see
 [chapter 2](02-inventory.md#business-context-and-needs-attention)).
 
