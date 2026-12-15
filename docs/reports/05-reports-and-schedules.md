@@ -94,10 +94,10 @@ choice. The other columns are **Priority**, **Organization**, **Discovered**, **
 | **Assigned user**, **Department**, **Device model**, **Serial number**, **Last seen** | *(new in 1.1.15)* The endpoint details ([Endpoints](../assets/08-endpoints.md#endpoint-details)) |
 
 *(1.1.29)* **Health** is the asset's health score from 0 to 100, colored by its score band in an HTML report; an asset
-without a health score (nothing scanned on it yet) shows — (**No health score**). Before 1.1.29 the column was
-**Grade** (A to F). The table lists up to 1,000 assets, by name. It takes asset keys in **Asset filters (JSON)**, for example
-`{"organization": "1", "grade": "F", "tags": "pci"}` (`grade` keeps the assets of a score band, `F` the lowest) or,
-for end-of-life servers, `{"end_of_life": "true"}`. A finding key is refused.
+without a health score (nothing scanned on it yet) shows — (**No health score**). Before 1.1.29 the column was **Grade**
+(A to F). The table lists up to 1,000 assets, by name. It takes asset keys in **Asset filters (JSON)**, for example
+`{"organization": "1", "grade": "F", "tags": "pci"}` (`grade` keeps the assets of a score band, `F` the lowest) or, for
+end-of-life servers, `{"end_of_life": "true"}`. A finding key is refused.
 
 ### Chart of findings or assets
 

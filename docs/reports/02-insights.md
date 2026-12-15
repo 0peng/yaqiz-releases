@@ -2,15 +2,14 @@
 
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
-**Overview › Insights** has six pages that answer standard questions about your vulnerability program: how the
-posture is overall, where risk concentrates, how productive the program is, whether fixes keep up, how old the
-backlog is *(new in 1.1.14)*, and what each scanner contributes. This page explains the pages, the filter bar they share,
-with the **Timeframe** calendar *(new in 1.1.23)*, the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar
-*(new in 1.1.14)*, what the **EOS / EOL**
-filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every number opens the findings behind it.
-Superusers choose the pages of the menu for everyone: they add pages of widgets, rename and move pages, and remove the
-ones you do not use *(new in 1.1.18, [below](#changing-the-insights-menu))*, and can show a page to chosen people only
-*(new in 1.1.21, [below](#who-sees-a-page))*. For your own choice of charts, use
+**Overview › Insights** has six pages that answer standard questions about your vulnerability program: how the posture
+is overall, where risk concentrates, how productive the program is, whether fixes keep up, how old the backlog is *(new
+in 1.1.14)*, and what each scanner contributes. This page explains the pages, the filter bar they share, with the
+**Timeframe** calendar *(new in 1.1.23)*, the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar *(new in
+1.1.14)*, what the **EOS / EOL** filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every number
+opens the findings behind it. Superusers choose the pages of the menu for everyone: they add pages of widgets, rename
+and move pages, and remove the ones you do not use *(new in 1.1.18, [below](#changing-the-insights-menu))*, and can show
+a page to chosen people only *(new in 1.1.21, [below](#who-sees-a-page))*. For your own choice of charts, use
 [Dashboards](03-dashboards.md).
 
 ## The pages
