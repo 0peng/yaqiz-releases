@@ -193,7 +193,7 @@ The built-in pages keep a name that a superuser gave them; only the names left a
 
 ![Leadership insights with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
 
-![Fix progress insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Fixed 122 closed in the timeframe, Fixed Within SLA 66.94% (81 of 121), Highly Exploitable Findings 5 and Open Past SLA 31, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
+![Fix progress insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Fixed 116 closed in the timeframe, Fixed Within SLA 65.52% (76 of 116), Highly Exploitable Findings 5 and Open Past SLA 38, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
 
 Two charts of the **Leadership** page show where the open findings are and how old they are:
 

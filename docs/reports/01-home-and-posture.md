@@ -95,10 +95,10 @@ now. Every number opens the list behind it." It counts only what you may see, an
 exactly the records it counted. Only **Resolved in the period** follows the time window; the other numbers show the
 state of today.
 
-![The Snapshot card on Home, with six groups: Assets 22 (8 servers, 5 endpoints, 9 applications, 0 other assets,
-3 end-of-life servers, 2 end-of-life endpoints, 8 never scanned, 2 endpoints not seen for 30 days); Open findings 178
-by severity, with 15 known exploited, 85 past SLA and 98 Critical or High unassigned; Software 8; Remediation;
-Upstream connectors 3, one in error; and Advisories](../images/home-snapshot.png)
+![The Snapshot card on Home, with six groups: Assets 33 (3 servers, 12 endpoints, 4 applications, 14 other assets,
+1 end-of-life server, 3 end-of-life endpoints, 9 never scanned, 5 endpoints not seen for 30 days); Open findings 200
+by severity, with 15 known exploited, 108 past SLA and 84 Critical or High with no owner; Software 1; Remediation;
+Upstream connectors 1, none in error; and Advisories, 5 affecting your findings](../images/home-snapshot.png)
 
 | Group | Numbers |
 |---|---|

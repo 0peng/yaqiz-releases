@@ -93,17 +93,17 @@ of its asset. Vulnerability routing gives new findings their owner team or assig
 |---|---|---|
 | **My open findings** | Your own open findings (`owned_by` `me`: whoever looks at the dashboard) | Those findings |
 | **My open Critical and High** | The same, Critical and High only | Those findings |
-| **Unassigned Critical and High** | Open Critical and High findings nobody is assigned to | Those findings |
+| **No owner — Critical and High** | Open Critical and High findings with no owner team and no assignee (`has_owner` `false`) | Those findings |
 | **Open findings past their SLA** | Open findings past their SLA due date | Those findings |
 | **Open findings by owner group** (table) | Open findings per group, a column per severity | The findings of a cell or a row |
 | **Open findings by owner** (table) | Open findings per person, a column per severity, the 25 largest rows | The findings of a cell or a row |
 | **Past their SLA by owner group**, **Past their SLA by owner** (tables) | Open findings past their SLA per group and per person, by severity | The findings of a cell or a row |
 | **Open findings by age, per owner group** (table) | Open findings per group, a column per age range | The findings of a cell or a row |
 
-![The Ownership dashboard: tiles My open findings 0, My open Critical and High 0, Unassigned Critical and High 113
-and Open findings past their SLA 91; below them the table of open findings by owner group, with a column per severity
-and a Total column: AppSec Team 42 Critical, 80 High, 58 Medium, 15 Low, 4 Info, 199 in total; Platform Engineering 46
-in total; and the All findings row, 199](../images/dashboard-ownership.png)
+![The Ownership dashboard: tiles My open findings 33, My open Critical and High 33, No owner — Critical and High 84
+and Open findings past their SLA 108; below them the table of open findings by owner group, with a column per severity
+and a Total column: AppSec Team 12 in total, Cloud Team 6, Platform Engineering 6, No group 188 (41 Critical, 76
+High, 54 Medium, 14 Low, 3 Info); and the All findings row, 200](../images/dashboard-ownership.png)
 
 * A finding owned by two groups counts in both rows, so the rows can add up to more than the **All findings** row. In
   the sample data, AppSec Team is a member of every organization and owns all 199 open findings, and Platform
@@ -362,8 +362,8 @@ Under the box, the editor helps you build the filters:
 
 ![The Filters (JSON) box of an asset widget with the filter asset_end_of_life: the message Unknown filter:
 asset_end_of_life. Did you mean end_of_life or on_end_of_life_server?, the buttons that replace the key, the examples
-Servers, End-of-life servers, Windows servers, Unix/Linux servers, Support ends in the next 90 days and Windows 10
-endpoints with More (14), and the keys of assets with All 43 keys](../images/widget-filter-examples.png)
+Servers, End-of-life servers, Windows servers, Unix/Linux servers, Database assets and Network / hardware with More (16),
+and the keys of assets with All 58 keys](../images/widget-filter-examples.png)
 
 The same examples and keys appear under every **Filters (JSON)** box: in report template blocks, the report preview,
 **Generate report**, report schedules and rule scopes.
