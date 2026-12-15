@@ -157,7 +157,7 @@ lists what is left out:
 * **Not allowed**: assets you may not upload into, with the **Reason**, for example "You are not allowed to create
   assessments in this asset."
 
-![Preview of a Many assets upload of a Generic findings file report into the assessment Quarterly infrastructure scan: 7 findings will go to 4 assets, three of them matched by Existing location and Storefront by Short host name, all with a new assessment, and one host under No matching asset; buttons Download CSV, Change options and Upload to 4 assets](images/03-many-assets.png)
+![Preview of a Many assets upload of a Generic findings file report into the assessment Quarterly infrastructure scan: 7 findings will go to 4 assets, the servers fin-db-01, fin-legacy-01 and fin-web-01.example.com matched by Host name and Storefront by Short host name, all with a new assessment, and one host under No matching asset; buttons Download CSV, Change options and Upload to 4 assets](images/03-many-assets.png)
 
 **Download CSV** saves the preview with every row; the page shows at most 500 rows per list. With more than 10
 assets, **Filter assets or hosts** narrows the table. **Change options** takes you back to the form.
