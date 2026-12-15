@@ -2,12 +2,12 @@
 
 [Documentation](../README.md) › [Automation & API](README.md)
 
-A pipeline can send its scan results to Yaqiz on every build: a dependency scan, a container scan, a static analysis.
-It uses the same upload as the **Upload scan** page, through the REST API with an API token. This page explains how to
-set a pipeline up, the upload calls and their fields, how names find the right asset, and what the answers mean. What
-an upload does with the findings is explained in [Introduction to uploading](../import/01-introduction.md) and
-[Update scan](../import/05-reimport.md). Tokens are covered in [API tokens](03-api-tokens.md). The API keeps its earlier
-paths and field names, such as `import-scan` and `engagement`; below, each field says what it is called on the pages.
+A pipeline can send its scan results to Yaqiz on every build: a dependency scan, a container scan, a static analysis. It
+uses the same upload as the **Upload scan** page, through the REST API with an API token. This page explains how to set
+a pipeline up, the upload calls and their fields, how names find the right asset, and what the answers mean. What an
+upload does with the findings is explained in [Introduction to uploading](../import/01-introduction.md) and [Updating a
+scan](../import/05-reimport.md). Tokens are covered in [API tokens](03-api-tokens.md). The API keeps its earlier paths
+and field names, such as `import-scan` and `engagement`; below, each field says what it is called on the pages.
 
 ## Set up a pipeline
 

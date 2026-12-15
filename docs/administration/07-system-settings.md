@@ -55,10 +55,10 @@ someone followed to the sign-in page still wins.
   Since 1.1.14 it applies to superusers too ([Risk acceptances](../findings/04-risk-acceptances.md)).
 * **Background uploads from the UI** (section **Uploads**) makes **Run in background** start switched on for uploads
   started on the **Upload scan** page; it can still be switched off for one upload. It takes effect since 1.1.14;
-  before, the setting was saved but not used. **Background uploads from the API** runs in the background the API calls to
-  `/import-scan/`, `/reimport-scan/` and `/import-scan/split/` that do not send `background_import`. Reports larger
-  than the **Background threshold** run in the background either way
-  ([One asset or many assets](../import/02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
+  before, the setting was saved but not used. **Background uploads from the API** runs in the background the API calls
+  to `/import-scan/`, `/reimport-scan/` and `/import-scan/split/` that do not send `background_import`. Reports larger
+  than the **Background threshold** run in the background either way ([One asset or many
+  assets](../import/02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
 
 ![System settings, Notifications section](../user-guide/images/07-system-settings.png)
 

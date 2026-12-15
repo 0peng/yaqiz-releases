@@ -340,7 +340,7 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
 * **The first sync of a record** creates its scan and closes nothing. Findings that Yaqiz already holds from uploads
   are not touched; duplicates between them are found as for any upload.
 * **Every later sync** closes the findings that the tool no longer reports and reopens those that came back
-  ([Scan updates and closing fixed findings](../import/05-reimport.md)).
+  ([Updating a scan and closing fixed findings](../import/05-reimport.md)).
 * Where the tool exports its own report (Rapid7, Tenable, Harbor, Nuclei, ZAP, Invicti …), the connector reads that
   report with the same parser as a file upload, so a sync and an upload give the same findings.
 * A record that the tool no longer lists becomes **Missing upstream** and is not synced; its findings stay. The CISO
@@ -370,13 +370,13 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
   the asset's **Last seen** to the time the tool last saw the device; every other connector sets it to the time of the
   sync ([Endpoints](../assets/08-endpoints.md#how-endpoints-get-into-yaqiz)).
 * **Applications on a server** *(new in 1.1.14)*: when a record is mapped to a server that has applications, each
-  finding goes on to the application whose port, host name or URL path it was found on, into the assessment
-  "Connector - *name*" on that application, with a scan named like the server's. Findings without a service (missing
-  patches, the operating system, installed software) stay on the server. An application that got findings from an
-  earlier sync and none this time gets an empty scan update, which closes them. When two applications cannot be told apart,
-  the findings stay on the server and the operations log says so ("Payroll API and Timesheets share the port 8443 and
-  cannot be told apart: …"), with the connector in **Warning**
-  ([Applications on a server](../import/02-one-or-many-assets.md#applications-on-a-server)).
+  finding goes on to the application whose port, host name or URL path it was found on, into the assessment "Connector -
+  *name*" on that application, with a scan named like the server's. Findings without a service (missing patches, the
+  operating system, installed software) stay on the server. An application that got findings from an earlier sync and
+  none this time gets an empty scan update, which closes them. When two applications cannot be told apart, the findings
+  stay on the server and the operations log says so ("Payroll API and Timesheets share the port 8443 and cannot be told
+  apart: …"), with the connector in **Warning** ([Applications on a
+  server](../import/02-one-or-many-assets.md#applications-on-a-server)).
 * Each sync appears in the scan's **Upload history** as an **Update** by "system"
   ([Scan history](../import/06-import-history.md)).
 

@@ -94,13 +94,13 @@ your laptops, for example, takes **Asset type** = **Endpoint**. Before 1.1.16, `
 JSON**. As in the asset list, a common word is read as its type: `Workstation` selects endpoints. The finding scope
 keeps its own filter **Asset type (endpoint, server …)**.
 
-*(new in 1.1.23)* Under **Raw JSON**, **Examples:** and the keys of the scope are listed as buttons: click an example
-to fill in the scope, or a key to add it. A key that does not exist says what to use instead, for example "Unknown
-filter: severty. Did you mean severity?" ([Filters (JSON)](../reports/03-dashboards.md#examples-and-keys-new-in-1123)),
-and adds "A rule skips keys it does not know.": the rule can still be saved, but such a key does not narrow its scope.
-The finding scope also offers **Asset operating system (Windows, Unix/Linux …)** and **Application security
-(applications and app-sec scanners)**. In **Raw JSON**, an asset scope also takes `os_family` (`windows`, `unix`, `other`,
-`unknown`) and `never_scanned`.
+*(new in 1.1.23)* Under **Raw JSON**, **Examples:** and the keys of the scope are listed as buttons: click an example to
+fill in the scope, or a key to add it. A key that does not exist says what to use instead, for example "Unknown filter:
+severty. Did you mean severity?" ([Filters (JSON)](../reports/03-dashboards.md#examples-and-keys-new-in-1123)), and adds
+"A rule skips keys it does not know.": the rule can still be saved, but such a key does not narrow its scope. The
+finding scope also offers **Asset operating system (Windows, Unix/Linux …)** and **Application security (applications
+and app-sec scanners)**. In **Raw JSON**, an asset scope also takes `os_family` (`windows`, `unix`, `other`, `unknown`)
+and `never_scanned`.
 
 *(new in 1.1.24, changed in 1.1.28)* The asset scope has a group **Owners**: **Has a server owner**, **Has a database
 owner**, **Has an application owner**, **Has a business owner**, **Server owner team ids**, **Server owner user ids**,

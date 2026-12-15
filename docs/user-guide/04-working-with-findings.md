@@ -54,12 +54,12 @@ To filter by what a finding is about, how old it is and who owns it:
   closing date of a closed finding.
 * **Aged (past the aging threshold)** (group Dates, new in 1.1.14): the findings older than the days your
   administrator allows for their severity, by default 30 for Critical, 60 for High, 90 for Medium and 180 for Low.
-* **Owned by user ID (or me, or none)** and **Owned by group ID (or none)** (group Context): the findings a person or
-  a group owns. A person also owns what their groups own. Enter `me` for your own findings, or the ID of a user or
-  group. You rarely need to type them: a number on an Insights page filtered by **Owner** or **Group** opens the
-  findings list with this filter set ([chapter 6](06-dashboards-and-reports.md#insights)). *(Changed in 1.1.24)* A
-  finding with an assignee or an owner team is owned by them only; the members of its asset (on the asset or on its
-  organization) own only the findings that have neither ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+* **Owned by user ID (or me, or none)** and **Owned by group ID (or none)** (group Context): the findings a person or a
+  group owns. A person also owns what their groups own. Enter `me` for your own findings, or the ID of a user or group.
+  You rarely need to type them: a number on an Insights page filtered by **Owner** or **Group** opens the findings list
+  with this filter set ([chapter 6](06-dashboards-and-reports.md#insights)). *(Changed in 1.1.24)* A finding with an
+  assignee or an owner team is owned by them only; the members of its asset (on the asset or on its organization) own
+  only the findings that have neither ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
 * **Owner set** (group People, new in 1.1.24): how the finding got its owner. **Routed by category** (Yaqiz gave it
   the owner by its category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **Not
   set** (no owner team and no assignee; **No owner** before 1.1.28). **Owner set** = **Not set** with **Open
@@ -143,7 +143,8 @@ tells you when the finding is a duplicate (with a link to the original) or in re
 - **Priority** is a number that starts from the severity and grows with exploit evidence (EPSS score, a CISA KEV
   listing, exploit maturity), exposure (number of open locations, whether the asset is internet accessible or used by
   customers), reachability, an open review, and the asset's business context (criticality and its share of the
-  organization's records held and revenue). The weights come from the risk model assigned to the asset. Priority uses the severity, not the CVSS score; **CVSS v3** is shown for reference.
+  organization's records held and revenue). The weights come from the risk model assigned to the asset. Priority uses
+  the severity, not the CVSS score; **CVSS v3** is shown for reference.
 - **Risk** expresses the priority as a 0-100 risk score and puts it into one of four bands: **Urgent**, **Needs
   Action**, **Medium** or **Low**. A risk model can raise actively exploited findings to at least a given band and cap
   unreachable ones.

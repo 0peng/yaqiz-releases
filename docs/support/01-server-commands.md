@@ -402,9 +402,9 @@ data with SQL: use Yaqiz, or ask the vendor.
 | Worker statistics | `docker compose exec worker celery -A yaqiz inspect stats` |
 | Scheduler log (scheduled syncs, feeds, nightly jobs) | `docker compose logs --since 2h beat` |
 
-A growing `llen celery` with a live worker means the worker is busy (large uploads); with no answer to
-`inspect ping`, restart it: `docker compose restart worker`. Background scan uploads and connector syncs are listed in the
-application too: Upload › Scan history and Connect › Upstream.
+A growing `llen celery` with a live worker means the worker is busy (large uploads); with no answer to `inspect ping`,
+restart it: `docker compose restart worker`. Background scan uploads and connector syncs are listed in the application
+too: Upload › Scan history and Connect › Upstream.
 
 *(1.1.14)* The worker also runs **Check matches** of **Many assets** reports larger than `YQ_SYNC_IMPORT_MB`: while it
 is busy, the page shows **Checking matches…** and, after a minute in the queue, points to **Settings › System status**.

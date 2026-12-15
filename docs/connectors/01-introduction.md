@@ -18,7 +18,7 @@ what every connector needs from the network. To set one up, see [Scanner connect
 
 Upstream connectors use the same processing as a scan upload, so a synced finding is deduplicated, prioritized and
 given an SLA and, *(new in 1.1.24)*, an owner by its category like any other
-([Introduction to uploading](../import/01-introduction.md#what-happens-on-import)). *(changed in 1.1.28)* The asset's
+([Introduction to uploading](../import/01-introduction.md#what-happens-on-upload)). *(changed in 1.1.28)* The asset's
 Server, Database or Application owner, or a team, gets a finding only when it can see it; when nobody can take it, the
 finding has **No owner** ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Downstream mappings
 and notifications work the same for findings from every source.
@@ -47,7 +47,7 @@ works in three steps:
 
 The first sync of a record creates its scan and closes nothing. Every later sync closes the findings that the tool no
 longer reports and reopens those that came back, as a scan update does
-([Scan updates and closing fixed findings](../import/05-reimport.md)).
+([Updating a scan and closing fixed findings](../import/05-reimport.md)).
 
 Connectors of two kinds pull findings:
 
