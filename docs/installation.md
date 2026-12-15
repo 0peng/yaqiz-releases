@@ -58,7 +58,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.26
+VERSION=1.1.28
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -123,9 +123,26 @@ minutes.
 | `--admin-email ADDRESS` | Email address of the initial administrator |
 | `--smtp-host NAME` with `--smtp-from`, `--smtp-user`, `--smtp-port`, `--smtp-security` | Your mail server, for notifications and the triage rules' emails |
 | `--smtp-test ADDRESS` | Send a test email; the installation fails if your mail server refuses it |
-| `--db-host NAME` with `--db-name`, `--db-user`, `--db-sslmode` | Your own PostgreSQL 14–19 server instead of the bundled database |
+| `--db-host NAME` with `--db-name`, `--db-user`, `--db-sslmode` | Your own PostgreSQL 14–19 server instead of the bundled database (see [below](#your-own-postgresql-server)) |
 | `--time-zone NAME`, `--backup-time HH:MM`, `--backup-keep N` | Time zone (default: the server's), the time of the nightly backup (02:30) and how many backups to keep (14) |
 | `--backup-dir PATH` with `--backup-target share`, `--backup-encrypt-to KEY`, `--backup-offsite USER@HOST:PATH` with `--backup-offsite-key FILE` | Write the backups to a mounted share, encrypt them, copy them to another server (see [Operations](#operations)) |
+
+#### Your own PostgreSQL server
+
+Create an empty database and a user that owns it on your PostgreSQL 14 to 19 server, then install with `--db-host`,
+`--db-name`, `--db-user` and `--db-sslmode`; the installer asks for the password and connects before it starts
+anything. *(New in 1.1.28)* Yaqiz turns PostgreSQL's JIT compilation off for its own connections: on PostgreSQL 14 to
+18, where JIT is on by default, compiling the ownership queries took far longer than running them. Nothing to do,
+unless a connection pooler between Yaqiz and your server refuses startup options. Then set `YQ_DATABASE_JIT_OFF=false`
+in `/opt/yaqiz/.env`, run `sudo docker compose up -d` in `/opt/yaqiz`, and turn JIT off for the Yaqiz database user on
+your server instead (the user of `--db-user`, here `yaqiz`):
+
+```sql
+ALTER ROLE yaqiz SET jit = off;
+```
+
+TLS to your server, backups and moving an existing installation are described in `docs/on-prem-installation.md`,
+section 8, in the package.
 
 ### 6. Sign in and start using Yaqiz
 
@@ -145,8 +162,12 @@ minutes.
    Full access starts at once, without a restart. The page then shows who the installation is licensed to, the
    expiry date and the usage.
 4. **Settings › System Status**: fix anything it lists, and send a test email.
-5. Connect **LDAP / Active Directory** or **single sign-on**, and create users, groups and roles. To give a team a
-   role on many assets at once, tick them on **Inventory › Assets › All** and click **Assign owner…**.
+5. Connect **LDAP / Active Directory** or **single sign-on**, and create users, groups and roles. To give a team
+   access to many assets at once, tick them on **Inventory › Assets › All** and click **Give access…** *(changed in
+   1.1.28; before: **Assign owner…**)*. Access is not ownership: give your assets their server, database and
+   application owners by rule under **Settings › Risk & Matching › Default owners** *(new in 1.1.28)*, then check
+   **Inventory › Assets › Data Quality** ([Owners and members](assets/04-owners-and-members.md),
+   [Default owners](administration/11-default-owners.md)).
 6. Bring in findings:
    - connect your tools under **Connect › Upstream**: the tool catalog lists all 143 tools, with 49 API connectors,
      from Qualys, Rapid7 and Tenable to Microsoft Defender, Wiz and AWS Security Hub, and report-file collection from
@@ -180,7 +201,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=1.1.26
+   VERSION=1.1.28
    ```
 
    ```bash
@@ -197,6 +218,11 @@ the upgrade takes a backup first.
 names no installation (**Settings › License** shows **Issued for: Any installation**): install a license for this
 installation first, give it with `--license your-company.lic`, or add `--license-later` (view only until the license
 is installed). See [Upgrading to 1.1.25](upgrade-notes.md#upgrading-to-1125).
+
+*(New in 1.1.28)* Upgrading to 1.1.28 changes who owns a vulnerability: only its owner team and its assignee, no
+longer the members of its asset. The upgrade itself changes no owner, and its database changes take one to two minutes
+per million vulnerabilities. Afterwards, give the teams that routing names access to their assets, set your assets'
+owners, and read the routing preview before **Apply**: see [Upgrading to 1.1.28](upgrade-notes.md#upgrading-to-1128).
 
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the

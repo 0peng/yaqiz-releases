@@ -5,18 +5,28 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an import works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how a re-import keeps a test up to
-date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.26; what each release
-added is marked with its version, such as *(new in 1.1.24)*. To add or change endpoints themselves from a spreadsheet,
-see [Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*.
+date and closes what was fixed, and where to see what each import did. Written for Yaqiz 1.1.28, which also contains
+the changes of 1.1.27; what each release added is marked with its version, such as *(new in 1.1.24)*. To add or change
+endpoints themselves from a spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads)
+*(new in 1.1.16)*.
 
 | Page | What it covers |
 |---|---|
-| [Introduction to importing](01-introduction.md) | Ways findings get in, where they land, what happens to them, an owner by category *(new in 1.1.24)*, permissions and size limits |
-| [One asset or many assets](02-one-or-many-assets.md) | One asset, **Many assets**, new hosts as servers or endpoints *(new in 1.1.15)*, applications on a server, checks, background imports |
+| [Introduction to importing](01-introduction.md) | Ways findings get in, where they land, what happens to them, an owner by category *(new in 1.1.24)*, owners of new assets *(new in 1.1.28)*, permissions and size limits |
+| [One asset or many assets](02-one-or-many-assets.md) | One asset, **Many assets**, new hosts as servers or endpoints *(new in 1.1.15)* and their owners *(new in 1.1.28)*, applications on a server, checks, background imports |
 | [Excel, Word and CSV findings](03-spreadsheets-and-word.md) | Templates, columns, host, Port and Asset columns |
 | [Universal Parser](04-universal-parser.md) | Teach Yaqiz a CSV, JSON or XML format without code, and who may create and use parsers |
 | [Re-imports and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
 | [Import History](06-import-history.md) | The list of tests, the import timeline, what each count opens |
+
+New in 1.1.28: an asset that an import creates, by name or with **Many assets**, gets its owners from the default
+owner rules before its findings are routed, and is announced with an **Asset added** notification
+([Unmatched hosts and new assets](02-one-or-many-assets.md#unmatched-hosts-and-new-assets)). New findings go to the
+asset's Server, **Database** or Application owner, or a team, only when that owner can see them; otherwise they have
+**No owner** ([What happens on import](01-introduction.md#what-happens-on-import)). Findings of code and dependency
+scanners (SAST, SCA, secrets, IaC and container tools) are filed as **Application**
+([Categories](../findings/01-introduction.md#categories)). A re-import that reactivates a finding routes it again
+([How findings are matched](05-reimport.md#how-findings-are-matched)).
 
 New in 1.1.26: while **Finding groups** is turned off under **Settings › System Settings**, **Add Findings** offers no
 **Group findings by**, and its section is called **Build and environment**

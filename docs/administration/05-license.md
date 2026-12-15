@@ -99,7 +99,7 @@ user why. *(Changed in 1.1.21: before, exports, reports, API tokens and schedule
 | CSV and Excel exports, generated reports, report previews | No: refused, and the buttons are not shown |
 | Requests with an API token (scripts, CI pipelines), new tokens | No: refused |
 | A token for a script that signs in with a user name and password (`POST /api/v2/api-token-auth/`) *(1.1.26)* | No: refused before the password is checked; the token the user already has is kept |
-| Scheduled jobs: connector syncs, scheduled rules, report e-mails, issue-tracker sync, advisory feeds, enrichment, the daily checks | They wait, and start again on their own once a license is installed |
+| Scheduled jobs: connector syncs, scheduled rules, report e-mails, issue-tracker sync, advisory feeds, enrichment, the daily checks, *(new in 1.1.28)* the nightly ownership check | They wait, and start again on their own once a license is installed |
 
 The API answers 403 with the code `license_read_only`. *(Changed in 1.1.26)* Before, a script that asked for a token
 with a user name and password got a new one while Yaqiz was view only: a token nothing could use, which replaced the
@@ -140,7 +140,9 @@ The API answers 403 with the code `license_limit`.
 assets and leaves the remaining records **New**. The connector's page and the summary of the sync say how many were
 not created ("… not created: asset limit reached (see the log)"); the sync itself carries on.
 
-To free a seat, deactivate users who no longer need access ([Users, groups and roles](01-users-groups-roles.md)).
+To free a seat, deactivate users who no longer need access with **Deactivate** on their page. *(Changed in 1.1.28)*
+It first shows what changes for the owners of assets and vulnerabilities and lets you hand them over
+([When someone loses access](01-users-groups-roles.md#when-someone-loses-access-new-in-1128)).
 
 ## What a license is and is not
 

@@ -6,8 +6,19 @@ Connectors link Yaqiz with the tools around it. Upstream connectors pull finding
 report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; downstream
 connectors open tickets for findings in Jira, ServiceDesk Plus and other trackers and keep them in step; notifications
 reach people in the alert bell, by email, in Slack and Teams, and other systems through webhooks. Written for Yaqiz
-1.1.26, which changes nothing in this section; what each release added is marked with its version, such as *(new in
-1.1.23)*.
+1.1.28, which also contains the changes of 1.1.27; what each release added is marked with its version, such as *(new in
+1.1.23)*. 1.1.27 changes nothing in this section.
+
+New in 1.1.28: an asset that a connector creates gets its owners from the default owner rules before its findings are
+routed ([Default owners](../administration/11-default-owners.md)), and new findings go to an owner only when that owner
+can see them ([Vulnerability routing](../administration/10-vulnerability-routing.md)). A discovery that creates assets
+sends **Asset added** notifications ([Asset added](04-notifications.md#asset-added-new-in-1128)). **ManageEngine
+Endpoint Central** can make the computer's owner the asset's **Business owner**
+([Owner from Endpoint Central](02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)); ServiceDesk Plus has
+no such option. The summary of a run says how many assets it created and how many of them have no owner, how many
+records are left to map and how many owner values could not be applied, and "N created" now reads "N findings created"
+([State and failures](02-scanner-connectors.md#state-and-failures)). Findings of code and dependency scanners are filed
+as **Application** ([Categories](../findings/01-introduction.md#categories)).
 
 New in 1.1.24: vulnerability routing, on by default, gives the new findings of every sync an owner by their category,
 as for any import ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
@@ -38,9 +49,9 @@ tracker forms say what each tracker uses, and GitHub issues that Yaqiz closes ge
 | Page | What it covers |
 |---|---|
 | [Introduction to connectors](01-introduction.md) | Upstream and downstream, how a sync works and finds existing assets *(new in 1.1.23)*, records, who can set them up, network |
-| [Scanner connectors](02-scanner-connectors.md) | **Connect › Upstream**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, report files, mapping records, the license's asset limit *(new in 1.1.23)*, schedules, what a sync does |
+| [Scanner connectors](02-scanner-connectors.md) | **Connect › Upstream**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, the business owner from Endpoint Central *(new in 1.1.28)*, report files, mapping records, the license's asset limit *(new in 1.1.23)*, schedules, what a sync does, run summaries |
 | [Issue trackers](03-issue-trackers.md) | **Connect › Downstream**: trackers, mappings, push modes, tickets |
-| [Notifications](04-notifications.md) | Slack, Teams, email, webhooks, notification settings, advisory alerts |
+| [Notifications](04-notifications.md) | Slack, Teams, email, webhooks, notification settings, **Asset added** *(new in 1.1.28)*, advisory alerts |
 
 ## Related sections
 

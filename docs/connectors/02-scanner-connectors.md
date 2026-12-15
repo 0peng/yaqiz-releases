@@ -5,8 +5,9 @@
 Scanner connectors pull findings into Yaqiz on a schedule, from a tool's API or from the report files a tool writes.
 This page covers **Connect › Upstream**: the tool catalog, adding an API connector, testing the connection *(new in
 1.1.23)*, collecting report files from web servers, shared folders, S3 buckets and CI systems, the asset inventory
-connectors for ManageEngine *(new in 1.1.23)*, mapping records and how existing assets are found, schedules, and what
-each sync does, the first one included. For how connectors work in general, see [Introduction to
+connectors for ManageEngine *(new in 1.1.23)* and the business owner from Endpoint Central *(new in 1.1.28)*, mapping
+records and how existing assets are found, schedules, what each sync does, the first one included, and what a run's
+summary says. For how connectors work in general, see [Introduction to
 connectors](01-introduction.md). Every connector and the settings it needs are listed in [API
 connectors](../tools/02-api-connectors.md).
 
@@ -160,6 +161,10 @@ ServiceDesk Plus are set up in Downstream." with a link, **Open Downstream**.
   Each sync fills in the asset's assigned user, department, model, serial number (or asset tag), IP and MAC addresses,
   and when the asset was last seen. The values from ServiceDesk Plus replace those in Yaqiz; the asset type is set
   only when the asset has none.
+* The assigned user is information only: it makes nobody an owner of the asset. *(new in 1.1.28)* Unlike Endpoint
+  Central, ServiceDesk Plus has no option to set the business owner in 1.1.28: its user fields name the person who uses
+  the device, not the person accountable for it. Set the business owner with default owner rules, **Bulk edit** or a
+  change plan instead ([Owners and members](../assets/04-owners-and-members.md)).
 
 Test connection counts what would come in, for example "Signed in. 9 assets in ServiceDesk Plus: 4 computers, 2 servers
 to bring in; 2 of other types (monitors, printers ...) and 1 disposed or in another skipped state skipped. First 5: …".
@@ -183,6 +188,59 @@ Test connection counts the computers, for example "Signed in. 120 computers in E
 other computers, 16 servers. First 5: …", and says whether the installed software and the vulnerabilities can be
 read.
 
+### Owner from Endpoint Central *(new in 1.1.28)*
+
+The Endpoint Central form has the option **Owner from Endpoint Central**:
+
+* **Information only (Assigned user)**, the default and the behaviour before 1.1.28: the computer's user only fills in
+  the asset's **Assigned user** (when it has none), which is for information and makes nobody an owner.
+* **Business owner**: the computer's owner in Endpoint Central, its e-mail address or user name, becomes the asset's
+  **Business owner**, the person accountable for the asset's risk
+  ([Owners and members](../assets/04-owners-and-members.md)). The user logged on to the computer is never used.
+  Vulnerabilities are never routed to the business owner.
+
+Choosing **Business owner** needs `member.manage` through a global role (**Maintainer** or **Owner**), because the
+connector then chooses owners of assets. Without it, saving the connector says "Owner from Endpoint Central sets
+business owners: that needs the member.manage permission." Switching back to **Information only (Assigned user)**, or
+changing other settings, needs only the connectors permission.
+
+With **Business owner**, each sync gives every mapped record's asset the computer's owner when all of these hold:
+
+1. The value matches one active Yaqiz account: its e-mail address, its user name, or its user name after a `DOMAIN\`
+   prefix, in any letter case. A value that two accounts share matches neither.
+2. That account can see the asset and its vulnerabilities.
+3. The person who created the connector is active and may choose the owners of that asset (`member.manage` on it).
+4. The asset's business owner is empty, was set by a default owner rule, or was set by this connector.
+
+A business owner set by hand is kept, without a warning: to overrule the connector for one computer, set its business
+owner by hand. A business owner that another connector set is kept too. The asset's **Owners** card shows a value from
+the connector as **From** and the connector's name, and the asset form says "Managed by *connector*; change it there or
+set it by hand".
+
+For example, Endpoint Central names `alice@example.com` as the owner of pc-0101. Alice's Yaqiz account has that e-mail
+address and she may see pc-0101, so the next sync makes her its business owner. If she could not see pc-0101, the
+asset would keep its business owner and the record would say why.
+
+A value that cannot be applied leaves the asset's business owner as it is. The **Records** table then has an **Owner**
+column that says why, and the filter **Owner problems** lists those records. **Assets › Data Quality** counts them
+under **Owners a connector could not give** and links here ([Data quality](../assets/09-data-quality.md)).
+
+| The Owner column says | What to do |
+|---|---|
+| No active Yaqiz account matches the owner value | Correct the owner in Endpoint Central, or create the person's Yaqiz account with that e-mail address or user name. |
+| The matching Yaqiz account cannot see *asset* | Give the person access to the asset, for example with **Give access…** on **Assets › All** ([Owners and members](../assets/04-owners-and-members.md)). |
+| The connector's creator may not set owners of *asset* | The person who created the connector is inactive, or may not choose the owners of that asset. |
+| Business owner comes from *connector* | Another connector set the business owner and keeps it. |
+
+The connector gives its values back when the option is set to **Information only (Assigned user)**, when a record is
+ignored or mapped to another asset (for the asset it left), when the computer's owner is empty in Endpoint Central, and
+when the connector is deleted. The business owner it set is then cleared, and the default owner rules fill it like any
+empty owner ([Default owners](../administration/11-default-owners.md)). The audit log records the business owners each
+sync set and those the connector gave back.
+
+Through the API the option is `owner_field_use`: `""` for information only, or `business_owner`. Records have
+`owner_problem`, and `GET /api/v2/connectors/{id}/records/?owner_problem=true` lists those with a problem.
+
 ### What these connectors change on an asset
 
 * The **Endpoint** card of the asset page shows the **MAC address** an inventory connector reports. It cannot be edited.
@@ -190,13 +248,21 @@ read.
   came from a scan or an upload; a scan does not overwrite one from an upload or an inventory connector ([Operating
   system and end of life](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
 * **Last seen** only moves forward.
+* **The category** *(new in 1.1.28)*: when the connector changes the asset type or the operating system, the asset's
+  category is worked out again, unless it was chosen by hand.
+* **The owners** *(new in 1.1.28)*: when the type, the operating system or the category changes, the default owner
+  rules give the asset the owners they match before the record's new findings are routed. Rules never change an owner
+  set by hand or by a connector ([Default owners](../administration/11-default-owners.md)). Only Endpoint Central's
+  **Business owner** option sets an owner itself ([above](#owner-from-endpoint-central-new-in-1128)).
 
 ## Discover, map and sync
 
 1. On the connector's page, click **Discover** to list the records the tool exposes.
 2. In the **Records** table, for each record click **Map to asset** (an existing asset), **Create asset** (an asset
    named after the record, in the organization you choose) or **Ignore**. **Remap** points a mapped record at another
-   asset; the findings it already imported stay where they are.
+   asset; the findings it already imported stay where they are. *(new in 1.1.28)* An asset you create with **Create
+   asset** gets its owners from the default owner rules, but no **Asset added** notification: only the assets a
+   discovery creates are announced ([Notifications](04-notifications.md#asset-added-new-in-1128)).
 3. Click **Sync** at the top to import every mapped record now, or **Sync** in a record's row for that record only.
 
 **Automatic mapping of hosts** *(new in 1.1.14)*. When the connector maps new records automatically and a record is one
@@ -213,7 +279,11 @@ change plan first, and new host records land on them
 
 Filter the records with **All**, **New**, **Mapped**, **Ignored** and **Missing**, or type in **Filter records**. The
 **Findings** column shows how many findings the last report of the record had; **open** next to it opens the record's
-open findings in Yaqiz.
+open findings in Yaqiz. *(new in 1.1.28)* When the connector gives business owners, or a record has an owner problem,
+the table also has the **Owner** column and the filter **Owner problems**
+([Owner from Endpoint Central](#owner-from-endpoint-central-new-in-1128)). **Assets › Data Quality** links to the
+records left **New** (**Connector records left to map**) and to those with owner problems
+([Data quality](../assets/09-data-quality.md)).
 
 ![Page of the Tenable Nessus connector Nessus (data center) with the buttons Test connection, Discover, Sync and Edit:
 the Status card, the Records table with mapped, new and ignored records and their buttons Sync, Remap, Map to asset
@@ -284,7 +354,14 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
   ([Where the operating system comes from](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
 * *(new in 1.1.24)* New findings get an owner by their category, as in any import, such as the asset's **Server
   owner** or **Application owner**
-  ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)). *(changed in 1.1.28)* By
+  default **Database** findings go to the **Database owner**. An owner gets a finding only when it can see it; when
+  nobody can take it, the finding has **No owner**. Before the findings of a record are routed, the default owner rules
+  give its asset the owners they match: a new asset, and an asset whose type or operating system the sync changed.
+* *(new in 1.1.28)* Findings of code and dependency scanners, the formats of the categories SAST, SCA, Secrets, IaC and
+  Container in [Report formats](../tools/01-report-formats.md#categories) (Checkmarx One, Snyk, Semgrep, Black Duck,
+  Harbor …), are **Application** findings, even when they name a product such as a database driver. By default they go
+  to the **Application owner** ([Categories](../findings/01-introduction.md#categories)).
 * **Endpoints and servers** *(new in 1.1.15)*: Microsoft Defender for Endpoint and CrowdStrike Falcon Spotlight say
   what kind of device each record is. **Create asset** and automatic mapping create it as an **Endpoint**
   (workstations, laptops, desktops, macOS, mobile devices) or a **Server** (Windows Server, Linux, CrowdStrike's Server
@@ -308,10 +385,25 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
 The **Status** card and the list show the connector's state: **Healthy**, **Warning** (some records failed, a file was
 not imported or, *(new in 1.1.23)* the license's asset limit left records unmapped), **Error** (discovery failed),
 **Never run** or **Disabled**. The **Operations log** keeps the last 50 discover and sync runs; click a run for its
-counts and log. *(new in 1.1.23)* A discovery that left records **New** says how many: "· 3 left to map by hand (see the
-log)" or "· 12 not created: asset limit reached (see the log)". When records fail, the **Connector failure**
-notification "Connector … had N failing records" goes to those who subscribed to it
-([Notifications](04-notifications.md)).
+counts and log. When records fail, the **Connector failure** notification "Connector … had N failing records" goes to
+those who subscribed to it ([Notifications](04-notifications.md)).
+
+*(changed in 1.1.28)* The summary of a run, in the **Operations log** and in the message after **Discover** or
+**Sync** ("Discovery finished", "Sync finished"), says what the run did for assets and owners:
+
+* A discovery, for example "24 records found, 6 new · 1 fit more than one asset (see the log) · 5 assets created (2
+  without an owner) · 1 record left to map". **without an owner**: no default owner rule gave the new asset any of its
+  four owners, so set them yourself ([Owners and members](../assets/04-owners-and-members.md)). **left to map**: the
+  records still **New**, whatever the reason. *(new in 1.1.23)* When the license is full: "· 12 not created: asset
+  limit reached (see the log)".
+* A sync, for example "24 records synced · 1 record left to map · 3 owner values not applied (see Owner problems) · 12
+  findings created · 4 closed · 0 reactivated". **owner values not applied** appears for a connector that gives
+  business owners and counts the records with an owner problem. **findings created** read "created" until 1.1.26. An
+  asset inventory connector also says how many assets it updated and, for Endpoint Central, how many software
+  installations it read.
+
+Through the API, the run statistics are `assets_created`, `assets_created_without_owner`, `records_unmapped` and
+`owner_values_not_applied`; `created` stays the number of findings created.
 
 To stop a connector, turn off **Enabled**. **Delete** removes the connector with its records and history; the assets
 and findings it imported are kept. A connector of a type that Yaqiz no longer offers stays in the list as

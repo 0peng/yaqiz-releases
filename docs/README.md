@@ -4,10 +4,11 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 1.1.26**. Features new in 1.1.26 are marked *(new in 1.1.26)*; those of 1.1.25, 1.1.24, 1.1.23,
-1.1.22, 1.1.21, 1.1.20, 1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing,
-upgrading and operating the server are described in [Installation](installation.md) and in the installation guide in
-the release package; what changes in each version when you upgrade is in the [upgrade notes](upgrade-notes.md).
+Written for **Yaqiz 1.1.28**. Features new in 1.1.28 are marked *(new in 1.1.28)*, and so are those of 1.1.27, which
+was not released on its own and comes with 1.1.28; those of 1.1.26, 1.1.25, 1.1.24, 1.1.23, 1.1.22, 1.1.21, 1.1.20,
+1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the
+server are described in [Installation](installation.md) and in the installation guide in the release package; what
+changes in each version when you upgrade is in the [upgrade notes](upgrade-notes.md).
 
 <table>
   <tr>
@@ -24,7 +25,9 @@ the release package; what changes in each version when you upgrade is in the [up
       Work through findings: statuses, duplicates, risk acceptances, filters and saved views (also by asset type,
       <em>new in 1.1.15</em>), the Vulnerability Explorer, also for endpoints <em>(new in 1.1.16)</em>, and
       advisories. Assign an owner team to many findings, set end of life by hand, and find installed software in a
-      category of its own <em>(new in 1.1.24)</em>.
+      category of its own <em>(new in 1.1.24)</em>. See who owns each vulnerability, only its owner team and its
+      assignee, or <b>No owner</b>, and filter by <b>Has an owner</b>, <b>Owner cannot see it</b> and the asset's
+      category <em>(new in 1.1.28)</em>.
     </td>
     <td width="25%" valign="top">
       <a href="assets/README.md"><img src="images/icons/assets.svg" width="48" height="48" alt="Model Your Assets"></a>
@@ -32,7 +35,9 @@ the release package; what changes in each version when you upgrade is in the [up
       Organizations, assets and their hierarchy, owners and business context, servers and their applications, the
       software inventory with its CVEs and endpoints <em>(new in 1.1.15)</em>, endpoint uploads and the regulations of
       the UAE, Saudi Arabia and Egypt <em>(new in 1.1.16)</em>, end-of-life servers, and a server owner and an
-      application owner on every asset who get its vulnerabilities by category <em>(new in 1.1.24)</em>.
+      application owner on every asset who get its vulnerabilities by category <em>(new in 1.1.24)</em>. Four owners
+      per asset, now with a database owner and a business owner, filled by default owner rules; an asset category;
+      and a Data Quality page that shows what is missing <em>(new in 1.1.28)</em>.
     </td>
     <td width="25%" valign="top">
       <a href="reports/README.md"><img src="images/icons/reports.svg" width="48" height="48" alt="Metrics &amp; Reports"></a>
@@ -41,7 +46,8 @@ the release package; what changes in each version when you upgrade is in the [up
       <em>(new in 1.1.15)</em>, see what is open under each team and person <em>(new in 1.1.20)</em>, add Insights
       pages of your own <em>(new in 1.1.18)</em> and show them to chosen people <em>(new in 1.1.21)</em>, pick any
       period on a calendar and follow servers, software and application vulnerabilities on dashboards of their own
-      <em>(new in 1.1.23)</em>, see how old the backlog is, and send scheduled reports.
+      <em>(new in 1.1.23)</em>, see how old the backlog is, and send scheduled reports. Count what has no owner on
+      the Ownership dashboard, and rename, delete and restore dashboards <em>(new in 1.1.28)</em>.
     </td>
   </tr>
   <tr>
@@ -51,6 +57,8 @@ the release package; what changes in each version when you upgrade is in the [up
       Pull findings from scanners and cloud tools, with endpoint security devices typed as endpoints or servers
       <em>(new in 1.1.15)</em>, bring in your asset inventory from ManageEngine and test every connection before you
       save it <em>(new in 1.1.23)</em>, push tickets to Jira and other trackers, and notify Slack, Teams and email.
+      Take the business owner from Endpoint Central and announce new assets with <b>Asset added</b> notifications
+      <em>(new in 1.1.28)</em>.
     </td>
     <td width="25%" valign="top">
       <a href="automation/README.md"><img src="images/icons/automation.svg" width="48" height="48" alt="Automation &amp; API"></a>
@@ -71,7 +79,8 @@ the release package; what changes in each version when you upgrade is in the [up
       servers <em>(new in 1.1.15)</em>, also loaded on the command line <em>(new in 1.1.16)</em>, the license for your
       installation <em>(new in 1.1.21)</em>, which must name that installation <em>(changed in 1.1.25)</em>,
       vulnerability routing by category <em>(new in 1.1.24)</em>, the switches that turn the calendar and finding
-      groups off <em>(changed in 1.1.26)</em> and system status.
+      groups off <em>(changed in 1.1.26)</em> and system status. Default owners, a fallback team for routing, and a
+      handover when someone loses access <em>(new in 1.1.28)</em>.
     </td>
   </tr>
 </table>
@@ -105,11 +114,11 @@ the release package; what changes in each version when you upgrade is in the [up
 |---|---|
 | New to Yaqiz | [Introduction to importing](import/01-introduction.md), then [Introduction to Findings](findings/01-introduction.md) and [Organizations and assets](assets/01-introduction.md) |
 | An analyst triaging findings | [Finding statuses](findings/02-statuses.md), [Filters and saved views](findings/06-filters-and-views.md), [Risk acceptances](findings/04-risk-acceptances.md) |
-| An asset owner | [Owners and members](assets/04-owners-and-members.md), [Who owns which vulnerability](assets/04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124) *(new in 1.1.24)*, [Business context and regulations](assets/06-business-context.md#regulations), [Addresses, owners and applications](assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications), [Software inventory and CVE matching](assets/07-software-inventory.md), [Operating system and end of life](assets/05-operating-system-and-end-of-life.md) |
+| An asset owner | [Owners and members](assets/04-owners-and-members.md) *(changed in 1.1.28)*, [Who owns which vulnerability](assets/04-owners-and-members.md#who-owns-which-vulnerability-an-example-new-in-1124) *(new in 1.1.24)*, [Data quality](assets/09-data-quality.md) *(new in 1.1.28)*, [Business context and regulations](assets/06-business-context.md#regulations), [Addresses, owners and applications](assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications), [Software inventory and CVE matching](assets/07-software-inventory.md), [Operating system and end of life](assets/05-operating-system-and-end-of-life.md) |
 | Responsible for workstations and laptops | [Endpoints](assets/08-endpoints.md), [Endpoint uploads](assets/08-endpoints.md#inventory--endpoints--uploads) *(new in 1.1.16)*, [Insights › Endpoints](reports/02-insights.md#asset-type-and-insights--endpoints), [The Endpoints dashboard](reports/03-dashboards.md#the-endpoints-dashboard) |
-| A team lead or manager | [Insights](reports/02-insights.md), [Vulnerability aging](reports/07-vulnerability-aging.md), [Dashboards](reports/03-dashboards.md), [Reports and schedules](reports/05-reports-and-schedules.md) |
+| A team lead or manager | [Insights](reports/02-insights.md), [Vulnerability aging](reports/07-vulnerability-aging.md), [Dashboards](reports/03-dashboards.md) *(changed in 1.1.28)*, [The Ownership dashboard](reports/03-dashboards.md#the-ownership-dashboard), [Reports and schedules](reports/05-reports-and-schedules.md) |
 | Connecting your tools | [Scanner connectors](connectors/02-scanner-connectors.md), [CI/CD pipelines](automation/02-ci-cd.md), [Supported tools](tools/README.md) |
-| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md) *(changed in 1.1.26)*, [Software Check](administration/09-software-check.md), [Vulnerability routing](administration/10-vulnerability-routing.md) *(new in 1.1.24)*, [License](administration/05-license.md) *(changed in 1.1.25)*, [Support guide](support/README.md) |
+| An administrator | [Users, groups and roles](administration/01-users-groups-roles.md), [Sign-in](administration/02-sign-in.md), [System settings](administration/07-system-settings.md) *(changed in 1.1.26)*, [Software Check](administration/09-software-check.md), [Vulnerability routing](administration/10-vulnerability-routing.md) *(changed in 1.1.28)*, [Default owners](administration/11-default-owners.md) *(new in 1.1.28)*, [License](administration/05-license.md) *(changed in 1.1.25)*, [Support guide](support/README.md) |
 
 ## Conventions
 

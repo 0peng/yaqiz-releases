@@ -167,10 +167,14 @@ adds the new regulations without renaming or deleting yours; see
    URLs; under **Users**, choose the **Default group**, decide on two-step verification and **Sign out after
    inactivity**; add a **Login banner** if your policy needs one. Click **Save settings**.
 4. **Settings › Roles** and **Settings › Groups**: create one group per team and decide its roles
-   ([Users, groups and roles](01-users-groups-roles.md)).
+   ([Users, groups and roles](01-users-groups-roles.md)). *(New in 1.1.28)* A team that is to own assets or
+   vulnerabilities needs access to them itself, through its global role or a membership: its members' access does not
+   count.
 5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in; create a
    service user for each CI/CD pipeline ([API tokens](../automation/03-api-tokens.md)).
-6. Grant access where people work: on each organization or asset, open the **Members** tab and add users or groups.
+6. Grant access where people work: on each organization or asset, open the **Members** tab and add users or groups,
+   or select assets on **Inventory › Assets › All** and choose **Give access…** *(changed in 1.1.28)*. Access is not
+   ownership: the owners of an asset are chosen apart ([Owners and members](../assets/04-owners-and-members.md)).
 7. **Settings › Risk & Matching**: choose the default **Service Level Agreements** configuration and **Prioritization
    Engine**, and check that **Finding Enrichment** loads EPSS and KEV data.
 8. **Settings › Risk & Matching › End of Support (EOS/EOL)** *(new in 1.1.13)*: check the built-in entries and add your
@@ -181,8 +185,13 @@ adds the new regulations without renaming or deleting yours; see
    **Last poll**. **Software Check** *(new in 1.1.15)*: on a server without internet access, load the NVD feed files and
    switch **Look products up in NVD** off; decide whether software matches become findings
    ([Software Check](09-software-check.md)). **Vulnerability routing** *(new in 1.1.24)*: check which category goes to
-   the server owner, the application owner or a team, create the **Database team**, set the server owner and
-   application owner of your assets, then click **Apply** ([Vulnerability routing](10-vulnerability-routing.md)).
+   the server owner, the database owner *(new in 1.1.28)*, the application owner or a team, and choose a team under
+   **If nobody can take it** *(new in 1.1.28)* for what no owner can take; databases use the team called **Database
+   team** unless you choose one ([Vulnerability routing](10-vulnerability-routing.md)). **Default owners** *(new in
+   1.1.28)*: give your assets their owners by type, operating system, category, organization or tags
+   ([Default owners](11-default-owners.md)); set the others on the asset page or with **Bulk edit**. Then check
+   **Inventory › Assets › Data Quality** *(new in 1.1.28)* ([Data quality](../assets/09-data-quality.md)) and click
+   **Apply** on the routing page.
 10. **Settings › Notifications › System**: choose which events go to which channel. **Settings › Feature Flags**:
     switch the optional modules on or off.
 
@@ -194,4 +203,6 @@ adds the new regulations without renaming or deleting yours; see
 * [Advisories](../findings/08-advisories.md)
 * [Software Check](09-software-check.md)
 * [Vulnerability routing](10-vulnerability-routing.md)
+* [Default owners](11-default-owners.md) *(new in 1.1.28)*
+* [Data quality](../assets/09-data-quality.md) *(new in 1.1.28)*
 * [Support guide](../support/README.md)

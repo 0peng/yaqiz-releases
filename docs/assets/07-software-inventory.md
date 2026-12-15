@@ -270,8 +270,11 @@ reports count them:
   so nothing is counted twice;
 * "may be affected (version unknown)" never makes a finding;
 * *(new in 1.1.24)* like any new vulnerability, each finding gets an owner by its category. Installed programs such as
-  browsers, Java and Office are in the category **Software**, which goes to the asset's server owner by default
-  ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
+  browsers, Java and Office are in the category **Software**, which goes to the asset's server owner by default.
+  *(Changed in 1.1.28)* When the server owner cannot see the asset and its vulnerabilities, the finding goes to the
+  team chosen under **If nobody can take it** for the route, if that team can, and otherwise it has no owner
+  ([Vulnerability routing](../administration/10-vulnerability-routing.md)). The **Owner** and **Owner group** of a
+  software item do not own its findings.
 
 The findings of an asset are brought up to date after every check, after its software changes and after every import
 into the asset. See [Software Check](../administration/09-software-check.md#findings-from-software).

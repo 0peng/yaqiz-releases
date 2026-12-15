@@ -61,8 +61,8 @@ from CI/CD** card next to the form shows the same import as a `curl` command
 
 ## Many assets
 
-A vulnerability report often covers a whole network. With **Many assets** you upload it once, and every asset owner
-sees exactly the findings of their servers.
+A vulnerability report often covers a whole network. With **Many assets** you upload it once, and each server's
+findings land on that server's own asset, where they go to its owners and are seen by those who may see that asset.
 
 1. On **Add Findings**, choose the **Scan type** and the file as for any import.
 2. Under **2. Destination**, choose **Many assets**.
@@ -194,11 +194,20 @@ gives the new assets the type **Server** or **Endpoint**: a report of workstatio
 endpoints that appear on **Inventory › Endpoints › All** ([Endpoints](../assets/08-endpoints.md)). You need the
 permission to add assets in that organization. *(new in 1.1.21)* The organization list offers only such
 organizations, and without that permission anywhere, **Create an asset for each one in organization** is not offered.
-The new assets have only a name and a type: give them owners and business context next
-([Owners and members](../assets/04-owners-and-members.md), [Business context](../assets/06-business-context.md)).
-*(new in 1.1.24)* Until you set their **Server owner** and **Application owner**, the findings whose category goes to
-one of these roles get no owner; once you set a role, the open findings of its categories get it
-([When routing runs](../administration/10-vulnerability-routing.md#when-routing-runs)).
+The new assets start with a name, the type you chose and, when the report states one, the operating system.
+
+*(new in 1.1.28)* Before their findings are routed, the default owner rules give the new assets the owners they match,
+for example "Linux servers → Linux team" ([Default owners](../administration/11-default-owners.md)). Check the owners
+no rule gave, and add business context next ([Owners and members](../assets/04-owners-and-members.md),
+[Business context](../assets/06-business-context.md)). While an asset has no **Server owner**, **Database owner** or
+**Application owner**, the findings whose category goes to that role get no owner, unless the route names a usable
+**If nobody can take it** team; once you set the role, the open findings of its categories get it
+([When routing runs](../administration/10-vulnerability-routing.md#when-routing-runs)). **Assets › Data Quality** lists
+the assets without an owner ([Data quality](../assets/09-data-quality.md)).
+
+*(new in 1.1.28)* The import announces the new assets with the **Asset added** notification: one for each asset when it
+creates up to 10, one per organization when it creates more
+([Asset added](../connectors/04-notifications.md#asset-added-new-in-1128)).
 
 **Last seen** *(new in 1.1.15)*. Every import, to one asset or to many, sets the **Last seen** of each asset it reaches
 to the report's scan date, or to the time of the import when the scan date is today or not given. It never moves back,

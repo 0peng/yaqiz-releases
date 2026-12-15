@@ -29,6 +29,7 @@ fix.
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed |
 | **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen *(1.1.21)*; a license that names no installation *(1.1.25)*. The fix names the Installation ID |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded; amber after 3 days without an update |
+| **Owners and routing** *(new in 1.1.28)* | Assets that have waited more than an hour for their owners and vulnerability routing |
 | **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; administrators without MFA |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address |
 | **Time zone and clock** | The server time zone and time |
@@ -36,6 +37,15 @@ fix.
 Backups are amber when none is recorded, after 36 hours without one or when the copy to another server failed, and red
 after 7 days. They are grey when they are kept only on the server's own disk, where one disk failure takes them with
 the data. On the server, `./deploy/status.sh` shows the same checks with the services and recent errors.
+
+**Owners and routing** *(new in 1.1.28)*. After a change that can give an asset other owners (a new asset, an import,
+an edit, a change of access), Yaqiz applies the [default owner rules](11-default-owners.md) to the asset and routes
+its vulnerabilities ([Vulnerability routing](10-vulnerability-routing.md)); for large changes this runs in the
+background. The check is amber when assets have waited more than an hour for it: "12 assets have waited more than an
+hour for their owners and vulnerability routing." The usual cause is a stopped background worker: check **Background
+jobs** and start it again. The nightly ownership check, which runs after the end-of-life check, takes these assets up.
+When nothing waits, the check reads "Owners and vulnerability routing are up to date." **Inventory › Assets › Data
+Quality** shows what the owners look like ([Data quality](../assets/09-data-quality.md)).
 
 ![System Status with two warnings listed first](../user-guide/images/07-system-status.png)
 
@@ -66,10 +76,27 @@ and system settings, and the outbound connections a superuser allowed. *(New in 
 the Insights menu: pages added, changed, removed or restored ([Changing the Insights
 menu](../reports/02-insights.md#changing-the-insights-menu)). *(New in 1.1.21)* It records the license clock reset
 requests and resets made on the server ([The server clock](05-license.md#the-server-clock-new-in-1121)), with the
-actor "command line". *(New in 1.1.24)* It also records each change
-of the vulnerability routes and each **Apply**, with the number of vulnerabilities that got a new owner
-([Vulnerability routing](10-vulnerability-routing.md)). For long-term retention or reporting, read it through the API
-([API queries](../support/03-api-queries.md)).
+actor "command line". *(New in 1.1.24)* It also records each change of the vulnerability routes and each **Apply**,
+with the number of vulnerabilities that got a new owner and, *(changed in 1.1.28)*, the number that lost their routed
+owner ([Vulnerability routing](10-vulnerability-routing.md)).
+
+*(New in 1.1.28)* It also records:
+
+* who created, changed, deleted or restored a dashboard (type `dashboardlayout`). Deleting and restoring a built-in
+  dashboard show as a change of its `removed` field ([Dashboards](../reports/03-dashboards.md));
+* the default owner rules (type `ownerrule`): each rule created, changed or deleted, a new order ("Default owner rules
+  reordered"), a rule turned off because its organizations or its owners were deleted, and each run that changed
+  owners ("Default owner rules applied: 5 owners changed on 4 assets, 9 vulnerabilities re-routed")
+  ([Default owners](11-default-owners.md));
+* the owner check after someone lost access, as one entry such as "Owners checked after deactivation: 12
+  vulnerabilities lost their owner, 12 re-routed" (with a handover, it also says how many were handed over and to
+  whom), and one entry for each vulnerability and each asset owner a handover changed ([When someone loses
+  access](01-users-groups-roles.md#when-someone-loses-access-new-in-1128));
+* the business owners a connector set or released ("Business owners set by connector …"), and the vulnerabilities
+  that **Give them an owner** on **Inventory › Assets › Data Quality** gave an owner.
+
+Owners changed on an asset's page, with **Bulk edit** or a change plan are recorded as changes of the asset. For
+long-term retention or reporting, read the log through the API ([API queries](../support/03-api-queries.md)).
 
 ## Alerts and notifications for administrators
 
@@ -89,6 +116,11 @@ administrators include **Connector failure**, **Rule run failed**, **Scan import
 generated**. The channels themselves are set up in **Settings › System Settings**, section **Notifications**
 ([System settings](07-system-settings.md)). Each person chooses their own alerts under **Settings › Notifications ›
 Personal**.
+
+*(New in 1.1.28)* **Asset added** is now sent when a connector run or an import creates assets: one notification per
+asset for up to 10, otherwise one per organization ("N assets added to …"). Assets created with **New asset**, through
+the assets API or by a change plan are not announced. A rule for **Asset added** saved before 1.1.28 starts sending;
+check yours after the upgrade ([Notifications](../connectors/04-notifications.md)).
 
 ## Related
 

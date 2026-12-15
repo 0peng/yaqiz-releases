@@ -61,9 +61,12 @@ On a matched finding, Yaqiz also:
 * adds locations that are new and marks locations no longer reported as mitigated;
 * sets **Verified** when you chose **Yes** or **No** for it (not on triaged findings).
 
-A reopened finding gets the note "Re-activated by *scan type* re-upload." and keeps its original SLA due date. A
-closed finding gets the note "Mitigated by *scan type* re-upload."; its mitigation date is the **Scan date** when you
-set one. Closing and reopening update the finding's ticket when its tracker mapping closes tickets
+A reopened finding gets the note "Re-activated by *scan type* re-upload." and keeps its original SLA due date.
+*(new in 1.1.28)* It is routed again, as a new finding is: an owner who can no longer see it is removed first, and a
+finding that was routed before, or has no owner, gets the owner of today's routes. An owner set by hand who can still
+see it stays ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)). A closed
+finding gets the note "Mitigated by *scan type* re-upload."; its mitigation date is the **Scan date** when you set
+one. Closing and reopening update the finding's ticket when its tracker mapping closes tickets
 ([Issue trackers](../connectors/03-issue-trackers.md)).
 
 **Service.** When the import names a **Service**, matching and closing stay within that service's findings, so the

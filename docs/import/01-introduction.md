@@ -31,7 +31,9 @@ updates an existing one. A test holds the findings of one tool's report and keep
 
 * **Into an engagement you choose**: a new test in that engagement.
 * **By name**, with **Create the organization, asset and engagement if they do not exist** checked: Yaqiz creates
-  what is missing, then a new test. A new engagement has the type CI/CD and the status In Progress.
+  what is missing, then a new test. A new engagement has the type CI/CD and the status In Progress. *(new in 1.1.28)* A
+  new asset gets its owners from the default owner rules before its findings are routed
+  ([Default owners](../administration/11-default-owners.md)).
 * **From Import scan on an asset page**: the asset's engagement "CI/CD Pipeline", unless you type another name.
 * **With Many assets**: on each matched asset, the engagement you name (created where it is missing) and a new test.
   A finding found on an application of a server, told apart by its port, host name or URL path, goes to that
@@ -53,11 +55,21 @@ Yaqiz reads the report with the parser of the scan type and then, for every find
    from its prioritization engine and business context
    ([SLAs and prioritization](../administration/03-slas-and-prioritization.md)).
 4. **Gives it an owner** by its category *(new in 1.1.24)*, as **Settings › Risk & Matching › Vulnerability routing**
-   says. By default, **Application** and **Web** findings go to the asset's **Application owner**, **Database**
-   findings to the **Database team**, and the other categories, **Software** included, to its **Server owner**
+   says. By default, **Application** and **Web** findings go to the asset's **Application owner**, *(changed in
+   1.1.28)* **Database** findings to its **Database owner** (while nobody can take them, to the team called **Database
+   team**), and the other categories, **Software** included, to its **Server owner**
    ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs),
    [Categories](../findings/01-introduction.md#categories)). A triage rule that sets an owner runs after the import and
    wins.
+   * *(changed in 1.1.28)* An owner or a team gets the finding only when it can see it. When nobody can take it and the
+     route has no usable **If nobody can take it** team, the finding has **No owner**.
+   * *(new in 1.1.28)* The asset's owners are settled first: the default owner rules give their owners to an asset the
+     import creates, and to an asset whose operating system the report changes
+     ([Default owners](../administration/11-default-owners.md)).
+   * *(new in 1.1.28)* Findings of code and dependency scanners, the formats of the categories SAST, SCA, Secrets,
+     IaC and Container ([Report formats](../tools/01-report-formats.md#categories)), are **Application** findings even
+     when they name a product: "redis-py" or "sqlite-jdbc" in a dependency scan is a library of your application, not
+     a database server. Operating-system advisories stay **Windows OS** or **Unix / Linux OS**.
 5. **Enriches** it: when Yaqiz already knows a CVE of the finding, its EPSS score and whether it is known to be
    exploited (CISA KEV) are added at once. The daily enrichment updates them later.
 6. **Checks for duplicates** against the findings of the same asset that are not fixed: those of the same tool and,
@@ -73,11 +85,13 @@ After the import, Yaqiz also:
 * sets the asset's **operating system** when the report states one for its host *(new in 1.1.13)*. Nessus and
   Tenable, Qualys, Rapid7 InsightVM, OpenVAS / Greenbone, Microsoft Defender for Endpoint and CrowdStrike Spotlight
   reports do. A value set by hand is never replaced, nor *(new in 1.1.23)* one from an upload or an inventory connector
-  ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from));
+  ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
+  *(new in 1.1.28)* The asset's category follows a new operating system, unless it was chosen by hand;
 * works out the asset's end-of-life state again *(new in 1.1.13)*, its grade and its **Last scanned** date;
 * starts the triage rules that react to new findings or finished imports
   ([Triage rules](../automation/01-triage-rules.md));
-* sends the **Scan imported** notification ([Notifications](../connectors/04-notifications.md));
+* sends the **Scan imported** notification and, *(new in 1.1.28)* for the assets the import created, **Asset added**
+  ([Notifications](../connectors/04-notifications.md#asset-added-new-in-1128));
 * pushes new findings to an issue tracker when a mapping pushes automatically
   ([Issue trackers](../connectors/03-issue-trackers.md)).
 

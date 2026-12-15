@@ -23,7 +23,7 @@ reads and the other names it is accepted under. To import a report, see
 * The picker's search box finds a format by its name, another name, its category, a word of its description or a file
   extension, and shows how many scan types exist.
 
-This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 1.1.26. The same 143 formats are the
+This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 1.1.28. The same 143 formats are the
 tools of the **Tool catalog** on **Connect › Upstream**, which groups them a little differently (see
 [Catalog groups](#catalog-groups)).
 
@@ -43,6 +43,17 @@ tools of the **Tool catalog** on **Connect › Upstream**, which groups them a l
 | [SAST](#sast) | 35 | Static code analysis (source code, linters and code-quality reports). |
 | [SCA](#sca) | 32 | Software composition analysis: vulnerable, outdated or end-of-life packages. |
 | [Secrets](#secrets) | 16 | Hard-coded secrets in code, files, git history and other systems. |
+
+These are the categories of the report formats, shown in the **Category** column of the
+[Import History](../import/06-import-history.md). Each finding also has a category of its own, such as **Windows OS**,
+**Database** or **Application**, which decides who owns it ([Categories](../findings/01-introduction.md#categories)).
+*(new in 1.1.28)* The findings of the SAST, SCA, Secrets, IaC and Container formats are **Application** findings, even
+when they name a product: "react-router", "redis-py", "pg (node-postgres)" or "sqlite-jdbc" in a dependency scan are
+libraries of your application, not a router or a database server. Until 1.1.26 such findings could be filed as
+**Network / hardware**, **Database**, **Web** or **Unix / Linux OS**. Operating-system advisories, whose title names
+the operating system (such as "Ubuntu …" or "Red Hat …") or a Windows update, stay **Unix / Linux OS** or **Windows
+OS**. With the default routes, Application findings go to the asset's **Application owner**
+([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 ## API
 
