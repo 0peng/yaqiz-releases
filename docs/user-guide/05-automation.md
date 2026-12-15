@@ -57,19 +57,20 @@ findings that each of them creates.
 1.1.8 they include **Category**, **End of life (EOS/EOL)** (since 1.1.14 **End-of-life software (EOS/EOL)**, next to
 **On end-of-life server (EOS/EOL)** and **Aged (past the aging threshold)**) and **Age at most (days)**
 ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)), and the ownership filters
-**Owned by user ID (or none)** and **Owned by group ID (or none)**
-([chapter 2](02-inventory.md#assign-an-owner-to-many-assets)). In a rule's scope, enter a user ID: `me` matches nobody
-there. *(New in 1.1.24)* **Owner set** keeps the findings by how they got their owner: **Routed by category**, **Set by
-hand** or **Not set** (**No owner** before 1.1.28). *(New in 1.1.23)* Under **Raw
-JSON**, ready-made examples are listed below the box: click one to use it. The keys the scope accepts are listed as
-buttons too; click one to add it, then type its value.
+**Owned by user ID (or none)** and **Owned by group ID (or none)**, which *(changed in 1.1.28)* count only the owner
+team and the assignee ([chapter 2](02-inventory.md#give-access-to-many-assets)). In a rule's scope, enter a user ID:
+`me` matches nobody there. *(New in 1.1.24)* **Owner set** keeps the findings by how they got their owner: **Routed by
+category**, **Set by hand** or **Not set** (**No owner** before 1.1.28). *(New in 1.1.23)* Under **Raw JSON**,
+ready-made examples are listed below the box: click one to use it. The keys the scope accepts are listed as buttons
+too; click one to add it, then type its value.
 
 The **Asset scope** of **On Asset Event**, and of **On a Schedule** and **Manual Run** when **Entity** is **Assets**,
 uses the asset filters, such as **Name contains**, **Business criticality** and **Not scanned in last N days**. Since
 1.1.16 it has an **Asset type** field: choose **Server**, **Endpoint** or another type, one or several
 ([Triage rules](../automation/01-triage-rules.md#scope-and-asset-scope)). *(New in 1.1.24)* The group **Owners** keeps
-the assets by their server owner and application owner, for example **Has a server owner** = **No** for the servers
-that nobody owns yet ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+the assets by their server owner and application owner, and *(new in 1.1.28)* database owner and business owner, for
+example **Has a server owner** = **No** for the servers that nobody owns yet
+([chapter 2](02-inventory.md#the-owners-of-an-asset)).
 
 The other nodes are grouped in the palette:
 

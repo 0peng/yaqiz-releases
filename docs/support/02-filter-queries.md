@@ -364,6 +364,7 @@ A value outside the scale (`"epss_score_gte": "20"`) is refused with "Must be at
 | `asset_type` *(new in 1.1.15)* | **Asset type (endpoint, server …)** | The type of the finding's asset: `server`, `endpoint`, `application`, `network_device`, `cloud_resource`, `container`, `repository`, or a custom type; any case; a list keeps any. Words are read as they are stored: `workstation`, `laptop` or `pc` find the endpoints, `host` or `vm` the servers | `{"asset_type": "endpoint"}` |
 | `include_child_assets` | *(no chip)* | `true`: with `asset` (or `product`), also the child assets | `{"asset": "6", "include_child_assets": "true"}` |
 | `asset_os_family` *(new in 1.1.23)* | **Asset operating system (Windows, Unix/Linux …)** | The operating system family of the finding's asset: `windows`, `unix` (Unix/Linux), `other`, `unknown` ([families](#41-asset-keys)); a list keeps any | `{"asset_type": "server", "asset_os_family": "windows"}` |
+| `asset_category` *(new in 1.1.28)* | **Asset category (Windows OS, Database …)** | The category of the finding's asset, in the category keys of findings (`windows_os`, `unix_os`, `application`, `software`, `web`, `database`, `network`, `tls_config`, `other`); a list keeps any. A finding keeps its own `category` | `{"is_open": "true", "asset_category": "database"}` |
 
 ### People
 
@@ -374,7 +375,10 @@ A value outside the scale (`"epss_score_gte": "20"`) is refused with "Must be at
 | `has_tickets` | **Has ticket** | `true` / `false`: linked to an issue-tracker ticket | `{"has_tickets": "true"}` |
 | `has_notes` | *(no chip)* | `true` / `false` | `{"has_notes": "false"}` |
 | `reporter` | *(no chip)* | User ids of the person (or API account) that created the finding | `{"reporter": "5"}` |
-| `owner_source` *(new in 1.1.24)* | **Owner set** | `routing` (**Routed by category**), `manual` (**Set by hand**), `none` (**No owner**: no owner team and no assignee); a list keeps any | `{"is_open": "true", "owner_source": "none"}` |
+| `owner_source` *(new in 1.1.24)* | **Owner set** | `routing` (**Routed by category**), `manual` (**Set by hand**), `none` (**Not set**, called **No owner** before 1.1.28: no owner team and no assignee); a list keeps any | `{"is_open": "true", "owner_source": "none"}` |
+| `has_owner` *(new in 1.1.28)* | **Has an owner** | `true`: an owner team or an assignee; `false`: neither (**No owner**) | `{"is_open": "true", "has_owner": "false"}` |
+| `owner_without_access` *(new in 1.1.28)* | **Owner cannot see it** | `true`: the owner team or the assignee can no longer see the finding; `false`: every other finding | `{"is_open": "true", "owner_without_access": "true"}` |
+| `asset_business_owner` *(new in 1.1.28)* | **Asset business owner (id or 'me')** | User ids or `me`: the business owner of the finding's asset (it owns none of its findings) | `{"is_open": "true", "asset_business_owner": "me"}` |
 
 #### Owner set *(new in 1.1.24)*
 
@@ -382,7 +386,8 @@ A value outside the scale (`"epss_score_gte": "20"`) is refused with "Must be at
 (**Settings › Risk & matching › Vulnerability routing**). `manual`: a person set it on the finding page or with bulk
 **Assign…**, or a triage rule set it with **Assign** or **Set Owner Team**; routing never changes these. `none`: the
 finding has no owner team and no assignee. The upgrade to 1.1.24 marks the findings that already had an owner as
-`manual`. The examples under **Filters (JSON)** offer "Routed by category", "Owner set by hand" and "Without an owner".
+`manual`. The examples under **Filters (JSON)** offer "Routed by category", "Owner set by hand" and *(changed in
+1.1.28)* "No owner — Critical and High", which uses `has_owner`.
 A widget or a report block given `routing` as a key says "Unknown filter: routing. Did you mean owner_source?"
 ([Vulnerability routing](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its-owner)).
 
@@ -401,8 +406,8 @@ A widget or a report block given `routing` as a key says "Unknown filter: routin
 | `environment` | **Environment ID** | Environment ids (of the scan) | `{"environment": "8"}` |
 | `finding_group` | **Bundle ID** | Bundle ids | `{"finding_group": "4"}` |
 | `owner_group` | **Owner team ID** | Group ids: the finding's **Owner team** | `{"owner_group": "1"}` |
-| `owned_by` | **Owned by user ID (or me)** | User ids or `me` (see below) | `{"owned_by": "me"}` |
-| `owned_by_group` | **Owned by group ID** | Group ids (see below) | `{"owned_by_group": "2"}` |
+| `owned_by` | **Owned by user ID (or me, or none)** | User ids or `me`; *(new in 1.1.28)* `none`: no person owns it (see below) | `{"owned_by": "me"}` |
+| `owned_by_group` | **Owned by group ID (or none)** | Group ids; *(new in 1.1.28)* `none`: no group owns it (see below) | `{"owned_by_group": "2"}` |
 | `import_id` | **Upload ID** | Upload ids: one scan upload | `{"import_id": "229"}` |
 | `import_action` | **Upload action** | `created`, `closed`, `reactivated` (reopened), `untouched`. With `import_id`: what that upload did. Each finding is listed once. | `{"import_id": "229", "import_action": "created"}` |
 | `duplicate_of` | *(no chip)* | The id of the original finding: lists its duplicates | `{"duplicate_of": "14"}` |
@@ -441,13 +446,12 @@ findings carrying a tag, `tag_contains` matches part of a tag name (`pci` also f
 
 **Assignee, owner team and ownership.** `assignee` is the one person a finding is assigned to. `owner_group` (**Owner
 team ID**) is the group set as the finding's **Owner team**. `owned_by` and `owned_by_group` are wider, as the **Owner**
-and **Group** filters of Insights: a person owns the findings assigned to them, those whose owner team is one of their
-groups, and the findings *without an owner* on an asset where they or one of their groups is a member (on the asset or
-on its organization). A group owns the findings whose owner team it is, those assigned to its members, and the findings
-without an owner on assets where the group is a member. *(Changed in 1.1.24)* A finding with an owner team or an
-assignee is owned by exactly them. Before 1.1.24 the members of its asset owned it as well, so a member of a group with
-access to every organization owned every finding; now they own the findings without an owner, and those of their own
-and of their groups
+and **Group** filters of Insights. *(Changed in 1.1.28)* Only the owner team and the assignee own a finding: a person
+owns the findings assigned to them, and those whose owner team is one of their groups while nobody is assigned. A group
+owns the findings whose owner team it is, and those assigned to its members while no team owns them. Being a member of
+an asset or its organization owns nothing: before 1.1.28 the members owned the findings without an owner, and before
+1.1.24 every finding of their assets. `none` lists what no person (`owned_by=none`) or no group
+(`owned_by_group=none`) owns; `has_owner=false` lists the findings with no owner team and no assignee
 ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
 
 **Contains or exact.** `vulnerability_id` matches part of an id: `CVE-2021-4422` also finds `CVE-2021-44228`.
@@ -748,8 +752,8 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | finding | `asset_type` (**Asset type**) *(new in 1.1.15)* | The type of the finding's asset: Server, Endpoint, Application …, a custom type as it is stored | `asset_type=…` |
 | finding | `title` (**Title**) *(new in 1.1.15)* | The finding title, exactly | `title_exact=…` |
 | finding | `vulnerability_id` (**Vulnerability ID (CVE)**) *(new in 1.1.15)* | Each CVE or other id of the findings (a finding with two ids counts in both); "None" for findings without one | `vulnerability_id_exact=…`; "None" has no link |
-| finding | `owner_group` (**Owner group**) *(new in 1.1.20)* | Each group that owns the findings, as the **Group** filter of Insights decides: its **Owner team** findings, those assigned to its members, and *(since 1.1.24)* only the findings without an owner on assets or organizations it is a member of. A finding owned by two groups counts in both; "No group" for findings nobody owns, last | `owned_by_group=<id>`; "No group" has no link, and no row links when the widget's filters already have `owned_by_group` |
-| finding | `owner` (**Owner**) *(new in 1.1.20)* | Each person who owns the findings, as the **Owner** filter decides: assigned to them, or owned by one of their groups, or *(since 1.1.24)* without an owner on assets or organizations they are a member of; "No owner" last | `owned_by=<id>`; "No owner" has no link, and no row links when the widget's filters already have `owned_by` |
+| finding | `owner_group` (**Owner group**) *(new in 1.1.20)* | Each group that owns the findings, as the **Group** filter of Insights decides: *(changed in 1.1.28)* its **Owner team** findings, and those assigned to its members while no team owns them. A finding owned by two groups counts in both; "No group" for findings nobody owns, last | `owned_by_group=<id>`; *(changed in 1.1.28)* "No group" links with `owned_by_group=none`; no row links when the widget's filters already have `owned_by_group` |
+| finding | `owner` (**Owner**) *(new in 1.1.20)* | Each person who owns the findings, as the **Owner** filter decides: *(changed in 1.1.28)* assigned to them, or owned by one of their groups while nobody is assigned; "No person" (called "No owner" before 1.1.28) last | `owned_by=<id>`; *(changed in 1.1.28)* "No person" links with `owned_by=none`; no row links when the widget's filters already have `owned_by` |
 | asset | `organization`, `business_criticality`, `grade` (**Score band**: A to F; assets without a health score: "No health score") | As named | The asset list: `/assets?organization=<ids>`, `business_criticality=…`, `grade=…` (since 1.1.13) |
 | asset | `asset_type` (**Asset type**) | Server, Endpoint, Application …, a custom type as it is stored | `/assets?asset_type=…` *(new in 1.1.15)* |
 | asset | `department` (**Department**) *(new in 1.1.15)* | The department of each asset, exactly; "None" for assets without one | `/assets?department_exact=…`; "None" has no link |
@@ -1208,7 +1212,8 @@ Findings address: `/findings?is_open=true&assignee=none`. Sample result: 128.
 Sample result: 3.
 
 The sample results of 18 and 19 were counted before 1.1.24. Since then a finding with an owner team or an assignee is
-owned only by them, so `owned_by` and `owned_by_group` can give less for members of an organization
+owned only by them, and since 1.1.28 the members of an asset or an organization own none of its findings, so
+`owned_by` and `owned_by_group` can give less for members of an organization
 ([Subtle differences](#subtle-differences)).
 
 ### 7.6 Scanners

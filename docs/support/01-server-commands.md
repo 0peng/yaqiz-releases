@@ -233,12 +233,33 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
 
-**1.1.17 to 1.1.26** add no management command. *(1.1.21)* `install_license` gained `--installation-id` and
+**1.1.17 to 1.1.29** add no management command. *(1.1.21)* `install_license` gained `--installation-id` and
 `--reset-clock`, which `./deploy/license.sh --id` and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22, 1.1.25
-and 1.1.26 change nothing in the database. The database changes of the others are migrations that the `api` service
-applies when it starts after the upgrade; `docker compose exec api python manage.py showmigrations core findings
-insights inventory software` lists them:
+and 1.1.26 change nothing in the database, and 1.1.27 was not released on its own: its migrations come with 1.1.28.
+The database changes of the others are migrations that the `api` service applies when it starts after the upgrade;
+`docker compose exec api python manage.py showmigrations core findings ingest insights integrations inventory software`
+lists them:
 
+* **1.1.29**: `core` 0019_own_names (the feature flags described in the new words); `findings` 0014_own_names (the
+  status history in the new words) and 0015_risk_decision_words (the new descriptions of the risk decisions); `ingest`
+  0006_scanner_names (one scanner per parser: the scans, findings and saved filters of the merged names move to it);
+  `insights` 0012_own_names (the new names of the built-in Insights pages and of starter widgets, where they are still
+  as shipped); `integrations` 0006_own_names (the labels of the notification events); `inventory` 0017_own_names (the
+  merged assessment statuses, the assets of the platform "web service" moved to "API or web service", and the new
+  labels of the built-in options). None adds a table or a column.
+* **1.1.28**, with the changes of 1.1.27: `core` 0018_ownership_checked_on (the day of the last nightly ownership
+  check); `findings` 0011_owner_routing_database_owner (a **Database** route to a team becomes **Database owner**,
+  with that team as its fallback team), 0012_owner_source_without_owner (findings with neither an owner team nor an
+  assignee are marked **Not set**, so that routing can reach them) and 0013_reclassify_code_scanner_findings (the open
+  findings of code and dependency scanners whose category was worked out automatically are classified again); `ingest`
+  0005_connectorrecord_owner_problem (why a connector record's owner could not be applied); `insights`
+  0009_dashboard_starter_key and 0010_dashboard_removed (1.1.27: renaming, deleting and restoring the built-in
+  dashboards) and 0011_ownership_starter_no_owner (the new numbers of the **Ownership** dashboard); `inventory`
+  0014_asset_category (1.1.27: the category of every asset), 0015_owner_roles_v2 (the **Database owner**, the
+  **Business owner**, where each owner came from and the default owner rules; the owners held before are recorded as
+  set by hand) and 0016_ownership_pending_since (since when an asset waits for its owners and routing, for the check
+  **Owners and routing**). The findings are updated in batches; see
+  [Upgrade notes](../upgrade-notes.md#upgrading-to-1128) for how long it takes.
 * **1.1.24**: `findings` 0008_owner_routing (the routes of **Vulnerability routing**, and how each finding got its
   owner), 0009_owner_source_manual (findings that already had an assignee or an owner team count as set by hand) and
   0010_reclassify_software (installed programs move from the category **Application** to **Software**, unless the

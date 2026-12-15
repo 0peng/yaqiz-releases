@@ -1128,8 +1128,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 *(new in 1.1.24)* **Bulk edit…** › **Server owner** and **Application owner** set the owner roles
-([Owner roles of an asset](#owner-roles-of-an-asset-new-in-1124)). A change of the roles only needs `member.manage` on
-every asset. The dry run shows the role and refuses a team or a person without access:
+([Owner roles of an asset](#owner-roles-of-an-asset-new-in-1124)); *(new in 1.1.28)* so do **Database owner** and
+**Business owner** ([The category and the owners of an asset](#the-category-and-the-owners-of-an-asset-new-in-1128)). A
+change of the owners only needs `member.manage` on every asset. The dry run shows the role and refuses a team or a
+person without access:
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/assets/bulk_update/" -d '{"ids": [4], "changes": {"server_owner_group": 2}, "dry_run": true}'
@@ -1143,7 +1145,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
   ],
   "errors": [
     {"op": 0, "op_type": "set_fields", "code": "no_access",
-     "message": "Database team has no access to srv02.example.com. Give them access first with Assign owner…",
+     "message": "Database team has no access to srv02.example.com. Give them access first with Give access… on the asset list.",
      "field": "server_owner", "asset_id": 4, "asset_name": "srv02.example.com"}
   ],
   "summary": {"ops": 1, "errors": 1, "ops_with_changes": 1, "fields_changed": 1}
@@ -1151,8 +1153,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```
 
 Without `"dry_run": true` the same request answers 400 and changes no asset: `{"server_owner_group": ["Nothing was
-changed: Database team has no access to srv02.example.com. Give them access first with Assign owner…"]}`. Without
-`member.manage` on one of the assets: 403, "Nothing was changed: you may not change the owner roles of …".
+changed: Database team has no access to srv02.example.com. Give them access first with Give access… on the asset
+list."]}`. Without `member.manage` on one of the assets: 403, "Nothing was changed: you may not change the owners of
+…".
 
 ### Owner roles of an asset *(new in 1.1.24)*
 
@@ -1183,14 +1186,16 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ```
 
 ```json
-{"server_owner_group": ["Database team has no access to srv02.example.com. Give them access first with Assign owner…"]}
+{"server_owner_group": ["Database team has no access to srv02.example.com. Give them access first with Give access… on the asset list."]}
 ```
 
-Without `member.manage` the change answers 403: "Giving the server owner or application owner role needs the
-member.manage permission." A role that changes routes the open vulnerabilities of the asset, and of the applications
-that use its roles, again. The asset list takes the filters `has_server_owner`, `server_owner_group`,
-`server_owner_user` (user ids or `me`) and the same for `application_owner`; a change plan takes the columns
-`server_owner` and `application_owner` ([Change plans](#change-plans)).
+Without `member.manage` the change answers 403: "Giving an owner role or the business owner needs the member.manage
+permission." A role that changes routes the open vulnerabilities of the asset, and of the applications that use its
+roles, again. The asset list takes the filters `has_server_owner`, `server_owner_group`, `server_owner_user` (user ids
+or `me`) and the same for `application_owner`; a change plan takes the columns `server_owner` and `application_owner`
+([Change plans](#change-plans)). *(new in 1.1.28)* The database owner works the same way (`database_owner_group`,
+`database_owner_user`), and the business owner is one person (`business_owner`): see
+[The category and the owners of an asset](#the-category-and-the-owners-of-an-asset-new-in-1128).
 
 ### Members of an asset
 
@@ -1231,11 +1236,15 @@ curl -s --cacert tls.crt -X DELETE -H "Authorization: Token $TOKEN" "$YQ/assets/
 204
 ```
 
-### Assign an owner to many assets (**changes data**)
+<a name="assign-an-owner-to-many-assets-changes-data"></a>
 
-**Assign owner…** on **Inventory › Assets › All**: gives one person or one group a role on many assets, optionally with
-their child assets. All or nothing: when you may not give the role on one of the assets, nothing is written and the
-answer names the refused assets. Assets where the member already holds the role are counted as `already`.
+### Give access to many assets (**changes data**)
+
+*(Changed in 1.1.28: formerly **Assign owner…**)* **Give access…** on **Inventory › Assets › All**: gives one person or
+one group a role on many assets, optionally with their child assets. The role gives access, not ownership: it does not
+make them an owner of the assets or of their vulnerabilities. All or nothing: when you may not give the role on one of
+the assets, nothing is written and the answer names the refused assets. Assets where the member already holds the role
+are counted as `already`.
 
 `POST /assets/bulk_members/` · `member.manage` on every asset (`member.manage_owner` for an owner role), and the role's
 permissions there
@@ -1254,6 +1263,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ```json
 {"assets": 3, "added": 3, "already": 0}
 ```
+
+*(new in 1.1.28)* With `"remove": true` and no `role`, the same call takes away every role the person or group has on
+those assets (**Remove access**). A removal with `"dry_run": true` only counts and changes nothing: `{"assets",
+"removed", "findings_losing_owner"}`, the last being the open vulnerabilities that would lose their owner.
 
 ### The asset hierarchy
 
@@ -3798,12 +3811,12 @@ posture score. The query is the widget's `query` object; its `filters` are the f
 
 | Field | Meaning |
 |---|---|
-| `model` | `finding` (default), `asset`, `engagement` (assessments), `test` (scans), `risk_acceptance` |
+| `model` | `finding` (default), `asset`, `engagement` (assessments), `test` (scans), `risk_acceptance`, `software` *(new in 1.1.23)* |
 | `filters` | an object of filters |
-| `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)*; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score` |
-| `aggregation` | *(new in 1.1.15)* `distinct_assets` for `count` and charts of findings: each asset counted once (**Count** › **Distinct assets**); refused for other models ("Counting distinct assets works for findings only."). Also `sum`, `avg`, `max`, `min` with a `metric` |
+| `metric` | for `top_records`: what to rank by, for assets `open_findings`, `grade_numeric`, `user_records`, `revenue`, `end_of_support_date` *(new in 1.1.13)*, `last_seen` *(new in 1.1.15)*; for findings `priority`, `epss_score`, `risk_score`, `cvssv3_score`; *(new in 1.1.23)* for software `cve_count`, `kev_count`, `highest_cvss`, `installations` |
+| `aggregation` | *(new in 1.1.15)* `distinct_assets` for `count` and charts of findings: each asset counted once (**Count** › **Distinct assets**); refused for other models ("Counting distinct assets works for findings only."). *(new in 1.1.23)* `installations` and `distinct_cves` for software (**Count** › **Installations**, **Distinct CVEs**); refused for other models ("Counting installations or distinct CVEs works for software only."). Also `sum`, `avg`, `max`, `min` with a `metric` (for software `cve_count`, `kev_count`, `possible_count` or `highest_cvss`) |
 | `limit`, `sort` | `top_records`: the number of rows (1 to 100, default 10) and `desc` (default) or `asc`; rows without a value come last. Charts: the number of groups (0 to 1,000; 0 or empty: all) |
-| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type` (the scanner, **Tool** in the editor), `category` (vulnerability category), `test_type_category` (**Tool category**), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)*; *(new in 1.1.15)* for findings `asset_type`, `title`, `vulnerability_id`, for assets `department` |
+| `group_by` | for charts: `severity`, `risk`, `organization`, `asset`, `test_type` (the scanner, **Tool** in the editor), `category` (vulnerability category), `test_type_category` (**Tool category**), `age_bucket` (**Age range**, *new in 1.1.14*), … (the catalog lists them); for assets also `operating_system`, `end_of_support_entry` (**Operating system version**) and `end_of_life` *(new in 1.1.13)*; *(new in 1.1.15)* for findings `asset_type`, `title`, `vulnerability_id`, for assets `department`; *(new in 1.1.23)* for software only `vendor`, `product`, `organization` and `severity` (**Worst severity**) |
 | `group_by` (1.1.20) | *(new in 1.1.20)* for findings `owner_group` and `owner`: a finding counts under every group or person that owns it (the rules of the **Group** and **Owner** filters); the answer says `"overlap": true`. Not as `series_by`, and only with a count or `distinct_assets` |
 | `totals` | *(new in 1.1.20)* `true` for charts: adds `totals`, counted on the records themselves (each once): `value` all of them, `series` one per series, `rows` one per group of a split chart. Anything but `true` or `false` is refused: "Must be true or false." |
 
@@ -3919,6 +3932,51 @@ The open findings on end-of-life servers, as the starter tile **Open findings on
 `POST /widget-data/count/` with `{"model": "finding", "filters": {"is_open": "true", "asset_end_of_life": "true"}}`
 answers `{"value": 19}`.
 
+*(new in 1.1.23)* **Software.** A widget of the data model `software` counts software items, their installations
+(`"aggregation": "installations"`) or the distinct CVEs that affect them (`"aggregation": "distinct_cves"`). It sees
+what **Inventory › Software** shows you. Its `filters` are the [software keys](02-filter-queries.md#44-software-keys).
+A count tile of software also answers `link`, the list it counted: **Inventory › Software** for items and
+installations, **Inventory › Software › Vulnerabilities** for CVEs. The CVEs that affect the software of one
+organization:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/count/" -d '{"model": "software", "filters": {"organization": 4}, "aggregation": "distinct_cves"}'
+```
+
+```json
+{"value": 15, "link": "/software/cves?status=affected&organization=4"}
+```
+
+The affected software of that organization by its worst severity. A chart of software answers `links` (each group's
+software list) and, when it is not split, `rows`:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/aggregate/" -d '{"model": "software", "group_by": "severity", "filters": {"organization": 4, "has_cves": "true"}}'
+```
+
+```json
+{"labels": ["Critical", "High"],
+ "series": [{"name": "value", "data": [1.0, 5.0]}],
+ "links": ["/software?organization=4&has_cves=true&severity=Critical", "/software?organization=4&has_cves=true&severity=High"],
+ "rows": [{"key": "Critical", "label": "Critical", "value": 1.0}, {"key": "High", "label": "High", "value": 5.0}]}
+```
+
+Software without a scored CVE is the group **None or not scored**. Another grouping is refused with HTTP 400, for
+example `{"group_by": ["Cannot group software by 'asset'. Use one of: vendor, product, organization, severity."]}`.
+
+The software with the highest CVSS score; each row opens the software item:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/widget-data/top_records/" -d '{"model": "software", "filters": {"organization": 4}, "metric": "highest_cvss", "limit": 1}'
+```
+
+```json
+{"rows": [
+  {"id": 5, "name": "Apache Software Foundation HTTP Server 2.4.57", "organization": "Internal IT", "severity": "Critical",
+   "value": "9.8", "url": "/software/5"}
+]}
+```
+
 The **Color** and **Large numbers** of a **Top records** widget are display options stored in the widget's `options`
 (`"color": "red"`, `"large": true`); they are not part of the query.
 
@@ -3927,7 +3985,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/widget-data/catal
 ```
 
 ```json
-{"models": ["finding", "asset", "engagement", "test", "risk_acceptance"],
+{"models": ["finding", "asset", "engagement", "test", "risk_acceptance", "software"],
  "group_fields": {"finding": ["severity", "risk", "asset", "organization", "engagement", "test_type", "category",
                               "test_type_category"]},
  "group_labels": {"finding": {"category": "Category", "test_type_category": "Tool category"}},

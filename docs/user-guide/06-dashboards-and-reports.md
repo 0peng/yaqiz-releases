@@ -47,9 +47,10 @@ attention** (known exploited findings included), **In progress** (ticketed findi
   Posture Score whose improvement raises the score most.
 * **Snapshot** *(new in 1.1.23)*: the whole installation at a glance, as it is now. **Assets** by type, end-of-life
   servers and endpoints, never scanned and not seen for 30 days; **Open findings** by severity, known exploited, past
-  SLA and Critical or High with no assignee; **Software** and the CVEs that affect it; **Remediation** (tickets, risk
-  acceptances, resolved in the period); **Upstream connectors** enabled and in error; and **Advisories**. Every number
-  opens the list of exactly what it counted ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
+  SLA and *(changed in 1.1.28)* **Critical / High, no owner** (no owner team and no assignee); **Software** and the
+  CVEs that affect it; **Remediation** (tickets, risk acceptances, resolved in the period); **Upstream connectors**
+  enabled and in error; and **Advisories**. Every number opens the list of exactly what it counted
+  ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
 When Yaqiz holds no findings yet, a **Get started** card suggests ways to bring in data.
 
@@ -77,9 +78,14 @@ The **End of life (EOS/EOL)** and **Servers** dashboards count only assets whose
 ([End of life dashboard](../reports/04-end-of-life-dashboard.md#which-assets-count-as-servers-new-in-1123)).
 
 *(new in 1.1.20)* **Ownership** shows how many vulnerabilities are open under each group and each person, by severity:
-your own open findings, the open Critical and High findings nobody is assigned to, those past their SLA, and tables with
-a row per owner group or owner and a column per severity. A finding owned by two groups counts in both rows; the totals
-count it once ([The Ownership dashboard](../reports/03-dashboards.md#the-ownership-dashboard)).
+your own open findings, *(changed in 1.1.28)* **No owner — Critical and High** (the open Critical and High findings
+with no owner team and no assignee), those past their SLA, and tables with a row per owner group or owner and a column
+per severity. The last row, **No group** or **No person**, counts what nobody owns and opens those findings. A finding
+owned by two groups counts in both rows; the totals count it once. *(New in 1.1.28)* Below the tables, **Assets
+without a server owner**, **Databases without a database owner** and **Applications without an application owner**
+count the assets with no owner, or one who cannot see the asset (owners left empty on purpose do not count), and
+**Open vulnerabilities with no owner** the open findings nobody owns
+([The Ownership dashboard](../reports/03-dashboards.md#the-ownership-dashboard)).
 
 To build your own dashboard:
 
@@ -94,9 +100,11 @@ To build your own dashboard:
    charts, choose **Group by** and optionally **Split series by**, **Time bucket** (for date groupings) and **Limit**.
    For findings, **Category** groups by vulnerability category (Windows OS, Web, Application, Software, …), **Scanner
    category** by the category of the scanner (SAST, Infrastructure, …), and **Owner group** and **Owner** *(new in
-   1.1.20)* by the groups and people that own the findings (since 1.1.24 a finding with an owner team or an assignee is
-   in their rows only). *(new in 1.1.23)* Assets group by **Operating system family** (Windows, Unix/Linux, Other,
-   Unknown), and findings by the family of their asset. Software groups by **Vendor**, **Product**, **Organization** or
+   1.1.20)* by the groups and people that own the findings (*changed in 1.1.28*: only the owner team and the assignee
+   own a finding), and **Owner set** *(new in 1.1.28)* by how they got their owner. *(new in 1.1.23)* Assets group by
+   **Operating system family** (Windows, Unix/Linux, Other, Unknown), and findings by the family of their asset.
+   *(new in 1.1.28)* Assets also group by **Server owner**, **Database owner**, **Application owner** and **Business
+   owner**. Software groups by **Vendor**, **Product**, **Organization** or
    **Worst severity**, and its **Count** is **Software**, **Installations** or **Distinct CVEs**. For **Top records**,
    choose **Rank by**, **Order** and a **Limit** (1 to 100). For a **Count tile**, set a **Unit label** and **Color**.
 5. In **Filters (JSON, same keys as the list pages)**, narrow the data, for example
@@ -126,13 +134,12 @@ address so that a link or bookmark opens the same range), **Organization**, **As
 **Scanner**, **Scanner category** and **Tags**. Click **Apply** to use the filters and **Clear** to reset them. The
 filters stay in place when you switch between the pages.
 
-* **Owner** and **Group** show the work of one person or one team. **Owner** keeps the findings assigned to the person
-  or whose **Owner team** is one of their groups, and the findings on assets where the person or one of their groups
-  is a member (on the asset or on its organization). **Group** keeps the findings whose **Owner team** is the group or
-  that are assigned to one of its members, and the findings on assets where the group is a member (again on the asset
-  or on its organization). *(Changed in 1.1.24)* The findings on the assets count only when they have no owner team
-  and no assignee: a finding that has them is the work of them only. So the numbers of a person or a group can be
-  lower than in 1.1.23 ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+* **Owner** and **Group** show the work of one person or one team. *(Changed in 1.1.28)* Only the owner team and the
+  assignee own a finding. **Owner** keeps the findings assigned to the person, and those whose **Owner team** is one of
+  their groups while nobody is assigned. **Group** keeps the findings whose **Owner team** is the group, and those
+  assigned to one of its members while no team owns them. Being a member of an asset or its organization no longer
+  counts, so the numbers of a person or a group can be lower than before 1.1.28, and findings with neither an owner
+  team nor an assignee count for nobody ([chapter 2](02-inventory.md#give-access-to-many-assets)).
 * **Category** is what the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Application**, **Software**
   *(new in 1.1.24)*, **Web (servers, CMS, web apps)**, **Database**, **Network / hardware**, **TLS & configuration** or
   **Other**. Yaqiz works it out for every finding from its title, its component, the scanner's own category, the
@@ -225,13 +232,15 @@ executives. Superusers see every page, and the page still shows each person only
 ## My work
 
 **Overview › My work** collects the findings assigned to you, the reviews you were asked for and the risk acceptances
-that need your decision. [Chapter 1](01-first-steps.md#my-work) walks through the page. For team leads, three parts
+that need your decision. [Chapter 1](01-first-steps.md#my-work) walks through the page. For team leads, four parts
 matter most:
 
 * **Waiting on others** (counter and section) lists the reviews that you requested and that are still open.
 * **My team's queue** counts the open findings owned by your groups. Click **Open team queue** to see them in the
-  findings list. *(Changed in 1.1.24)* It counts as the **Group** filter does: a finding with an owner team or an
-  assignee belongs to them only ([chapter 2](02-inventory.md#server-owner-and-application-owner)).
+  findings list. *(Changed in 1.1.28)* It counts as the **Group** filter does: the owner team and the assignee only,
+  never the members of an asset ([chapter 2](02-inventory.md#give-access-to-many-assets)).
+* **Unclaimed team work** *(new in 1.1.28)* lists the open findings your teams own that nobody has taken. **Take it**
+  assigns one to you, and your team stays its owner team.
 * **Shortcuts** include **Urgent findings without an owner** (called **Unassigned urgent findings** before 1.1.28),
   the open Urgent findings that nobody owns yet.
 

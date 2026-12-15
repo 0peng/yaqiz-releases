@@ -166,8 +166,8 @@ also offers shortcuts such as **My open findings** and **Urgent findings without
 
 A number or chart on Home, on an Insights page or on a dashboard opens this list with exactly the findings it counted;
 see [Home and posture](../reports/01-home-and-posture.md). *(New in 1.1.23)* So do the numbers under **Open findings**
-in the **Snapshot** card on Home, for example **Critical / High, unassigned**
-([Snapshot](../reports/01-home-and-posture.md#snapshot)).
+in the **Snapshot** card on Home, for example **Critical / High, no owner** (*changed in 1.1.28*: formerly
+**Critical / High, unassigned**; [Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
 ## Common ways to work with findings
 
