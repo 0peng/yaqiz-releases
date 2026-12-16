@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › [Model Your Assets](README.md)
 
-*(New in 1.1.28)* **Inventory › Assets › Data quality** checks the asset inventory and its owners: assets without an
+*(New in 1.1.28)* **Scope › Assets › Data quality** checks the asset inventory and its owners: assets without an
 owner, owners who cannot see what they own, open vulnerabilities without an owner, possible duplicates and missing
 facts. Each check counts what is wrong, and each count opens the list it counts, so you can work through it. This page
 explains every check, the fixes administrators can run, the **ownership problems** button of the asset list, the
@@ -89,7 +89,7 @@ owner](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its
 | **Possible duplicates** | Medium | "Assets of one organization that share a name, a serial number, a MAC address or an IP address: the same device recorded twice?" ([below](#possible-duplicates)) |
 | **Asset type missing** | Low | "Assets with no asset type." |
 | **Operating system missing** | Low | "Servers and endpoints with no operating system." |
-| **Priority data missing** | Low | "Assets without business criticality, records held or revenue (the Needs attention list)." ([Business context](06-business-context.md)) |
+| **Priority data missing** | Low | "Assets without business criticality, records held or revenue (the Missing context list)." ([Business context](06-business-context.md)) |
 | **Applications without a server** | Low | "Applications not placed on the server they run on. For information: they need their own owners." |
 | **Never scanned** | Low | "Assets no scan or upload has reported yet." |
 | **Not seen for 30 days** | Low | "Assets no scan, upload or connector has reported for 30 days." Assets never reported count too |
@@ -102,7 +102,7 @@ These are always shown. Each opens the asset list with the matching filter, such
 | Check | Severity | What it counts | Shown to |
 |---|---|---|---|
 | **Default owner rules that need attention** | Medium | "Rules a deletion turned off, and rules whose owner is inactive or cannot see assets they match, so that no rule gave those assets an owner." | Holders of **Edit system settings** (`config.settings`). Opens **Settings › Risk & matching › Default owners** ([Default owners](../administration/11-default-owners.md)) |
-| **Connector records left to map** | Medium | "Records a connector found that are not mapped to an asset yet (new, or refused by automatic mapping)." | Holders of **Manage upstream and downstream connectors** (`config.connectors`). One card per connector, named on the card; opens its records under **New** |
+| **Connector records left to map** | Medium | "Records a connector found that are not mapped to an asset yet (new, or refused by automatic mapping)." | Holders of **Manage connected tools and ticketing** (`config.connectors`). One card per connector, named on the card; opens its records under **New** |
 | **Owners a connector could not give** | Low | "Records whose owner in the tool could not be made the asset's business owner." | The same. One card per connector; opens its records under **Owner problems** ([Owner from Endpoint Central](../connectors/02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)) |
 
 A connector record left to map is a device the connector found that is not linked to an asset yet: map it or create
@@ -182,8 +182,8 @@ After an upgrade, or after a large upload, this order works well:
 
 ## The ownership problems button
 
-While at least one of the four **High** owner checks finds something, **Inventory › Assets › All** shows an amber
-button such as **3 ownership problems** that opens this page. Its tooltip reads "Inventory › Data quality: owners
+While at least one of the four **High** owner checks finds something, **Scope › Assets › All** shows an amber
+button such as **3 ownership problems** that opens this page. Its tooltip reads "Scope › Data quality: owners
 missing or unable to see their assets, and vulnerabilities without an owner". The number counts checks, not assets:
 "3 ownership problems" means that three of these four find something:
 
@@ -192,7 +192,7 @@ missing or unable to see their assets, and vulnerabilities without an owner". Th
 * **Vulnerabilities without an owner** (while routing gives owners);
 * **Owners who cannot see their vulnerabilities**.
 
-Like the page, it counts what you may see, and it is worked out again at most every 5 minutes. **Inventory ›
+Like the page, it counts what you may see, and it is worked out again at most every 5 minutes. **Scope ›
 Endpoints › All** does not show it.
 
 ## Data quality filters
@@ -210,7 +210,7 @@ The asset list has a filter group **Data quality** ([The asset list](01-introduc
 The values of the keys are `server_owner`, `database_owner`, `application_owner` and `business_owner`, and for
 `missing` `asset_type` and `operating_system`, for example `/assets?missing_owner=server_owner`. They work in the page
 address and in dashboard filters ([Filter queries](../support/02-filter-queries.md#41-asset-keys)). The asset scopes
-of triage rules offer them too, except **Possible duplicate** ([Triage rules](../automation/01-triage-rules.md)).
+of playbooks offer them too, except **Possible duplicate** ([Playbooks](../automation/01-triage-rules.md)).
 
 On the findings list, **Has an owner** (`has_owner`) and **Owner cannot see it** (`owner_without_access`), in the group
 **People**, find the open vulnerabilities of the two vulnerability checks
@@ -218,28 +218,28 @@ On the findings list, **Has an owner** (`has_owner`) and **Owner cannot see it**
 
 ## From a script
 
-`GET /api/v2/data-quality/` lists the checks you receive, with `can_fix` (whether you may run the fixes) and, for each
+`GET /api/v3/data-quality/` lists the checks you receive, with `can_fix` (whether you may run the fixes) and, for each
 check, its `key`, `label`, `description`, `severity` (`high`, `medium`, `low`), `model` (`asset`, `finding`, `rule`
 or `connector`), `count`, the filters it opens (`params`) or a page (`link`), its `fixes`, the `connector` of a
 connector check and, for the owner checks, `set_to_nobody`. Any signed-in user may call it; the counts cover what the
 caller may see.
 
 ```bash
-curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/data-quality/"
-curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/data-quality/summary/"
+curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v3/data-quality/"
+curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v3/data-quality/summary/"
 ```
 
-`GET /api/v2/data-quality/summary/` answers `{"issues": 3}`, the number behind the **ownership problems** button.
+`GET /api/v3/data-quality/summary/` answers `{"issues": 3}`, the number behind the **ownership problems** button.
 
-`POST /api/v2/data-quality/fix/` runs a fix. It takes the `check` and the `fix`: `rules` (**Apply default owner
+`POST /api/v3/data-quality/fix/` runs a fix. It takes the `check` and the `fix`: `rules` (**Apply default owner
 rules**), `routing` (**Give them an owner**) or `reconcile` (**Check owners**). It answers 202 `{"queued": true}`;
-follow it with `GET /api/v2/ownership/status/`, which answers `{"running", "last", "pending_assets"}`:
+follow it with `GET /api/v3/ownership/status/`, which answers `{"running", "last", "pending_assets"}`:
 
 ```bash
 curl -s -X POST -H "Authorization: Token $YAQIZ_API_TOKEN" -H "Content-Type: application/json" \
   -d '{"check": "findings_owner_cannot_see", "fix": "reconcile"}' \
-  "https://vm.example.com/api/v2/data-quality/fix/"
-curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/ownership/status/"
+  "https://vm.example.com/api/v3/data-quality/fix/"
+curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v3/ownership/status/"
 ```
 
 The check keys are `server_owner_missing`, `database_owner_missing`, `application_owner_missing`,

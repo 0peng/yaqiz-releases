@@ -6,7 +6,8 @@ Below each asset, findings are grouped by assessment and scan. An assessment is 
 penetration test, a review, a CI/CD pipeline. A scan is the result of one upload into an assessment. This page
 explains both, how to create an assessment, and what the assessment and scan pages show. Uploading reports into them
 is covered in [Introduction to uploading](../import/01-introduction.md) and [Update a scan](../import/05-reimport.md).
-Before 1.1.29, assessments were called engagements and scans were called tests; the API keeps those names.
+Before 1.1.29, assessments were called engagements and scans were called tests. *(Changed in 2.0.0)* The API
+`/api/v3/` uses the new names (`assessments/`, `scans/`); the 1.x API for scripts (`/api/v2/`) keeps the old ones.
 
 ## How they fit together
 
@@ -27,8 +28,8 @@ Web shop                      asset
 
 ## Assessments
 
-**Inventory › Assessments › Active** shows the assessments whose status is not **Done** or **Cancelled**;
-**Inventory › Assessments › All** shows every one. The buttons **Active**, **Overdue** (active, past the end date)
+**Scope › Assessments › Active** shows the assessments whose status is not **Done** or **Cancelled**;
+**Scope › Assessments › All** shows every one. The buttons **Active**, **Overdue** (active, past the end date)
 and **All** switch between these views, and **Calendar** shows the assessments on a calendar
 ([Calendar](../reports/06-calendar.md)). *(Changed in 1.1.26)* While the calendar is turned off under **Settings ›
 System settings**, the button opens a page that says "The calendar is turned off".
@@ -47,7 +48,7 @@ System settings**, the button opens a page that says "The calendar is turned off
    the asset ([Duplicates](../findings/03-duplicates.md)).
 7. Click **Create assessment**.
 
-*(Changed in 1.1.21)* **New assessment** is shown only to people who may create assessments (`engagement.add`).
+*(Changed in 1.1.21)* **New assessment** is shown only to people who may create assessments (`assessment.add`).
 
 The statuses are **Planned**, **In progress**, **On hold**, **Done** and **Cancelled**. *(Changed in 1.1.29)* The
 upgrade turns **Scheduled** into **Planned**, and **Blocked** and **Waiting for Resource** into **On hold**
@@ -63,7 +64,7 @@ The page shows tiles, **Details** and the tabs **Scans** and **Findings**.
 * **Finish** asks "Mark … as done?" and, with **Finish assessment**, sets the status to **Done** without changing its
   findings; **Reopen** sets it to **In progress**.
 * The **…** menu offers **Open in scan list** and **Delete assessment**, which deletes its scans and findings too.
-  *(Changed in 1.1.30)* It also removes the locations on the asset's **Locations** tab that only those findings
+  *(Changed in 1.1.30)* It also removes the locations on the asset's **Footprint** tab that only those findings
   reported; locations from the asset inventory and those added through the API stay
   ([The asset page](01-introduction.md#the-asset-page)).
 
@@ -71,12 +72,12 @@ The page shows tiles, **Details** and the tabs **Scans** and **Findings**.
 
 ## Scans
 
-**Inventory › Scans**, also opened by **Connect › Upload › Scan history**, lists every scan with its scanner, scanner
-category, asset, assessment, environment and finding counts. Filter by **Scanner**, **Scanner category**,
-**Organization**, **Asset** or **Assessment**; **Upload scan** opens the upload page.
+**Scope › Scans** lists every scan with its scanner, scanner category, asset, assessment, environment and finding
+counts. *(Changed in 2.0.0)* **Scan history**, the same page, is no longer in the menu. Filter by **Scanner**, **Scanner
+category**, **Organization**, **Asset** or **Assessment**; **Upload scan** opens the upload page.
 
-The scan page shows **Total findings**, **Open**, **Duplicates** and **Uploads**, the **Details**, the **Matching
-policy** used for deduplication, and the tabs **Findings** and **Upload history**. The upload history lists what each
+The scan page shows **Total findings**, **Open**, **Duplicates** and **Uploads**, the **Details**, the **Match
+rules** used for deduplication, and the tabs **Findings** and **Upload history**. The upload history lists what each
 upload created, closed and reactivated ([Scan history](../import/06-import-history.md)).
 
 * **Update scan** loads a newer report of the same scan into this scan ([Update a scan](../import/05-reimport.md)).
@@ -98,7 +99,7 @@ and a scan that Yaqiz creates on the asset:
 | Scan | **Operating system end of support** | Scanner **Yaqiz end-of-life check**, scanner category **Infrastructure** |
 
 Keep them: Yaqiz updates, closes and reopens the finding there. To filter these findings, use the scanner
-**Yaqiz end-of-life check** (the filter **Scanner (of the scan)**, `"test_type": "Yaqiz end-of-life check"` in the
+**Yaqiz end-of-life check** (the filter **Scanner (of the scan)**, `"scanner": "Yaqiz end-of-life check"` in the
 API).
 
 ## Related
