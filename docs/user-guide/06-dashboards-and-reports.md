@@ -1,23 +1,23 @@
 # 6. Dashboards and reports
 
 Yaqiz gives you several views of your vulnerability program: the Command Center on the home page, dashboards that
-you build from widgets, the Insights pages, and a personal work queue. When you need a document, Reporting turns
-templates into HTML, CSV, Excel or JSON files, on demand or on a schedule. Every number you see is limited to the
+you build from widgets, the Statistics pages, and a personal task list. When you need a document, Reports turns
+layouts into HTML, CSV, Excel or JSON files, on demand or on a schedule. Every number you see is limited to the
 organizations and assets that you may view.
 
 In this chapter:
 
 * [Home: the Command Center](#home-the-command-center)
 * [Dashboards](#dashboards)
-* [Insights](#insights)
-* [My work](#my-work)
-* [Reporting](#reporting)
+* [Statistics](#statistics)
+* [My tasks](#my-tasks)
+* [Reports](#reports)
 * [Calendar](#calendar)
 * [Exporting lists and charts](#exporting-lists-and-charts)
 
 ## Home: the Command Center
 
-**Overview › Home** shows how findings flow from your scanners to a fix; [chapter
+**Workspace › Home** shows how findings flow from your scanners to a fix; [chapter
 1](01-first-steps.md#home-the-command-center) introduces the page. Choose the time window at the top right: **7d**,
 **30d**, **90d** or **1y**, or *(new in 1.1.23)* **Custom** to pick any period on a calendar: click the first and the
 last day, then **Apply**. Each number is compared with a period of the same length just before, and the **Flow** card
@@ -26,29 +26,29 @@ assets it counted, over the same window: **Processed**, **Unique after dedupe**,
 attention** (known exploited findings included), **In progress** (ticketed findings included), **Vulnerable assets** and
 **Assets scanned** as much as the severity counts.
 
-* **Posture Score**: a score out of 1000. The bands are **Strong** (800 and above), **Needs attention** (600 to 799)
-  and **At risk** (below 600). The score adds five parts: **Open severity burden** (up to 300 points), **SLA posture**
+* **Posture Score**: a score out of 1000. The bands are **Strong** (800 and above), **Needs attention** (600 to 799) and
+  **At risk** (below 600). The score adds five parts: **Open severity burden** (up to 300 points), **SLA posture**
   (200), **Coverage confidence** (200, assets scanned in the last 90 days), **Exploit pressure** (150, open known
-  exploited findings and EPSS) and **Automation health** (150, how much triage is done by rules rather than by hand).
-  A part marked *(neutral)* has no data of its own yet, and unknown does not count as good: a neutral **SLA posture**
-  or **Exploit pressure** earns the same share of its points as **Coverage confidence**, and a neutral **Automation
-  health** earns half of its points. Scanning one asset out of ten and finding nothing therefore does not score better
-  than scanning them all and finding issues. Yaqiz 1.1.9 introduced this calculation, so scores changed with the
-  upgrade.
+  exploited findings and EPSS) and **Automation health** (150, how much triage is done by playbooks rather than by
+  hand). A part marked *(neutral)* has no data of its own yet, and unknown does not count as good: a neutral **SLA
+  posture** or **Exploit pressure** earns the same share of its points as **Coverage confidence**, and a neutral
+  **Automation health** earns half of its points. Scanning one asset out of ten and finding nothing therefore does not
+  score better than scanning them all and finding issues. Yaqiz 1.1.9 introduced this calculation, so scores changed
+  with the upgrade.
 * **No score yet**: the Posture Score card says this instead of showing a score as long as none of the assets you can
   see has been scanned, and offers **Upload scan** and **Connect a scanner**. **Weakest posture area** then says
   "scan your assets to get a score".
 * **Flow**: **Processed** findings in the window, **Unique after dedupe**, **Ready to work** (open Urgent and Needs
-  Action findings) and **Resolved**, with the median days to fix. Below are **Top sources** (findings per scanner)
+  action findings) and **Resolved**, with the median days to fix. Below are **Top sources** (findings per scanner)
   and **Open by risk**.
 * Tiles: **Needs attention** (open past-SLA Critical and High findings, or open known exploited ones), **Open findings**
   by severity, **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk**, **Reduced with controls**
-  (risk acceptances with the decision **Reduce**) and **Weakest posture area**. The last tile names the part of the
+  (accepted risks with the decision **Reduce**) and **Weakest posture area**. The last tile names the part of the
   Posture Score whose improvement raises the score most.
 * **Snapshot** *(new in 1.1.23)*: the whole installation at a glance, as it is now. **Assets** by type, end-of-life
   servers and endpoints, never scanned and not seen for 30 days; **Open findings** by severity, known exploited, past
   SLA and *(changed in 1.1.28)* **Critical / High, no owner** (no owner team and no assignee); **Software** and the
-  CVEs that affect it; **Remediation** (tickets, risk acceptances, resolved in the period); **Upstream connectors**
+  CVEs that affect it; **Fix progress** (tickets, accepted risks, resolved in the period); **Connected tools**
   enabled and in error; and **Advisories**. Every number opens the list of exactly what it counted
   ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
@@ -56,7 +56,7 @@ When Yaqiz holds no findings yet, a **Get started** card suggests ways to bring 
 
 ## Dashboards
 
-**Overview › Dashboards** shows one dashboard at a time. Pick another one from the drop-down list in the page title.
+**Workspace › Dashboards** shows one dashboard at a time. Pick another one from the drop-down list in the page title.
 Yaqiz ships eight starter dashboards, **Default Dashboard**, **Risk & Exploitability**, **End of life (EOS/EOL)**,
 **Endpoints**, **Ownership** (since 1.1.20) and, since 1.1.23, **Servers**, **Software** and **Application
 vulnerabilities**, listed by their names (since 1.1.17 without *(template)* after them). **Default Dashboard** opens
@@ -123,16 +123,16 @@ dashboard menu also has **Duplicate** and, on your own dashboards only *(changed
 
 ![The Default Dashboard with count tiles and charts](images/06-dashboard.png)
 
-## Insights
+## Statistics
 
-**Overview › Insights** has seven built-in pages that answer standard questions about your program (**Aging** is new in
-1.1.14 and **Endpoints** in 1.1.15); since 1.1.18 superusers can rename, move and remove them and add pages of their own
-(see **Your own Insights pages** below). All pages share a filter bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or
-the last 12 months; 90 days by default; *new in 1.1.23*, any range of days picked on a calendar, kept in the page's
-address so that a link or bookmark opens the same range), **Organization**, **Asset**, **Asset type** (new in 1.1.15:
-**All asset types**, **Servers**, **Endpoints** …), **Owner**, **Group**, **Category**, **EOS / EOL**, **Age**,
-**Scanner**, **Scanner category** and **Tags**. Click **Apply** to use the filters and **Clear** to reset them. The
-filters stay in place when you switch between the pages.
+**Workspace › Statistics** has seven built-in pages that answer standard questions about your program (**Aging** is new
+in 1.1.14 and **Endpoints** in 1.1.15); since 1.1.18 superusers can rename, move and remove them and add pages of their
+own (see **Your own Statistics pages** below). *(Changed in 2.0.0)* Statistics was called Insights. All pages share a
+filter bar: **Timeframe** (last 7, 14, 30, 90 or 180 days, or the last 12 months; 90 days by default; *new in 1.1.23*,
+any range of days picked on a calendar, kept in the page's address so that a link or bookmark opens the same range),
+**Organization**, **Asset**, **Asset type** (new in 1.1.15: **All asset types**, **Servers**, **Endpoints** …),
+**Owner**, **Group**, **Category**, **EOS / EOL**, **Age**, **Scanner**, **Scanner category** and **Tags**. Click
+**Apply** to use the filters and **Clear** to reset them. The filters stay in place when you switch between the pages.
 
 * **Owner** and **Group** show the work of one person or one team. *(Changed in 1.1.28)* Only the owner team and the
   assignee own a finding. **Owner** keeps the findings assigned to the person, and those whose **Owner team** is one of
@@ -142,7 +142,7 @@ filters stay in place when you switch between the pages.
   team nor an assignee count for nobody ([chapter 2](02-inventory.md#give-access-to-many-assets)).
 * **Category** is what the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Application**, **Software**
   *(new in 1.1.24)*, **Web (servers, CMS, web apps)**, **Database**, **Network / hardware**, **TLS & configuration** or
-  **Other**. Yaqiz works it out for every finding from its title, its component, the scanner's own category, the
+  **Other**. Yaqiz works it out for every finding from its title, its library, the scanner's own category, the
   host's operating system and the kind of scanner; where it is wrong, change it on the finding
   ([chapter 4](04-working-with-findings.md#categories-and-end-of-life-software)). Since 1.1.24 installed programs
   (browsers, Java, Office, Adobe …) are **Software**, so **Application** shows fewer findings than before.
@@ -173,11 +173,11 @@ card. The findings list shows each filter as a chip
 * **Leadership** (called **Executive** before 1.1.29): *How is our posture overall?* A summary strip, open findings by
   severity over time, the status mix, past-SLA findings by organization and asset, mean time to remediate, average age
   by severity and risk, and open findings by category and by age. The **Organizations** and **Assets** tables show open
-  findings per severity, Urgent and Needs Action counts, **Past SLA**, **SLA %**, **Fixed** and **MTTR (d)** for each
+  findings per severity, Urgent and Needs action counts, **Past SLA**, **SLA %**, **Fixed** and **MTTR (d)** for each
   organization and asset.
 * **Risk** (called **Priority** before 1.1.29): *Where does risk concentrate, and what do we fix first?* Open findings
   by risk band, the priority distribution, risk over time, average age by risk and **Fixed within SLA by risk**. The
-  **Top assets**, **Top components** and **Top hosts** tables rank where the Urgent and Needs Action findings are.
+  **Top assets**, **Top libraries** and **Top hosts** tables rank where the Urgent and Needs action findings are.
 * **Coverage** (called **Program** before 1.1.29): *Is the program productive, and how much noise do we remove?*
   Findings fixed per period, noise by category, scans run, assets scanned, **Noise reduction & hours saved** from
   deduplication and false positives, and scans by scanner.
@@ -194,13 +194,13 @@ card. The findings list shows each filter as a chip
   positives by scanner, EPSS by scanner, a **Scanners** table, and **Severity by scanner, monthly** with severity and
   risk counts per scanner and month.
 * **Endpoints** *(new in 1.1.15)*: the **Leadership** page with **Asset type** set to **Endpoints**, for your laptops
-  and desktops ([Insights › Endpoints](../reports/02-insights.md#asset-type-and-insights--endpoints)).
+  and desktops ([Statistics › Endpoints](../reports/02-insights.md#asset-type-and-statistics--endpoints)).
 
 The built-in pages keep a name that a superuser gave them; only the names left as shipped changed in 1.1.29.
 
-![Leadership insights with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
+![Leadership statistics with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
 
-![Fix progress insights filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Fixed 116 closed in the timeframe, Fixed Within SLA 65.52% (76 of 116), Highly Exploitable Findings 5 and Open Past SLA 38, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
+![Fix progress statistics filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Fixed 116 closed in the timeframe, Fixed Within SLA 65.52% (76 of 116), Highly Exploitable Findings 5 and Open Past SLA 38, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
 
 Two charts of the **Leadership** page show where the open findings are and how old they are:
 
@@ -211,17 +211,17 @@ Two charts of the **Leadership** page show where the open findings are and how o
 
 Click a bar to open those findings.
 
-![Leadership insights charts Average age by severity, Average age by risk, Open findings by category and Open findings by age](images/06-insights-categories.png)
+![Leadership statistics charts Average age by severity, Average age by risk, Open findings by category and Open findings by age](images/06-insights-categories.png)
 
-**Your own Insights pages** *(new in 1.1.18)*. Superusers set the Insights menu for everyone with the **⋮** button at
-the top right of any Insights page. **Add page** adds a page of widgets, empty or with the widgets of a dashboard;
-**Edit page** changes its widgets as on a dashboard, and the Insights filters of the page narrow every widget. **Page
+**Your own Statistics pages** *(new in 1.1.18)*. Superusers set the Statistics menu for everyone with the **⋮** button
+at the top right of any Statistics page. **Add page** adds a page of widgets, empty or with the widgets of a dashboard;
+**Edit page** changes its widgets as on a dashboard, and the Statistics filters of the page narrow every widget. **Page
 settings** (called **Rename page** before 1.1.21), **Manage pages** (move, rename, choose who sees a page, remove,
 restore) and **Remove page** work on the built-in pages too, whose content stays as it is; a removed built-in page can
 be restored. **Delete page** deletes a page that was added, with its widgets, for everyone; it cannot be undone. A page
 of widgets has no **Timeframe**: each widget sets its own dates. Every change to the menu is recorded in the audit log.
 Everyone else sees the pages the superusers chose. See
-[Changing the Insights menu](../reports/02-insights.md#changing-the-insights-menu).
+[Changing the Statistics menu](../reports/02-insights.md#changing-the-statistics-menu).
 
 **A page for chosen people** *(new in 1.1.21)*. In **Add page** or **Page settings**, **Visible to** › **Only chosen
 people and groups** puts the page only in the menu of the people and groups you tick, for example a board view for the
@@ -229,10 +229,10 @@ executives. Superusers see every page, and the page still shows each person only
 
 ![Page settings with Visible to set to Only chosen people and groups](../images/insights-page-visible-to.png)
 
-## My work
+## My tasks
 
-**Overview › My work** collects the findings assigned to you, the reviews you were asked for and the risk acceptances
-that need your decision. [Chapter 1](01-first-steps.md#my-work) walks through the page. For team leads, four parts
+**Workspace › My tasks** collects the findings assigned to you, the reviews you were asked for and the accepted risks
+that need your decision. [Chapter 1](01-first-steps.md#my-tasks) walks through the page. For team leads, four parts
 matter most:
 
 * **Waiting on others** (counter and section) lists the reviews that you requested and that are still open.
@@ -244,20 +244,21 @@ matter most:
 * **Shortcuts** include **Urgent findings without an owner** (called **Unassigned urgent findings** before 1.1.28),
   the open Urgent findings that nobody owns yet.
 
-## Reporting
+## Reports
 
-**Overview › Reporting** has three pages: **Generated**, **Templates** and **Schedules**. A report shows only data
-that the person who generates it may view.
+**Workspace › Reports** has three pages: **Created**, **Layouts** and **Scheduled**. *(Changed in 2.0.0)* They were
+**Overview › Reporting › Generated**, **Templates** and **Schedules**, and report templates are now called layouts. A
+report shows only data that the person who generates it may view.
 
 ### Generate a report
 
-You need the **Generate reports** permission. The Writer, Maintainer and Owner roles include it, on any organization or
+You need the **Generate reports** permission. The Analyst, Maintainer and Owner roles include it, on any organization or
 asset.
 
-1. Open **Overview › Reporting › Generated** and click **Generate report**.
-2. Choose a **Template**, or keep **None — default quick report**. The quick report has a cover, open-finding metrics,
+1. Open **Workspace › Reports › Created** and click **Generate report**.
+2. Choose a **Layout**, or keep **None — default quick report**. The quick report has a cover, open-finding metrics,
    a risk chart and the table of open findings.
-3. Optionally change the **Title**. It defaults to the template name.
+3. Optionally change the **Title**. It defaults to the layout name.
 4. Choose the **Format**: **HTML (printable, use Print to PDF)**, **CSV**, **Excel (XLSX)** or **JSON**.
 5. Optionally enter **Runtime filters (JSON)**. They use the finding filter keys of the Findings page, for example
    `{"organization": "2", "severity": "Critical,High"}`, and apply on top of each block's own filters: both hold, so
@@ -268,21 +269,22 @@ asset.
    listed under the box; click one to use it.
 6. Click **Generate**. When the dialog says "Your report is ready", click **Open** (HTML) or **Download**.
 
-The **Generated** list shows the reports that you requested, with their template, format, status and dates. Use
+The **Created** list shows the reports that you requested, with their layout, format, status and dates. Use
 **Open** and **Download** again later, or **Delete** from the row menu. To get a PDF, open the HTML report and print it
 to PDF from your browser. *(new in 1.1.19)* The footer of an HTML report names your team, for example "Generated by
 Yaqiz for Product Security on …", when your administrator set the **Team name**.
 
 ![Generate report dialog](images/06-generate-report.png)
 
-### Templates
+### Layouts
 
-**Overview › Reporting › Templates** lists the templates, which are shared with everyone. Anyone can **View** a
-template, and with the **Generate reports** permission you can click **Generate**. Creating and changing templates
-needs the **Manage write-ups and report templates** (`config.templates`) permission. A new installation has no report
-templates until someone creates one; the **Executive vulnerability summary** in the screenshot below is sample data.
+**Workspace › Reports › Layouts** (page **Report layouts**) lists the layouts, which are shared with everyone. Anyone
+can **View** a layout, and with the **Generate reports** permission you can click **Generate**. Creating and changing
+layouts needs the **Manage write-ups and report layouts** (`config.templates`) permission. A new installation has no
+report layouts until someone creates one; the **Executive vulnerability summary** in the screenshot below is sample
+data.
 
-1. Click **New template**. Enter a **Name**, a **Default format** and a **Description**.
+1. Click **New layout**. Enter a **Name**, a **Default format** and a **Description**.
 2. Under **Add block**, click the blocks you need: **Cover page**, **Heading**, **Text**, **Metrics**, **Findings
    table**, **Finding details**, **Assets table** and **Chart**. Each block has its own settings, such as columns,
    maximum rows or filters. Reorder blocks with the arrows. A **Findings table** shows up to 5,000 rows, **Finding
@@ -290,16 +292,17 @@ templates until someone creates one; the **Executive vulnerability summary** in 
    refused when you save.
 3. Click **Preview** to render the report, optionally with runtime filters. Then click **Save**.
 
-HTML reports show every block. CSV, Excel and JSON reports contain the table blocks only. A template holds at most 100
-blocks. Deleting a template also deletes its schedules; reports already generated are kept.
+HTML reports show every block. CSV, Excel and JSON reports contain the table blocks only. A layout holds at most 100
+blocks. Deleting a layout also deletes its schedules; reports already generated are kept.
 
-![Report template editor with blocks and the Add block panel](images/06-report-template.png)
+![Report layout editor with blocks and the Add block panel](images/06-report-template.png)
 
-### Schedules
+### Scheduled
 
-**Overview › Reporting › Schedules** generates a template at a fixed interval and emails it.
+**Workspace › Reports › Scheduled** (page **Scheduled reports**) creates a report from a layout at a fixed interval and
+emails it.
 
-1. Click **New schedule** and choose the **Template**. **Name** is filled in for you. *(Changed in 1.1.19)* **New
+1. Click **New schedule** and choose the **Layout**. **Name** is filled in for you. *(Changed in 1.1.19)* **New
    schedule** is offered only with the **Generate reports** permission; schedules you made earlier can still be
    deleted without it.
 2. Set **Run every (hours)**, from one hour to a year (8,784 hours), or choose **Hourly**, **Daily**, **Weekly**,
@@ -310,13 +313,13 @@ blocks. Deleting a template also deletes its schedules; reports already generate
 
 Yaqiz checks for due schedules every 15 minutes, so the first report arrives shortly after you create the schedule.
 The report is generated as you: you need the **Generate reports** permission, and the report shows what you may view.
-Each report is attached to the email and also listed under **Generated** with the schedule name and date. If no mail
+Each report is attached to the email and also listed under **Created** with the schedule name and date. If no mail
 server is configured, recipients receive nothing; an administrator can check this under **Settings › System status**.
 Use the **Enabled** switch to pause a schedule; **Next run** shows when it runs again.
 
 ## Calendar
 
-**Overview › Calendar** shows assessment schedules and scans on the assets you can see, one month at a time.
+**Workspace › Calendar** shows assessment schedules and scans on the assets you can see, one month at a time.
 
 * Move between months with the arrows, or click **Today** to return to the current month.
 * Use the **Assessments** buttons (**Manual**, **Pipeline**) to choose assessment types, and **Show scans** to show or
@@ -332,13 +335,14 @@ Use the **Enabled** switch to pause a schedule; **Next run** shows when it runs 
 
 | Where | How | What you get |
 |---|---|---|
-| **Inventory › Findings** (any list) | **Export** › **Export as CSV**, **Export as XLSX** or **Export as JSON** | All findings that match the current filters, up to 50,000. Only findings of assets that you may export (Writer role and above) |
-| **Inventory › Assets › All** | **CSV (page)** | The assets on the current page |
-| **Overview › Insights** | Chart menu › **Download CSV**; **CSV** on tables; **Export as PDF** | One chart or table; the whole page as PDF |
-| **Overview › Dashboards** | Widget menu › **Download CSV** | The data of one chart widget |
-| **Overview › Reporting** | **Format** when you generate a report | CSV, Excel, JSON or printable HTML |
+| **Findings** (any list) | **Export** › **Export as CSV**, **Export as XLSX** or **Export as JSON** | All findings that match the current filters, up to 50,000. Only findings of assets that you may export (Analyst role and above) |
+| **Scope › Assets › All** | **CSV (page)** | The assets on the current page |
+| **Workspace › Statistics** | Chart menu › **Download CSV**; **CSV** on tables; **Export as PDF** | One chart or table; the whole page as PDF |
+| **Workspace › Dashboards** | Widget menu › **Download CSV** | The data of one chart widget |
+| **Workspace › Reports** | **Format** when you generate a report | CSV, Excel, JSON or printable HTML |
 
 *(New in 1.1.21)* While Yaqiz has no valid license, it is view only: exports, generated reports and report previews are
-refused and their buttons are not shown ([chapter 1](01-first-steps.md#what-you-can-see-permissions-and-feature-flags)).
+refused and their buttons are not shown
+([chapter 1](01-first-steps.md#what-you-can-see-permissions-and-optional-features)).
 
 Next: [7. Administration](07-administration.md)
