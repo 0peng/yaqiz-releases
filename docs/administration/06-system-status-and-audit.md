@@ -20,23 +20,26 @@ fix.
 
 | Check | What it tells you |
 |---|---|
-| **Background jobs** | The worker and scheduler run; without them background uploads, rules, emails and syncs stop |
+| **Background jobs** | The worker and scheduler run; without them background uploads, playbooks, emails and syncs stop |
 | **Database** | The database is reachable, its version and size |
 | **Disk space** | Free space on the data disk: amber below 15% or 10 GB, red below 5% or 2 GB |
 | **Backups** | The last backup, its encryption and location, and the copy to another server |
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted and readable |
-| **Email** | A mail server is configured and the last rule email did not fail |
+| **Email** | A mail server is configured and the last playbook email did not fail |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed |
 | **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen *(1.1.21)*; a license that names no installation *(1.1.25)*. The fix names the Installation ID |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded; amber after 3 days without an update |
 | **Owners and routing** *(new in 1.1.28)* | Assets that have waited more than an hour for their owners and vulnerability routing |
 | **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; administrators without MFA |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address |
+| **1.x API for scripts** *(new in 2.0.0)* | Whether scripts may still use `/api/v2/`, how many script calls it answered (or refused) in the last 30 days, and who called last |
 | **Time zone and clock** | The server time zone and time |
 
 Backups are amber when none is recorded, after 36 hours without one or when the copy to another server failed, and red
 after 7 days. They are grey when they are kept only on the server's own disk, where one disk failure takes them with
-the data. On the server, `./deploy/status.sh` shows the same checks with the services and recent errors.
+the data. On the server, `./deploy/status.sh` shows the same checks with the services and the errors of the last 30
+minutes. *(Changed in 2.0.0)* Under "Errors in the last 30 minutes" it lists only real errors: lines logged at the
+ERROR or CRITICAL level and Python tracebacks, or "none". A new installation no longer shows migration names there.
 
 **Owners and routing** *(new in 1.1.28)*. After a change that can give an asset other owners (a new asset, an upload,
 an edit, a change of access), Yaqiz applies the [default owner rules](11-default-owners.md) to the asset and routes
@@ -44,14 +47,21 @@ its vulnerabilities ([Vulnerability routing](10-vulnerability-routing.md)); for 
 background. The check is amber when assets have waited more than an hour for it: "12 assets have waited more than an
 hour for their owners and vulnerability routing." The usual cause is a stopped background worker: check **Background
 jobs** and start it again. The nightly ownership check, which runs after the end-of-life check, takes these assets up.
-When nothing waits, the check reads "Owners and vulnerability routing are up to date." **Inventory › Assets › Data
+When nothing waits, the check reads "Owners and vulnerability routing are up to date." **Scope › Assets › Data
 quality** shows what the owners look like ([Data quality](../assets/09-data-quality.md)).
+
+**1.x API for scripts** *(new in 2.0.0)*. Scripts written for Yaqiz 1.x call `/api/v2/` with an API token; the web app
+uses `/api/v3/`. While the 1.x API is on, the check is grey and counts the script calls of the last 30 days and the
+last caller: "The 1.x API is on: 12 script calls in the last 30 days, last by ci-bot on 12 Dec. Move these scripts to
+/api/v3/, then turn it off." With no calls, it says you can turn it off. Once it is off, the check is green, or amber
+when it refused script calls in the last 30 days (it names the last caller). Turn it off or on under **Settings ›
+System settings**, section **API** ([System settings](07-system-settings.md#system-settings)).
 
 ![System status with two warnings listed first](../user-guide/images/07-system-status.png)
 
 **Send a test email.** In the **Send a test email** card, enter a **Recipient** (your own address by default) and click
 **Send test email**. The card shows what the mail server answered: accepted, or the reason it refused. This is the
-same path as notifications and the email action of rules. The button is off while email is not configured; up to 10
+same path as notifications and the email action of playbooks. The button is off while email is not configured; up to 10
 test emails can be sent per hour.
 
 ## The admin banner
@@ -70,13 +80,13 @@ deleted. Opening the page needs **View audit logs** (`config.audit`).
 2. Read the columns: **When**, **Actor**, **Action**, **Object type**, **Object**, **Changes** and **IP address**.
 3. Click an entry to see each changed field with its value **Before** and **After**.
 
-Among others, the log records sign-ins and failed sign-ins, sign-in locks, resets of two-step verification, the
-creation, replacement and revocation of API tokens (with the token's first characters only), changes to roles, users
-and system settings, and the outbound connections a superuser allowed. *(New in 1.1.18)* It records the changes to
-the Insights menu: pages added, changed, removed or restored ([Changing the Insights
-menu](../reports/02-insights.md#changing-the-insights-menu)). *(New in 1.1.21)* It records the license clock reset
-requests and resets made on the server ([The server clock](05-license.md#the-server-clock-new-in-1121)), with the
-actor "command line". *(New in 1.1.24)* It also records each change of the vulnerability routes and each **Apply**,
+Among others, the log records sign-ins and failed sign-ins, sign-in locks and *(new in 2.0.0)* each **Unlock**,
+resets of two-step verification, the creation, replacement and revocation of API tokens (with the token's first
+characters only), changes to roles, users and system settings, and the outbound connections a superuser allowed.
+*(New in 1.1.18)* It records the changes to the Statistics menu: pages added, changed, removed or restored ([Changing
+the Insights menu](../reports/02-insights.md#changing-the-insights-menu)). *(New in 1.1.21)* It records the license
+clock reset requests and resets made on the server ([The server clock](05-license.md#the-server-clock-new-in-1121)),
+with the actor "command line". *(New in 1.1.24)* It also records each change of the vulnerability routes and each **Apply**,
 with the number of vulnerabilities that got a new owner and, *(changed in 1.1.28)*, the number that lost their routed
 owner ([Vulnerability routing](10-vulnerability-routing.md)).
 
@@ -93,9 +103,9 @@ owner ([Vulnerability routing](10-vulnerability-routing.md)).
   whom), and one entry for each vulnerability and each asset owner a handover changed ([When someone loses
   access](01-users-groups-roles.md#when-someone-loses-access-new-in-1128));
 * the business owners a connector set or released ("Business owners set by connector …"), and the vulnerabilities
-  that **Give them an owner** on **Inventory › Assets › Data quality** gave an owner.
+  that **Give them an owner** on **Scope › Assets › Data quality** gave an owner.
 
-Owners changed on an asset's page, with **Bulk edit** or a change plan are recorded as changes of the asset. For
+Owners changed on an asset's page, with **Bulk edit** or a bulk change are recorded as changes of the asset. For
 long-term retention or reporting, read the log through the API ([API queries](../support/03-api-queries.md)).
 
 ## Alerts and notifications for administrators
@@ -103,23 +113,23 @@ long-term retention or reporting, read the log through the API ([API queries](..
 Some events reach administrators without any setup:
 
 * **An account locked by password guessing.** When 50 failed sign-ins from several addresses lock an account, every
-  superuser gets an in-app alert with the command that lifts the lock
-  ([Sign-in](02-sign-in.md#sign-in-protection)).
+  superuser gets an in-app alert. *(Changed in 2.0.0)* It leads to the user's page, where **Unlock** lifts the lock; it
+  also names the command that does the same on the server ([Sign-in](02-sign-in.md#sign-in-protection)).
 * **The license.** Superusers see a banner while the license is in trial, expiring or in its grace period. Without a
   valid license every user sees a red banner: Yaqiz is view only ([License](05-license.md)).
 * **The admin banner** of System status, above.
 
-Others are notification events that you route under **Settings › Notifications › System** (needs **Manage system
-notifications**): for each event, tick the channels **Email**, **Slack**, **Teams** or **Webhooks**, then click
+Others are notification events that you route under **Settings › Notifications › Team alerts** (needs **Manage team
+alerts**): for each event, tick the channels **Email**, **Slack**, **Teams** or **Webhooks**, then click
 **Save**. The **Channel status** line at the top shows which channels are enabled. Events useful to
-administrators include **Connector failure**, **Rule run failed**, **Scan uploaded with no findings** and **Report
-generated**. The channels themselves are set up in **Settings › System settings**, section **Notifications**
+administrators include **Connector failure**, **Playbook run failed**, **Scan uploaded with no findings** and
+**Report generated**. The channels themselves are set up in **Settings › System settings**, section **Notifications**
 ([System settings](07-system-settings.md)). Each person chooses their own alerts under **Settings › Notifications ›
-Personal**.
+My alerts**.
 
 *(New in 1.1.28)* **Asset added** is now sent when a connector run or an upload creates assets: one notification per
 asset for up to 10, otherwise one per organization ("N assets added to …"). Assets created with **New asset**, through
-the assets API or by a change plan are not announced. A rule for **Asset added** saved before 1.1.28 starts sending;
+the assets API or by a bulk change are not announced. Routing for **Asset added** saved before 1.1.28 starts sending;
 check yours after the upgrade ([Notifications](../connectors/04-notifications.md)).
 
 ## Related

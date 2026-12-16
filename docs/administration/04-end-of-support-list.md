@@ -16,7 +16,7 @@ asset gets its operating system, and where end-of-life servers show up, is descr
 * The page is in the **Settings** section, which superusers and holders of any configuration permission see.
 * Changing it needs **Edit system settings** (`config.settings`). Others read "You can view this configuration, but
   changing it requires `config.settings` permission."
-* Every signed-in user may read the list through the API (`GET /api/v2/end-of-support/`); changes need
+* Every signed-in user may read the list through the API (`GET /api/v3/end-of-support/`); changes need
   `config.settings` there too.
 
 ## The page
@@ -31,7 +31,7 @@ Above the list, **Check an operating system** tests a text (see below). Each row
   you changed the date of a built-in entry;
 * **Finding severity**: the severity of the findings it creates;
 * **Assets**: how many assets match it, and how many of them are end of life. Click the number to open
-  **Inventory › Assets** filtered to those assets;
+  **Scope › Assets** filtered to those assets;
 * **Reference**: a link to the vendor's lifecycle page.
 
 Use the search box above the table to filter the entries by name or pattern.
@@ -143,7 +143,7 @@ End-of-life findings that are risk accepted, false positive or out of scope are 
 
 ## What an end-of-life asset gets
 
-* The **End of life** badge with its end-of-support date on the asset and in **Inventory › Assets**.
+* The **End of life** badge with its end-of-support date on the asset and in **Scope › Assets**.
 * One finding, for example "Unsupported operating system: Windows Server 2008 R2 (end of support 14 Jan 2020)", with
   the severity of the entry, flagged **End of life (EOS/EOL)**, in the scan "Operating system end of support" of the
   assessment "Yaqiz end-of-life check". Its scanner is "Yaqiz end-of-life check".
@@ -160,6 +160,6 @@ itself when the operating system is upgraded or cleared, and opens again if the 
 
 * [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)
 * [End-of-life dashboard](../reports/04-end-of-life-dashboard.md)
-* [Risk acceptances](../findings/04-risk-acceptances.md)
-* [Triage rules](../automation/01-triage-rules.md): rules that act on end-of-life servers and findings
+* [Accepted risks](../findings/04-risk-acceptances.md)
+* [Playbooks](../automation/01-triage-rules.md): playbooks that act on end-of-life servers and findings
 * [Filters and saved views](../findings/06-filters-and-views.md)

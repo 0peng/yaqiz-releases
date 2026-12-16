@@ -8,24 +8,31 @@ the software inventory is checked against NVD, who owns a new vulnerability *(ne
 by default *(new in 1.1.28)*, the license, the health of the installation and the system-wide settings. Most pages are
 under **Settings** in the sidebar, which appears only for superusers and for users who hold at least one configuration
 permission. Server tasks such as TLS, the mail server, backups and upgrades are done on the server: see the [support
-guide](../support/README.md) for the server commands. Written for Yaqiz 1.1.30; what each release added is marked with
+guide](../support/README.md) for the server commands. Written for Yaqiz 2.0.0; what each release added is marked with
 its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |
 |---|---|
-| [Users, groups and roles](01-users-groups-roles.md) | Roles, permissions, people see only what their roles allow *(new in 1.1.21)*, the short menu and a read-only view for executives *(new in 1.1.21)*, users (a person needs a name, an email address and a password, *changed in 1.1.21*), service users, groups, also as server or application owner *(new in 1.1.24)* |
-| [Sign-in](02-sign-in.md) | The sign-in page *(changed in 1.1.26)*, local accounts, two-step verification, LDAP, single sign-on, sign-out, sign-in protection |
-| [SLAs and prioritization](03-slas-and-prioritization.md) | SLA configurations, risk models (called prioritization engines before 1.1.29), mitigation policies |
+| [Users, groups and roles](01-users-groups-roles.md) | Roles (**Viewer**, **Uploader** and **Analyst**, *renamed in 2.0.0*), permissions, people see only what their roles allow *(new in 1.1.21)*, the short menu and a read-only view for executives *(new in 1.1.21)*, users (a person needs a name, an email address and a password, *changed in 1.1.21*; **Unlock** of a locked account, *new in 2.0.0*), service users, groups, also as server or application owner *(new in 1.1.24)* |
+| [Sign-in](02-sign-in.md) | The sign-in page *(changed in 1.1.26)*, local accounts, two-step verification, LDAP, single sign-on, sign-out, sign-in protection (**Unlock** on the user's page, *new in 2.0.0*) |
+| [SLAs and prioritization](03-slas-and-prioritization.md) | SLA configurations, risk models (called prioritization engines before 1.1.29), fix guidance (called mitigation policies before 2.0.0) |
 | [End-of-support list](04-end-of-support-list.md) | *(New in 1.1.13)* Operating systems and their support dates, who owns an end-of-life finding *(1.1.24)* |
 | [License](05-license.md) | The Installation ID and one license per installation *(new in 1.1.21)*, a license must name this installation *(changed in 1.1.25)*, installing and renewing the license, view only without a valid license *(changed in 1.1.21)*, also no token for a script *(changed in 1.1.26)*, the server clock *(new in 1.1.21)*, limits, tamper resistance *(new in 1.1.22)*, usage |
-| [System status and audit log](06-system-status-and-audit.md) | Health checks (the license check also covers the server clock, *1.1.21*, and a license that names no installation, *1.1.25*), test email, audit log (also changes to the Insights menu, *1.1.18*, and to vulnerability routing, *1.1.24*), admin alerts |
-| [System settings](07-system-settings.md) | Settings (the **Team name** in the sidebar and in reports, and the **Landing page** after sign-in, *1.1.19*; **Calendar** and **Bundles** that take effect, *changed in 1.1.26*), feature flags, connections (**Test connection** of upstream connectors, *1.1.23*), feeds (**Clear the stored key**, *new in 1.1.19*), webhooks, comment types (*1.1.19*), regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week (also vulnerability routing, *1.1.24*) |
+| [System status and audit log](06-system-status-and-audit.md) | Health checks (the license check also covers the server clock, *1.1.21*, and a license that names no installation, *1.1.25*), test email, audit log (also changes to the Statistics menu, *1.1.18*, and to vulnerability routing, *1.1.24*), admin alerts, the 1.x API for scripts *(new in 2.0.0)* |
+| [System settings](07-system-settings.md) | Settings (the **Team name** in the sidebar and in reports, and the **Landing page** after sign-in, *1.1.19*; **Calendar** and **Bundles** that take effect, *changed in 1.1.26*; the **API** section, *new in 2.0.0*), optional features, connections (**Test connection** of connected tools, *1.1.23*), feeds (**Clear the stored key**, *new in 1.1.19*), webhooks (**Payload format**, *new in 2.0.0*), comment types (*1.1.19*), regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week (also vulnerability routing, *1.1.24*) |
 | [Vulnerability aging methodology](08-vulnerability-aging.md) | *(New in 1.1.14)* Where age starts, risk-accepted findings, age ranges, aged after |
 | [Software check](09-software-check.md) | *(New in 1.1.15)* Findings from software, NVD lookups, NVD feed files for servers without internet access, also those loaded with the command *(new in 1.1.16)* |
 | [Vulnerability routing](10-vulnerability-routing.md) | *(New in 1.1.24)* Who owns a new vulnerability by its category: the server, database or application owner, or a team, with an **If nobody can take it** team; Apply, owners set by hand, how a vulnerability got its owner |
 | [Default owners](11-default-owners.md) | *(New in 1.1.28)* Rules that give assets their server, database, application and business owners by organization, asset type, category, operating system and tags; what they never change, when they run, assets a rule could not serve |
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
+
+New in 2.0.0: the menu has new names, such as **Settings › Optional features** (was **Feature flags**) and **Settings ›
+Lists & fields** (was **Data model**). The built-in roles Reader, API_Importer and Writer are now **Viewer**,
+**Uploader** and **Analyst** ([Users, groups and roles](01-users-groups-roles.md)), and **Unlock** on a user's page lifts
+the lock of an account marked **Locked** ([Sign-in protection](02-sign-in.md#sign-in-protection)). The new section
+**API** of **Settings › System settings** turns the 1.x API for scripts (`/api/v2/`) on or off
+([System settings](07-system-settings.md)).
 
 New in 1.1.30: under **Settings › System settings**, the section **SLA & grading** is back, with **Asset grading**
 (grades A–F) and **Grade thresholds (minimum score)**, and the first duplicate setting reads **Deduplicate findings**
@@ -53,9 +60,9 @@ changes anything ([One license, one installation](05-license.md#one-license-one-
 
 New in 1.1.16: NVD feed files loaded with `manage.py import_nvd_files` are listed in **Settings › Risk & matching ›
 Software check** with **By** **Command line**, and counted in **NVD feed files loaded**. Versions ending in "v", such as
-OpenSSL 1.1.1v, are compared correctly ([Software check](09-software-check.md#versions-ending-in-v)). **Settings › Data
-model › Regulations** has 40 built-in regulations with a jurisdiction, and filters by **Jurisdiction** and
-**Category** ([System settings](07-system-settings.md#data-model)).
+OpenSSL 1.1.1v, are compared correctly ([Software check](09-software-check.md#versions-ending-in-v)). **Settings › Lists
+& fields › Regulations** has 40 built-in regulations with a jurisdiction, and filters by **Jurisdiction** and
+**Category** ([System settings](07-system-settings.md#lists--fields)).
 
 ## Related sections
 

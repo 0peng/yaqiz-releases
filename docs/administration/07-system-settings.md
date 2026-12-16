@@ -2,10 +2,10 @@
 
 [Documentation](../README.md) › [Administration](README.md)
 
-The behavior of the whole installation is set in a few places: **Settings › System settings**, the **Feature flags**,
-the feeds that bring in exploit data and advisories, and the channels that notifications use. This page explains each
-of them, the outbound connections Yaqiz may make to your internal network, and what to set up in the first week of a new
-installation. Sign-in options are covered in [Sign-in](02-sign-in.md), deadlines and priorities in
+The behavior of the whole installation is set in a few places: **Settings › System settings**, the **Optional
+features**, the feeds that bring in exploit data and advisories, and the channels that notifications use. This page
+explains each of them, the outbound connections Yaqiz may make to your internal network, and what to set up in the
+first week of a new installation. Sign-in options are covered in [Sign-in](02-sign-in.md), deadlines and priorities in
 [SLAs and prioritization](03-slas-and-prioritization.md). Server settings in `.env`, TLS, email and backups are done on
 the server: see the [support guide](../support/README.md).
 
@@ -13,17 +13,17 @@ the server: see the [support guide](../support/README.md).
 
 **Settings › System settings** holds instance-wide behavior in sections; on a wide screen, **Filter sections** on the
 left finds one. Change values, then click **Save settings**, or **Discard**. Every section needs **Edit system
-settings** (`config.settings`); the **Notifications** section can also be changed with **Manage system
-notifications**.
+settings** (`config.settings`); the **Notifications** section can also be changed with **Manage team alerts**.
 
 | Section | Main settings |
 |---|---|
 | **General** | **Team name**, **Landing page**, **Calendar**, **Bundles**, **Read-only mode** |
-| **Deduplication** | **Deduplicate findings**, **Prune old duplicates**, **Remember false positives**, **Keep at most** |
-| **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Asset grading** (grades A–F), **Only confirmed findings count towards grades**, **Grade thresholds (minimum score)** for A to D |
-| **Risk acceptance** | **Default expiration**, **Notify before expiration**, **Block self-approval** |
+| **Deduplication** | **Deduplicate findings**, **Prune old duplicates**, **Keep at most** |
+| **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Only confirmed findings count towards grades**, **Grade thresholds (minimum score)** for the grades A to D |
+| **Accepted risks** | **Default expiration**, **Notify before expiration**, **Block self-approval** |
 | **Assessments** | **Auto-finish assessments** and its **Days after the end date** |
 | **Uploads** | **Background uploads from the UI**, **Background uploads from the API**, **Background threshold** |
+| **API** *(new in 2.0.0)* | **1.x API for scripts (/api/v2/)** |
 | **Notifications** | **Email**, **Slack**, **Microsoft Teams** and **Webhooks**, with their addresses and URLs |
 | **Enrichment** | **EPSS scores** and **CISA KEV catalog**, with their feed URLs |
 | **Outbound connections** | **Allowed internal destinations** |
@@ -35,12 +35,12 @@ reports. The **Landing page** is where users go after signing in, for example `/
 someone followed to the sign-in page still wins.
 
 * **Calendar** and **Bundles** (both on by default; **Bundles** was called **Finding groups** before 1.1.29) show or
-  hide a part of Yaqiz for everyone *(changed in 1.1.26)*. While **Calendar** is off, **Overview › Calendar** is not in
-  the menu, the short menu or the search (Ctrl K), and the page itself, opened from a bookmark, a link or the
-  **Calendar** button of **Inventory › Assessments**, says "The calendar is turned off". While **Bundles** is off,
-  **Inventory › Findings › Bundles** goes the same way ("Bundles are turned off"), the **Upload scan** page does not
-  offer **Bundle findings by**, a finding's page does not show its bundle, and no bundle can be made, renamed or
-  deleted, through the API or by a bulk edit of findings. The bundles made before are kept with their findings and can
+  hide a part of Yaqiz for everyone *(changed in 1.1.26)*. While **Calendar** is off, **Workspace › Calendar** is not
+  in the menu, the short menu or the search (Ctrl K), and the page itself, opened from a bookmark, a link or the
+  **Calendar** button of **Scope › Assessments**, says "The calendar is turned off". While **Bundles** is off,
+  **Findings › Bundles** goes the same way ("Bundles are turned off"), the **Upload scan** page does not offer
+  **Bundle findings by**, a finding's page does not show its bundle, and no bundle can be made, renamed or deleted,
+  through the API or by a bulk edit of findings. The bundles made before are kept with their findings and can
   still be read through the API, and an issue tracker set to **One ticket per bundle** keeps using the bundle's ticket.
   On the page that is turned off, people who may change these settings get a link to them; everyone else reads that an
   administrator can turn it on under **Settings › System settings**. Turning a switch on brings everything back at
@@ -51,37 +51,57 @@ someone followed to the sign-in page still wins.
   secrets: only their start is shown, and you replace them to change them. Email needs a mail server set up on the
   server; the section says so when it is missing.
 * **Announcement** is shown at the top of every page; tick **Users can dismiss it** to let people hide it.
-* **Block self-approval** (section **Risk acceptance**) keeps the requester of a risk acceptance from approving it.
-  Since 1.1.14 it applies to superusers too ([Risk acceptances](../findings/04-risk-acceptances.md)).
-* **Asset grading** (section **SLA & grading**) grades each asset A, B, C, D or F from its open findings. Each asset
-  gets a score from 0 to 100; **Grade thresholds (minimum score)** set the lowest score for A, B, C and D (90, 80, 70
-  and 60 by default), and scores below the D threshold are graded F. With **Only confirmed findings count towards
-  grades**, only confirmed findings lower the score. *(Changed in 1.1.30)* 1.1.29 called this section **SLA &
-  health** and showed the score in colored bands instead of the grade.
+* **Block self-approval** (section **Accepted risks**, on by default) keeps the requester of an accepted risk from
+  approving it. Since 1.1.14 it applies to superusers too. *(Changed in 2.0.0)* Every accepted risk now goes to an
+  approver; while this is on, the requester's request page does not offer them **Approve** and says that another
+  approver approves it ([Accepted risks](../findings/04-risk-acceptances.md)).
+* Section **SLA & grading** grades each asset A, B, C, D or F from its open findings. Each asset gets a score from 0
+  to 100; **Grade thresholds (minimum score)** set the lowest score for A, B, C and D (90, 80, 70 and 60 by default),
+  and scores below the D threshold are graded F. With **Only confirmed findings count towards grades**, only
+  confirmed findings lower the score. *(Changed in 1.1.30)* 1.1.29 called this section **SLA & health** and showed the
+  score in colored bands instead of the grade.
 * **Background uploads from the UI** (section **Uploads**) makes **Run in background** start switched on for uploads
   started on the **Upload scan** page; it can still be switched off for one upload. It takes effect since 1.1.14;
   before, the setting was saved but not used. **Background uploads from the API** runs in the background the API calls
-  to `/import-scan/`, `/reimport-scan/` and `/import-scan/split/` that do not send `background_import`. Reports larger
-  than the **Background threshold** run in the background either way ([One asset or many
-  assets](../import/02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
+  to `/api/v3/upload/`, `/api/v3/upload/update/` and `/api/v3/upload/split/` that do not send `background_upload`
+  (on the 1.x API: `/api/v2/import-scan/`, `/api/v2/reimport-scan/` and `/api/v2/import-scan/split/` without
+  `background_import`). Reports larger than the **Background threshold** run in the background either way ([One asset
+  or many assets](../import/02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
+* **1.x API for scripts (/api/v2/)** (section **API**, *new in 2.0.0*) lets scripts written for Yaqiz 1.x keep
+  calling `/api/v2/` with an API token. It is on for installations upgraded from 1.x and off for new installations.
+  While it is off, these calls and `POST /api/v2/api-token-auth/` are refused with `410 Gone` and the code
+  `legacy_api_off`; scripts use `/api/v3/` instead (its documentation is at `/api/v3/docs/`). The web app,
+  `/api/v2/health/` and incoming webhooks (`/api/v2/hooks/…`) are never affected. **Settings › System status** shows
+  how many script calls `/api/v2/` answered in the last 30 days and who called last
+  ([System status and audit log](06-system-status-and-audit.md#system-status)): move those scripts to `/api/v3/`, then
+  turn the switch off.
+
+*(Changed in 2.0.0)* Three settings that had no effect are gone from this page and from the API: **Remember false
+positives** (false positive history), retroactive false positive history and **Asset grading** (the product grade
+switch). Assets are graded as before.
 
 ![System settings, Notifications section](../user-guide/images/07-system-settings.png)
 
-## Feature flags
+## Optional features
 
-**Settings › Feature flags** turns optional modules on or off for everyone at once. Only superusers can change them;
-others see "Only superusers can change feature flags."
+**Settings › Optional features** turns optional modules on or off for everyone at once. Only superusers can change
+them; others see "Only superusers can change optional features."
 
-* **Locations**, **Upstream Connectors**, **Triage Engine** and **Root Cause Correlation** (all on by default) show or
-  hide **Inventory › Locations**, **Connect › Upstream**, **Act › Triage engine** and **Act › Root causes**.
-* **Risk Acceptance Approvals** (off by default, Beta) makes new risk acceptances wait for an approver
-  ([Risk acceptances](../findings/04-risk-acceptances.md)).
+* **Footprint**, **Connected tools**, **Playbooks** and **Root cause correlation** (all on by default) show or hide
+  **Scope › Footprint**, **Intake › Connected tools**, **Respond › Playbooks** and **Respond › Root causes**.
 
-The page also lists other modules, for example **Custom Fields**, **Dedupe Pools** and **AI Assistant**.
+The page also lists other modules, for example **Custom fields**, **Duplicate groups**, **Fix campaigns** and **AI
+assistant**.
+
+*(Changed in 2.0.0)* This page was called **Feature flags**. The features have the names the menu uses: **Triage
+Engine**, **Locations**, **Upstream Connectors**, **Remediation Center** and **Dedupe Pools** are now **Playbooks**,
+**Footprint**, **Connected tools**, **Fix campaigns** and **Duplicate groups**, and the others are in sentence case. A
+name you changed yourself stays. **Risk Acceptance Approvals** is no longer listed: every accepted risk waits for an
+approver ([Accepted risks](../findings/04-risk-acceptances.md)).
 
 ## Outbound connections
 
-Yaqiz connects only to public addresses. Webhooks, Slack and Teams, issue trackers, upstream connectors, report-file
+Yaqiz connects only to public addresses. Webhooks, Slack and Teams, issue trackers, connected tools, report-file
 connectors and advisory feeds reach a server on your internal network (such as 10.x.x.x, 172.16.x.x–172.31.x.x or
 192.168.x.x) only once a superuser allows it:
 
@@ -93,18 +113,18 @@ connectors and advisory feeds reach a server on your internal network (such as 1
 Loopback, link-local and cloud metadata addresses, and Yaqiz's own services, are always refused. A refused destination
 says how to allow it. Entries in `.env` (`YQ_OUTBOUND_ALLOW`) are shown under **From the server configuration**.
 
-*(New in 1.1.23)* **Test connection** on an upstream connector shows the same message before the connector is saved,
-so you can allow the address first ([Test connection](../connectors/02-scanner-connectors.md#test-connection-new-in-1123)).
+*(New in 1.1.23)* **Test connection** on a connected tool shows the same message before the tool is saved, so you can
+allow the address first ([Test connection](../connectors/02-scanner-connectors.md#test-connection-new-in-1123)).
 
 ![The Outbound connections card](../user-guide/images/07-outbound-connections.png)
 
-## Finding enrichment
+## Auto-enrichment
 
-**Settings › Risk & matching › Finding enrichment** shows **CVEs tracked**, **Known exploited (KEV)** and **Last
-enriched**. Under **Sources**, turn **EPSS lookup** and **CISA KEV lookup** on or off, and set an internal mirror in
-**EPSS feed URL** or **KEV feed URL** if the server has no internet access (an empty URL uses the public feed).
-Enrichment runs daily; superusers can click **Run enrichment now**. The data raises the priority of exploitable
-findings and can cap SLA due dates.
+**Settings › Risk & matching › Auto-enrichment** (called **Finding enrichment** before 2.0.0) shows **CVEs tracked**,
+**Known exploited (KEV)** and **Last enriched**. Under **Sources**, turn **EPSS lookup** and **CISA KEV lookup** on or
+off, and set an internal mirror in **EPSS feed URL** or **KEV feed URL** if the server has no internet access (an empty
+URL uses the public feed). Enrichment runs daily; superusers can click **Run enrichment now**. The data raises the
+priority of exploitable findings and can cap SLA due dates.
 
 ## Advisory feeds and the watchlist
 
@@ -119,7 +139,7 @@ new CVEs, exploited vulnerabilities and vendor advisories. Changing it needs **E
   higher rate limits, and the **Minimum severity for watchlist alerts**. A stored key is kept when the box is left
   blank; *(new in 1.1.19)* tick **Clear the stored key** to remove it.
 * **Watchlist.** List the products, vendors and keywords you run, for example `FortiOS` or `Windows Server 2016`, and
-  click **Add term**. **Suggestions from your assets** proposes terms from asset tags and common components. Removing
+  click **Add term**. **Suggestions from your assets** proposes terms from asset tags and common libraries. Removing
   a term asks for confirmation.
 * **Network.** The server must reach the feeds over HTTPS (`www.cisa.gov`, `services.nvd.nist.gov`, `api.github.com`
   and each RSS feed's host), or use internal mirrors.
@@ -136,26 +156,30 @@ Notifications reach people in the bell, by email, in Slack or Teams, and as webh
 
 1. **Channels.** In **System settings**, section **Notifications**, switch on **Email**, **Slack**, **Microsoft Teams**
    or **Webhooks** and fill in their addresses or URLs.
-2. **Routing.** Under **Settings › Notifications › System**, tick which events go to which channel
+2. **Routing.** Under **Settings › Notifications › Team alerts**, tick which events go to which channel
    ([System status and audit log](06-system-status-and-audit.md)).
-3. **Webhooks.** Under **Settings › Notifications › Webhooks**, click **New webhook** and enter a **Name**, the **URL**
-   and, optionally, an **Auth header name** and **Auth header value** (write-only). Events arrive as JSON POST requests
-   with an `X-Yaqiz-Event` header. Use **Send test event** in the row menu. After delivery errors a webhook is
-   deactivated for a while, and after repeated failures for good; fix the receiver and click **Activate**.
+3. **Webhooks.** Under **Settings › Notifications › Outbound webhooks**, click **New webhook** and enter a **Name**, the
+   **URL** and, optionally, an **Auth header name** and **Auth header value** (write-only). Events arrive as JSON POST
+   requests with an `X-Yaqiz-Event` header. *(New in 2.0.0)* **Payload format** decides the event names: **2.0** sends
+   `assessment_added`, `scan_created`, `assessment_closed` and `assessment_upcoming`, **1.x** the names of Yaqiz 1.x
+   (`engagement_added`, `test_added`, `close_engagement`, `upcoming_engagement`). New webhooks start with **2.0**;
+   webhooks from before the upgrade keep **1.x** until you switch them. Use **Send test event** in the row menu. After
+   delivery errors a webhook is deactivated for a while, and after repeated failures for good; fix the receiver and
+   click **Activate**.
 
 The routing and the events are described in [Notifications](../connectors/04-notifications.md).
 
-## Data model
+## Lists & fields
 
-**Settings › Data model** holds **Custom fields** (typed fields on assets, findings or assessments), **Scanners**
-(needs **Manage scanners**), **Environments** (needs **Manage environments**), **Asset attributes**, **Regulations**
-and **Comment types**. The others need **Edit system settings**. *(Changed in 1.1.29)* **Scanners** was called **Test
-types**, and **Comment types** was called **Note types**.
+**Settings › Lists & fields** (called **Data model** before 2.0.0) holds **Custom fields** (typed fields on assets,
+findings or assessments), **Scanners** (needs **Manage scanners**), **Environments** (needs **Manage environments**),
+**Asset attributes**, **Regulations** and **Comment types**. The others need **Edit system settings**. *(Changed in
+1.1.29)* **Scanners** was called **Test types**, and **Comment types** was called **Note types**.
 
 *(Since 1.1.19)* **Comment types** are offered as **Comment type** when someone adds a note to a finding. A type marked
 **Single** allows one note of that type per finding. A type marked **Mandatory** asks for a note of that type before
-someone closes a finding, marks it a false positive or puts it out of scope; uploads, connectors and rules are not held
-back by it.
+someone closes a finding, marks it a false positive or puts it out of scope; uploads, connectors and playbooks are not
+held back by it.
 
 *(New in 1.1.16)* **Regulations** comes with 40 built-in regulations, among them the main cybersecurity and data
 protection regulations of the United Arab Emirates, Saudi Arabia and Egypt, each with a jurisdiction, a short
@@ -180,10 +204,10 @@ adds the new regulations without renaming or deleting yours; see
 5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in; create a
    service user for each CI/CD pipeline ([API tokens](../automation/03-api-tokens.md)).
 6. Grant access where people work: on each organization or asset, open the **Members** tab and add users or groups,
-   or select assets on **Inventory › Assets › All** and choose **Give access…** *(changed in 1.1.28)*. Access is not
+   or select assets on **Scope › Assets › All** and choose **Give access…** *(changed in 1.1.28)*. Access is not
    ownership: the owners of an asset are chosen apart ([Owners and members](../assets/04-owners-and-members.md)).
 7. **Settings › Risk & matching**: choose the default SLA configuration (**Service level agreements**) and risk model
-   (**Risk models**), and check that **Finding enrichment** loads EPSS and KEV data.
+   (**Risk models**), and check that **Auto-enrichment** loads EPSS and KEV data.
 8. **Settings › Risk & matching › End of support (EOS/EOL)** *(new in 1.1.13)*: check the built-in entries and add your
    firmware and appliances ([End-of-support list](04-end-of-support-list.md)). **Vulnerability aging** *(new in
    1.1.14)*: choose where a finding's age starts and set the **Aged after** days of your policy
@@ -197,10 +221,10 @@ adds the new regulations without renaming or deleting yours; see
    team** unless you choose one ([Vulnerability routing](10-vulnerability-routing.md)). **Default owners** *(new in
    1.1.28)*: give your assets their owners by type, operating system, category, organization or tags
    ([Default owners](11-default-owners.md)); set the others on the asset page or with **Bulk edit**. Then check
-   **Inventory › Assets › Data quality** *(new in 1.1.28)* ([Data quality](../assets/09-data-quality.md)) and click
+   **Scope › Assets › Data quality** *(new in 1.1.28)* ([Data quality](../assets/09-data-quality.md)) and click
    **Apply** on the routing page.
-10. **Settings › Notifications › System**: choose which events go to which channel. **Settings › Feature flags**:
-    switch the optional modules on or off.
+10. **Settings › Notifications › Team alerts**: choose which events go to which channel. **Settings › Optional
+    features**: switch the optional modules on or off.
 
 ## Related
 

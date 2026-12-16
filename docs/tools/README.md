@@ -6,13 +6,17 @@ Yaqiz reads the reports of 143 tools and formats, from network and web scanners 
 container scanners, penetration tests and bug bounty programs. It pulls findings or, *(new in 1.1.23)*, assets from 49
 tool APIs, and it collects the report files of every supported tool from web servers, shared folders, S3 buckets and CI
 systems. The pages of this section list them all, with the file types and the settings each one needs. Written for Yaqiz
-1.1.30, with the names its screens use since 1.1.29 ([what was renamed](../upgrade-notes.md#upgrading-to-1129)), and
-with the changes of 1.1.28 and 1.1.27; what each release added is marked with its version, such as *(new in 1.1.23)*.
-The lists are generated from the parser and connector registries of Yaqiz 1.1.13. Up to 1.1.30, no release adds a report
-format, and only 1.1.23 adds connectors, so the lists hold for 1.1.30 too. *(New in 1.1.29:)* each tool is one scanner
-with one name, such as **Trivy**, **ZAP**, **Tenable (Nessus, Tenable.io, Tenable.sc)** or **Generic findings file**, in
-the **Scan type** picker and on the scans. The names that 1.1.28 used still work in uploads, pipelines and connectors:
-`scan_type=Trivy Scan` lands on **Trivy** ([Report formats](01-report-formats.md#how-to-use-this-list)). *(New in
+2.0.0, with its menu and API names ([what was renamed](../upgrade-notes.md#upgrading-to-200)), the names its screens
+use since 1.1.29 ([Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129)), and the changes of 1.1.28 and 1.1.27;
+what each release added is marked with its version, such as *(new in 1.1.23)*. The lists are generated from the parser
+and connector registries of Yaqiz 1.1.13. Up to 2.0.0, no release adds a report format, and only 1.1.23 adds
+connectors, so the lists hold for 2.0.0 too. *(New in 2.0.0:)* the connectors are on **Intake › Connected tools**
+(1.x: **Connect › Upstream**) and uploads on **Intake › Upload scan**; scripts and pipelines on `/api/v3/` name the
+scanner with `upload_format` (`scan_type` on `/api/v2/`, the 1.x API for scripts), and `/api/v3/upload-formats/` lists
+the scanners. *(New in 1.1.29:)* each tool is one scanner with one name, such as **Trivy**, **ZAP**, **Tenable (Nessus,
+Tenable.io, Tenable.sc)** or **Generic findings file**, in the **Scan type** picker and on the scans. The names that
+1.1.28 used still work in uploads, pipelines and connectors: `upload_format=Trivy Scan` lands on **Trivy**
+([Report formats](01-report-formats.md#how-to-use-this-list)). *(New in
 1.1.28:)* **ManageEngine Endpoint Central** has the option **Owner from Endpoint Central**, which can make each
 computer's owner the asset's business owner ([ManageEngine Endpoint
 Central](02-api-connectors.md#manageengine-endpoint-central)); the findings of the SAST, SCA, Secrets, IaC and Container
@@ -33,9 +37,9 @@ server](../import/02-one-or-many-assets.md#applications-on-a-server)).
 | [Report formats](01-report-formats.md) | All 143 scanners by category, with their file types and earlier names |
 | [API connectors](02-api-connectors.md) | The 49 API connectors, two of them for the asset inventory *(new in 1.1.23)*, and 7 report-file connectors, with their settings |
 
-On **Connect › Upstream**, the **Tool catalog** shows the same tools as cards: search for a tool, then click **Connect
-to the API** or **Collect report files** ([Scanner connectors](../connectors/02-scanner-connectors.md)). On
-**Connect › Upload › Upload scan**, the **Scan type** picker lists the same scanners for an upload
+On **Intake › Connected tools**, the **Tool catalog** shows the same tools as cards: search for a tool, then click
+**Connect to the API** or **Collect report files** ([Scanner connectors](../connectors/02-scanner-connectors.md)). On
+**Intake › Upload scan**, the **Scan type** picker lists the same scanners for an upload
 ([One asset or many assets](../import/02-one-or-many-assets.md)).
 
 ## Related sections
