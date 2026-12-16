@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 1.1.30 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 2.0.0 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -15,7 +15,7 @@ were run on a 1.1.15 test database (PostgreSQL 16) with fictional data. 1.1.16 a
 changes were written from the 1.1.16 migrations and models. 1.1.17 to 1.1.28 add the tables and columns listed in
 section 1.4 (the Insights menu, short menus, the Installation ID, MAC addresses, vulnerability routing, the owner roles
 of assets, the `software` category, end of life set by hand, the asset category and the default owner rules); those
-changes, and section 3.9, were written from the migrations and models of those versions. Written for **Yaqiz 1.1.30**;
+changes, and section 3.9, were written from the migrations and models of those versions. Written for **Yaqiz 2.0.0**;
 what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL that PostgreSQL 14 to
 19 support.
 
@@ -25,6 +25,11 @@ status words of a finding's history ([Conventions](#conventions), section 1.4). 
 
 *(1.1.30)* 1.1.30 keeps every table and column name and gives the asset grade (A to F) its name back. A location's
 link to an asset can now have the `source` `manual` ([Conventions](#conventions), sections 1.4 and 2.12).
+
+*(2.0.0)* 2.0.0 renames no table or column and stores neither the new menu names (**Statistics**, **Playbooks**,
+**Accepted risks**, **Bulk changes** …) nor the names of `/api/v3/`; the text below uses them. It adds the columns of
+the 1.x API switch and of the webhooks' payload format, renames the built-in roles Reader, API_Importer and Writer to
+Viewer, Uploader and Analyst, and ends quick acceptance ([Conventions](#conventions), sections 1.4, 9.3 and 9.4).
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -46,7 +51,7 @@ In this reference:
 * [6. Automation](#6-automation)
 * [7. Connectors](#7-connectors)
 * [8. Notifications and email](#8-notifications-and-email)
-* [9. Risk acceptances](#9-risk-acceptances)
+* [9. Accepted risks](#9-accepted-risks)
 * [10. Advisories](#10-advisories)
 * [11. Audit log](#11-audit-log)
 * [What is not in the database](#what-is-not-in-the-database)
@@ -89,15 +94,15 @@ paging. Long texts (errors, descriptions) are cut to 200 characters in the queri
 ## Conventions
 
 **Open findings.** Yaqiz counts a finding as open when it is active and none of duplicate, false positive, out of
-scope, risk accepted or fixed (`is_mitigated`; the `is_open` filter of the findings list, **Inventory › Findings ›
-Open**, and the counts on Home and Insights). Every query below that says "open" uses exactly this condition:
+scope, risk accepted or fixed (`is_mitigated`; the `is_open` filter of the findings list, **Findings › Open**, and
+the counts on Home and Statistics). Every query below that says "open" uses exactly this condition:
 
 ```text
 f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope AND NOT f.risk_accepted AND NOT f.is_mitigated
 ```
 
 A false positive or out-of-scope finding also has `is_mitigated` set and a `mitigated` date. "Fixed" in Yaqiz (the
-**Fixed** list and the Insights pages; **Mitigated** before 1.1.29) therefore means `is_mitigated` and not false
+**Fixed** list and the Statistics pages; **Mitigated** before 1.1.29) therefore means `is_mitigated` and not false
 positive and not out of scope.
 
 **Today.** Yaqiz works out "today" (age, SLA, "past SLA") in its own time zone, `YQ_TIME_ZONE` in `.env` (default
@@ -109,7 +114,8 @@ positive and not out of scope.
 upload (a scan's upload history) `inventory_testimport`, a bundle `findings_findinggroup`, a "Global role"
 `core_user.global_role_id`. An asset's grade is `grade` (`A` to `F`) and its score `grade_numeric` (0 to 100; 1.1.29
 showed it as the health score). The column names keep the earlier words (`engagement_id`, `test_id`, `is_mitigated`,
-`verified`); 1.1.29 and 1.1.30 rename none of them.
+`verified`); 1.1.29, 1.1.30 and 2.0.0 rename none of them. *(2.0.0)* `/api/v3/` names them as the screens do
+(`assessment_id`, `scan_id`, `is_fixed`, `confirmed` …); `/api/v2/` and the database keep the earlier names.
 
 **Stored values that changed in 1.1.29.** The upgrade rewrites these values, so a query that compares them with a
 fixed text needs the new one:
@@ -128,13 +134,36 @@ fixed text needs the new one:
 Choice values such as the business criticality (`very high` … `none`), the assessment type (`Interactive`, `CI/CD`) and
 the import type (`import`, `reimport`) are stored as before; only their labels changed.
 
-**A stored value added in 1.1.30.** The `source` of `inventory_locationassetreference` (how a location came to an asset)
-can also be `manual`: a location added to the asset through the API (`POST /api/v2/locations/`) since 1.1.30. `inventory` is a location from the asset
-inventory, and empty is a location a finding reported (and, before 1.1.30, also one added through the API). Deleting findings
-removes only empty-source links that no remaining finding of the asset reports (section 2.12).
+**A stored value added in 1.1.30.** The `source` of `inventory_locationassetreference` (how a location came to an
+asset) can also be `manual`: a location added to the asset through the API (`POST /api/v3/locations/`; in 1.1.30
+`/api/v2/locations/`) since 1.1.30. `inventory` is a location from the asset inventory, and empty is a location a
+finding reported (and, before 1.1.30, also one added through the API). Deleting findings removes only empty-source
+links that no remaining finding of the asset reports (section 2.12).
+
+**Stored values that changed in 2.0.0.** The database keeps the values that `/api/v3/` gives other names (the
+assessment statuses and types and the import types above, the audit log's `model_name`, the permission codes of roles,
+the steps of playbooks): they are as `/api/v2/` shows them. The upgrade rewrites these values:
+
+* The built-in roles (`core_role` with `is_system` true): `Reader`, `API_Importer` and `Writer` are now `Viewer`,
+  `Uploader` and `Analyst`; `Maintainer` and `Owner` keep their names. A custom role that already had one of the new
+  names is now `<name> (custom)` (for example `Viewer (custom)`), and the audit log records it. Memberships point at
+  the role's `id`, so they do not change.
+* The names of the optional features (`name` of `core_featureflag`; the `key` stays): `Playbooks` (`rules_engine`),
+  `Footprint` (`locations`), `Connected tools` (`connectors`), `Fix campaigns` (`remediation_center`), `Duplicate
+  groups` (`dedupe_pools`), and `Root cause correlation`, `Custom fields` and `AI assistant` in sentence case, unless
+  someone had renamed one. `risk_acceptances_v2` (`Accepted risk approvals`) is always on and no longer listed: every
+  risk acceptance is approved.
+* The built-in fix guide (`title` of `findings_mitigationpolicy`): `General fix guide`, where it was still
+  `General Mitigation Policy` with its shipped text.
+* The tile `Needs Action` of the starter dashboard **Risk & Exploitability** is `Needs action`, unless it was changed.
+  The risk band keeps its stored value `needs_action` (`risk` and `risk_override` of `findings_finding`); only its label
+  is now **Needs action**.
+
+After a return to 1.1.x without the backup of the upgrade, 1.x adds `Reader`, `API_Importer`, `Writer` and `General
+Mitigation Policy` again; the next start of 2.0.0 merges them into the 2.0 rows.
 
 **Secrets.** No query below reads password hashes, token digests, two-step verification secrets or recovery codes,
-or the encrypted credentials of connectors, issue trackers, webhooks, rules and advisory feeds. Do not add those
+or the encrypted credentials of connectors, issue trackers, webhooks, playbooks and advisory feeds. Do not add those
 columns to a query, and do not paste query results that contain personal data into public places.
 
 ---
@@ -182,9 +211,9 @@ UNION ALL SELECT 'assets with an operating system', count(*) FROM inventory_asse
 UNION ALL SELECT 'end-of-life assets', count(*) FROM inventory_asset WHERE end_of_life
 UNION ALL SELECT 'endpoints', count(*) FROM inventory_asset WHERE asset_type = 'endpoint'
 UNION ALL SELECT 'end-of-support entries', count(*) FROM inventory_endofsupportentry
-UNION ALL SELECT 'engagements', count(*) FROM inventory_engagement
-UNION ALL SELECT 'tests', count(*) FROM inventory_test
-UNION ALL SELECT 'imports and reimports', count(*) FROM inventory_testimport
+UNION ALL SELECT 'assessments', count(*) FROM inventory_engagement
+UNION ALL SELECT 'scans', count(*) FROM inventory_test
+UNION ALL SELECT 'uploads and updates', count(*) FROM inventory_testimport
 UNION ALL SELECT 'findings (all)', count(*) FROM findings_finding
 UNION ALL SELECT 'findings (open)', count(*) FROM findings_finding f
     WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
@@ -196,11 +225,11 @@ UNION ALL SELECT 'vulnerability ids (CVE ...)', count(*) FROM findings_vulnerabi
 UNION ALL SELECT 'software items', count(*) FROM software_softwareitem
 UNION ALL SELECT 'software installations', count(*) FROM software_softwareinstallation
 UNION ALL SELECT 'software CVE matches', count(*) FROM software_softwarematch
-UNION ALL SELECT 'risk acceptances', count(*) FROM findings_riskacceptance
+UNION ALL SELECT 'accepted risks', count(*) FROM findings_riskacceptance
 UNION ALL SELECT 'users', count(*) FROM core_user
 UNION ALL SELECT 'groups', count(*) FROM core_usergroup
-UNION ALL SELECT 'triage rules', count(*) FROM automation_rule
-UNION ALL SELECT 'upstream connectors', count(*) FROM ingest_connectorconfig
+UNION ALL SELECT 'playbooks', count(*) FROM automation_rule
+UNION ALL SELECT 'connected tools', count(*) FROM ingest_connectorconfig
 UNION ALL SELECT 'issue trackers', count(*) FROM integrations_issuetrackerinstance
 UNION ALL SELECT 'tracker tickets', count(*) FROM integrations_ticketlink
 UNION ALL SELECT 'advisories', count(*) FROM advisories_advisory
@@ -229,21 +258,37 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 1.1.30 the Yaqiz parts show these latest migrations:
+On 2.0.0 the Yaqiz parts show these latest migrations:
 
 | `app` | `latest_migration` |
 |---|---|
 | `advisories` | `0004_nvd_file_import_source` |
 | `automation` | `0003_encrypt_rule_and_receiver_secrets` |
-| `core` | `0019_own_names` |
-| `findings` | `0015_risk_decision_words` |
+| `core` | `0021_role_names_and_unused_settings` |
+| `findings` | `0016_needs_action_label` |
 | `ingest` | `0006_scanner_names` |
-| `insights` | `0014_software_starter_text` |
-| `integrations` | `0006_own_names` |
-| `inventory` | `0018_location_link_manual` |
+| `insights` | `0015_needs_action_title` |
+| `integrations` | `0007_payload_format` |
+| `inventory` | `0020_no_quick_acceptance` |
 | `software` | `0002_softwareitem_source_connector` |
 
 1.1.17, 1.1.20, 1.1.22, 1.1.25 and 1.1.26 add none: 1.1.25 and 1.1.26 show the same as 1.1.24.
+
+*(2.0.0)* 2.0.0 added seven and renames no table or column. `core 0020_legacy_api` (the column `legacy_api` of
+`core_systemsettings`: the switch **1.x API for scripts (/api/v2/)** under **Settings › System settings › API**, true
+on an installation upgraded from 1.x and false on a new one), `core 0021_role_names_and_unused_settings` (the built-in
+roles Viewer, Uploader and Analyst and the names of the optional features, see [Conventions](#conventions)), `findings
+0016_needs_action_label` and `inventory 0019_needs_action_label` (the label **Needs action** of the risk band; no row
+changes), `insights 0015_needs_action_title` (the tile **Needs action** of the starter dashboard **Risk &
+Exploitability**), `integrations 0007_payload_format` (the column `payload_format` of
+`integrations_notificationwebhook` and `integrations_issuetrackerinstance`, `1.x` or `2.0`: `1.x` for the rows that
+existed before the upgrade, `2.0` for new ones; sections 7.3 and 8.2) and `inventory 0020_no_quick_acceptance`
+(`enable_simple_risk_acceptance` of `inventory_asset` is false on every asset; section 9.4). The columns
+`false_positive_history`, `retroactive_false_positive_history` and `enable_product_grade` of `core_systemsettings` and
+`enable_simple_risk_acceptance` of `inventory_asset` stay, so that 1.1.x still starts after going back, but 2.0.0 does
+not use them, show them or offer them in the API. On 1.1.30 the latest were `core 0019_own_names`, `findings
+0015_risk_decision_words`, `insights 0014_software_starter_text`, `integrations 0006_own_names` and `inventory
+0018_location_link_manual`; the others as on 2.0.0.
 
 *(1.1.30)* 1.1.30 adds no table or column. Its migrations `insights 0013_grade_titles` (the two asset tables of the
 starter dashboard get back the titles **Top 10 Graded Assets** and **Bottom 10 Graded Assets**, where they are still as
@@ -362,7 +407,7 @@ compose exec api python manage.py showmigrations --plan` ([1. Server commands](0
 
 ### 2.1 Assets per organization
 
-Purpose: how many assets each organization has, with their open findings (**Inventory › Organizations**).
+Purpose: how many assets each organization has, with their open findings (**Scope › Organizations**).
 
 ```sql
 SELECT o.name AS organization,
@@ -398,7 +443,7 @@ ORDER BY o.name, a.name;
 ```
 
 Such an asset was created by hand, by a CSV of assets or by a connector mapping, and no scan has reached it yet. An
-asset can also have been scanned long ago: the **Not scanned in last N days** filter of **Inventory › Assets › All**
+asset can also have been scanned long ago: the **Not scanned in last N days** filter of **Scope › Assets › All**
 uses `last_scanned`, which every upload sets. The same check for 30 days:
 
 ```sql
@@ -460,7 +505,7 @@ ORDER BY o.name, a.name;
 
 ### 2.4 Assets with incomplete business context
 
-Purpose: the assets of **Inventory › Assets › Needs attention**: business criticality, records held (`user_records`) or
+Purpose: the assets of **Scope › Assets › Missing context**: business criticality, records held (`user_records`) or
 revenue not set.
 
 ```sql
@@ -544,7 +589,7 @@ LEFT JOIN core_user tc ON tc.id = a.technical_contact_id
 ORDER BY o.name, a.name;
 ```
 
-An empty `asset_manager` means no service manager is set; the asset lists and the Insights "past SLA by asset" table
+An empty `asset_manager` means no service manager is set; the asset lists and the Statistics "past SLA by asset" table
 show the asset without a manager. Deleting a user empties these fields; deactivating keeps them (see `note`).
 
 ### 2.7 IP addresses written in asset descriptions
@@ -700,7 +745,7 @@ ORDER BY o.name, a.name;
 
 Applications, services and components have no operating system and belong in this list too: read `asset_type` and the
 names. For a server, upload a scan that reports its operating system (Nessus and Tenable, Qualys, Rapid7 InsightVM,
-OpenVAS / Greenbone, Microsoft Defender for Endpoint, CrowdStrike Spotlight), or set it with **Inventory › Assets ›
+OpenVAS / Greenbone, Microsoft Defender for Endpoint, CrowdStrike Spotlight), or set it with **Scope › Assets ›
 Bulk edit…**. A scan that names only the family (`Windows`, `Linux`) sets nothing. Count per organization:
 
 ```sql
@@ -734,7 +779,7 @@ WHERE l.location_type IN ('ip', 'host', 'domain')
 ORDER BY o.name, a.name, l.location_type, l.value;
 ```
 
-`asset inventory` rows come from the `ip_addresses`, `hostnames` and `urls` columns of change plans, or from an IP
+`asset inventory` rows come from the `ip_addresses`, `hostnames` and `urls` columns of bulk changes, or from an IP
 address of the asset's description at the upgrade to 1.1.14. *(1.1.30)* `by hand` rows were added to the asset by hand
 since 1.1.30 ([Add a location to an asset](03-api-queries.md#add-a-location-to-an-asset-changes-data)); one added by
 hand before 1.1.30 shows as `a finding`. Scanners often write an IP address as a `host` location; both kinds match. To
@@ -767,7 +812,7 @@ by hand before 1.1.30 is in this list too: it cannot be told apart from a leftov
 ### 2.13 Addresses and host names of more than one asset
 
 Purpose: *(new in 1.1.14)* the IP addresses and host names that several assets have. **Many assets** uploads and
-connector syncs cannot tell which of them a finding of such a host belongs to; the change plan review and the upload
+connector syncs cannot tell which of them a finding of such a host belongs to; the bulk change review and the upload
 preview warn about them.
 
 ```sql
@@ -787,8 +832,8 @@ ORDER BY assets DESC, l.value;
 ```
 
 Applications are left out: they are reached through their server, so the host locations their findings carry do not
-count. An empty result is what you want. For each row, keep the address on one asset: undo the change plan that added
-it, or remove it with a new plan (`…_remove` fields in the API). Asset names that are an IP address or a host name
+count. An empty result is what you want. For each row, keep the address on one asset: undo the bulk change that added
+it, or remove it with a new one (`…_remove` fields in the API). Asset names that are an IP address or a host name
 count as well; this query does not list them.
 
 ### 2.14 Applications on servers and how they are told apart
@@ -811,7 +856,7 @@ ORDER BY o.name, srv.name, a.name, ai.kind, ai.value;
 ```
 
 A row whose `server` is empty is an application without a parent: uploads cannot route to it. Set its parent with a
-change plan (`parent_name`). Applications of one server with the same identifier cannot be told apart, and the
+bulk change (`parent_name`). Applications of one server with the same identifier cannot be told apart, and the
 findings there stay on the server:
 
 ```sql
@@ -828,12 +873,12 @@ ORDER BY srv.name, ai.kind, ai.value;
 ```
 
 This compares the identifiers as written. Yaqiz also counts as the same a URL on the server's own address without a
-path and the port of that URL; the change plan review shows those too.
+path and the port of that URL; the bulk change review shows those too.
 
 ### 2.15 Assets per type
 
 Purpose: *(new in 1.1.15)* how many assets each asset type has, and which types are not one of the standard types
-(**Inventory › Assets**, filter **Asset type**).
+(**Scope › Assets**, filter **Asset type**).
 
 ```sql
 SELECT CASE WHEN a.asset_type = '' THEN '(no type)' ELSE a.asset_type END AS asset_type,
@@ -850,7 +895,7 @@ The standard types are stored in lowercase, as in the query; the pages show them
 (`Workstation`, `laptop` and `PC` became `endpoint`, `host` and `VM` became `server`, `router` and `firewall` became
 `network_device`), and Yaqiz does the same with every new value. A row with `standard_type` false is a custom type
 (for example `service` or `component`), kept as written because its meaning is not clear; filters and charts treat it
-like any other type. To give those assets a standard type, edit them or use a change plan (`asset_type`).
+like any other type. To give those assets a standard type, edit them or use a bulk change (`asset_type`).
 
 ### 2.16 Endpoints not seen in the last 30 days
 
@@ -901,11 +946,11 @@ ORDER BY open_findings DESC, department;
 
 Departments are grouped exactly as written: `Finance` and `finance` are two rows here and two bars on the chart. The
 filter **Department (exactly)** (`department_exact`) ignores the letter case. Make the spelling the same in the source
-of the endpoints, or with a change plan (`department`).
+of the endpoints, or with a bulk change (`department`).
 
 ### 2.18 Software per organization
 
-Purpose: *(new in 1.1.15)* how much software each organization has in **Inventory › Software**, and how much of it NVD
+Purpose: *(new in 1.1.15)* how much software each organization has in **Scope › Software**, and how much of it NVD
 lists as affected.
 
 ```sql
@@ -934,7 +979,7 @@ These are the counts of a user who sees everything.
 ### 2.19 Software with CVEs, and the assets it is installed on
 
 Purpose: *(new in 1.1.15)* the affected software, known exploited first, with the assets it is installed on (the list
-**Inventory › Software › All**, filter **Has CVEs**).
+**Scope › Software › All**, filter **Has CVEs**).
 
 ```sql
 SELECT o.name AS organization,
@@ -1092,7 +1137,7 @@ GROUP BY o.name, a.name, a.grade_numeric, a.grade
 ORDER BY o.name, a.name;
 ```
 
-These numbers must match **Inventory › Findings › Open** filtered by organization or asset, for a user who sees
+These numbers must match **Findings › Open** filtered by organization or asset, for a user who sees
 everything (a superuser). A user who sees fewer assets sees smaller numbers. An asset with `0` open findings is listed
 too. `grade` (**A** to **F**) and its `grade_score` (`grade_numeric`, 0 to 100, shown when you point at the grade) are
 recalculated after uploads and by the hourly job; they are empty for an asset that has never been scanned, which Yaqiz
@@ -1128,7 +1173,7 @@ upload and by a connector.
 
 ### 3.3 Open findings past their SLA
 
-Purpose: open findings whose SLA date has passed, per asset with its manager (the **Past SLA** tiles and the Insights
+Purpose: open findings whose SLA date has passed, per asset with its manager (the **Past SLA** tiles and the Statistics
 table "past SLA by asset").
 
 ```sql
@@ -1206,9 +1251,9 @@ ORDER BY f.kev_due_date NULLS LAST, o.name, a.name, f.id;
 
 ### 3.5 Aging of open findings
 
-Purpose: open findings per age bucket and severity (the Insights "open by age" chart). The age is counted from the
+Purpose: open findings per age bucket and severity (the Statistics "open by age" chart). The age is counted from the
 finding's date (when it was found). *(1.1.14)* This is the default aging methodology (section 3.11) with the default age
-ranges; with other settings, Yaqiz counts by those, and the **Aging** page of Insights shows the result.
+ranges; with other settings, Yaqiz counts by those, and the **Aging** page of Statistics shows the result.
 
 ```sql
 SELECT CASE
@@ -1236,7 +1281,7 @@ Buckets without findings are not listed. A large "Over 365 days" bucket is old b
 taken from an old scan report.
 
 *(new in 1.1.14)* The open findings past the default aging threshold of their severity (the **Aged findings** of
-**Insights › Aging** and the findings filter `aged=true`; Info findings never age):
+**Statistics › Aging** and the findings filter `aged=true`; Info findings never age):
 
 ```sql
 SELECT f.severity,
@@ -1310,7 +1355,7 @@ GROUP BY o.name, a.name
 ORDER BY mitigated DESC, o.name, a.name;
 ```
 
-False positives and out-of-scope findings are left out, as on the **Fixed** list and in Insights. Findings closed by a
+False positives and out-of-scope findings are left out, as on the **Fixed** list and in Statistics. Findings closed by a
 scan update ("closed" in the upload history) and by hand are both counted. `mitigated_within_sla` is `true` when the
 finding was fixed on or before its SLA date; it is empty for findings without an SLA date and for false positives and
 out-of-scope findings. Yaqiz recomputes it when the SLA date changes; the upgrade to 1.1.12 recomputed it for existing
@@ -1360,7 +1405,7 @@ ORDER BY f.category, f.end_of_life;
 The categories are `windows_os`, `unix_os`, `application`, `web`, `database`, `network`, `tls_config` and `other`
 (**Windows OS**, **Unix / Linux OS**, **Application**, **Web (servers, CMS, web apps)**, **Database**,
 **Network / hardware**, **TLS & configuration**, **Other**), and since 1.1.24 `software` (**Software**: installed
-programs, which were `application` before). Yaqiz works the category out from the title, component, description and
+programs, which were `application` before). Yaqiz works the category out from the title, library, description and
 scanner on every save, unless it was set by hand (`category_set_by_hand`). Up to 1.1.23 `end_of_life` is always worked
 out from the title; since 1.1.24 it can be set by hand too, and the column `end_of_life_manual` is then true.
 
@@ -1368,8 +1413,8 @@ out from the title; since 1.1.24 it can be set by hand too, and the column `end_
 
 Purpose: *(new in 1.1.13; applications added in 1.1.14)* every open finding on the servers that are end of life, and on
 the applications running on them, per asset: what the server still exposes besides its unsupported operating system.
-These are the findings of the findings filter `asset_end_of_life=true` and of **Insights › EOS / EOL › On end-of-life
-servers**.
+These are the findings of the findings filter `asset_end_of_life=true` and of **Statistics › EOS / EOL › On
+end-of-life servers**.
 
 ```sql
 SELECT o.name AS organization,
@@ -1454,7 +1499,7 @@ when, is in the audit log (section 11, `model_name` `agingmethodology`).
 Purpose: *(new in 1.1.15)* the findings that the software inventory made, with their state. They exist only while,
 or after, **Create findings from software matches** was on (**Settings › Risk & matching › Software check**). Yaqiz
 creates them under the scanner `Yaqiz software check`, in an assessment of that name and the scan **Installed
-software**, with `unique_id_from_tool` `sw:<CVE>` and the software as the component:
+software**, with `unique_id_from_tool` `sw:<CVE>` and the software as the library:
 
 ```sql
 SELECT o.name AS organization,
@@ -1682,7 +1727,7 @@ itself is in the column `result` (JSON): leave it out of the query, it can be la
 
 ### 4.6 Software uploads
 
-Purpose: *(new in 1.1.15)* the software lists uploaded on **Inventory › Software › Uploads**, their review and what
+Purpose: *(new in 1.1.15)* the software lists uploaded on **Scope › Software › Uploads**, their review and what
 applying them changed. They are not scan uploads and are not in 4.1 or 4.2.
 
 ```sql
@@ -1845,6 +1890,9 @@ roles, the roles on the asset's organization and the roles on the asset itself, 
 user's page in Yaqiz shows the result as **Effective permissions**. For one person, add
 `WHERE coalesce(u.username, g.name) = 'maria.lopez'` to both halves, and check their groups in 5.3. The roles
 themselves and their permissions are listed with `SELECT name, is_system, permissions FROM core_role ORDER BY id;`.
+*(2.0.0)* The built-in roles (`is_system` true) are `Viewer`, `Uploader`, `Analyst`, `Maintainer` and `Owner`
+(`Reader`, `API_Importer` and `Writer` before 2.0.0). `permissions` holds the codes as 1.x named them
+(`engagement.view`, `import.scan` …); `/api/v3/` shows them as `assessment.view`, `upload.scan` ….
 
 ### 5.5 Users with no membership at all
 
@@ -1894,6 +1942,18 @@ Each account has at most one token. `last_used_at` is updated at most once a min
 used. A pipeline that gets "Invalid token." uses a token that was replaced or revoked; "Token expired." an expired one
 ([1. Server commands](01-server-commands.md), section 10). Tokens of deactivated users do not work.
 
+*(2.0.0)* Whether scripts may still use these tokens on the 1.x API (`/api/v2/`): the switch **1.x API for scripts
+(/api/v2/)** of **Settings › System settings › API**.
+
+```sql
+SELECT legacy_api AS api_v2_for_scripts FROM core_systemsettings;
+```
+
+While it is `false`, a script that calls `/api/v2/` with its token, or asks `/api/v2/api-token-auth/` for one, gets
+`410 Gone` with the code `legacy_api_off`; `/api/v3/`, the web app, `/api/v2/health/` and incoming webhooks are not
+affected. How many script calls `/api/v2/` answered or refused is not in the database (see
+[What is not in the database](#what-is-not-in-the-database)).
+
 The old token table of Yaqiz before 1.1.10 must be empty after the upgrade; this counts its rows without reading them:
 
 ```sql
@@ -1904,12 +1964,12 @@ SELECT count(*) AS old_tokens FROM authtoken_token;
 
 ## 6. Automation
 
-### 6.1 Triage rules
+### 6.1 Playbooks
 
-Purpose: each rule of **Act › Triage engine** with owner, state, last run and the result of its latest run.
+Purpose: each playbook of **Respond › Playbooks** with owner, state, last run and the result of its latest run.
 
 ```sql
-SELECT r.name AS rule,
+SELECT r.name AS playbook,
        r.enabled,
        r.mode,
        r.trigger_type,
@@ -1934,18 +1994,19 @@ LEFT JOIN LATERAL (SELECT x.status, x.started FROM automation_rulerun x
 ORDER BY r.name;
 ```
 
-`mode` is `live` or `dry_run` (**Dry run** only records what would happen). A rule acts with its owner's permissions:
-with no owner or a deactivated owner its runs are `skipped`. `next_run` is set for scheduled rules only. Rules
-triggered by events (`trigger_type` `finding`, `import` ...) run when the event happens. The rule's steps are not
-shown: they can hold encrypted secrets.
+`mode` is `live` or `dry_run` (**Dry run** only records what would happen). A playbook acts with its owner's
+permissions: with no owner or a deactivated owner its runs are `skipped`. `next_run` is set for scheduled playbooks
+only. Playbooks started by events (`trigger_type` `finding`, `import` ...) run when the event happens. The playbook's
+steps are not shown: they can hold encrypted secrets. *(2.0.0)* The database keeps the 1.x names of triggers and steps:
+`/api/v3/` names the trigger type `import` `upload` and the run trigger `import.completed` `upload.completed`.
 
-### 6.2 Failed rule runs in the last 7 days
+### 6.2 Failed playbook runs in the last 7 days
 
-Purpose: runs that ended with an error, were skipped or never finished (**Act › Triage engine › Runs**).
+Purpose: runs that ended with an error, were skipped or never finished (**Respond › Playbooks › Run history**).
 
 ```sql
 SELECT x.started,
-       r.name AS rule,
+       r.name AS playbook,
        x.status,
        x.trigger,
        x.dry_run,
@@ -1960,18 +2021,18 @@ WHERE x.started >= now() - interval '7 days'
 ORDER BY x.started DESC;
 ```
 
-`error` is the reason; for `error` runs the rule's owner received a **Rule run failed** alert, and `skipped` runs
-had no active owner. A run still `running` an hour after it started was interrupted, for example by a worker restart.
-A run with status `success` can also have text in `error`: those are the warnings that Yaqiz shows as **Finished with
-warnings**.
+`error` is the reason; for `error` runs the playbook's owner received a **Playbook run failed** alert, and `skipped`
+runs had no active owner. A run still `running` an hour after it started was interrupted, for example by a worker
+restart. A run with status `success` can also have text in `error`: those are the warnings that Yaqiz shows as
+**Finished with warnings**.
 
 ---
 
 ## 7. Connectors
 
-### 7.1 Upstream connectors: last sync, status and error
+### 7.1 Connected tools: last sync, status and error
 
-Purpose: each connector of **Connect › Upstream** with its state, last discover and sync, and its last error.
+Purpose: each connector of **Intake › Connected tools** with its state, last discover and sync, and its last error.
 
 ```sql
 SELECT c.name,
@@ -2021,12 +2082,13 @@ the last discover. `findings_last_sync` adds up the number of findings each reco
 
 ### 7.3 Issue-tracker mappings
 
-Purpose: which organization or asset sends findings to which tracker project (**Connect › Downstream › Mappings**).
+Purpose: which organization or asset sends findings to which tracker project (**Respond › Ticketing › Mappings**).
 
 ```sql
 SELECT i.name AS tracker,
        i.kind,
        i.enabled AS tracker_enabled,
+       i.payload_format,
        coalesce('asset: ' || a.name, 'organization: ' || o.name) AS mapped_to,
        m.project_key,
        m.issue_type,
@@ -2042,12 +2104,15 @@ ORDER BY i.name, mapped_to;
 ```
 
 A mapping on an asset applies before one on its organization. `push_mode` `manual` creates tickets only on request
-(or from a rule); `auto_new` and `auto_all` push automatically. The tracker's token is encrypted and never read here.
+(or from a playbook); `auto_new` and `auto_all` push automatically. The tracker's token is encrypted and never read
+here. *(2.0.0)* `payload_format` counts for the trackers that send JSON events (`kind` `webhook`, `servicenow` and
+`linear`; the web app shows it as **Payload format** of a **Generic webhook**): `2.0` names a bundle `bundle`, `1.x`
+`finding_group`. Trackers that existed before the upgrade have `1.x`, new ones `2.0`.
 
 ### 7.4 Tickets and sync errors
 
 Purpose: how many tickets each tracker holds, and which tickets failed their last update or status read-back
-(**Connect › Downstream › Tickets**, **Sync error**).
+(**Respond › Ticketing › Tickets**, **Sync error**).
 
 ```sql
 SELECT i.name AS tracker,
@@ -2090,18 +2155,18 @@ connections** and section 7 of [1. Server commands](01-server-commands.md).
 
 ## 8. Notifications and email
 
-Email notifications (personal and system) are handed to the mail server and are not stored, and neither are Slack and
-Teams messages of notifications. What is stored: the messages that triage rules send (**Deliveries**), the state of
-notification webhooks, and in-app alerts.
+Email notifications (**My alerts** and **Team alerts**) are handed to the mail server and are not stored, and neither
+are Slack and Teams messages of notifications. What is stored: the messages that playbooks send (**Outbox**), the
+state of notification webhooks, and in-app alerts.
 
-### 8.1 Pending or failed rule deliveries
+### 8.1 Pending or failed playbook messages
 
-Purpose: messages from rules (email, Slack, Teams, webhook, ticket, alert) of the last 7 days that were not sent
-(**Act › Triage engine › Deliveries**).
+Purpose: messages from playbooks (email, Slack, Teams, webhook, ticket, alert) of the last 7 days that were not sent
+(**Respond › Playbooks › Outbox**).
 
 ```sql
 SELECT d.created,
-       r.name AS rule,
+       r.name AS playbook,
        d.channel,
        d.destination,
        d.status,
@@ -2117,18 +2182,19 @@ ORDER BY d.created DESC;
 ```
 
 For URL destinations `destination` holds only the host, because the URL is a credential. The newest failed email
-delivery is what **Settings › System status** reports under **Email** once email is set up. A reason such as "Email is
-not configured" means that `YQ_EMAIL_BACKEND` still points to the console: set up the mail server with
-`./deploy/install.sh --smtp-host` (installation guide, section 2). Deliveries with status `dry_run` were never meant
+of a playbook is what **Settings › System status** reports under **Email** once email is set up. A reason such as
+"Email is not configured" means that `YQ_EMAIL_BACKEND` still points to the console: set up the mail server with
+`./deploy/install.sh --smtp-host` (installation guide, section 2). Messages with status `dry_run` were never meant
 to be sent.
 
 ### 8.2 Notification webhooks
 
-Purpose: the state of the webhooks of **Settings › Notifications › Webhooks**.
+Purpose: the state of the webhooks of **Settings › Notifications › Outbound webhooks**.
 
 ```sql
 SELECT name,
        status,
+       payload_format,
        first_error,
        last_error,
        left(note, 200) AS note
@@ -2138,7 +2204,10 @@ ORDER BY name;
 
 `status` is `active`, `tmp_inactive` (the receiver answered with a server error or not at all; Yaqiz keeps sending)
 or `inactive` (failing for more than a day: Yaqiz stops sending to it). `note` holds the last error. The URL and the
-header value are not read: they are credentials.
+header value are not read: they are credentials. *(2.0.0)* `payload_format` (**Payload format**) is `2.0`, which sends
+the event names of 2.0 (`assessment_added`, `scan_created`, `assessment_closed`, `assessment_upcoming`), or `1.x`,
+which sends those of 1.x (`engagement_added`, `test_added`, `close_engagement`, `upcoming_engagement`). Webhooks that
+existed before the upgrade have `1.x`, new ones `2.0`; switch one to `2.0` once its receiver knows the new names.
 
 ### 8.3 In-app alerts
 
@@ -2156,17 +2225,21 @@ GROUP BY u.username
 ORDER BY alerts_7_days DESC;
 ```
 
-Someone who says they get no notifications and has no rows here has no personal rule for the event
-(**Settings › Notifications › Personal**) or cannot see the asset concerned.
+Someone who says they get no notifications and has no rows here has not chosen the event in
+**Settings › Notifications › My alerts**, or cannot see the asset concerned.
 
 ---
 
-## 9. Risk acceptances
+## 9. Accepted risks
+
+The table `findings_riskacceptance` holds the accepted risks of **Respond › Accepted risks**, and
+`findings_riskacceptance_accepted_findings` their findings. *(2.0.0)* Every risk acceptance is submitted for approval
+(`workflow_state` `pending`, section 9.3); its findings are risk accepted once an approver approves it (`active`).
 
 ### 9.1 Expiring in the next 30 days
 
-Purpose: active risk acceptances that end within 30 days (**Act › Risk acceptances**; **Acceptance expiring** in
-**Overview › My work** of their owner).
+Purpose: active accepted risks that end within 30 days (**Respond › Accepted risks**; **Accepted risk expiring** in
+**Workspace › My tasks** of their owner and approver).
 
 ```sql
 SELECT ra.id,
@@ -2191,12 +2264,12 @@ ORDER BY ra.expiration_date;
 ```
 
 A number of days before the end (**Notify before expiration** in **Settings › System settings**), Yaqiz sends the
-**Risk acceptance expiring/expired** notification to the users who follow that event and can see the asset;
+**Accepted risk expiring/expired** notification to the users who follow that event and can see the asset;
 `warned` is when it did. On expiry the findings are reopened when `reactivate_expired` is true.
 
 ### 9.2 Expired but still applied
 
-Purpose: risk acceptances past their end whose findings are still risk accepted.
+Purpose: accepted risks past their end whose findings are still risk accepted.
 
 ```sql
 SELECT ra.id,
@@ -2221,10 +2294,72 @@ GROUP BY ra.id, ra.name, a.name, ra.workflow_state, ra.expiration_date, ra.expir
 ORDER BY ra.expiration_date;
 ```
 
-The hourly maintenance job expires due acceptances. An `active` row here more than an hour after its end means the
+The hourly maintenance job expires due accepted risks. An `active` row here more than an hour after its end means the
 scheduler or the worker is not running: `docker compose ps beat worker` and [1. Server commands](01-server-commands.md),
-section 6. An `expired` row keeps its findings accepted because **Reactivate findings on expiry** was off (the risk
-acceptance page shows "keep findings accepted" under **On expiry**): reopen them in Yaqiz if that was not intended.
+section 6. An `expired` row keeps its findings accepted because **Reactivate findings on expiry** was off (the accepted
+risk's page shows "keep findings accepted" under **On expiry**): reopen them in Yaqiz if that was not intended.
+
+### 9.3 Waiting for approval
+
+Purpose: *(new in 2.0.0)* the risk acceptances submitted with **Submit risk acceptance…** that no approver has
+approved or rejected yet (**Pending approval** on **Respond › Accepted risks**; **Approval requested** in
+**Workspace › My tasks** of the approvers).
+
+```sql
+SELECT ra.id,
+       ra.name,
+       a.name AS asset,
+       ow.username AS requested_by,
+       ra.created,
+       current_date - ra.created::date AS days_waiting,
+       (SELECT count(*) FROM findings_riskacceptance_accepted_findings af
+        WHERE af.riskacceptance_id = ra.id) AS findings
+FROM findings_riskacceptance ra
+JOIN inventory_asset a ON a.id = ra.asset_id
+LEFT JOIN core_user ow ON ow.id = ra.owner_id
+WHERE ra.workflow_state = 'pending'
+ORDER BY ra.created;
+```
+
+The findings of a pending request are not risk accepted yet. Approvers are the people with the permission **Approve
+or reject accepted risks** on the asset (for example a Maintainer). While **Block self-approval** is on (the default;
+`risk_acceptance_block_self_approval` of `core_systemsettings`), `requested_by` cannot approve the request, superusers
+included. Approving sets `approver_id` and `approved_at` and makes it `active`; rejecting makes it `rejected`. An
+`active` accepted risk with an empty `approver_id` was accepted before 2.0.0, while approval was optional (or its
+approver's account was deleted since).
+
+### 9.4 Findings accepted without a risk acceptance
+
+Purpose: *(new in 2.0.0)* risk-accepted findings that no accepted risk lists: they were accepted with quick acceptance
+(**Accept risk (quick)**, bulk edit or a playbook) before the upgrade to 2.0.0.
+
+```sql
+SELECT f.id,
+       o.name AS organization,
+       a.name AS asset,
+       f.severity,
+       left(f.title, 70) AS title,
+       h.timestamp AS accepted_at,
+       u.username AS accepted_by,
+       h.source
+FROM findings_finding f
+JOIN inventory_asset a ON a.id = f.asset_id
+JOIN inventory_organization o ON o.id = a.organization_id
+LEFT JOIN LATERAL (SELECT x.timestamp, x.actor_id, x.source FROM findings_findingstatushistory x
+                   WHERE x.finding_id = f.id AND x.to_status = 'Risk accepted'
+                   ORDER BY x.timestamp DESC LIMIT 1) h ON true
+LEFT JOIN core_user u ON u.id = h.actor_id
+WHERE f.risk_accepted
+  AND NOT EXISTS (SELECT 1 FROM findings_riskacceptance_accepted_findings af WHERE af.finding_id = f.id)
+ORDER BY o.name, a.name, f.id;
+```
+
+2.0.0 accepts a risk only through an approved risk acceptance, so no new rows appear here; the upgrade left these
+findings risk accepted, with no approver and no expiry date. `source` is `manual` (the finding's page or the API),
+`bulk` (bulk edit) or `rule` (a playbook); `accepted_at` is empty when no status change was recorded. To put one
+through approval, use **Unaccept risk** on it and submit a risk acceptance. The asset switch of quick acceptance
+(`enable_simple_risk_acceptance` of `inventory_asset`) is false on every asset since the upgrade and no longer used;
+the asset setting **Allow risk acceptance** is `enable_full_risk_acceptance`.
 
 ---
 
@@ -2255,7 +2390,7 @@ used for prioritization are a separate refresh: `SELECT feeds FROM core_operatio
 
 ### 10.2 Advisories matching open findings
 
-Purpose: advisories with a CVE that is a vulnerability of an open finding (**Act › Advisories**, "affects N
+Purpose: advisories with a CVE that is a vulnerability of an open finding (**Respond › Advisories**, "affects N
 findings").
 
 ```sql
@@ -2441,13 +2576,15 @@ LIMIT 50;
 
 `action` is `create`, `update`, `delete` or `action` (a named action such as a two-step verification reset, a token
 replacement or a sign-in lock). `system` is a change made without a signed-in user: a background job, a scheduled
-connector sync or a triage rule (rules act with their owner's permissions, but their changes are recorded as `system`).
-An empty `actor` belongs to an entry about a sign-in that did not succeed, such as a sign-in lock.
-`_context` among the fields names the change plan that made the change. To see the values of one entry, select
-`changes` for its `id`: secret values are recorded only as a short fingerprint. Add
+connector sync or a playbook (playbooks act with their owner's permissions, but their changes are recorded as
+`system`). An empty `actor` belongs to an entry about a sign-in that did not succeed, such as a sign-in lock.
+`_context` among the fields names the bulk change that made the change (`change_plan`). To see the values of one
+entry, select `changes` for its `id`: secret values are recorded only as a short fingerprint. Add
 `AND l.model_name = 'asset'` (or `finding`, `user`, `systemsettings`, `endofsupportentry` for the end-of-support list,
 `agingmethodology` for the aging methodology *(1.1.14)*, `softwareitem`, `softwareinstallation` and `softwaresettings`
-for the software inventory *(1.1.15)* ...) to follow one type of object.
+for the software inventory *(1.1.15)* ...) to follow one type of object. *(2.0.0)* `model_name` and the field names in
+`changes` are stored as 1.x named them (`engagement`, `test`, `systemsettings` …); **Settings › Audit logs** and
+`/api/v3/` show them with the 2.0 names (`assessment`, `scan`, `settings` …).
 
 ### 11.2 Failed sign-ins in the last 24 hours
 
@@ -2471,8 +2608,8 @@ ORDER BY failures DESC, last_failure DESC;
 
 Many failures for an account from one address are usually a forgotten password; failures for names that do not exist
 (`account_exists` false), or from many addresses, are password guessing. `remote_addr` is the client's address as
-the bundled nginx passed it on. Failed requests for an API token with a password (`/api/v2/api-token-auth/`) are not
-recorded here, but they count toward the locks.
+the bundled nginx passed it on. Failed requests for an API token with a password (`POST /api/v3/auth/token/`, or
+`/api/v2/api-token-auth/` of the 1.x API) are not recorded here, but they count toward the locks.
 
 ### 11.3 Sign-in locks in the last 24 hours
 
@@ -2495,8 +2632,11 @@ ORDER BY l.timestamp DESC;
 `locked_for` is `address` (one address locked out of the account for `YQ_LOGIN_LOCKOUT_SECONDS`, 15 minutes by
 default) or `account` (the account refuses sign-in from browsers that never signed in to it; superusers get an
 alert). Whether a lock is still in force is not in the database: the counters are kept in the cache (the `redis`
-service) and run out on their own. Lift every lock at once with
-`docker compose exec api python manage.py unlock_account <username>`.
+service) and run out on their own. *(2.0.0)* **Settings › Users** marks an account that is locked now **Locked**.
+Lift every lock at once with **Unlock** on the user's page, or on the server with
+`docker compose exec api python manage.py unlock_account <username>`. The audit log records both (`action` `action`,
+`model_name` `user`): **Unlock** with `changes` `{"sign_in_lock": "lifted"}`, the command as "Sign-in locks lifted
+for … (unlock_account)".
 
 ---
 
@@ -2507,7 +2647,8 @@ service) and run out on their own. Lift every lock at once with
 | Is a background upload queued or running? | `docker compose exec worker celery -A yaqiz inspect active`, `docker compose exec redis valkey-cli llen celery` ([1. Server commands](01-server-commands.md), section 6) |
 | Why did a scan upload, or an upload through the API, fail? | The error shown to the user or returned by the API; `docker compose logs --since 1h api worker \| grep -i -e error -e traceback` |
 | Was a notification email sent? | `docker compose logs --since 1h worker api`; with `YQ_EMAIL_BACKEND` set to the console backend, emails are only printed there. Test with `manage.py system_status --test-email you@example.com` |
-| Is an account locked right now? | Not stored: the counters are in the cache. `manage.py unlock_account <username>` lifts the locks |
+| Is an account locked right now? | Not stored: the counters are in the cache. **Settings › Users** marks it **Locked**; **Unlock** on the user's page, or `manage.py unlock_account <username>`, lifts the locks |
+| Do scripts still use the 1.x API (`/api/v2/`)? | Not stored: the calls are counted in the cache. **Settings › System status**, **1.x API for scripts**: the script calls `/api/v2/` answered or refused in the last 30 days and the last caller. The switch itself is `legacy_api` of `core_systemsettings` (5.6) |
 | Who is signed in? | Sessions are not meant to be read; use the audit log's `login` and `logout` entries (11.1 with `l.action IN ('login', 'logout')`) |
 | License, backups, disk, TLS | `./deploy/status.sh`, `./deploy/license.sh`, **Settings › System status** |
 | Report files, attachments, uploaded reports | The `media` volume (`/app/media` in the `api` and `worker` containers); the database holds only their names |

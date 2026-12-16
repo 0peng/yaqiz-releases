@@ -98,12 +98,16 @@ its maximum length, 12 hours by default (`YQ_SESSION_AGE_SECONDS` on the server)
 
 * 10 failed attempts from one address lock that address out of the account for 15 minutes; wrong codes count too;
 * 50 failed attempts from all addresses lock the account for everyone except browsers that signed in to it before, and
-  superusers get an alert;
+  superusers get an alert that leads to the user's page;
 * at most 20 sign-in requests per minute come from one address.
 
 The server administrator changes them in `.env` (`YQ_LOGIN_LOCKOUT_ATTEMPTS`, `YQ_LOGIN_LOCKOUT_SECONDS`,
-`YQ_LOGIN_LOCKOUT_ACCOUNT_ATTEMPTS`, `YQ_LOGIN_RATE`). To lift every lock on an account at once:
-`docker compose exec api python manage.py unlock_account <username>`.
+`YQ_LOGIN_LOCKOUT_ACCOUNT_ATTEMPTS`, `YQ_LOGIN_RATE`).
+
+*(New in 2.0.0)* **Settings › Users** marks a locked account **Locked**. To lift every lock on it at once, for every
+address, open the user and click **Unlock**, then confirm ([Users, groups and roles](01-users-groups-roles.md#users)).
+Unlocking an account that holds permissions you do not hold needs a superuser. On the server,
+`docker compose exec api python manage.py unlock_account <username>` does the same; before 2.0.0 it was the only way.
 
 ## The login banner
 
