@@ -29,14 +29,14 @@ upgrade and is off on a new installation ([API tokens](03-api-tokens.md#the-1x-a
 [API overview](04-api.md#new-in-200)). The role API_Importer is called **Uploader**.
 
 New in 1.1.30: the asset scope of a rule filters by **Grade** (A, B, C, D or F) again, as before 1.1.29
-([Triage rules](01-triage-rules.md#scope-and-asset-scope)). The API does not change. Deleting a scan, an assessment or
+([Playbooks](01-triage-rules.md#scope-and-asset-scope)). The API does not change. Deleting a scan, an assessment or
 findings also removes the asset's locations that no remaining finding of the asset reports
 ([API overview](04-api.md#new-in-1130)).
 
 New in 1.1.29: the pages use Yaqiz's own words. In rules, the action **Set Prioritization Engine** is now **Set Risk
 Model** and **Set Planned Remediation Date** is **Set Planned Fix Date**, and the trigger **When a Scan Has Landed** has
 the field **Scanners** (was **Scan types**); the asset scope **Grade** was called **Health band** in 1.1.29 only
-([Triage rules](01-triage-rules.md)). The **Upload scan** page (was **Add Findings**) has the card **Automate from a
+([Playbooks](01-triage-rules.md)). The **Upload scan** page (was **Add Findings**) has the card **Automate from a
 pipeline**. Each scanner has one name, such as `Trivy`, and pipelines that send an earlier name, such as `Trivy Scan`,
 still work ([CI/CD pipelines](02-ci-cd.md)). API paths, field names and the values a script sends do not change; some
 values the API sends back use the new words, such as a finding's `display_status` and the scanner's name
@@ -46,7 +46,7 @@ New in 1.1.28: only the owner team and the assignee own a vulnerability, so rule
 **Owned by group ID** match fewer vulnerabilities; **Set Owner Team** skips closed vulnerabilities, as **Assign** does;
 the rule editor warns "Sets the owner by hand: routing will not change it" on a rule for vulnerabilities without an
 owner; scopes take the asset **Category**, the database and business owners and the data quality checks
-([Triage rules](01-triage-rules.md#playbooks-and-owners)). Assets a pipeline creates get their owners from the default
+([Playbooks](01-triage-rules.md#playbooks-and-owners)). Assets a pipeline creates get their owners from the default
 owner rules, and code-scanner findings are **Application** findings ([CI/CD pipelines](02-ci-cd.md#tips)).
 **Deactivate** on a user's page stops the user's token, and **Reactivate** lets it work again
 ([API tokens](03-api-tokens.md#revoke-a-token)). Scripts: routing **Apply** answers 202, the Home item `unassigned` is
@@ -64,15 +64,15 @@ view only: every request with an API token answers 403 with the code `license_re
 
 New in 1.1.24: an owner that a rule gives with **Assign** or **Set Owner Team** counts as set by hand, so vulnerability
 routing by category never changes it; asset scopes take the owner roles of assets
-([Triage rules](01-triage-rules.md#scope-and-asset-scope)). The API has vulnerability routing, the owner roles of
+([Playbooks](01-triage-rules.md#scope-and-asset-scope)). The API has vulnerability routing, the owner roles of
 assets and how a finding got its owner ([API overview](04-api.md#new-in-1124)).
 
 New in 1.1.23: the **Raw JSON** of a rule scope lists examples and keys to click, and names the key to use instead of
-an unknown one ([Triage rules](01-triage-rules.md#scope-and-asset-scope)). The copy button of a new API token says
+an unknown one ([Playbooks](01-triage-rules.md#scope-and-asset-scope)). The copy button of a new API token says
 **Copied** only when the token really was copied ([API tokens](03-api-tokens.md#your-personal-token)).
 
 New in 1.1.21: without a valid license Yaqiz is view only: rules cannot be changed or run, scheduled rules wait
-([Triage rules](01-triage-rules.md#before-you-start)), requests with an API token are refused and no new token can be
+([Playbooks](01-triage-rules.md#before-you-start)), requests with an API token are refused and no new token can be
 created ([API tokens](03-api-tokens.md#revoke-a-token)). Through the API, a new person needs a name, an email address
 and a password; a service user still needs only a username ([API overview](04-api.md#new-in-1121)).
 
@@ -81,13 +81,13 @@ New in 1.1.20: widget data groups findings by owner group and by owner, with tot
 
 New in 1.1.19: a rule condition that needs a value is refused without one, **Accept Risk** (now **Add to Accepted
 Risk**) refuses a risk acceptance that does not exist, and the rule editor asks before it discards unsaved changes
-([Triage rules](01-triage-rules.md#example-send-new-end-of-life-findings-to-the-server-team)). Findings created
+([Playbooks](01-triage-rules.md#example-send-new-end-of-life-findings-to-the-server-team)). Findings created
 through the API need a description ([API overview](04-api.md#new-in-1119)).
 
 New in 1.1.18: the API reads and changes the Insights menu (now **Statistics**) ([API overview](04-api.md#new-in-1118)).
 
 New in 1.1.16: the asset scope of a rule has an **Asset type** field
-([Triage rules](01-triage-rules.md#scope-and-asset-scope)); the API downloads your endpoints as a spreadsheet
+([Playbooks](01-triage-rules.md#scope-and-asset-scope)); the API downloads your endpoints as a spreadsheet
 (`/api/v2/hierarchy/endpoints.csv/`), change plans have a `kind` (`assets` or `endpoints`), the Vulnerability explorer
 returns `assets_active`, and NVD feed files have a `source` ([API overview](04-api.md#new-in-1116)).
 

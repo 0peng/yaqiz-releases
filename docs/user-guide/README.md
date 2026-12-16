@@ -107,6 +107,5 @@ findings. Administrators setting up a new installation start with [chapter 7](07
 * The screenshots were taken on a test installation filled with fictional sample data: the organizations, people,
   assets and findings in them are made up. Your own installation starts empty and shows only your organization's
   data (the **Advisories** page also lists public advisories from the feeds, once the server can reach them).
-* Most screenshots were taken on 1.1.29. They can still show the menu and names of 1.x, for example **Insights**,
-  **Triage engine** or **Risk acceptances** where 2.0.0 says **Statistics**, **Playbooks** and **Accepted risks**, or a
-  health score where the screen now shows the **Grade**. The text uses the names of 2.0.0.
+* The screenshots show Yaqiz 2.0.0, with its menu and names (**Statistics**, **Playbooks**, **Accepted risks** …).
+  Numbers on your screen differ with your data.

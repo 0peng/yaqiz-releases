@@ -55,7 +55,7 @@ The other nodes, by palette group:
   it. See [Playbooks and owners](#playbooks-and-owners).
   *(changed in 2.0.0)* **Add to Accepted Risk** (was **Accept Risk**) adds the findings to the risk acceptance whose
   id you enter in **Risk acceptance id**: they are risk accepted once an approver approves it
-  ([Risk acceptances](../findings/04-risk-acceptances.md)). It skips findings above **Never accept above** and
+  ([Accepted risks](../findings/04-risk-acceptances.md)). It skips findings above **Never accept above** and
   findings of another asset than the risk acceptance's. A playbook with this step cannot be saved until you choose the
   risk acceptance; a step without one, kept from 1.x, changes nothing and the run lists a warning. To add findings to a
   risk acceptance that is already approved, the playbook's owner needs the permission to approve it, and while **Block

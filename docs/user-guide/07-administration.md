@@ -351,7 +351,7 @@ answer: accepted, or the reason it was refused. The button is off while email is
 bar on every other page: "This installation needs attention: …". It is red for problems and amber for warnings. Click
 **View system status**, or **Dismiss** to hide it until the counts change.
 
-![System status with 2 warnings listed first, Email and Site address and administrator email, then Backups, TLS certificate, Vulnerability feeds (EPSS, KEV), 1.x API for scripts and Time zone and clock as information](images/07-system-status.png)
+![System status with 2 warnings listed first, Email and TLS certificate (a self-signed certificate), then Backups, Vulnerability feeds (EPSS, KEV), 1.x API for scripts and Time zone and clock as information, and Background jobs as OK](images/07-system-status.png)
 
 ## Risk & matching
 

@@ -5,7 +5,7 @@
 Triage means deciding what each finding needs: a fix, a second opinion, or a decision that it is not a real or not a
 relevant risk. This page explains each status a finding can have, how to set it on one finding or on many at once, and
 how findings are reopened. To accept a risk, with an owner, an expiry date and an approver, see
-[Risk acceptances](04-risk-acceptances.md). For the **Duplicate** status, see
+[Accepted risks](04-risk-acceptances.md). For the **Duplicate** status, see
 [Duplicates and deduplication](03-duplicates.md). To list findings by status, see
 [Filters and saved views](06-filters-and-views.md).
 
@@ -103,7 +103,7 @@ The same menu offers **Bulk edit (severity, category, EOL)…**, **Tags…**, **
 Under defect review until 1.1.28) marks findings for a review of their fix without changing the status they show.
 *(Changed in 2.0.0)* Bulk actions no longer accept risk: **Accept risk (quick)** is gone, and **Submit risk
 acceptance…** submits the selected findings of one asset for approval
-([Risk acceptances](04-risk-acceptances.md#where-to-submit)). The API's bulk edit refuses `"risk_accept": "accept"`
+([Accepted risks](04-risk-acceptances.md#where-to-submit)). The API's bulk edit refuses `"risk_accept": "accept"`
 and the status `risk_accepted`.
 
 ### Bulk edit (severity, category, EOL)
@@ -164,7 +164,7 @@ Every change is listed under **History › Status changes**, with who made it an
 ## Related
 
 * [Introduction to Findings](01-introduction.md)
-* [Risk acceptances](04-risk-acceptances.md)
+* [Accepted risks](04-risk-acceptances.md)
 * [Duplicates and deduplication](03-duplicates.md)
 * [Playbooks](../automation/01-triage-rules.md): change statuses automatically with **Set Status**
 * [SLAs and prioritization](../administration/03-slas-and-prioritization.md)

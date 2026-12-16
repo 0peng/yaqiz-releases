@@ -122,8 +122,8 @@ tells you when the finding is a duplicate (with a link to the original) or in re
 - **Details** card: **Status**, **Severity**, **Risk** (with a bar), **Priority**, **Age**, **Category** (marked
   **set by hand** when someone chose it), **End of life (EOS/EOL)** (also marked **set by hand** since 1.1.24),
   **SLA** and **SLA due date**, **Location** (file and line), **Library**, **Fix**, **Date discovered**, **Found
-  by**, **Assignee**, **Owner team**, **Owner set** *(new in 1.1.24)*, **Planned fix date**, **Planned fix version**,
-  **CWE**, **Vulnerability IDs**, **CVSS v3**, **EPSS score / percentile**, **Known exploited**, **Service**,
+  by**, **Reporter**, **Assignee**, **Owner team** and **Owner set** *(new in 1.1.24)* (or **Owner**: **No owner**, with
+  the reason, when nobody owns it), **Planned fix date**, **Planned fix version**, **Fix effort**, **CWE**, **Vulnerability IDs**, **CVSS v3**, **EPSS score / percentile**, **Known exploited**, **Service**,
   **Bundle**, and after closing **Fixed on**, **Fixed by** and **Within SLA**.
 - **Custom fields** *(new in 1.1.19)*: the values of the custom fields your administrator added for findings, shown
   when one is set. **Edit** changes them; a required one must be filled in.

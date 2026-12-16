@@ -14,7 +14,7 @@ as *(new in 1.1.24)*.
 | [Introduction to Findings](01-introduction.md) | What a finding is, the parts of a finding page (comment types, editing and deleting notes and files, custom fields, *new in 1.1.19*; **Owner set** and end of life set by hand, *new in 1.1.24*), the categories with **Software** *(new in 1.1.24)*, the findings lists |
 | [Finding statuses and triage](02-statuses.md) | Each status and how it is set, mandatory comment types *(new in 1.1.19)*, reviews, bulk actions and the findings they skip *(1.1.19)*, end of life in **Bulk edit** and the owner team in **Assign** *(new in 1.1.24)*, deleting and the locations it removes *(changed in 1.1.30)*, reopening |
 | [Duplicates and deduplication](03-duplicates.md) | How duplicates are found, one asset per host from connectors *(new in 1.1.23)*, clusters, correcting duplicates |
-| [Risk acceptances](04-risk-acceptances.md) | **Submit risk acceptance…** and where it is offered, approvals for every risk acceptance and the end of quick acceptance *(changed in 2.0.0)*, expiry (**Expire now** on active ones only, *1.1.19*), **Reinstate**, playbooks that add findings to a risk acceptance |
+| [Accepted risks](04-risk-acceptances.md) | **Submit risk acceptance…** and where it is offered, approvals for every risk acceptance and the end of quick acceptance *(changed in 2.0.0)*, expiry (**Expire now** on active ones only, *1.1.19*), **Reinstate**, playbooks that add findings to a risk acceptance |
 | [Creating findings by hand](05-creating-findings.md) | The **New finding** form, its fields (**Start from a write-up** and custom fields, *new in 1.1.19*; a required description, *1.1.19*), write-ups |
 | [Filters and saved views](06-filters-and-views.md) | Filter groups, asset type *(new in 1.1.15)*, **Application security** and **Asset operating system** *(new in 1.1.23)*, yes/no filters, age and aged findings, end-of-life servers, the **Software** category and **Owner set** *(new in 1.1.24)*, owners, **Export** *(1.1.21)* and its column names *(changed in 2.0.0)*, saved views and addresses with the v3 names *(changed in 2.0.0)* |
 | [Vulnerability explorer](07-vulnerability-explorer.md) | Findings grouped by vulnerability, root cause and library; counts that open their findings and the endpoint vulnerabilities *(new in 1.1.16)*; what **Sync KEV/EPSS** reports *(1.1.19)* |
@@ -27,7 +27,7 @@ New in 2.0.0: the menu has new sections. The findings lists are under **Findings
 accepted**, **All**, **Bundles**, **Write-ups**); **Accepted risks**, the **Vulnerability explorer**, **Advisories**
 and **Root causes** are under **Respond**; **Libraries** is under **Scope**. Every risk is accepted through
 **Submit risk acceptance…** and an approver; quick acceptance is gone, and findings accepted quickly in 1.x stay risk
-accepted ([Risk acceptances](04-risk-acceptances.md#quick-acceptance)). On a finding page, Component is **Library**,
+accepted ([Accepted risks](04-risk-acceptances.md#quick-acceptance)). On a finding page, Component is **Library**,
 Locations is **Footprint** and Mitigation policy is **Fix guidance**; the risk band Needs Action is **Needs action**.
 The page address uses the v3 filter names, and links with the 1.x names still open the same list
 ([Saved views](06-filters-and-views.md#saved-views-the-page-address)). **Export** uses new column names.

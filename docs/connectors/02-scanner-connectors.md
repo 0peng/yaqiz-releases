@@ -37,7 +37,7 @@ Settings › License." The **Enabled** switches are greyed out, and the row menu
 the buttons of the connector's page are not shown ([View only](../administration/05-license.md#view-only)).
 
 ![Tool catalog on the Connected tools page: 143 tools, 49 API connectors and 7 ways to collect report files, with the
-group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to
+group Vulnerability management showing cards such as Qualys VMDR, OpenVAS (Greenbone) and Wazuh, each with Connect to
 the API and Collect report files](../user-guide/images/03-upstream-catalog.png)
 
 ## Add an API connector
