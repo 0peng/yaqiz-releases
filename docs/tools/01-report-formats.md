@@ -3,18 +3,19 @@
 [Documentation](../README.md) › [Supported Tools](README.md)
 
 Yaqiz reads 143 report formats out of the box, one scanner for each. This page lists every scanner, grouped by
-category as in the **Scan type** picker on **Connect › Upload › Upload scan**, with the file types it accepts, what it
-reads and the names it had until 1.1.28. To upload a report, see
+category as in the **Scan type** picker on **Intake › Upload scan**, with the file types it accepts, what it reads
+and the names it had until 1.1.28. To upload a report, see
 [One asset or many assets](../import/02-one-or-many-assets.md). To pull findings from a tool's API instead, see
 [API connectors](02-api-connectors.md).
 
 ## How to use this list
 
-* **The name in bold is the scanner**: choose it in the **Scan type** picker, send it as `scan_type` from a pipeline
-  ([CI/CD pipelines](../automation/02-ci-cd.md)), or choose it as the **Report format** of a report-file connector
+* **The name in bold is the scanner**: choose it in the **Scan type** picker, send it as `upload_format` from a
+  pipeline on `/api/v3/` (`scan_type` on `/api/v2/`, the 1.x API for scripts; [CI/CD
+  pipelines](../automation/02-ci-cd.md)), or choose it as the **Report format** of a report-file connector
   ([Scanner connectors](../connectors/02-scanner-connectors.md#collect-report-files)).
 * *(New in 1.1.29)* **"Earlier names"** are the names the same scanner had until 1.1.28, when some tools had several
-  scan types. They still work when you upload, in the API, the CLI and pipelines: `scan_type=Trivy Scan` lands on
+  scan types. They still work when you upload, in the API, the CLI and pipelines: `upload_format=Trivy Scan` lands on
   **Trivy**. The picker shows them under the scanner's name after **Also:**, and its search finds them. An update of a
   scan may send any name of the scan's scanner ([Update a scan](../import/05-reimport.md)).
 * **The file types** are what the format usually comes as. The picker shows them, and **Upload scan** warns when the
@@ -25,9 +26,9 @@ reads and the names it had until 1.1.28. To upload a report, see
 * The picker's search box finds a scanner by its name, an earlier name, its category, a word of its description or a
   file extension, and shows how many scan types exist.
 
-This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 1.1.30, with the scanner names of
-1.1.29. The same 143 scanners are the tools of the **Tool catalog** on **Connect › Upstream**, which groups them a
-little differently (see [Catalog groups](#catalog-groups)).
+This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 2.0.0, with the scanner names of
+1.1.29. The same 143 scanners are the tools of the **Tool catalog** on **Intake › Connected tools**, which groups them
+a little differently (see [Catalog groups](#catalog-groups)).
 
 ## Categories
 
@@ -414,7 +415,8 @@ Hard-coded secrets in code, files, git history and other systems. 16 scanners.
 
 ## Catalog groups
 
-The **Tool catalog** on **Connect › Upstream** shows one card per scanner, under the scanner's name, in these groups:
+The **Tool catalog** on **Intake › Connected tools** shows one card per scanner, under the scanner's name, in these
+groups:
 
 * **Vulnerability management**: the Infrastructure scanners, except the two below and kube-bench.
 * **Endpoint security**: CrowdStrike Falcon Spotlight and Microsoft Defender for Endpoint.

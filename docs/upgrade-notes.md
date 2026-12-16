@@ -8,14 +8,17 @@ example, read 1.1.18, 1.1.19, 1.1.20 and 1.1.21. The upgrade itself is described
 [installation guide](installation.md#upgrade), and the full list of changes of each version is in its release notes on the
 [Releases page](https://github.com/0peng/yaqiz-releases/releases).
 
-The notes of versions before 1.1.29 use the screen names of their time (**Engagements**, **Import scan** …); the
-table in [Upgrading to 1.1.29](#upgrading-to-1129) gives today's name for each, except the grade, which 1.1.30 brings
-back ([Upgrading to 1.1.30](#upgrading-to-1130)).
+The notes of each version use the screen names of their time. Those before 1.1.29 say **Engagements**, **Import
+scan** …: the table in [Upgrading to 1.1.29](#upgrading-to-1129) gives the 1.1.29 name for each, except the grade,
+which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those before 2.0.0 use the 1.x menu
+(**Inventory › Assets**, **Triage engine**, **Risk acceptances** …), the roles Reader, API_Importer and Writer, and
+`/api/v2/`: the table in [Upgrading to 2.0.0](#upgrading-to-200) gives the 2.0.0 names.
 
 ## At a glance
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [2.0.0](#upgrading-to-200) | The menu has new sections and names, and the roles Reader, API_Importer and Writer are **Viewer**, **Uploader** and **Analyst**. Scripts and pipelines keep working on `/api/v2/`, which the upgrade leaves on: move them to `/api/v3/`, then turn **1.x API for scripts** off. The findings **Export** files have new column names: update anything that reads them. Outbound webhooks keep the 1.x payload format until you switch them to 2.0. Findings accepted quickly before stay risk accepted; from now on every accepted risk goes to an approver: give playbooks with an **Add to Accepted Risk** step their risk acceptance |
 | [1.1.30](#upgrading-to-1130) | Nothing to do for most installations. The asset **Grade** (A–F) and **Deduplicate findings** are back. The **CSV (page)** export of the asset list has the `grade` column again in place of the `health` column of 1.1.29: update anything that reads it. Deleting findings now also removes the locations only they reported; locations that earlier deletes left on assets can be listed and removed with `prune_location_links` |
 | [1.1.29](#upgrading-to-1129) | Nothing to do for most installations, but the screens use new names: **Assessments**, **Scans**, **Upload scan**, **Open**, **Fixed** and more (the full list is in the section). Each scanner now has one name, and scans recorded under an earlier name move to it. Old browser addresses and bookmarks still work. Uploads from scripts and pipelines are unchanged: the API keeps its paths and field names, and earlier scanner names still upload. Scripts that read finding statuses, scanner names or assessment statuses from the API must expect the new values |
 | [1.1.28](#upgrading-to-1128) | No owner changes during the upgrade, but **Owner** and **Group** now count only the owner team and the assignee: review triage rules, report schedules and widgets that filter by them. **After** the upgrade: give the **Database team** and every route team access, give owners access with **Give access…** (formerly **Assign owner…**), set owners with **Default owners**, **Bulk edit…** or a change plan, check **Data Quality**, read the routing preview before **Apply**. Rename the change plan column `asset_owner`. Scripts: routing **Apply** answers 202, Home `unassigned` is `no_owner`. Own PostgreSQL behind a pooler: `YQ_DATABASE_JIT_OFF` |
@@ -51,6 +54,148 @@ back ([Upgrading to 1.1.30](#upgrading-to-1130)).
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System status** and fix anything it lists.
+
+## Upgrading to 2.0.0
+
+2.0.0 is a major release. The menu has a new order and new names, three built-in roles are renamed, every accepted
+risk now goes to an approver, and scripts get an API with Yaqiz's own names under `/api/v3/`. Your data, license and
+settings are kept, and scripts written for 1.x keep working. No configuration change: run the upgrade as usual. It
+takes a backup first and makes its database changes by itself ([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.0.0-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+The menu has six sections: **Workspace**, **Findings**, **Respond**, **Scope**, **Intake** and **Settings**.
+
+| 1.1.30 | 2.0.0 |
+|---|---|
+| Sections **Overview**, **Act**, **Inventory**, **Connect** | **Workspace**, **Respond**, **Scope**, **Intake**; the findings lists have a section of their own, **Findings** |
+| **Insights** | **Statistics**; its pages keep their names |
+| **My work** | **My tasks** |
+| **Reporting › Generated**, **Templates**, **Schedules** | **Reports › Created**, **Layouts**, **Scheduled** |
+| **Triage engine › Rules**, **Runs**, **Deliveries**, **Webhook receivers** | **Playbooks › Playbooks**, **Run history**, **Outbox**, **Incoming webhooks** |
+| **Risk acceptances** | **Accepted risks** |
+| **Assets › Hierarchy**, **Change plans**, **Needs attention** | **Assets › Structure**, **Bulk changes**, **Missing context** |
+| **Components**, **Locations** | **Libraries**, **Footprint** |
+| **Connect › Upstream**, **Downstream** | **Intake › Connected tools**, **Respond › Ticketing** |
+| **Connect › Upload › Upload scan**, **Custom formats** | **Intake › Upload scan**, **Custom formats** |
+| **Connect › Upload › Scan history** | Gone from the menu: it was the same page as **Scope › Scans** |
+| **Feature flags**, **Data model** | **Optional features**, **Lists & fields** |
+| **Matching configuration**, **Dedupe pools**, **Mitigation policies**, **Finding enrichment** | **Match rules**, **Duplicate groups**, **Fix guidance**, **Auto-enrichment** |
+| **Notifications › Personal**, **System**, **Webhooks** | **Notifications › My alerts**, **Team alerts**, **Outbound webhooks** |
+| Roles **Reader**, **API_Importer**, **Writer** | **Viewer**, **Uploader**, **Analyst** |
+| Risk band **Needs Action** | **Needs action** |
+| Fix guide **General Mitigation Policy** | **General fix guide**, unless you renamed it |
+| **Accept risk (quick)**, **Add to accepted risk…** | **Submit risk acceptance…** (see **Accepted risks** below) |
+
+The pages use the same words inside: a playbook (was a rule), a report layout (was a template), an accepted risk, a
+library, a bulk change (was a change plan), a duplicate group, a fix guide, team alerts. Messages, alert titles and
+permission descriptions follow. **Vulnerability explorer**, **Advisories**, **Advisory feeds** and **Root causes** keep
+their names, and so do the roles **Maintainer** and **Owner**. What each role may do does not change, and every
+membership keeps its role. Scripts that look up a built-in role by its name must use the new name, on `/api/v2/` too.
+
+**Settings › Optional features** names the features as the menu does: Triage Engine, Locations, Upstream Connectors,
+Remediation Center and Dedupe Pools are **Playbooks**, **Footprint**, **Connected tools**, **Fix campaigns** and
+**Duplicate groups**, and the others are in sentence case (**Root cause correlation**, **Custom fields**, **AI
+assistant**). A name you changed yourself stays. Risk Acceptance Approvals is no longer listed: approval is always
+required. Three settings that nothing used are gone from **Settings › System settings** and the API: false positive
+history, retroactive false positive history and the product grade switch.
+
+**Browser addresses.** The addresses of the pages do not change (`/rules`, `/risk-acceptances`, `/integrations` …), so
+bookmarks keep working. Links with 1.x filters, such as `/findings?test=12&verified=true` in an e-mail, open the same
+list: the web app changes them to the v3 names (`/findings?scan=12&confirmed=true`).
+
+**Custom roles.** A custom role that is already called **Viewer**, **Uploader** or **Analyst** is renamed to
+`<name> (custom)`, for example **Viewer (custom)** (**Viewer (custom 2)** if that name is taken too), so that the
+built-in role can take the name. The upgrade prints each rename and the audit log records it. Its people and groups keep
+it.
+
+**Scripts and CI pipelines keep working.** The upgrade turns the 1.x API for scripts on, so scripts that call
+`/api/v2/` with an API token, and `POST /api/v2/api-token-auth/`, work as before. `/api/v3/` offers the same calls with
+the names the app uses: `assessments/` and `scans/` instead of `engagements/` and `tests/`, `upload/` and
+`upload/update/` instead of `import-scan/` and `reimport-scan/`, `upload_format` instead of `scan_type`, `confirmed` and
+`fixed` instead of `verified` and `mitigated`, and so on. Its documentation is at `/api/v3/docs/`, and a 1.x name sent
+to `/api/v3/` is refused with a 400 that names the v3 name. Your API tokens work on both. To move:
+
+1. Change each script with the tables of **Moving scripts to /api/v3/** in the
+   [2.0.0 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.0.0) ([REST API](automation/04-api.md)).
+   A script gets a token from **Profile › API token** or with `POST /api/v3/auth/token/`.
+2. Watch **Settings › System status**: its check **1.x API for scripts** says how many script calls `/api/v2/` answered
+   in the last 30 days and who called last.
+3. When no script calls it any more, turn **1.x API for scripts (/api/v2/)** off under **Settings › System settings ›
+   API**. A request to `/api/v2/` with an API token, and `POST /api/v2/api-token-auth/`, are then refused with
+   `410 Gone` and the code `legacy_api_off`, and System status counts the refused calls. Turn the switch on again if a
+   forgotten script still needs it.
+
+The web app, `/api/v2/health/` and incoming webhooks (`/api/v2/hooks/…`) work whether the switch is on or off; the
+health check is also at `/api/v3/health/`. On `/api/v3/`, the audit log, finding history, the Statistics and Home
+counts, saved filters and custom Statistics widgets use the v3 names too; `/api/v2/` shows them as before. A new
+installation starts with the 1.x API off.
+
+**Findings export.** The CSV, JSON and Excel files of **Export** on the findings list use new column names:
+`asset_name`, `organization_name`, `assessment_name`, `upload_format`, `sla_due_date`, `sla_days_left` and
+`remediation` (before: `asset`, `organization`, `engagement`, `scan_type`, `sla_expiration_date`, `sla_days_remaining`
+and `mitigation`). Update anything that reads these files. `GET /api/v2/findings/export/` keeps the 1.x columns.
+
+**Accepted risks.** A risk is accepted in one way only: **Submit risk acceptance…**, on a finding's **⋯** menu, in the
+**Bulk actions** of the findings list (for the selected findings of one asset), on an asset's page and on **Accepted
+risks**. The request goes to an approver, someone with the permission **Approve or reject accepted risks** such as a
+Maintainer, and its findings are risk accepted once it is approved. While **Block self-approval** is on in **Settings ›
+System settings** (the default), the person who submits a request cannot approve it. **Accept risk (quick)**, **Add to
+accepted risk…** and the asset setting **Allow quick acceptance** are gone; **Allow acceptance with approval** is called
+**Allow risk acceptance**. What the upgrade does:
+
+* Findings accepted quickly before the upgrade stay risk accepted; nothing about them changes. No accepted risk lists
+  them. To put one through approval, use **Unaccept risk** on it, then submit a risk acceptance.
+* Pending risk acceptances stay pending, and approved ones stay approved.
+* Quick acceptance is turned off on every asset, so it also stays off if you go back to 1.1.x.
+* **Playbooks**: the step **Accept Risk** is called **Add to Accepted Risk** and needs the risk acceptance to add the
+  findings to. Until you choose one in each playbook that has the step, the step does nothing and the run reports it,
+  and the playbook cannot be saved.
+* **Scripts**: `POST findings/<id>/accept-risk/` answers `410 Gone`, and a bulk edit with `"risk_accept": "accept"` or
+  the status `risk_accepted` is refused. Submit a risk acceptance with `POST /api/v3/risk-acceptances/` instead: it is
+  created **Pending approval**. Assets no longer have `simple_risk_acceptance`.
+
+**Webhooks: a payload format.** Outbound webhooks (**Notifications › Outbound webhooks**) and generic-webhook ticketing
+(**Respond › Ticketing**) have a **Payload format**. Those that exist before the upgrade keep **1.x**, which sends the
+event names of 1.x; new ones start with **2.0**. Switch each one to **2.0** once its receiver understands the new names:
+
+| 1.x | 2.0 |
+|---|---|
+| `engagement_added` | `assessment_added` |
+| `test_added` | `scan_created` |
+| `close_engagement` | `assessment_closed` |
+| `upcoming_engagement` | `assessment_upcoming` |
+
+The event name is in the payload's `event` and in the `X-Yaqiz-Event` header. In the 2.0 format, a generic-webhook
+ticket names its bundle `bundle` (`finding_group` in 1.x).
+
+**Playbook files.** **Export** on a playbook saves `<name>.yaqiz-playbook.json` in the format `yaqiz-playbook/v1`, with
+the v3 names. **Import** takes these files and the `yaqiz-rule/v1` files exported from 1.x.
+
+**Locked accounts.** **Settings › Users** marks an account that is locked after failed sign-ins **Locked**, and
+**Unlock** on the user's page lifts the lock, for every address at once; `manage.py unlock_account` on the server still
+works. Browsers that signed in to an account before the upgrade are recognised again only after their first successful
+sign-in on 2.0.0. Until then, while the account is locked after failed sign-ins from many addresses, they cannot sign
+in to it either: **Unlock** it if the attempts were the user's own.
+
+**Log parsers.** If you read the API's logs with a tool, the lines now start with the level and the logger name, for
+example `ERROR django.request: Internal Server Error`. `./deploy/status.sh` lists only real errors under "Errors in the
+last 30 minutes", or "none".
+
+**Going back to 1.1.x** works as before: extract its package over the installation folder and run its
+`./deploy/upgrade.sh --no-build` (`docs/on-prem-installation.md`, section 7, in the package). 1.x then lists its
+built-in roles Reader, API_Importer and Writer next to Viewer, Uploader and Analyst, and adds its fix guide **General
+Mitigation Policy** again. The next upgrade to 2.0.0 merges them back into the 2.0 ones, with the people, groups and
+findings that use them; the audit log records each merged role. To undo every change of the upgrade instead, restore
+the backup it took.
+
+Reload browser tabs that were open during the upgrade.
+
+[2.0.0 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.0.0)
 
 ## Upgrading to 1.1.30
 
@@ -180,7 +325,7 @@ triage rule condition written with an earlier scanner name still matches.
 * the messages of refusals and alerts use the new words, and `url` and `link` fields point to `/assessments/<id>`
   and `/scans/<id>`.
 
-[API queries](support/03-api-queries.md) shows the 1.1.29 answers.
+[API queries](support/03-api-queries.md) shows the answers of today's version, on `/api/v3/` since 2.0.0.
 
 **One export changes.** The **CSV (page)** export of the asset list has a `health` column (the score, 0–100) in place
 of `grade` (the letter A–F). Update anything that reads that file. The API still returns `grade` and `grade_numeric`.
@@ -645,7 +790,7 @@ values required or limited that were not before. What works differently after th
 * **Landing page.** **Settings › System Settings › General › Landing page** now takes effect after signing in. The
   upgrade changes the old default, `/dashboard` (which was not a page), to Home (`/`), where everyone landed before. If
   an administrator chose another page, users now land there.
-* **Note types.** **Single** and **Mandatory** now apply ([Data Model](administration/07-system-settings.md#data-model)).
+* **Note types.** **Single** and **Mandatory** now apply ([Data Model](administration/07-system-settings.md#lists--fields)).
   With a note type marked **Mandatory**, a user who closes a finding, marks it a false positive or puts it out of scope
   must add a note of that type first; imports, connectors and rules are not held back. Check **Settings › Data Model ›
   Note Types** if you are not sure which types are marked.

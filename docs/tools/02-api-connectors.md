@@ -11,7 +11,7 @@ see [Scanner connectors](../connectors/02-scanner-connectors.md). For the report
 
 ## The tool catalog
 
-All connectors start from the **Tool catalog** on **Connect › Upstream**: 143 cards, one per scanner under the
+All connectors start from the **Tool catalog** on **Intake › Connected tools**: 143 cards, one per scanner under the
 scanner's name, in groups such as **Vulnerability management** or **Cloud and containers**. 51 cards are marked
 **API**: they have an API connector, and some connectors serve several cards, such as GitHub Advanced Security for code
 scanning and Dependabot alerts. **Connect to the API** opens the connector's form; **Collect report files** opens a
@@ -36,7 +36,7 @@ Plus** and **ManageEngine Endpoint Central**. Searching for Desktop Central or U
 * Secrets are stored encrypted and never shown again. Cloud tools need the Yaqiz server to reach their API over HTTPS;
   servers on your network must be allowed under **Settings › System settings › Outbound connections**.
 
-This list is generated from the connector registry of Yaqiz 1.1.13. Up to 1.1.30, only 1.1.23 adds connectors: *(new
+This list is generated from the connector registry of Yaqiz 1.1.13. Up to 2.0.0, only 1.1.23 adds connectors: *(new
 in 1.1.23)* the group **Asset inventory** is added, and every connector has **Test connection** in its form
 ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)). *(new in 1.1.28)* ManageEngine
 Endpoint Central has the option **Owner from Endpoint Central** ([below](#manageengine-endpoint-central)).
@@ -167,7 +167,7 @@ before you save, and tell your vendor if a field stays empty
 
 Computers and servers of the ServiceDesk Plus asset inventory (CMDB), on premises or in the cloud: assigned user,
 department, model, serial number, addresses. One record per asset. It brings in no findings. Tickets for findings in
-ServiceDesk Plus are set up in **Connect › Downstream**; the card links there (**Open Downstream**).
+ServiceDesk Plus are set up in **Respond › Ticketing**; the card links there (**Open Ticketing**).
 
 * **Needs**: **Server URL** (default `https://sdp.example.local:8080`; in the cloud, the portal URL such as
   `https://sdpondemand.manageengine.com/app/itdesk`).
@@ -196,12 +196,12 @@ installed software and their open vulnerabilities. One record per computer.
   **Password** with the **Sign-in type** (local or Active Directory account).
 * **Optional**: **API auth token**, **Or: technician username**, **Password**, **Sign-in type**, **AD domain (Active
   Directory sign-in)**, **Bring in** (all three ticked by default: **Computer details: operating system, addresses,
-  user, last contact**, **Installed software (Inventory › Software)** and **Open vulnerabilities as findings
+  user, last contact**, **Installed software (Scope › Software)** and **Open vulnerabilities as findings
   (Vulnerability Manager Plus add-on, build 11.3.2430.01 or later)**), **Organization for servers**, *(new in 1.1.28)*
   **Owner from Endpoint Central** (**Information only (Assigned user)**, the default, or **Business owner**), **Verify
   TLS certificate**.
 * **Scanner**: ManageEngine Vulnerability Manager Plus, for the open vulnerabilities. The installed software goes
-  into **Inventory › Software**.
+  into **Scope › Software**.
 * *(new in 1.1.28)* With **Owner from Endpoint Central** set to **Business owner**, the computer's owner in Endpoint
   Central (its e-mail address or user name, never the logged-on user) becomes the asset's business owner when it
   matches an active Yaqiz account that can see the asset. Choosing it needs `member.manage` through a global role

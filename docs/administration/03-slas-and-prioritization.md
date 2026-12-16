@@ -5,7 +5,7 @@
 Two settings decide what Yaqiz tells your teams to fix first and by when. An **SLA configuration** sets how many days a
 finding may stay open; a **risk model** (called a prioritization engine before 1.1.29) turns severity, exploit data,
 exposure and business context into a priority and a risk band. This page explains both, how to give an asset its own
-configuration and risk model, and the mitigation policies that give teams standard advice on how to fix. How priority,
+configuration and risk model, and the fix guides that give teams standard advice on how to fix. How priority,
 risk and SLA show on a finding is described in [Introduction to Findings](../findings/01-introduction.md); the business
 context of assets in [Business context](../assets/06-business-context.md).
 
@@ -23,7 +23,7 @@ Yaqiz ships six configurations:
 | **PCI DSS 6.3.3** | Critical and High within 30 days of the fix release |
 | **FedRAMP Rev 5** | 30, 30, 90 and 180 days, capped by the CISA KEV due date |
 | **FedRAMP VDR** | As FedRAMP Rev 5, shorter for exploitable or reachable vulnerabilities |
-| **Risk based** | By risk band: Urgent 7, Needs Action 30, Medium 90, Low 180 days |
+| **Risk based** | By risk band: Urgent 7, Needs action 30, Medium 90, Low 180 days |
 | **No SLA Enforced** | No deadlines |
 
 **Create or change a configuration**
@@ -53,16 +53,16 @@ before the due date) to the people and channels that subscribed to them.
 ## Risk models
 
 **Settings › Risk & matching › Risk models** holds the weights that turn a finding into a priority. Changing them needs
-**Manage risk models** (`config.engines`). Yaqiz ships **Default** (balanced) and **Exploit-driven** (exploitability
+**Manage risk models** (`config.risk_models`). Yaqiz ships **Default** (balanced) and **Exploit-driven** (exploitability
 and internet exposure dominate; commercial impact left out).
 
 * **Multipliers**, per factor: **Severity**, **Exploitability** (EPSS, KEV, exploit maturity), **Reachability**,
   **In review**, **Endpoints**, **Internet accessible**, **Used by customers**, **Business criticality**, **Records
   held** and **Revenue**. 1.0 is the default weight, 0 ignores the factor, up to 2 doubles it.
-* **Risk bands**: the risk score thresholds (0 to 100) between **Low**, **Medium**, **Needs Action** and **Urgent**. The
+* **Risk bands**: the risk score thresholds (0 to 100) between **Low**, **Medium**, **Needs action** and **Urgent**. The
   risk score is 100 × priority ÷ the risk model's maximum priority.
 * **Actively exploited floor**, **Reachable floor** and **Unreachable ceiling** bound the band: for example, every
-  known exploited finding is at least **Needs Action**.
+  known exploited finding is at least **Needs action**.
 * **Try it** scores a hypothetical finding (severity, business criticality, reachability, affected locations, known
   exploited, internet accessible, used by customers) with the saved risk model.
 
@@ -85,25 +85,26 @@ This needs the permission to configure the asset (the Maintainer and Owner roles
 Someone who may configure the asset (`asset.configure`) but not edit it (`asset.edit`) also gets **Edit**: the form
 then reads "You may change this asset's SLA configuration and risk model (asset.configure). Its other details require
 asset.edit." and offers only those two (and the owners, with `member.manage`); **Mute SLA breach alerts** needs
-`asset.edit`. A triage rule can do the same for many assets with **Set SLA Configuration** and **Set Risk Model**
-([Triage rules](../automation/01-triage-rules.md)). Business criticality, internet exposure, records held and revenue
+`asset.edit`. A playbook can do the same for many assets with **Set SLA Configuration** and **Set Risk Model**
+([Playbooks](../automation/01-triage-rules.md)). Business criticality, internet exposure, records held and revenue
 are set on the asset; see [Business context](../assets/06-business-context.md).
 
 End-of-life servers *(new in 1.1.13)* get their "Unsupported operating system" finding with the severity of their
 end-of-support entry, High by default, and the SLA of their asset like any other finding. Change that severity in the
 [End-of-support list](04-end-of-support-list.md).
 
-## Mitigation policies
+## Fix guidance
 
-**Settings › Risk & matching › Mitigation policies** holds your organization's standard advice on how to fix, for
-example how to handle exposed services. Each policy has a **Title**, the **Policy** text and can be the **Default
-policy**. A finding shows its policy on the **Mitigation policy** tab; attach one with a rule's **Set Mitigation
-Policy** node. Changing policies needs **Edit system settings**.
+**Settings › Risk & matching › Fix guidance** (called **Mitigation policies** before 2.0.0) holds your organization's
+standard advice on how to fix, for example how to handle exposed services. Click **New fix guide**; each guide has a
+**Title**, the **Guidance** text and can be the **Default guide**. The built-in guide is called **General fix guide**
+*(changed in 2.0.0)*, unless you renamed it. A finding shows its guide on the **Fix guidance** tab; attach one with a
+playbook's **Set Fix Guide** node. Changing fix guides needs **Edit system settings**.
 
 ## Related
 
 * [Introduction to Findings](../findings/01-introduction.md)
 * [Business context](../assets/06-business-context.md)
-* [Risk acceptances](../findings/04-risk-acceptances.md)
-* [Insights](../reports/02-insights.md): SLA performance over time
+* [Accepted risks](../findings/04-risk-acceptances.md)
+* [Statistics](../reports/02-insights.md): SLA performance over time
 * [System settings](07-system-settings.md)

@@ -93,18 +93,18 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
   <tr>
     <td width="33%" valign="top">
       <h3>⏱️ Track to closure</h3>
-      SLAs by severity or risk, due dates and breach alerts, risk acceptances with expiry and approval, vulnerability
+      SLAs by severity or risk, due dates and breach alerts, accepted risks with expiry and approval, vulnerability
       aging and the full history of every change to every finding.
     </td>
     <td width="33%" valign="top">
       <h3>⚙️ Automate the routine</h3>
-      A visual rule engine that updates findings, notifies Slack, Teams or email, and opens tickets in Jira, GitHub,
-      GitLab, Azure DevOps or ManageEngine ServiceDesk Plus. A REST API for your CI/CD pipelines.
+      Visual playbooks that update findings, notify Slack, Teams or email, and open tickets in Jira, GitHub, GitLab,
+      Azure DevOps or ManageEngine ServiceDesk Plus. A REST API for your CI/CD pipelines.
     </td>
     <td width="33%" valign="top">
       <h3>📊 Report at every level</h3>
       A Command Center with a posture score, drag-and-drop dashboards you can rename, delete and restore, an Ownership
-      dashboard that counts what has no owner, leadership insights and scheduled reports in HTML, Excel, CSV and JSON.
+      dashboard that counts what has no owner, leadership statistics and scheduled reports in HTML, Excel, CSV and JSON.
       Every number opens exactly the findings it counted.
     </td>
   </tr>
@@ -285,8 +285,8 @@ and sign-in connect Yaqiz to the rest of your stack. Hover over a logo to see th
       <a href="docs/connectors/03-issue-trackers.md#supported-trackers"><img src="docs/images/integrations/jira.svg" width="48" height="48" alt="Jira tickets" title="Jira tickets"></a>
       <a href="docs/connectors/03-issue-trackers.md#supported-trackers"><img src="docs/images/integrations/servicenow.svg" width="48" height="48" alt="ServiceNow tickets" title="ServiceNow tickets"></a>
       <a href="docs/connectors/03-issue-trackers.md#supported-trackers"><img src="docs/images/integrations/azure-devops.svg" width="48" height="48" alt="Azure DevOps work items, Azure Pipelines artifacts" title="Azure DevOps work items, Azure Pipelines artifacts"></a>
-      <a href="docs/automation/01-triage-rules.md#how-a-rule-works"><img src="docs/images/integrations/slack.svg" width="48" height="48" alt="Slack notifications" title="Slack notifications"></a>
-      <a href="docs/automation/01-triage-rules.md#how-a-rule-works"><img src="docs/images/integrations/teams.svg" width="48" height="48" alt="Microsoft Teams notifications" title="Microsoft Teams notifications"></a>
+      <a href="docs/automation/01-triage-rules.md#how-a-playbook-works"><img src="docs/images/integrations/slack.svg" width="48" height="48" alt="Slack notifications" title="Slack notifications"></a>
+      <a href="docs/automation/01-triage-rules.md#how-a-playbook-works"><img src="docs/images/integrations/teams.svg" width="48" height="48" alt="Microsoft Teams notifications" title="Microsoft Teams notifications"></a>
       <a href="docs/tools/02-api-connectors.md#jenkins-build-artifacts"><img src="docs/images/integrations/jenkins.svg" width="48" height="48" alt="Jenkins build artifacts" title="Jenkins build artifacts"></a>
       <a href="docs/tools/02-api-connectors.md#github-actions-artifacts"><img src="docs/images/integrations/github-actions.svg" width="48" height="48" alt="GitHub Actions artifacts" title="GitHub Actions artifacts"></a>
       <a href="docs/administration/02-sign-in.md#single-sign-on-openid-connect"><img src="docs/images/integrations/okta.svg" width="48" height="48" alt="Okta sign-in" title="Okta sign-in"></a>
@@ -313,7 +313,7 @@ flowchart LR
   subgraph host["Yaqiz server (Linux + Docker)"]
     W["web<br/>nginx · TLS on 443<br/>serves the app"]
     A["api<br/>REST API · sign-in"]
-    WK["worker<br/>imports · rules ·<br/>notifications · reports"]
+    WK["worker<br/>imports · playbooks ·<br/>notifications · reports"]
     B["scheduler<br/>periodic jobs"]
     PG[("PostgreSQL 19<br/>your data")]
     Q[("Valkey 9.2<br/>job queue")]
@@ -328,7 +328,7 @@ flowchart LR
   end
 
   U -->|HTTPS| W
-  CI -->|"HTTPS /api/v2"| W
+  CI -->|"HTTPS /api/v3"| W
   W --> A
   A --> PG
   A --> Q
@@ -345,8 +345,8 @@ flowchart LR
 |---|---|
 | **web** | Serves the application, terminates TLS (HTTPS on 443, redirect from 80) and adds browser security headers |
 | **api** | REST API, sign-in (local accounts with MFA, LDAP, single sign-on) and permissions; applies database updates automatically on upgrade |
-| **worker** | Background work: imports, connector syncs, advisory feeds, automation rules, owner updates, notifications, tickets and reports |
-| **scheduler** | Starts periodic jobs: scheduled connectors and rules, SLA checks, reports, threat-intelligence updates, advisory feeds and the nightly owner check |
+| **worker** | Background work: imports, connector syncs, advisory feeds, playbooks, owner updates, notifications, tickets and reports |
+| **scheduler** | Starts periodic jobs: scheduled connectors and playbooks, SLA checks, reports, threat-intelligence updates, advisory feeds and the nightly owner check |
 | **PostgreSQL 19** | All application data, in a Docker volume on the server |
 | **Valkey 9.2** | Job queue and shared cache |
 
@@ -374,7 +374,7 @@ erDiagram
 ```mermaid
 flowchart TB
   subgraph fe["Frontend: React 18 + TypeScript + Vite + Tailwind"]
-    UI["Pages: Command Center, Findings, Inventory, Insights,<br/>Dashboards, Reports, Triage engine, Settings"]
+    UI["Pages: Command Center, Findings, Scope, Statistics,<br/>Dashboards, Reports, Playbooks, Settings"]
     RQ["TanStack Query API client<br/>(session cookie + CSRF)"]
     UI --> RQ
   end
@@ -385,16 +385,16 @@ flowchart TB
     subgraph apps["Django apps"]
       CORE["core<br/>users, roles, groups, settings,<br/>audit log, demo data"]
       INV["inventory<br/>orgs, assets, assessments, scans,<br/>SLA, risk models, locations"]
-      FIND["findings<br/>findings, vulnerabilities, risk acceptance,<br/>status, SLA, scoring, enrichment"]
+      FIND["findings<br/>findings, vulnerabilities, accepted risks,<br/>status, SLA, scoring, enrichment"]
       ING["ingest<br/>parsers, upload / update scan,<br/>dedupe, custom formats, connectors"]
-      AUTO["automation<br/>triage rules, runs, deliveries,<br/>inbound webhooks"]
+      AUTO["automation<br/>playbooks, run history, outbox,<br/>incoming webhooks"]
       INS["insights<br/>dashboards, metrics, reports,<br/>search, calendar"]
       INT["integrations<br/>notifications, issue trackers"]
     end
     OUT["Outbound guard<br/>(webhooks, trackers, connectors, feeds)"]
   end
 
-  RQ -->|"REST /api/v2"| AUTH --> RBAC --> apps
+  RQ -->|"REST /api/v3"| AUTH --> RBAC --> apps
   AUTO --> OUT
   INT --> OUT
   ING --> OUT
@@ -404,15 +404,16 @@ flowchart TB
 ```
 | App | Responsibility |
 |---|---|
-| `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC backends, account lockout, system settings, feature flags, audit log, alerts, demo data seeding (development and beta builds only) and removal, outbound HTTP guard |
-| `inventory` | Organizations, assets, memberships, assessments, scans, scanners, environments, upload history, SLA configurations, risk models, regulations, custom fields, dedupe pools, locations |
-| `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, bundles, risk acceptances, write-ups, mitigation policies; status, SLA, scoring, grading and enrichment services |
-| `ingest` | Parser framework and 143 parsers, upload and update-scan engine, matching and deduplication, custom formats, upstream connectors |
-| `automation` | Triage engine: rule graphs, node catalog, executor, event dispatch, runs, deliveries, inbound webhook receivers |
-| `insights` | Dashboards and widget engine, insights metrics, Command Center, posture score, My work, search, calendar, report builder and schedules |
+| `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC backends, account lockout, system settings, optional features, audit log, alerts, demo data seeding (development and beta builds only) and removal, outbound HTTP guard |
+| `inventory` | Organizations, assets, memberships, assessments, scans, scanners, environments, upload history, SLA configurations, risk models, regulations, custom fields, duplicate groups, locations |
+| `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, bundles, accepted risks, write-ups, fix guides; status, SLA, scoring, grading and enrichment services |
+| `ingest` | Parser framework and 143 parsers, upload and update-scan engine, matching and deduplication, custom formats, connected tools |
+| `automation` | Playbooks: playbook graphs, node catalog, executor, event dispatch, run history, outbox, incoming webhooks |
+| `insights` | Dashboards and widget engine, Statistics metrics, Command Center, posture score, My tasks, search, calendar, report builder and schedules |
 | `integrations` | Notification routing (in-app, email, Slack, Teams, webhooks), notification rules, issue trackers and ticket links |
 | `advisories` | Advisory feeds (CISA KEV, NVD, GitHub, RSS / Atom), the watchlist, NVD's affected versions per CVE |
 | `software` | Software inventory, its uploads, version-aware CVE matching against NVD and KEV, the software check's findings |
+| `api_v3` | The REST API under `/api/v3/`: the same calls as the 1.x API for scripts (`/api/v2/`) with Yaqiz's own names, and its documentation at `/api/v3/docs/` |
 
 ## Built with
 
@@ -434,7 +435,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=1.1.30
+VERSION=2.0.0
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -485,13 +486,19 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=1.1.30
+VERSION=2.0.0
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Upgrading to 2.0.0? The menu has new sections and names (**Statistics**, **Playbooks**, **Accepted risks**,
+**Connected tools** …), and the roles Reader, API_Importer and Writer are **Viewer**, **Uploader** and **Analyst**.
+Scripts and pipelines keep working on `/api/v2/`, which the upgrade leaves on: move them to `/api/v3/`, then turn the
+1.x API off. The findings **Export** files have new column names, and every accepted risk now goes to an approver
+([Upgrading to 2.0.0](docs/upgrade-notes.md#upgrading-to-200)).
 
 Upgrading to 1.1.30? The asset **Grade** (A–F) and **Deduplicate findings** are back, and the asset list's **CSV
 (page)** export has its `grade` column again in place of the `health` column of 1.1.29. Locations that scans deleted

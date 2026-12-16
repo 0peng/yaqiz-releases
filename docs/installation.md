@@ -58,7 +58,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=1.1.30
+VERSION=2.0.0
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -121,7 +121,7 @@ minutes.
 | `--no-build` | Use images already loaded or pulled from your own registry (`YQ_IMAGE_REGISTRY`). Not needed to run the installer of a release package again: it runs the images it loaded |
 | `--license FILE` | Install a license in the same step: one issued for this installation's ID, for example when you install again over an existing installation |
 | `--admin-email ADDRESS` | Email address of the initial administrator |
-| `--smtp-host NAME` with `--smtp-from`, `--smtp-user`, `--smtp-port`, `--smtp-security` | Your mail server, for notifications and the triage rules' emails |
+| `--smtp-host NAME` with `--smtp-from`, `--smtp-user`, `--smtp-port`, `--smtp-security` | Your mail server, for notifications and the playbooks' emails |
 | `--smtp-test ADDRESS` | Send a test email; the installation fails if your mail server refuses it |
 | `--db-host NAME` with `--db-name`, `--db-user`, `--db-sslmode` | Your own PostgreSQL 14–19 server instead of the bundled database (see [below](#your-own-postgresql-server)) |
 | `--time-zone NAME`, `--backup-time HH:MM`, `--backup-keep N` | Time zone (default: the server's), the time of the nightly backup (02:30) and how many backups to keep (14) |
@@ -163,21 +163,22 @@ section 8, in the package.
    expiry date and the usage.
 4. **Settings › System status**: fix anything it lists, and send a test email.
 5. Connect **LDAP / Active Directory** or **single sign-on**, and create users, groups and roles. To give a team
-   access to many assets at once, tick them on **Inventory › Assets › All** and click **Give access…** *(changed in
+   access to many assets at once, tick them on **Scope › Assets › All** and click **Give access…** *(changed in
    1.1.28; before: **Assign owner…**)*. Access is not ownership: give your assets their server, database and
    application owners by rule under **Settings › Risk & matching › Default owners** *(new in 1.1.28)*, then check
-   **Inventory › Assets › Data quality** ([Owners and members](assets/04-owners-and-members.md),
+   **Scope › Assets › Data quality** ([Owners and members](assets/04-owners-and-members.md),
    [Default owners](administration/11-default-owners.md)).
 6. Bring in findings:
-   - connect your tools under **Connect › Upstream**: the tool catalog lists all 143 tools, with 49 API connectors,
+   - connect your tools under **Intake › Connected tools**: the tool catalog lists all 143 tools, with 49 API connectors,
      from Qualys, Rapid7 and Tenable to Microsoft Defender, Wiz and AWS Security Hub, and report-file collection from
      a web server, a shared folder, S3 or your CI pipelines;
-   - upload scanner reports under **Connect › Upload › Upload scan**. For a report that covers many servers, or a
+   - upload scanner reports under **Intake › Upload scan**. For a report that covers many servers, or a
      findings spreadsheet with an **Asset** column, choose **Many assets**: each finding goes to its own asset;
-   - or send results from CI/CD with an API token.
+   - or send results from CI/CD with an API token, through `/api/v3/` (a new installation has the 1.x API for
+     scripts, `/api/v2/`, turned off).
 7. **Settings › Risk & matching › Advisory feeds**: add the products and vendors you run to the watchlist, then
-   subscribe to the advisory alerts under **Settings › Notifications › Personal** (for Slack, Teams and webhooks:
-   **Settings › Notifications › System**). The feeds need outbound HTTPS to `www.cisa.gov`, `services.nvd.nist.gov`,
+   subscribe to the advisory alerts under **Settings › Notifications › My alerts** (for Slack, Teams and webhooks:
+   **Settings › Notifications › Team alerts**). The feeds need outbound HTTPS to `www.cisa.gov`, `services.nvd.nist.gov`,
    `api.github.com` and the RSS feeds you turn on.
 8. Keep the nightly backups off the server: write them to a share, or copy them, encrypted, to another server (see
    [Operations](#operations)).
@@ -188,7 +189,7 @@ troubleshooting the server is in **`docs/cli-reference.md`**, also inside the pa
 
 **Using Yaqiz day to day?** The **[user guide](user-guide/README.md)** walks through the application with
 screenshots: signing in, organizing assets, uploading scanner reports and Excel / Word findings, triaging findings,
-advisories, automating with triage rules and tickets, dashboards and reports, and administration.
+advisories, automating with playbooks and tickets, dashboards and reports, and administration.
 
 ## Upgrade
 
@@ -201,7 +202,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=1.1.30
+   VERSION=2.0.0
    ```
 
    ```bash
@@ -223,6 +224,12 @@ is installed). See [Upgrading to 1.1.25](upgrade-notes.md#upgrading-to-1125).
 longer the members of its asset. The upgrade itself changes no owner, and its database changes take one to two minutes
 per million vulnerabilities. Afterwards, give the teams that routing names access to their assets, set your assets'
 owners, and read the routing preview before **Apply**: see [Upgrading to 1.1.28](upgrade-notes.md#upgrading-to-1128).
+
+*(New in 2.0.0)* Upgrading to 2.0.0 gives the menu new sections and names, and renames the roles Reader, API_Importer
+and Writer to **Viewer**, **Uploader** and **Analyst**. Scripts and pipelines keep working on `/api/v2/`, which the
+upgrade leaves on: move them to `/api/v3/`, then turn **1.x API for scripts** off under **Settings › System settings ›
+API**. Update anything that reads the findings **Export** files, and switch outbound webhooks to the **2.0** payload
+format once their receivers are ready: see [Upgrading to 2.0.0](upgrade-notes.md#upgrading-to-200).
 
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
