@@ -186,7 +186,7 @@ they get no type). Below the table, the preview lists what is left out:
   Several applications on one IP address with their own ports, host names or paths are expected and get no warning.
 
 ![Preview of a Many assets upload into the assessment Quarterly infrastructure scan: 7 findings will go to 4
-assets, three matched by Existing location and one by Short host name, and one host under No matching
+assets, three matched by Host name and one by Short host name, and one host under No matching
 asset](../user-guide/images/03-many-assets.png)
 
 **Download CSV** saves the preview with every row; the page shows at most 500 rows per list. With more than 10 assets,

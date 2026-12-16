@@ -183,7 +183,7 @@ assets and their child assets, with **Grade**, **Open** and **Critical** per row
 its assets, and a parent row shows how many open findings its children have (for example **2 children · +32 open
 below**). Type in **Find an asset** to filter the tree, and use **Expand all** and **Collapse all**.
 
-![Asset hierarchy tree with Corporate Finance, Data Platform and Retail expanded, Retail showing Web shop with its child assets Checkout API and Storefront, and a Grade column](images/02-asset-hierarchy.png)
+![Asset structure tree with Corporate Finance, Data Platform and Retail expanded, Retail showing Web shop with its child assets Checkout API and Storefront, and a Grade column](images/02-asset-hierarchy.png)
 
 A parent and its child always belong to the same organization. Set a parent in the asset form (**Parent asset**,
 which needs `asset.edit` on the parent) or with a bulk change.

@@ -223,9 +223,9 @@ product is out of support, on any asset. *(New in 1.1.24)* The flag can also be 
 | Reports | The same filter in a block, or the runtime filter `{"asset_end_of_life": "true"}`, which also narrows an **Assets table** to the end-of-life servers and their applications |
 | An asset page | The red **End of life** badge opens all the open findings of the server; an application shows **Server end of life** and, in its **Application** card, a red note |
 
-![The Application card of Payroll API: runs on srv01.example.com, a red note that the server is end of life (Windows
-Server 2012 R2 Standard) so the findings of this application count as findings on an end-of-life server, and the
-identifier port 8443](../images/asset-page-application.png)
+![The Application card of an application on fin-legacy-01.example.com: Runs on fin-legacy-01.example.com, a red note
+that the server is end of life (Windows Server 2012 R2 Standard) so the findings of this application count as
+findings on an end-of-life server, and Open footprint](../images/asset-page-application.png)
 
 In 1.1.13 the only way to count these findings was to tag the end-of-life servers and filter by the tag; the filter
 follows upgrades by itself, so such tags are no longer needed.

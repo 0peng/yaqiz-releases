@@ -164,4 +164,4 @@ of life** and **End of support date**, and the asset filters `{"asset_type": "se
 * [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)
 * [End-of-support list](../administration/04-end-of-support-list.md)
 * [Dashboards](03-dashboards.md)
-* [Risk acceptances](../findings/04-risk-acceptances.md)
+* [Accepted risks](../findings/04-risk-acceptances.md)

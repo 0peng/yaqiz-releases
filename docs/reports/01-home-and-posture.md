@@ -97,7 +97,7 @@ state of today.
 
 ![The Snapshot card on Home, with six groups: Assets 33 (3 servers, 12 endpoints, 4 applications, 14 other assets,
 1 end-of-life server, 3 end-of-life endpoints, 9 never scanned, 5 endpoints not seen for 30 days); Open findings 200
-by severity, with 15 known exploited, 108 past SLA and 84 Critical or High with no owner; Software 1; Fix progress;
+by severity, with 15 known exploited, 110 past SLA and 84 Critical or High with no owner; Software 1; Fix progress;
 Connected tools 1, none in error; and Advisories, 5 affecting your findings](../images/home-snapshot.png)
 
 | Group | Numbers |

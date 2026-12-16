@@ -456,7 +456,7 @@ What changes in each version, and what to do before or after the upgrade, is in 
 
 | Symptom | Check | Fix |
 |---|---|---|
-| The downloaded package is tiny, `tar` fails, or `sha256sum -c` does not print `OK` | `ls -l yaqiz-*-onprem.tar.gz*` (the package is about 355 MB) | The file name or version was empty or wrong (for example an unset `$VERSION`), and the download saved an error page. Delete the files and download again with the version written out |
+| The downloaded package is tiny, `tar` fails, or `sha256sum -c` does not print `OK` | `ls -l yaqiz-*-onprem.tar.gz*` (the package is about 393 MB) | The file name or version was empty or wrong (for example an unset `$VERSION`), and the download saved an error page. Delete the files and download again with the version written out |
 | The upgrade stops | Its last lines; `sudo ./deploy/status.sh` | The message says why. Nothing changed before the switch-over; after it, the backup the upgrade took is in `backups/` |
 | Pages look old or broken after an upgrade | | Reload the browser tabs that were open during the upgrade |
 | After the upgrade to 2.0.0 the roles are called **Viewer**, **Uploader** and **Analyst**, or a custom role is called `… (custom)` | **Settings › Roles**; **Settings › Audit logs** | Expected: Reader, API_Importer and Writer are now Viewer, Uploader and Analyst, with the same permissions and members. A custom role that already had one of these names was renamed to `<name> (custom)`, and the audit log records it. Scripts that look up a built-in role by its name need the new name, on `/api/v2/` too ([Upgrade notes](../upgrade-notes.md#upgrading-to-200)) |

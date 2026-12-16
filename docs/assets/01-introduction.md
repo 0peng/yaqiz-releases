@@ -177,9 +177,9 @@ lists who can see the asset; *(changed in 1.1.28)* members are not its owners. T
   contacts **Technical contact**, **Team lead** and **Service manager**. *(Changed in 1.1.28)* The owners are on the
   **Owners** card, no longer under **Details**.
 
-![The cards Addresses and host names, with 192.0.2.20 and srv01.example.com marked Inventory, and Applications on this
-server, with HR Portal (hr.example.com), Intranet (https://192.0.2.20/intranet) and Payroll API (port
-8443)](../images/asset-page-addresses-applications.png)
+![The cards Addresses and host names, with 192.0.2.41 and fin-web-01.example.com marked Inventory, and Applications on
+this server, with Finance Portal (https://192.0.2.41/portal), Payroll (port 8443) and Treasury Dashboard
+(treasury.example.com)](../images/asset-page-addresses-applications.png)
 
 How addresses and applications are set, and what they do for uploads, is in
 [Addresses, owners and applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications).

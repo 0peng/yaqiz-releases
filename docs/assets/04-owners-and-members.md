@@ -469,7 +469,7 @@ dashboard](../reports/03-dashboards.md#the-ownership-dashboard)); scheduled repo
 *(new in 1.1.24)*. *(Changed in 1.1.28)* What nobody owns stands out: Home shows **Critical / High, no owner** (no
 owner team and no assignee; [Snapshot](../reports/01-home-and-posture.md#snapshot)), the **Ownership** dashboard **No
 owner — Critical and High**, and **My tasks** lists **Urgent findings without an owner** and, under **Unclaimed team
-work**, what your teams own and nobody has taken yet ([My tasks](../reports/01-home-and-posture.md#my-work)).
+work**, what your teams own and nobody has taken yet ([My tasks](../reports/01-home-and-posture.md#my-tasks)).
 
 <a name="asset-manager-and-assignee"></a>
 

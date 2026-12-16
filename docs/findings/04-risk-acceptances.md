@@ -1,4 +1,4 @@
-# Risk acceptances
+# Accepted risks
 
 [Documentation](../README.md) › [Triage Findings](README.md)
 

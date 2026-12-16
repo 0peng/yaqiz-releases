@@ -121,7 +121,7 @@ the names the app uses: `assessments/` and `scans/` instead of `engagements/` an
 to `/api/v3/` is refused with a 400 that names the v3 name. Your API tokens work on both. To move:
 
 1. Change each script with the tables of **Moving scripts to /api/v3/** in the
-   [2.0.0 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.0.0) ([REST API](automation/04-api.md)).
+   [2.0.0 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.0.0) ([REST API](automation/04-api.md#new-in-200)).
    A script gets a token from **Profile › API token** or with `POST /api/v3/auth/token/`.
 2. Watch **Settings › System status**: its check **1.x API for scripts** says how many script calls `/api/v2/` answered
    in the last 30 days and who called last.
