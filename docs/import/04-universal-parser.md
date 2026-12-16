@@ -30,7 +30,7 @@ a custom format ([View only](../administration/05-license.md#view-only)).
 
 ## Create a custom format
 
-1. Go to **Connect › Upload › Custom formats** and click **New custom format**.
+1. Go to **Intake › Custom formats** and click **New custom format**.
 2. Step **Sample report**: enter a **Label**, for example `Inventory scanner CSV`. The page shows the scanner it
    gives: "Inventory scanner CSV (custom format)".
 3. Upload a real report of the tool under **Sample report** (CSV, JSON or XML, at most 5 MB).
@@ -59,14 +59,14 @@ Where Yaqiz finds the findings, and how you name a field, depends on the file ty
 
 * **Several paths, one field**: **Description**, **How to fix**, **Impact**, **References**, **Why this severity** and
   **How to reproduce** take more than one source path; the values are combined into sections.
-* **Other fields** you can map: Date, CWE, CVSS v3 vector and score, CVSS v4 vector, Component name and version,
+* **Other fields** you can map: Date, CWE, CVSS v3 vector and score, CVSS v4 vector, Library name and version,
   File path, Line number, Open, Confirmed, False positive, EPSS score and percentile, Tool's finding ID, Tool's
   vulnerability ID, Tags, Endpoints / URLs, Vulnerability IDs, Fix version and Service.
 * **Endpoints / URLs** become the finding's locations. Map them when you want to use **Many assets** with the custom
   format.
 * **Scan updates** recognise a finding of a custom format by its title, severity and description. When the tool gives
   each finding a stable ID, map **Tool's finding ID** and ask an administrator to match on it under
-  **Settings › Risk & matching › Matching configuration**.
+  **Settings › Risk & matching › Match rules**.
 * **Automatic** severity recognises common words (critical, high, moderate, warning, minor, informational …) and
   reads numbers as scores from 0 to 10, such as CVSS: 9 and above is Critical, 7 and above High, 4 and above Medium,
   above 0 Low and 0 Info. A value it does not know becomes Info, so map such values yourself. A 1–5 scale is read as

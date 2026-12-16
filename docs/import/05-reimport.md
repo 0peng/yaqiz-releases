@@ -22,7 +22,7 @@ lists. **Update scan** works inside one scan and keeps one scan per report that 
 
 ## Update a scan
 
-1. Open the scan, for example from **Connect › Upload › Scan history**, and click **Update scan**. Or, on
+1. Open the scan, for example from **Scope › Scans**, and click **Update scan**. Or, on
    **Upload scan**, choose **Update scan** under **2. Destination** and pick the **Scan**. The scan type is taken from
    the scan and cannot be changed.
 2. Choose the file and the options. **Close old findings** is on by default. **Do not reopen** keeps findings that
@@ -31,20 +31,22 @@ lists. **Update scan** works inside one scan and keeps one scan per report that 
 
 The **Scan updated** card shows the **Created**, **Closed**, **Reopened** and **Untouched** findings.
 
-From a pipeline, `POST /api/v2/reimport-scan/` takes the scan's ID in `test`, or the organization, asset and
-assessment names. With names, Yaqiz updates the newest scan of that scanner in the assessment (with that
-`test_title`, if you send one), and creates the scan on the first run. By default the first run closes nothing
-([CI/CD pipelines](../automation/02-ci-cd.md)). *(Changed in 1.1.29)* `scan_type` may be any name of the scan's
-scanner, the earlier names of 1.1.28 included ([Report formats](../tools/01-report-formats.md)): `Trivy Scan` updates a
-**Trivy** scan. A report of another scanner is refused with "Scanner mismatch: the scan is from '…', the report is for
-'…'." Until 1.1.28 another name of the same format was a different scan type and was refused with "Test type
-mismatch".
+From a pipeline, `POST /api/v3/upload/update/` takes the scan's ID in `scan`, or the organization, asset and
+assessment names (`organization_name`, `asset_name`, `assessment_name`). With names, Yaqiz updates the newest scan of
+that scanner in the assessment (with that `scan_name`, if you send one), and creates the scan on the first run. By
+default the first run closes nothing ([CI/CD pipelines](../automation/02-ci-cd.md)). *(Changed in 2.0.0)* Scripts
+written for 1.x send the same to `POST /api/v2/reimport-scan/` with `test`, `test_title` and `scan_type`; they keep
+working while the 1.x API is on. *(Changed in 1.1.29)* `upload_format` (`scan_type` on `/api/v2/`) may be any name of
+the scan's scanner, the earlier names of 1.1.28 included ([Report formats](../tools/01-report-formats.md)): `Trivy Scan`
+updates a **Trivy** scan. A report of another scanner is refused with "Scanner mismatch: the scan is from '…', the
+report is for '…'." Until 1.1.28 another name of the same format was a different scan type and was refused with
+"Test type mismatch".
 
 ## How findings are matched
 
-Each scanner has an update rule: the fields that identify a finding, or the tool's own unique ID. The **Matching
-policy** card on the scan page shows it under **Update scan**. An administrator can change it under
-**Settings › Risk & matching › Matching configuration** ([Duplicates and deduplication](../findings/03-duplicates.md)).
+Each scanner has an update rule: the fields that identify a finding, or the tool's own unique ID. The **Match rules**
+card on the scan page shows it under **Update scan**. An administrator can change it under
+**Settings › Risk & matching › Match rules** ([Duplicates and deduplication](../findings/03-duplicates.md)).
 
 | A finding of the report… | Result |
 |---|---|
@@ -56,11 +58,11 @@ policy** card on the scan page shows it under **Update scan**. An administrator 
 A finding of the scan that the report no longer lists is closed as Fixed (**Closed**) when **Close old findings** is
 on. *(new in 1.1.19)* A comment type marked **Mandatory** does not hold this back
 ([Change the status of one finding](../findings/02-statuses.md#change-the-status-of-one-finding)). Your triage
-decisions survive scan updates: false positives, risk acceptances and duplicates stay as you set them.
+decisions survive scan updates: false positives, accepted risks and duplicates stay as you set them.
 
 On a matched finding, Yaqiz also:
 
-* refreshes the fix version, whether a fix is available, the file path, the line and the component version;
+* refreshes the fix version, whether a fix is available, the file path, the line and the library version;
 * adds locations that are new and marks locations no longer reported as fixed;
 * sets **Confirmed** when you chose **Yes** or **No** for it (not on triaged findings).
 

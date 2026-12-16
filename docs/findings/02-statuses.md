@@ -4,7 +4,7 @@
 
 Triage means deciding what each finding needs: a fix, a second opinion, or a decision that it is not a real or not a
 relevant risk. This page explains each status a finding can have, how to set it on one finding or on many at once, and
-how findings are reopened. To accept a risk formally, with an owner and an expiry date, see
+how findings are reopened. To accept a risk, with an owner, an expiry date and an approver, see
 [Risk acceptances](04-risk-acceptances.md). For the **Duplicate** status, see
 [Duplicates and deduplication](03-duplicates.md). To list findings by status, see
 [Filters and saved views](06-filters-and-views.md).
@@ -21,18 +21,18 @@ finding is real.
 | **Fixed** | Fixed and closed | **Close**; a scan update that no longer lists it |
 | **False positive** | Not a real issue; closed | **⋯ › False positive** |
 | **Out of scope** | Real, but not yours to fix; closed | **⋯ › Out of scope** |
-| **Risk accepted** | Known risk, deliberately not fixed for now | **⋯ › Accept risk (quick)**, a risk acceptance |
+| **Risk accepted** | Known risk, deliberately not fixed for now | A risk acceptance, once an approver approves it (**⋯ › Submit risk acceptance…**) |
 | **Duplicate** | The same issue as another finding (the original) | Deduplication; **⋯ › Mark as duplicate of…** |
-| **Inactive** | Not open, without a closing decision | **Bulk actions › Change status… › Inactive**, a rule |
+| **Inactive** | Not open, without a closing decision | **Bulk actions › Change status… › Inactive**, a playbook |
 
 **Open (actionable)** findings are the open ones that are not fixed, false positive, out of scope, risk accepted or a
-duplicate. Findings in review are open too. Open findings are what **Inventory › Findings › Open**, My work, the SLA
-clock and most counts on Home and Insights are about. **Closed** means Fixed, False positive or Out of scope.
+duplicate. Findings in review are open too. Open findings are what **Findings › Open**, My tasks, the SLA clock and
+most counts on Home and Statistics are about. **Closed** means Fixed, False positive or Out of scope.
 
 ## Who may change a status
 
-Status changes need the permission "Change finding status (close, reopen, false positive, out of scope, accept risk,
-confirm, duplicates, reviews)". The Writer, Maintainer and Owner roles have it on the
+Status changes need the permission "Change finding status (close, reopen, false positive, out of scope, remove risk
+acceptance, confirm, duplicates, reviews)". The Analyst, Maintainer and Owner roles have it on the
 organizations and assets where they are granted. Editing a finding's fields needs "edit" on findings. Buttons and menu
 entries you may not use are not shown.
 
@@ -46,7 +46,7 @@ entries you may not use are not shown.
 *(New in 1.1.19)* When your administrator has marked a comment type **Mandatory**, add a note of that type under the
 finding's **Notes** before you close it, mark it a false positive or put it out of scope. Otherwise the action is
 refused, for example with "Add a Remediation note before closing this finding." The same holds for **Clear review**
-with a closing **Resulting status** and for **Bulk actions**. Uploads, connectors and triage rules are not held back
+with a closing **Resulting status** and for **Bulk actions**. Uploads, connectors and playbooks are not held back
 ([Introduction to Findings](01-introduction.md#the-parts-of-a-finding-page)).
 
 | Action | Where | Result |
@@ -56,19 +56,19 @@ with a closing **Resulting status** and for **Bulk actions**. Uploads, connector
 | **Mark confirmed** / **Mark not confirmed** | ⋯ menu | Adds or removes the **Confirmed** badge |
 | **False positive** | ⋯ menu | **False positive**; the **Confirmed** badge is removed |
 | **Out of scope** | ⋯ menu | **Out of scope** |
-| **Accept risk (quick)** / **Unaccept risk** | ⋯ menu | **Risk accepted** without a record or expiry, or back |
-| **Add to risk acceptance…** | ⋯ menu | Opens a new formal risk acceptance for this finding |
+| **Submit risk acceptance…** | ⋯ menu, open findings | Opens a risk acceptance for this finding; **Risk accepted** once an approver approves it |
+| **Unaccept risk** | ⋯ menu, risk-accepted findings | Takes it out of its risk acceptance: **Open** again |
 | **Mark as duplicate of…** | ⋯ menu | **Duplicate** of the **Original finding ID** you enter |
 
 Duplicates and false positives cannot be confirmed. Closing a finding, or marking it false positive, takes it out of
 any risk acceptance. Closing it, or marking it false positive or out of scope, also marks its open locations
 accordingly and, when the issue tracker mapping says so, closes its ticket
-([Issue trackers](../connectors/03-issue-trackers.md)). Accepting the risk of a finding removes its assignee.
+([Issue trackers](../connectors/03-issue-trackers.md)). Once its risk is accepted, a finding loses its assignee.
 
 The ⋯ menu also offers **Request review** (or **Clear review**), **Push to issue tracker**, **Copy finding** and
 **Delete**. Prefer closing to deleting: a closed finding keeps its history. *(Changed in 1.1.30)* Deleting a finding,
 here or with **Bulk actions › Delete…**, also removes from its asset the locations that no other finding of the asset
-reports. Locations from the asset inventory (change plans) and locations added to the asset by hand stay.
+reports. Locations from the asset inventory (bulk changes) and locations added to the asset by hand stay.
 
 ## Request a review
 
@@ -77,7 +77,7 @@ To get a second opinion before you decide:
 1. Choose **⋯ › Request review**.
 2. Pick the **Reviewers** (at most 100; they must be able to see the finding) and write a **Note**.
 3. Click **Request review**. The finding becomes **In review**, loses its **Confirmed** badge, and the reviewers get an
-   alert. They find it on **My work** under **Reviews**.
+   alert. They find it on **My tasks** under **Reviews**.
 
 The reviewer then chooses **⋯ › Clear review**, picks the **Resulting status** (**Keep open**, **Confirmed**, **False
 positive**, **Out of scope** or **Fixed**), adds a **Note** and clicks **Clear review**.
@@ -99,8 +99,12 @@ finding. When no finding was changed, the dialog says "No selected finding was c
 selection is cleared, until you click **Close**.
 
 The same menu offers **Bulk edit (severity, category, EOL)…**, **Tags…**, **Assign…**, **Request review…**,
-**Accept risk (quick)**, **Unaccept risk**, **Push to issue tracker** and **Delete…**. **Fix in review** (called
+**Unaccept risk**, **Submit risk acceptance…**, **Push to issue tracker** and **Delete…**. **Fix in review** (called
 Under defect review until 1.1.28) marks findings for a review of their fix without changing the status they show.
+*(Changed in 2.0.0)* Bulk actions no longer accept risk: **Accept risk (quick)** is gone, and **Submit risk
+acceptance…** submits the selected findings of one asset for approval
+([Risk acceptances](04-risk-acceptances.md#where-to-submit)). The API's bulk edit refuses `"risk_accept": "accept"`
+and the status `risk_accepted`.
 
 ### Bulk edit (severity, category, EOL)
 
@@ -130,7 +134,7 @@ Routing does not change an owner set by hand, but that owner is removed when it 
 The dialog "N findings were skipped" gives each reason: "closed findings cannot be assigned", "the assignee has no
 access to this finding", "closed findings cannot be given an owner team" or "the team Database team has no access to
 this finding". To give a team access, add it as a member of the asset or its organization
-([Owners and members](../assets/04-owners-and-members.md#assign-owner-a-role-on-many-assets-at-once)).
+([Owners and members](../assets/04-owners-and-members.md#give-access-a-role-on-many-assets-at-once)).
 
 An owner set with **Assign…** counts as set by hand: routing by category never changes it
 ([Vulnerability routing](../administration/10-vulnerability-routing.md#an-owner-set-by-hand-is-never-changed)).
@@ -162,5 +166,5 @@ Every change is listed under **History › Status changes**, with who made it an
 * [Introduction to Findings](01-introduction.md)
 * [Risk acceptances](04-risk-acceptances.md)
 * [Duplicates and deduplication](03-duplicates.md)
-* [Triage rules](../automation/01-triage-rules.md): change statuses automatically with **Set Status**
+* [Playbooks](../automation/01-triage-rules.md): change statuses automatically with **Set Status**
 * [SLAs and prioritization](../administration/03-slas-and-prioritization.md)
