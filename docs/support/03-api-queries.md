@@ -1224,7 +1224,7 @@ Without `member.manage` the change answers 403: "Giving an owner role or the bus
 permission." A role that changes routes the open vulnerabilities of the asset, and of the applications that use its
 roles, again. The asset list takes the filters `has_server_owner`, `server_owner_group`, `server_owner_user` (user ids
 or `me`) and the same for `application_owner`; a change plan takes the columns `server_owner` and `application_owner`
-([Change plans](#change-plans)). *(new in 1.1.28)* The database owner works the same way (`database_owner_group`,
+([Change plans](#bulk-changes-change-plans)). *(new in 1.1.28)* The database owner works the same way (`database_owner_group`,
 `database_owner_user`), and the business owner is one person (`business_owner`): see
 [The category and the owners of an asset](#the-category-and-the-owners-of-an-asset-new-in-1128).
 
@@ -1392,13 +1392,17 @@ mac-007.example.com,Retail Banking,macOS 14 Sonoma,kim.ito@example.com,Marketing
 
 The columns are described in [Endpoints](../assets/08-endpoints.md#step-1-the-endpoints).
 
-### Change plans
+<a name="change-plans"></a>
+
+### Bulk changes (change plans)
 
 A change plan (a bulk change on screen: **Scope › Assets › Bulk changes**) collects hierarchy changes, shows every
 effect before anything is written, and is applied in one step; an applied plan can be undone. Creating a plan writes
 nothing.
 
-#### List change plans
+<a name="list-change-plans"></a>
+
+#### List bulk changes
 
 `GET /change-plans/` · any signed-in user (the plans you may see) · filters `status` (`draft`, `applied`,
 `discarded`, …), `source` (`api`, `ui`, `csv`), `q`, and *(new in 1.1.16)* `kind` (`assets` or `endpoints`). Since
@@ -1435,7 +1439,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/change-plans/?kin
 ]}
 ```
 
-#### Create a change plan (**changes data**: creates a draft only)
+<a name="create-a-change-plan-changes-data-creates-a-draft-only"></a>
+
+#### Create a bulk change (**changes data**: creates a draft only)
 
 `POST /change-plans/` · `asset.edit` on at least one asset (or `asset.configure`, or `asset.add` in an
 organization); each operation is checked against your permissions
@@ -1628,7 +1634,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/change-pl
 {"id": 4, "status": "discarded"}
 ```
 
-### Locations
+<a name="locations"></a>
+
+### Footprint (locations)
 
 Locations are the hosts, URLs, IP addresses, packages and files where findings were seen (**Scope › Footprint**).
 A location can belong to several assets.
@@ -1684,7 +1692,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 *(1.1.30)* Yaqiz records that the location was added by hand: deleting findings never removes it from the asset.
 
-### Components
+<a name="components"></a>
+
+### Libraries (components)
 
 The software components (packages and their versions) named by findings, with how many are open and on how many
 assets (**Scope › Libraries**). Takes the findings filters of section 6, such as `organization` or `asset`; since
@@ -3147,9 +3157,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/findings/export/?
 
 ---
 
-## 7. Risk acceptances, bundles, write-ups and analysis
+<a name="7-risk-acceptances-bundles-write-ups-and-analysis"></a>
 
-### List risk acceptances
+## 7. Accepted risks, bundles, write-ups and analysis
+
+<a name="list-risk-acceptances"></a>
+
+### List accepted risks
 
 `GET /risk-acceptances/` · `risk_acceptance.view` (**Respond › Accepted risks**, and the **Accepted risks** tab of an asset)
 
@@ -3172,7 +3186,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/risk-acceptances/
 ]}
 ```
 
-### Request a risk acceptance (**changes data**)
+<a name="request-a-risk-acceptance-changes-data"></a>
+
+### Submit a risk acceptance (**changes data**)
 
 Accepts the risk of findings of one asset until an end date. *(2.0.0)* Every request starts as **Pending approval**
 (`pending`); its findings show **Risk accepted** once an approver approves it (below). Until 2.0.0 a request was
@@ -3205,7 +3221,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 *(2.0.0)* `needs_another_approver` (read only) is `true` for the person who requested it while **Block self-approval**
 is on: another approver must approve it, reinstate it or widen it (below).
 
-### The findings of a risk acceptance, adding and removing findings
+<a name="the-findings-of-a-risk-acceptance-adding-and-removing-findings"></a>
+
+### The findings of an accepted risk, adding and removing findings
 
 `GET /risk-acceptances/{id}/findings/` · `risk_acceptance.view`; `POST …/add-findings/` with `{"findings": [ids]}`
 and `POST …/remove-finding/` with `{"finding": id}` · `risk_acceptance.edit` and `finding.edit` (**changes data**).
@@ -3265,7 +3283,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 {"id": 5, "workflow_state": "rejected", "approver": 1}
 ```
 
-### End or reinstate a risk acceptance (**changes data**)
+<a name="end-or-reinstate-a-risk-acceptance-changes-data"></a>
+
+### End or reinstate an accepted risk (**changes data**)
 
 `POST /risk-acceptances/{id}/expire/` (optional `{"reason": "…"}`) ends it now and reopens its findings;
 `POST /risk-acceptances/{id}/reinstate/` (optional `{"expiration_date": "…"}`) starts an expired one again ·
@@ -3552,9 +3572,13 @@ check **Settings › System settings › Outbound connections** and the server's
 
 ---
 
-## 9. Insights and Home
+<a name="9-insights-and-home"></a>
 
-### Insights pages
+## 9. Statistics and Home
+
+<a name="insights-pages"></a>
+
+### Statistics pages
 
 The six pages of **Workspace › Statistics** (**Insights** before 2.0.0): `executive` (**Leadership**), `priority`
 (**Risk**), `program` (**Coverage**), `remediation` (**Fix progress**), `aging` (**Aging**, *new in 1.1.14*) and `tool`
@@ -3696,7 +3720,9 @@ The **Leadership** chart `open_by_age` follows the methodology too, with a `link
 An unknown page answers 400
 (`Unknown Statistics page. Use one of: executive, priority, program, remediation, aging, tool.`).
 
-### The Insights menu *(new in 1.1.18)*
+<a name="the-insights-menu-new-in-1118"></a>
+
+### The Statistics menu *(new in 1.1.18)*
 
 The pages of **Workspace › Statistics** in their order. A built-in page (`kind` `builtin`) shows the figures of
 `GET /insights/{page}/` with its `params`: **Endpoints** is `executive` with `asset_type=endpoint`. A page of widgets
@@ -3779,7 +3805,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/command-center/?w
 }
 ```
 
-### My work
+<a name="my-work"></a>
+
+### My tasks
 
 Your queue (**Workspace › My tasks**): overdue and soon-due findings assigned to you, reviews waiting for you, and what
 waits on others.
@@ -4081,7 +4109,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/widget-data/catal
  "time_buckets": ["day", "week", "month"]}
 ```
 
-### Report templates
+<a name="report-templates"></a>
+
+### Report layouts
 
 Report layouts (templates in the API) define the blocks of a report (**Workspace › Reports › Layouts**). They are
 shared with every user.
@@ -4188,14 +4218,18 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 
 ---
 
-## 11. Triage engine rules
+<a name="11-triage-engine-rules"></a>
+
+## 11. Playbooks
 
 Rules (playbooks) act on findings and assets automatically: a trigger (a new finding, a scan upload, a schedule, a
 webhook, a manual run), conditions and actions (**Respond › Playbooks**). A rule is visible to its owner, to its owner group
 (`visibility: group`) or to every rules administrator (`visibility: global`); only its owner or a superuser changes
 or runs it. Rules are built in the editor: the API is mostly for reading what a rule did.
 
-### List rules
+<a name="list-rules"></a>
+
+### List playbooks
 
 `GET /rules/` · `config.rules` (Manage playbooks) · filters `enabled`, `mode` (`dry_run`, `live`), `trigger_type`
 (`finding`, `asset`, `upload` for **When a Scan Has Landed**, `schedule`, `webhook`, `manual`), `q`; `GET /rules/{id}/`
@@ -4219,7 +4253,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/rules/?enabled=tr
 
 Secrets in a rule's steps (webhook URLs, bearer tokens) are masked in every answer.
 
-### Run a rule, or a dry run
+<a name="run-a-rule-or-a-dry-run"></a>
+
+### Run a playbook, or a dry run
 
 A dry run (**Dry run**) records what the rule would change and sends nothing; a run (**Run now**) applies it at once to
 **every** finding or asset in the rule's scope, not only new ones, and sends its messages. Both return the run.
@@ -4254,7 +4290,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 *(1.1.29)* A change names the status in the words of the findings list (`status -> fixed`, `status -> out of scope`);
 before, it named the stored value (`status -> mitigated`, `status -> out_of_scope`).
 
-### Switch a rule on or off, or to dry-run mode (**changes data**)
+<a name="switch-a-rule-on-or-off-or-to-dry-run-mode-changes-data"></a>
+
+### Switch a playbook on or off, or to dry-run mode (**changes data**)
 
 `PATCH /rules/{id}/` with `enabled` (`true` / `false`) or `mode` (`dry_run`: the rule runs on its trigger but only
 records; `live`) · the rule's owner or a superuser
@@ -4271,7 +4309,9 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 restores one, `GET /rules/{id}/export/` gives the rule as a `yaqiz-rule/v1` document and `POST /rules/import/` creates
 a disabled rule from one. `GET /rules/templates/` lists the ready-made rules of **Templates**.
 
-### Runs and their results
+<a name="runs-and-their-results"></a>
+
+### Run history
 
 What each run did and why (**Respond › Playbooks › Run history**): trigger (*2.0.0:* `upload.completed` for a run
 after an upload, `import.completed` on `/api/v2/`), counts, per-node counts, every change, and the
@@ -4300,7 +4340,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/rule-runs/30/"
  "changes": [{"id": 98, "kind": "finding", "node": "n2", "change": "status -> out of scope (dry run)"}]}
 ```
 
-### Deliveries
+<a name="deliveries"></a>
+
+### Outbox
 
 The messages rules sent (Slack, Teams, email, webhook, alert, ticket), with their status (**Respond › Playbooks ›
 Outbox**). Destinations are masked, and only the HTTP status of the answer is kept.
@@ -4324,9 +4366,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/deliveries/?statu
 
 ---
 
-## 12. Connectors, issue trackers, webhooks and notifications
+<a name="12-connectors-issue-trackers-webhooks-and-notifications"></a>
 
-### Upstream connectors
+## 12. Connected tools, ticketing, webhooks and notifications
+
+<a name="upstream-connectors"></a>
+
+### Connected tools
 
 Connectors pull findings from tools' APIs or collect report files (**Intake › Connected tools**). A connector **discovers**
 records (the tool's projects, scans or targets), you **map** each record to an asset, and each **sync** updates the
@@ -4479,7 +4525,9 @@ its names of 1.1.28. The
 **Report format** of a report-file connector (`report_format`) is stored as the scanner name; an earlier name sent
 to the API is stored as the scanner it names.
 
-### Downstream issue trackers
+<a name="downstream-issue-trackers"></a>
+
+### Ticketing
 
 Trackers (Jira, GitHub, GitLab, Azure DevOps, ServiceDesk Plus, ServiceNow, Linear, a generic webhook) and the
 mappings that say which findings open tickets where (**Respond › Ticketing**).
@@ -4588,7 +4636,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/findings/
 
 A refusal is a 400 with the reason, for example `{"detail": "Push failed: Connection timed out (jira.example.com)"}`.
 
-### Notification webhooks
+<a name="notification-webhooks"></a>
+
+### Outbound webhooks
 
 JSON receivers for platform events such as scan uploads, SLA breaches and new advisories (**Settings › Notifications ›
 Outbound webhooks**). The header value (for example an API key of the receiver) is write-only.
@@ -4716,7 +4766,9 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/alerts/ma
 {"updated": 12}
 ```
 
-### Webhook receivers (inbound)
+<a name="webhook-receivers-inbound"></a>
+
+### Incoming webhooks
 
 A receiver gives an outside system (a SOAR, a ticketing tool) a URL that starts a rule with a **Webhook** trigger
 (**Respond › Playbooks › Incoming webhooks**). The token in the URL is shown once, when the receiver is created or the
@@ -5441,7 +5493,9 @@ Apply routes the open vulnerabilities that were routed before or have no owner; 
 and it is recorded in the audit log. Run again, it answers `{"updated": 0}`. While routing is off: 400,
 `{"enabled": ["Routing is off. Turn it on first."]}`.
 
-### Feature flags
+<a name="feature-flags"></a>
+
+### Optional features
 
 The optional modules of **Settings › Optional features** (Footprint, Connected tools, Playbooks, Custom formats, …).
 *(2.0.0)* **Accepted risk approvals** (`risk_acceptances_v2`) is no longer optional: it is always on, and the list leaves
