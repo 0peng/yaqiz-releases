@@ -3,7 +3,7 @@
 [Documentation](../README.md) › [Upload Data](README.md)
 
 A report goes either to one asset, or, with **Many assets**, to many assets at once: each server's findings land on
-the asset of that server. This page explains both uploads on **Connect › Upload › Upload scan**, how **Many assets**
+the asset of that server. This page explains both uploads on **Intake › Upload scan**, how **Many assets**
 matches hosts to assets, how findings reach the applications on a server *(new in 1.1.14)*, what **Check matches**
 shows, and when an upload runs in the background. For what happens to
 each finding during an upload, see [Introduction to uploading](01-introduction.md). To update an existing scan, see
@@ -24,7 +24,7 @@ Update scan and Many assets, and the pipeline command](../user-guide/images/03-a
 
 ## Upload to one asset
 
-1. Go to **Connect › Upload › Upload scan**. You can also click **Upload scan** on an asset or assessment page, which
+1. Go to **Intake › Upload scan**. You can also click **Upload scan** on an asset or assessment page, which
    fills in the destination for you.
 2. Under **1. Scan report**, open **Scan type** and type part of the tool's name or a file extension. The list is
    grouped by category and shows the file types of each scanner and, after **Also:**, the names it had until 1.1.28;
@@ -96,10 +96,10 @@ which evidence decided:
 | Matched by | The host goes to the asset… |
 |---|---|
 | **IP address** | whose name is the host's IP address or contains it, e.g. "Payroll (192.0.2.74)" |
-| **IP address (asset inventory)** | that has the address from the asset inventory: the `ip_addresses` column of a change plan, or an address the upgrade to 1.1.14 took from its description *(new in 1.1.14)* |
+| **IP address (asset inventory)** | that has the address from the asset inventory: the `ip_addresses` column of a bulk change, or an address the upgrade to 1.1.14 took from its description *(new in 1.1.14)* |
 | **Existing location** | that already has the host among its locations from earlier uploads |
 | **Host name** | whose name is the host's full host name, e.g. `srv01.example.com` |
-| **Host name (asset inventory)** | that has the host name from the `hostnames` column of a change plan *(new in 1.1.14)* |
+| **Host name (asset inventory)** | that has the host name from the `hostnames` column of a bulk change *(new in 1.1.14)* |
 | **Host name of an application**, **IP address of an application** | the server of an application that has this host name or address of its own, e.g. `hr.example.com` *(new in 1.1.14)* |
 | **IP address in description** | whose **Description** contains the host's IP address |
 | **Short host name** | whose name is the first part of the host name: **srv01** for `srv01.example.com` |
@@ -109,7 +109,7 @@ which evidence decided:
 
 Evidence that fits several assets, such as two assets with the same short name, decides nothing, and Yaqiz tries the
 next kind. A host whose evidence still points at more than one asset is not uploaded. So that your servers are found,
-give each server its IP addresses and host names with the `ip_addresses` and `hostnames` columns of a change plan *(new
+give each server its IP addresses and host names with the `ip_addresses` and `hostnames` columns of a bulk change *(new
 in 1.1.14)*
 ([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)), or
 name its asset after its host name or IP address. An IP address written in an asset's **Description** still matches, at
@@ -126,7 +126,7 @@ are removed with the command `prune_location_links` ([Upgrading to 1.1.30](../up
 *(new in 1.1.14)* One server often runs several applications, each with its own owners: a payroll API on port 8443, an
 HR portal on the virtual host `hr.example.com`, an intranet under `https://192.0.2.20/intranet`. In Yaqiz, each is an
 asset of type `application` whose parent is the server, told apart by a port, a host name or a URL path (its
-identifiers, set with a change plan:
+identifiers, set with a bulk change:
 [Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
 Once a host is matched to a server, each of its findings goes on to the application it was found on:
 
@@ -197,7 +197,7 @@ asset](../user-guide/images/03-many-assets.png)
 With **Create an asset for each one in organization**, each host that matches no asset gets a new asset in that
 organization, named after its host name, or its IP address when it has none. *(new in 1.1.15)* The choice after **as**
 gives the new assets the type **Server** or **Endpoint**: a report of workstations, such as an endpoint scan, creates
-endpoints that appear on **Inventory › Endpoints › All** ([Endpoints](../assets/08-endpoints.md)). You need the
+endpoints that appear on **Scope › Endpoints › All** ([Endpoints](../assets/08-endpoints.md)). You need the
 permission to add assets in that organization. *(new in 1.1.21)* The organization list offers only such
 organizations, and without that permission anywhere, **Create an asset for each one in organization** is not offered.
 The new assets start with a name, the type you chose and, when the report states one, the operating system.
@@ -208,8 +208,8 @@ no rule gave, and add business context next ([Owners and members](../assets/04-o
 [Business context](../assets/06-business-context.md)). While an asset has no **Server owner**, **Database owner** or
 **Application owner**, the findings whose category goes to that role get no owner, unless the route names a usable
 **If nobody can take it** team; once you set the role, the open findings of its categories get it
-([When routing runs](../administration/10-vulnerability-routing.md#when-routing-runs)). **Assets › Data quality** lists
-the assets without an owner ([Data quality](../assets/09-data-quality.md)).
+([When routing runs](../administration/10-vulnerability-routing.md#when-routing-runs)). **Scope › Assets › Data
+quality** lists the assets without an owner ([Data quality](../assets/09-data-quality.md)).
 
 *(new in 1.1.28)* The upload announces the new assets with the **Asset added** notification: one for each asset when it
 creates up to 10, one per organization when it creates more
@@ -222,7 +222,7 @@ so uploading an old report leaves a later date ([Endpoints](../assets/08-endpoin
 ### The result
 
 **Upload to N assets** uploads each asset's findings exactly like an upload to that asset, with the same permissions,
-deduplication, SLAs, owners by category *(new in 1.1.24)*, rules and notifications. Each asset gets a new scan in the
+deduplication, SLAs, owners by category *(new in 1.1.24)*, playbooks and notifications. Each asset gets a new scan in the
 assessment. The **Upload complete** card shows **Assets**, **Created**, **Closed** and **Duplicates**, and for each
 asset its counts and **View scan**; **Download CSV** saves the result. If an asset fails, the card is titled
 **Upload finished with errors** and shows the error on that asset's row; the other assets are uploaded all the same.
@@ -275,18 +275,19 @@ web worker busy for longer.
 
 ## From a script
 
-The same uploads work through the REST API: `POST /api/v2/import-scan/` for one asset and
-`POST /api/v2/import-scan/split/` for many assets, where `dry_run=true` only checks the matches. A check of a report
-larger than 8 MB, or one sent with `background_import=true`, answers **202** with a `check_url`
-(`/api/v2/import-scan/split/checks/{id}/`) to ask until its `status` is `done` *(new in 1.1.14)*. With
+The same uploads work through the REST API: `POST /api/v3/upload/` for one asset and
+`POST /api/v3/upload/split/` for many assets, where `dry_run=true` only checks the matches. A check of a report
+larger than 8 MB, or one sent with `background_upload=true`, answers **202** with a `check_url`
+(`/api/v3/upload/split/checks/{id}/`) to ask until its `status` is `done` *(new in 1.1.14)*. With
 `unmatched=create`, `unmatched_asset_type=server` or `endpoint` gives the new assets their type *(new in 1.1.15)*;
-without it, assets created through the API have no type. See
-[CI/CD pipelines](../automation/02-ci-cd.md) and the [API queries](../support/03-api-queries.md#5-imports) of the
-support guide.
+without it, assets created through the API have no type. *(Changed in 2.0.0)* Scripts written for 1.x call
+`/api/v2/import-scan/` and `/api/v2/import-scan/split/` with `background_import`; they keep working while the 1.x API
+is on. See [CI/CD pipelines](../automation/02-ci-cd.md) and the [API queries](../support/03-api-queries.md#5-uploads)
+of the support guide.
 
 ## Related
 
 * [Excel, Word and CSV findings](03-spreadsheets-and-word.md)
 * [Updating a scan and closing fixed findings](05-reimport.md)
 * [Scan history](06-import-history.md)
-* [Troubleshooting uploads](../support/05-troubleshooting.md#imports)
+* [Troubleshooting uploads](../support/05-troubleshooting.md#uploads)

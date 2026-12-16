@@ -60,7 +60,7 @@ Yaqiz reads the report as a report of the chosen scanner and then, for every fin
    1.1.28)* **Database** findings to its **Database owner** (while nobody can take them, to the team called **Database
    team**), and the other categories, **Software** included, to its **Server owner**
    ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs),
-   [Categories](../findings/01-introduction.md#categories)). A triage rule that sets an owner runs after the upload and
+   [Categories](../findings/01-introduction.md#categories)). A playbook that sets an owner runs after the upload and
    wins.
    * *(changed in 1.1.28)* An owner or a team gets the finding only when it can see it. When nobody can take it and the
      route has no usable **If nobody can take it** team, the finding has **No owner**.
@@ -74,7 +74,7 @@ Yaqiz reads the report as a report of the chosen scanner and then, for every fin
 5. **Enriches** it: when Yaqiz already knows a CVE of the finding, its EPSS score and whether it is known to be
    exploited (CISA KEV) are added at once. The daily enrichment updates them later.
 6. **Checks for duplicates** against the findings of the same asset that are not fixed: those of the same scanner and,
-   where the matching configuration allows it, those of other scanners. A duplicate is linked to its original and does
+   where the match rules allow it, those of other scanners. A duplicate is linked to its original and does
    not count as open work ([Duplicates and deduplication](../findings/03-duplicates.md)).
 7. **Closes old findings** when you asked for it: the findings of earlier uploads that the report no longer lists
    ([Updating a scan and closing fixed findings](05-reimport.md)).
@@ -89,8 +89,8 @@ After the upload, Yaqiz also:
   ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).
   *(new in 1.1.28)* The asset's category follows a new operating system, unless it was chosen by hand;
 * works out the asset's end-of-life state again *(new in 1.1.13)*, its grade and its **Last scanned** date;
-* starts the triage rules that react to new findings or finished uploads
-  ([Triage rules](../automation/01-triage-rules.md));
+* starts the playbooks that react to new findings or finished uploads
+  ([Playbooks](../automation/01-triage-rules.md));
 * sends the **Scan uploaded** notification and, *(new in 1.1.28)* for the assets the upload created, **Asset added**
   ([Notifications](../connectors/04-notifications.md#asset-added-new-in-1128));
 * pushes new findings to an issue tracker when a mapping pushes automatically
@@ -101,14 +101,14 @@ severity, and how many were duplicates of existing findings.
 
 ## Permissions
 
-To upload you need the permission "Upload scans and update scans" on the asset. The roles Writer, Maintainer, Owner
-and API_Importer have it. To create a missing organization, asset or assessment during an upload, you also need the
+To upload you need the permission "Upload scans and update scans" on the asset. The roles Analyst, Maintainer, Owner
+and Uploader have it. To create a missing organization, asset or assessment during an upload, you also need the
 matching "add" permission. A refused upload says what is missing
 ([Users, groups and roles](../administration/01-users-groups-roles.md)).
 
-*(new in 1.1.21)* If you hold the permission nowhere, **Connect › Upload › Upload scan** is not in your menu, and the
-page, opened by its address, says "You need the `import.scan` permission to upload scan reports." The **Upload scan**
-and **Update scan** buttons are shown only to those who may upload.
+*(new in 1.1.21)* If you hold the permission nowhere, **Intake › Upload scan** is not in your menu, and the page,
+opened by its address, says "You need the `upload.scan` permission to upload scan reports." (*changed in 2.0.0*:
+`import.scan` before). The **Upload scan** and **Update scan** buttons are shown only to those who may upload.
 
 Without a valid license Yaqiz is view only ([View only](../administration/05-license.md#view-only)): nobody can upload,
 through the pages or the API, administrators included. *(new in 1.1.21)* **Upload scan** then says "Yaqiz is view only
