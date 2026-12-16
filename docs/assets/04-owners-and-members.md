@@ -13,7 +13,7 @@ a team's work, and how the contacts of an asset differ from its owners. Users, g
 managed by administrators ([Users, groups and roles](../administration/01-users-groups-roles.md)). Which category of
 vulnerability goes to which owner is set under [Vulnerability routing](../administration/10-vulnerability-routing.md),
 the owners of new assets by [Default owners](../administration/11-default-owners.md) *(new in 1.1.28)*, and
-**Inventory › Assets › Data quality** lists the owners that are missing ([Data quality](09-data-quality.md)).
+**Scope › Assets › Data quality** lists the owners that are missing ([Data quality](09-data-quality.md)).
 
 ## Who sees what
 
@@ -25,7 +25,7 @@ You see an organization, asset, assessment, scan or finding only when one of the
 | A membership on the **organization**, for you or one of your groups | All of its assets, also new ones |
 | A membership on the **asset**, for you or one of your groups | That asset only (its organization: read-only) |
 
-A membership on an asset does not reach its child assets. Search results, Home, Insights, dashboards and reports
+A membership on an asset does not reach its child assets. Search results, Home, Statistics, dashboards and reports
 follow the same rule. Superusers see everything.
 
 *(Changed in 1.1.28)* Seeing is not owning. A member of an asset or of its organization owns none of its
@@ -37,11 +37,14 @@ this asset; they are not its owners".
 
 | Role | May |
 |---|---|
-| **Reader** | View everything in scope |
-| **API_Importer** | View, upload and update scans (for CI/CD service users) |
-| **Writer** | View, upload scans, triage and edit findings, assessments and scans |
-| **Maintainer** | Writer, plus edit assets, delete objects, give and remove access, and choose the owners of assets |
+| **Viewer** | View everything in scope |
+| **Uploader** | View, upload and update scans (for CI/CD service users) |
+| **Analyst** | View, upload scans, triage and edit findings, assessments and scans |
+| **Maintainer** | Analyst, plus edit assets, delete objects, give and remove access, and choose the owners of assets |
 | **Owner** | Maintainer, plus delete assets, edit and delete organizations, and give and remove the **Owner** role |
+
+*(Changed in 2.0.0)* **Viewer**, **Uploader** and **Analyst** were called **Reader**, **API_Importer** and **Writer**;
+what they may do does not change, and every membership keeps its role.
 
 As global roles, **Maintainer** and **Owner** can also create organizations. Administrators can define more roles
 under **Settings › Roles**. Your own global permissions are listed under **Profile › Your permissions**.
@@ -78,7 +81,7 @@ that skipped them for want of access can give them an owner role
 
 ### Remove a member *(new in 1.1.28)*
 
-Click the trash icon in the member's row. The **Remove member** dialog asks, for example, "Remove alice (Reader) from
+Click the trash icon in the member's row. The **Remove member** dialog asks, for example, "Remove alice (Viewer) from
 this asset?". It first checks what the removal changes for owners: the owner roles the member holds on assets they
 could no longer see, and the open vulnerabilities they own there. When they keep access some other way, it reads "No
 owner role and no open vulnerability is affected." **Hand over to** passes their work to a team or a person. Click
@@ -94,13 +97,13 @@ asset and on the assets of its servers. **Give access…** gives one person or o
 It gives access only: to make someone responsible, use the owner fields
 ([The four owners of an asset](#the-four-owners-of-an-asset)).
 
-1. Open **Inventory › Assets › All** and tick the assets. Filter first if that helps, for example by **Organization**.
+1. Open **Scope › Assets › All** and tick the assets. Filter first if that helps, for example by **Organization**.
 2. Click **Give access…**. The dialog is titled with the count, for example **Give 3 assets access**, and reads
    "Members can see the asset and its findings. To make someone responsible, use the owner fields (Server, Database,
    Application, Business owner)."
 3. Keep **Give access** selected. Choose **A group (team)** or **A person**, then pick the **Group** or the **Person**.
-4. Choose the **Role on the assets**: **Reader** views, **Writer** also triages and edits findings, **Maintainer** also
-   edits the assets and manages members. The list also offers **Owner** and the roles your administrator created.
+4. Choose the **Role on the assets**: **Viewer** views only, **Analyst** also triages and edits findings, **Maintainer**
+   also edits the assets and manages members. The list also offers **Owner** and the roles your administrator created.
 5. Tick **Also their child assets (for example the servers of a platform)** to give the same role on every asset below
    the ticked ones, at every level.
 6. Click **Give access**. A message says on how many assets the role was added and how many already had it, for
@@ -119,7 +122,7 @@ It gives access only: to make someone responsible, use the owner fields
 * The button appears when you may manage members on at least one asset, through a global role or a membership.
 
 *(new in 1.1.14)* From a spreadsheet, the `owner` (user names or e-mail addresses) and `owner_group` (group names)
-columns of a change plan give the **Owner** role, asset by asset, with a review before anything changes and an undo
+columns of a bulk change give the **Owner** role, asset by asset, with a review before anything changes and an undo
 afterwards. *(New in 1.1.28)* They are also accepted as `access` and `access_group`: like **Give access…**, they give
 access, not ownership ([Addresses, owners and
 applications](02-hierarchy-and-change-plans.md#addresses-owners-and-applications)). **Download current state** lists
@@ -209,7 +212,7 @@ Each owner says where it came from:
 
 | Shown as | Meaning |
 |---|---|
-| **Set by hand** | Set in the asset form, with **Bulk edit…**, by a change plan or through the API. Owners from before 1.1.28 are recorded this way |
+| **Set by hand** | Set in the asset form, with **Bulk edit…**, by a bulk change or through the API. Owners from before 1.1.28 are recorded this way |
 | **Set by rule** and the rule's name, such as **Set by rule Windows servers** | Given by a default owner rule; **Set by a default owner rule** once that rule is deleted |
 | **From** and the connector's name, such as **From Endpoint Central** | Written by a connector (the business owner from ManageEngine Endpoint Central); **From connector** once that connector is deleted |
 | **Not set** | Nobody, and nobody chose that |
@@ -291,7 +294,7 @@ back. A change of the business owner alone moves nothing and is saved at once.
 
 ### Many assets
 
-Tick the assets on **Inventory › Assets › All** and click **Bulk edit…** ([Change many assets at
+Tick the assets on **Scope › Assets › All** and click **Bulk edit…** ([Change many assets at
 once](01-introduction.md#change-many-assets-at-once)). Each owner offers:
 
 | Choice | Does |
@@ -309,7 +312,7 @@ edit them.
 
 ### From a spreadsheet, a rule or a connector
 
-* **Change plans**: the columns `server_owner` and `application_owner`, and *(new in 1.1.28)* `database_owner` and
+* **Bulk changes**: the columns `server_owner` and `application_owner`, and *(new in 1.1.28)* `database_owner` and
   `business_owner` (also `accountable_owner`), set the owners by hand; `null` clears one and keeps it empty on purpose
   ([Owner columns](02-hierarchy-and-change-plans.md#owner-columns)). *(Changed in 1.1.28)* The column `asset_owner`
   still sets the **Service manager** (`asset_manager`), a contact, and the review warns that it will mean the business
@@ -360,16 +363,16 @@ access](../administration/01-users-groups-roles.md#when-someone-gains-access-new
 
 These updates run in the background ("Owners are being updated in the background.").
 A nightly check catches what they missed. Owners stored before 1.1.28 who cannot see their vulnerabilities are left
-as they were: **Inventory › Assets › Data quality** counts them, and its **Check owners** removes them
+as they were: **Scope › Assets › Data quality** counts them, and its **Check owners** removes them
 ([Data quality](09-data-quality.md)).
 
 ## Owners on the asset list
 
-*(Changed in 1.1.28)* **Inventory › Assets › All** shows the **Server owner**, **Application owner** and **Business
+*(Changed in 1.1.28)* **Scope › Assets › All** shows the **Server owner**, **Application owner** and **Business
 owner** columns by default; **Columns** adds the **Database owner** and the **Service manager**, a contact that is now
 hidden by default. A warning icon marks an owner who cannot see the asset or its vulnerabilities, or is inactive, for
 example "The Server owner cannot see this asset or its vulnerabilities, or is inactive. Open the asset to see why."
-While there are ownership problems, an amber button such as **3 ownership problems** opens **Inventory › Assets ›
+While there are ownership problems, an amber button such as **3 ownership problems** opens **Scope › Assets ›
 Data quality** ([The asset list](01-introduction.md#the-asset-list)).
 
 The filters of the **Ownership** group find assets by owner:
@@ -395,10 +398,10 @@ The **Data quality** group *(new in 1.1.28)* has **Missing owner**, **An owner c
 *(Changed in 1.1.28)* The organization Internal IT has four assets:
 
 * **srv01.example.com**, a Windows server. Its **Server owner** is the team **Server team**. Server team is also a
-  member of the organization, with the role **Writer**, so it sees all of its assets. Sam, a member of Server team,
+  member of the organization, with the role **Analyst**, so it sees all of its assets. Sam, a member of Server team,
   looks after Java on the servers.
 * **Payroll API**, an application on srv01 (its **Parent asset** is srv01). Its **Application owner** is the person
-  Alex Morgan (user name app.owner), a member of Payroll API with the role **Writer**. It has no server owner of its
+  Alex Morgan (user name app.owner), a member of Payroll API with the role **Analyst**. It has no server owner of its
   own, so it uses srv01's: Server team, which can see Payroll API through its role on the organization. Its
   **Business owner** is the head of payroll, who receives no vulnerabilities.
 * **db01.example.com**, a database server. Its **Server owner** is Server team too, and its **Database owner** is the
@@ -428,7 +431,7 @@ With the default routes, after **Apply**:
 * Had db01 no database owner, the SQL Server finding would still go to Database team, as the team that takes
   **Database** when nobody can: "Routed: Database team (no database owner can take it on db01.example.com)".
 * The OpenSSH finding gets its owner as soon as someone sets srv02's **Server owner**: the change routes its open
-  findings again. **Inventory › Assets › Data quality** lists srv02 under **Assets without a server owner** and the
+  findings again. **Scope › Assets › Data quality** lists srv02 under **Assets without a server owner** and the
   finding under **Vulnerabilities without an owner** ([Data quality](09-data-quality.md)).
 * Who may see the findings does not change: Server team still sees the Log4j finding, through its role on the
   organization. But it does not own it: the finding has its own owner, Alex Morgan
@@ -436,7 +439,7 @@ With the default routes, after **Apply**:
 
 ## Owner and group: whose work is it
 
-The **Owner** and **Group** filters of the Insights pages, and the **Owned by user ID (or me, or none)** and **Owned by
+The **Owner** and **Group** filters of the Statistics pages, and the **Owned by user ID (or me, or none)** and **Owned by
 group ID (or none)** filters of the findings list, count a person's or a team's work. *(Changed in 1.1.28)* **Only the
 owner team and the assignee own a finding.** The members of its asset or its organization never do:
 
@@ -459,14 +462,14 @@ assigned to him and the four of Server team that nobody is assigned to. Set to A
 looks), it counts the Log4j finding only: the Windows SMB finding is on Payroll API too, but its owner is Server team.
 
 Who may see a finding does not change. Once a team owns assets' roles, or is assigned their findings, its work shows
-up ([Insights](../reports/02-insights.md), [Filters and saved views](../findings/06-filters-and-views.md)). The same
+up ([Statistics](../reports/02-insights.md), [Filters and saved views](../findings/06-filters-and-views.md)). The same
 rules count everywhere: *(new in 1.1.20)* the **Owner group** and **Owner** groupings of dashboards, so a **Table**
 shows every team or person at once, a column per severity, with the starter dashboard **Ownership** ([The Ownership
-dashboard](../reports/03-dashboards.md#the-ownership-dashboard)); report schedules, triage-rule scopes and **My work**
+dashboard](../reports/03-dashboards.md#the-ownership-dashboard)); scheduled reports, playbook scopes and **My tasks**
 *(new in 1.1.24)*. *(Changed in 1.1.28)* What nobody owns stands out: Home shows **Critical / High, no owner** (no
 owner team and no assignee; [Snapshot](../reports/01-home-and-posture.md#snapshot)), the **Ownership** dashboard **No
-owner — Critical and High**, and **My work** lists **Urgent findings without an owner** and, under **Unclaimed team
-work**, what your teams own and nobody has taken yet ([My work](../reports/01-home-and-posture.md#my-work)).
+owner — Critical and High**, and **My tasks** lists **Urgent findings without an owner** and, under **Unclaimed team
+work**, what your teams own and nobody has taken yet ([My tasks](../reports/01-home-and-posture.md#my-work)).
 
 <a name="asset-manager-and-assignee"></a>
 
@@ -480,12 +483,12 @@ These look alike but do different things:
 | Member | **Members** tab, **Give access…** | Gives access and a role. Owns nothing *(changed in 1.1.28)* |
 | **Server owner**, **Database owner** *(new in 1.1.28)*, **Application owner** | **Owners** in the asset form and on the asset page | Receive the asset's vulnerabilities by category. Give no access |
 | **Business owner** *(new in 1.1.28)* | **Owners** in the asset form and on the asset page | One person accountable for the asset's risk. Receives no vulnerabilities |
-| **Assignee** | A finding | The person who works on this finding and owns it; it appears in their **My work** |
+| **Assignee** | A finding | The person who works on this finding and owns it; it appears in their **My tasks** |
 | **Owner team** | A finding | The group responsible for this finding, which owns it |
 
 The contacts give no access and assign no finding. A service manager who should see the asset's findings also needs a
-membership. To hand findings to someone, assign them, by hand or with a triage rule
-([Triage rules](../automation/01-triage-rules.md)), or make them the server, database or application owner of the
+membership. To hand findings to someone, assign them, by hand or with a playbook
+([Playbooks](../automation/01-triage-rules.md)), or make them the server, database or application owner of the
 asset so that its vulnerabilities are routed to them. To make someone accountable for the asset without sending them
 its vulnerabilities, make them its business owner.
 
@@ -494,7 +497,7 @@ its vulnerabilities, make them its business owner.
 * [Users, groups and roles](../administration/01-users-groups-roles.md): roles, and what happens when someone loses
   access.
 * [Organizations and assets](01-introduction.md): the asset list, the asset page and **Bulk edit…**.
-* [Hierarchy and change plans](02-hierarchy-and-change-plans.md): parent and child assets, and the owner columns.
+* [Structure and bulk changes](02-hierarchy-and-change-plans.md): parent and child assets, and the owner columns.
 * [Data quality](09-data-quality.md) *(new in 1.1.28)*: missing owners, owners who cannot see their assets, and
   possible duplicates.
 * [Default owners](../administration/11-default-owners.md) *(new in 1.1.28)*: rules that give assets their owners.

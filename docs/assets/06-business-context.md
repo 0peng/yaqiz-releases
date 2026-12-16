@@ -5,7 +5,7 @@
 The same vulnerability matters more on a payment gateway open to the internet than on an internal test server.
 Yaqiz weighs every finding by the business context of its asset: how critical it is, how much data and revenue
 depend on it, and who can reach it. This page explains these fields, the regulations an asset falls under, the
-**Needs attention** list of assets that miss them, the **Priority drivers** card that shows their effect, and the
+**Missing context** list of assets that miss them, the **Priority drivers** card that shows their effect, and the
 asset's grade. How priorities and SLA dates are calculated is described in
 [SLAs and prioritization](../administration/03-slas-and-prioritization.md).
 
@@ -22,15 +22,15 @@ They are in the **Business context** card of the asset form ([Organizations and 
 | **Used by customers** | On when customers or partners use it | Raises it when on |
 | **Regulations** | For example PCI DSS, or UAE IAS | None: recorded only |
 
-The regulations to choose from are kept under **Settings › Data model › Regulations** ([below](#regulations)).
+The regulations to choose from are kept under **Settings › Lists & fields › Regulations** ([below](#regulations)).
 
 * Changing any of them rescores the asset's findings. For records held and revenue, the other assets of the
   organization are rescored too, because the shares change.
-* To set them for many assets at once, use **Bulk edit…** (criticality and exposure) or a change plan (all of them)
-  ([Hierarchy and change plans](02-hierarchy-and-change-plans.md)).
+* To set them for many assets at once, use **Bulk edit…** (criticality and exposure) or a bulk change (all of them)
+  ([Structure and bulk changes](02-hierarchy-and-change-plans.md)).
 * The asset list filters by **Business criticality**, **Internet accessible**, **Used by customers** and **Missing
   priority data**.
-* The API and change plans keep the field names: `business_criticality` stores `very high`, `high`, `medium`, `low`,
+* The API and bulk changes keep the field names: `business_criticality` stores `very high`, `high`, `medium`, `low`,
   `very low` or `none`, **Records held** is `user_records` and **Used by customers** is `external_audience`.
 
 ## Regulations
@@ -45,9 +45,11 @@ it, click it again to clear it. *(new in 1.1.16)* The regulations are grouped by
 International, Saudi Arabia, United Arab Emirates, United States …), those without a jurisdiction last under **Other**.
 Point at an acronym, in the form or on the asset page, to see the regulation's name and jurisdiction.
 
-### Settings › Data model › Regulations
+<a name="settings--data-model--regulations"></a>
 
-**Settings › Data model › Regulations** lists the regulations to choose from ("Compliance frameworks that apply to
+### Settings › Lists & fields › Regulations
+
+**Settings › Lists & fields › Regulations** lists the regulations to choose from ("Compliance frameworks that apply to
 assets"), with the columns **Regulation** (the acronym, the name and the start of the description), **Category**
 (Privacy, Financial, Education, Healthcare, Corporate, Cybersecurity, Public sector or Other), **Jurisdiction** and
 **Reference**
@@ -59,7 +61,7 @@ regulations…**) also searches the descriptions. A country includes its emirate
 Emirates** lists the regulations of the whole country and those of Dubai, Abu Dhabi, DIFC and ADGM. To keep only one
 of them, choose it, for example **United Arab Emirates (Dubai)**.
 
-![Settings › Data model › Regulations filtered to the jurisdiction United Arab Emirates: 16 results, among them ADGM
+![Settings › Lists & fields › Regulations filtered to the jurisdiction United Arab Emirates: 16 results, among them ADGM
 DPR, FSRA Cyber Risk, ADHICS, CBUAE ORM, DFSA Cyber Risk, DIFC DPL, the four DESC standards of Dubai, UAE PDPL, UAE
 Health ICT Law, UAE CIIP, UAE IAS, UAE Cloud Policy and UAE IoT Policy, each with its description, category,
 jurisdiction and an Open link](../images/settings-regulations-uae.png)
@@ -144,22 +146,24 @@ The upgrade adds the new regulations when Yaqiz starts. Your own regulations are
 
 The assets keep the regulations they had.
 
-## Needs attention: assets with missing context
+<a name="needs-attention-assets-with-missing-context"></a>
+
+## Missing context: assets without business context
 
 When **Business criticality**, **Records held** or **Annual revenue (USD)** is not set, the asset's findings are
 scored as if that field had no weight. The asset page then warns "The risk model is using incomplete business context:
 missing Records held" (with the missing fields) and a **Fill in now** link, and the asset list marks the row
 **incomplete**.
 
-**Inventory › Assets › Needs attention** (page **Assets needing attention**) lists every asset you can see that misses
-one of the three fields, with a **Missing** column.
+**Scope › Assets › Missing context** (page **Assets missing context**; **Needs attention** before 2.0.0) lists every
+asset you can see that misses one of the three fields, with a **Missing** column.
 
 1. Click a row, or its **Fill in** button.
 2. In the **Business context** dialog, fill in the fields marked **missing**, and check **Internet accessible** and
    **Used by customers**.
 3. Click **Save**. Yaqiz rescores the asset's findings. The asset leaves the list once all three fields are set.
 
-*(New in 1.1.28)* **Inventory › Assets › Data quality** counts these assets too, as **Priority data missing**, next to
+*(New in 1.1.28)* **Scope › Assets › Data quality** counts these assets too, as **Priority data missing**, next to
 the other gaps of your inventory such as missing owners and possible duplicates ([Data quality](09-data-quality.md)).
 
 The **Needs attention** tile on Home is something else: it counts urgent findings
@@ -187,8 +191,8 @@ the asset's risk model ([SLAs and prioritization](../administration/03-slas-and-
 ## Grades
 
 Each asset has a grade from **A** to **F** that summarizes its open findings. It appears in the asset list (**Grade**),
-the hierarchy, the asset page (**Posture**), Insights, dashboards and reports. Point at a grade to see its score from 0
-to 100, for example "Grade B, score 84/100". *(Changed in 1.1.30)* 1.1.29 showed the score as the asset's health,
+the asset structure, the asset page (**Posture**), Statistics, dashboards and reports. Point at a grade to see its score
+from 0 to 100, for example "Grade B, score 84/100". *(Changed in 1.1.30)* 1.1.29 showed the score as the asset's health,
 coloured by its band; 1.1.30 shows the grade again, as before 1.1.29.
 
 * The score starts at 100. The most severe open finding caps it: Critical at 40, High at 60, Medium at 80, Low at 95.
@@ -199,7 +203,7 @@ coloured by its band; 1.1.30 shows the grade again, as before 1.1.29.
   on **Only confirmed findings count towards grades**.
 * **Not graded** (shown as —): an asset that has never been scanned has no grade. It is not shown as an A, and the
   **Grade** filter does not match it. Since 1.1.12.
-* The **Grade** filter of the asset list and of triage rules offers **A**, **B**, **C**, **D** and **F**. The API
+* The **Grade** filter of the asset list and of playbooks offers **A**, **B**, **C**, **D** and **F**. The API
   keeps its names: `grade` is the letter and `grade_numeric` the score.
 
 The grade changes after an upload, when findings are triaged, and when the end-of-life check adds or closes a finding
@@ -211,4 +215,4 @@ The grade changes after an upload, when findings are triaged, and when the end-o
 * [Organizations and assets](01-introduction.md)
 * [Data quality](09-data-quality.md)
 * [Operating system and end of life](05-operating-system-and-end-of-life.md)
-* [Insights](../reports/02-insights.md): the **Risk** page shows where risk concentrates.
+* [Statistics](../reports/02-insights.md): the **Risk** page shows where risk concentrates.
