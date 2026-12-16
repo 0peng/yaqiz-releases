@@ -3,7 +3,9 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 1.1.30**; what each release added is marked with its version, such as *(1.1.25)*.
+one topic). Written for **Yaqiz 2.0.0**; what each release added is marked with its version, such as *(1.1.25)*.
+*(2.0.0)* **Unlock** on Settings › Users does what `unlock_account` does, the health check is also at
+`/api/v3/health/`, and `status.sh` lists only real errors.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -49,11 +51,11 @@ installation: the volumes hold the database and the uploaded files.
 | Start everything (after a reboot, or after changing `.env`) | `docker compose up -d` |
 | License status and Installation ID / install a renewed license | `./deploy/license.sh` (only the ID: `--id`) / `./deploy/license.sh customer.lic` |
 | Back up now / check the newest backup | `./deploy/backup.sh` / `./deploy/backup.sh --verify` |
-| Account locked after failed sign-ins | `docker compose exec api python manage.py unlock_account <username>` |
+| Account locked after failed sign-ins | **Unlock** on Settings › Users › the user *(2.0.0)*, or `docker compose exec api python manage.py unlock_account <username>` |
 | Forgotten password | `docker compose exec api python manage.py changepassword <username>` |
 | Lost authenticator (MFA) | `docker compose exec api python manage.py reset_mfa <username>` |
 | Send a test email | `docker compose exec api python manage.py system_status --test-email you@example.com` |
-| Is the web address answering? | `curl -fsSk https://<host>/api/v2/health/` |
+| Is the web address answering? | `curl -fsSk https://<host>/api/v3/health/` |
 | Upgrade with a release package | `./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.gz` |
 | Work out the end-of-life servers now (normally once a day) | `docker compose exec api python manage.py recompute_end_of_life` |
 | Check the software inventory against NVD now (normally once a day) *(new in 1.1.15)* | `docker compose exec api python manage.py check_software` |
@@ -61,7 +63,7 @@ installation: the volumes hold the database and the uploaded files.
 | List the host names and addresses still linked to assets after their scan was deleted *(new in 1.1.30)* | `docker compose exec api python manage.py prune_location_links` (`--apply` removes them) |
 
 ```bash
-docker compose logs --since 30m api worker | grep -i -e error -e traceback
+docker compose logs --since 30m api worker | grep -E 'ERROR|CRITICAL|Traceback|(Error|Exception): '
 ```
 
 ---
@@ -123,6 +125,9 @@ a license for this installation is installed.
 
 `./deploy/status.sh` shows the services, whether the web address answers, the configuration and health checks of
 Settings › System status, whether a nightly backup is scheduled, and the errors of the last 30 minutes. Start here.
+*(2.0.0)* Under "Errors in the last 30 minutes" it lists only real errors: lines logged at the ERROR or CRITICAL level,
+Python tracebacks and the exception that ends them, or "none". Migration names such as `add_error_messages` no longer
+show there. The web address is checked at `/api/v3/health/`.
 
 ### `support-bundle.sh`: diagnostics for the vendor
 
@@ -216,17 +221,17 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 |---|---|---|
 | `system_status [--json] [--strict] [--test-email ADDRESS] [--wait-background SECONDS]` | The checks of Settings › System status: configuration, database, queue, background jobs, email, backups, license, disk. `--strict`: exit 1 when a check reports an error. `--test-email`: also send a test email (exit 2 if the mail server refuses it). | no |
 | `install_license [<file> or -] [--status] [--installation-id] [--reset-clock [CODE]]` | Install a license file (`-` reads standard input), show the status, show this installation's ID *(1.1.21)*, or *(1.1.21)* (after a clock set too far ahead) make a clock reset request / apply the vendor's reset code (a file, the code, or `-`). `./deploy/license.sh` wraps it. | license and clock reset |
-| `unlock_account <username>` | Lift every sign-in lock on an account after failed attempts, for all addresses at once. Recorded in the audit log. | yes (locks) |
+| `unlock_account <username>` | Lift every sign-in lock on an account after failed attempts, for all addresses at once. *(2.0.0)* **Unlock** on Settings › Users › the user does the same. Recorded in the audit log. | yes (locks) |
 | `reset_mfa <username>` | Remove an account's two-step verification (authenticator and recovery codes), e.g. for the only administrator after losing the phone. Confirm the person's identity first. Recorded in the audit log. Other users: Settings › Users › the user › **Reset MFA**. | yes |
 | `changepassword <username>` | Set a new password for an account (asks for it twice). | yes |
 | `createsuperuser` | Create an extra administrator account, e.g. when the only one was deleted. | yes |
 | `drf_create_token [-r] [--expires-in-days 30\|90\|180\|365] <username>` | Create an API token for an account and print it once, e.g. for a service user that uploads scans from a build pipeline. Only a digest of the token is stored (1.1.10), so it cannot be printed again: for an account that has a token, `-r` replaces it (the old one stops working at once). `--expires-in-days`: the token expires (default: never). Treat the token like a password. | yes (token) |
-| `rotate_data_key` | Re-encrypt every stored credential (connector credentials, issue-tracker tokens, webhook secrets and headers, Slack/Teams URLs, secrets in rule steps, advisory feed tokens, two-step verification secrets) with the first key in `YQ_DATA_KEYS`. In this order: put the new key first in `YQ_DATA_KEYS` (keep the old one after a comma), run `docker compose up -d` (a running container keeps the keys it started with), run `rotate_data_key`, check Settings › System status › Stored credentials, then remove the old key and run `docker compose up -d` again. Removing the old key before the containers know the new one makes the credentials unreadable. | yes |
+| `rotate_data_key` | Re-encrypt every stored credential (connector credentials, issue-tracker tokens, webhook secrets and headers, Slack/Teams URLs, secrets in playbook steps, advisory feed tokens, two-step verification secrets) with the first key in `YQ_DATA_KEYS`. In this order: put the new key first in `YQ_DATA_KEYS` (keep the old one after a comma), run `docker compose up -d` (a running container keeps the keys it started with), run `rotate_data_key`, check Settings › System status › Stored credentials, then remove the old key and run `docker compose up -d` again. Removing the old key before the containers know the new one makes the credentials unreadable. | yes |
 | `enrich [--epss-file /app/feeds/<file>] [--kev-file /app/feeds/<file>]` | Refresh EPSS and CISA KEV data now: downloads the feeds, or loads them from files on air-gapped servers. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `--epss-file /app/feeds/epss_scores-current.csv.gz`). | yes (intelligence) |
-| `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, risk models, environments, scanners, built-in end-of-support entries, built-in regulations, feature flags) if missing. Idempotent; install and upgrade run it. *(1.1.16)* It also fills the empty jurisdiction, description and reference of the built-in regulations; it renames and deletes nothing. | adds missing rows only (and fills empty regulation fields) |
+| `bootstrap` | Re-create the reference data (built-in roles, SLA configurations, risk models, environments, scanners, built-in end-of-support entries, built-in regulations, optional features) if missing. Idempotent; install and upgrade run it. *(1.1.16)* It also fills the empty jurisdiction, description and reference of the built-in regulations; it renames and deletes no regulation. *(2.0.0)* It renames the built-in fix guide **General Mitigation Policy** to **General fix guide** where nobody changed it, and after going back to 1.1.x and upgrading again it merges the roles Reader, API_Importer and Writer that 1.1.x added again into Viewer, Uploader and Analyst (recorded in the audit log). | adds missing rows (and fills empty regulation fields; 2.0.0: the fix guide's name and the merged roles) |
 | `recompute_end_of_life [--asset ID] [--check "OS text"]` | Recompute now which assets run an operating system past its end of support (Settings › Risk & matching › End of support (EOS/EOL)) and create, close or reopen their "Unsupported operating system" findings, as the daily job does (it runs once a day, checked every hour by the `beat` service). Use it after restoring a backup, or when an asset's end-of-life badge looks wrong. `--asset` (repeatable): only those assets. `--check`: only print which entry an operating system text matches (e.g. `--check "Windows Server 2012 R2 Standard"`), nothing is changed. Idempotent: running it twice changes nothing more; risk-accepted findings are never touched. | yes (asset state, findings) |
 | `prune_location_links [--asset ID] [--apply]` *(new in 1.1.30)* | List the locations (host names, IP addresses, URLs …) still linked to an asset although no finding of the asset reports them any more. Before 1.1.30, deleting a scan or an assessment left these links behind; since 1.1.30 deleting findings, scans and assessments removes them. Links from the asset inventory and links added through the API since 1.1.30 are never listed. A location added through the API before 1.1.30 looks the same as a leftover: check the list before you remove anything. Without `--apply` nothing is changed; `--apply` removes the links listed (the locations themselves stay, with their other links). `--asset` (repeatable): only those assets. | only with `--apply` (links between assets and locations) |
-| `check_software [--item ID] [--no-lookups] [--force-lookups]` *(new in 1.1.15)* | Check the software inventory (Inventory › Software) against NVD now, as the daily job does (it runs once a day, checked every hour by the `beat` service): look the products up in NVD, match every version against the affected versions and the CISA KEV list, and create, close or reopen the software check's findings when **Create findings from software matches** is on (Settings › Risk & matching › Software check). `--item` (repeatable): only those software items. `--no-lookups`: match with the NVD data at hand, without asking NVD (servers without internet access). `--force-lookups`: ask NVD again about every product, even those looked up this week (at most 200 products per run, 6 seconds apart without an NVD API key). Idempotent; risk-accepted findings are never touched. | yes (matches, findings) |
+| `check_software [--item ID] [--no-lookups] [--force-lookups]` *(new in 1.1.15)* | Check the software inventory (Scope › Software) against NVD now, as the daily job does (it runs once a day, checked every hour by the `beat` service): look the products up in NVD, match every version against the affected versions and the CISA KEV list, and create, close or reopen the software check's findings when **Create findings from software matches** is on (Settings › Risk & matching › Software check). `--item` (repeatable): only those software items. `--no-lookups`: match with the NVD data at hand, without asking NVD (servers without internet access). `--force-lookups`: ask NVD again about every product, even those looked up this week (at most 200 products per run, 6 seconds apart without an NVD API key). Idempotent; risk-accepted findings are never touched. | yes (matches, findings) |
 | `import_nvd_files <file> [<file> …]` *(new in 1.1.15)* | Load NVD JSON 2.0 feed files (`nvdcve-2.0-YYYY.json` or `.json.gz`, from the NVD data feeds page) on servers that cannot reach NVD, so the software inventory knows which versions each CVE affects. Copy the files into `deploy/feeds/` on the host: inside the container that folder is `/app/feeds/` (e.g. `import_nvd_files /app/feeds/nvdcve-2.0-2024.json.gz /app/feeds/nvdcve-2.0-2025.json.gz`). Files too large to upload in Settings › Risk & matching › Software check (200 MB) go this way. The software is checked again afterwards. *(1.1.16)* Each file is listed in Settings › Risk & matching › Software check › NVD feed files with **By** **Command line**, as an upload is. | yes (NVD data) |
 | `showmigrations --plan` | The database schema migrations and whether each is applied (`[X]`). The `api` service applies them when it starts. | no |
 | `check --deploy` | Django's production configuration checks. | no |
@@ -235,14 +240,25 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
 
-**1.1.30** adds one management command, `prune_location_links` (above); its migrations add no table or column
-(below). **1.1.17 to 1.1.29** add no management command. *(1.1.21)* `install_license` gained `--installation-id` and
-`--reset-clock`, which `./deploy/license.sh --id` and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22, 1.1.25
+**2.0.0** adds no management command; its migrations add three columns (below). **1.1.30** adds one management
+command, `prune_location_links` (above); its migrations add no table or column (below). **1.1.17 to 1.1.29** add no
+management command. *(1.1.21)* `install_license` gained `--installation-id` and `--reset-clock`, which
+`./deploy/license.sh --id` and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22, 1.1.25
 and 1.1.26 change nothing in the database, and 1.1.27 was not released on its own: its migrations come with 1.1.28.
 The database changes of the others are migrations that the `api` service applies when it starts after the upgrade;
 `docker compose exec api python manage.py showmigrations core findings ingest insights integrations inventory software`
 lists them:
 
+* **2.0.0**: `core` 0020_legacy_api (the switch **1.x API for scripts (/api/v2/)**, on for an installation upgraded
+  from 1.x, off for a new one) and 0021_role_names_and_unused_settings (the built-in roles Reader, API_Importer and
+  Writer become Viewer, Uploader and Analyst, a custom role that already has one of these names becomes
+  `<name> (custom)`, recorded in the audit log; the optional features get the menu's names where they still have
+  the 1.x names; the three unused settings are only left out of the page and the API, their columns stay);
+  `findings` 0016_needs_action_label and `inventory` 0019_needs_action_label (the risk band **Needs action**);
+  `insights` 0015_needs_action_title (the starter tile **Needs action**); `integrations` 0007_payload_format (the
+  **Payload format** of outbound webhooks and ticketing: 1.x for those that exist, 2.0 for new ones); `inventory`
+  0020_no_quick_acceptance (quick acceptance is turned off on every asset). The columns added are
+  `legacy_api` (system settings) and `payload_format` (outbound webhooks and ticketing).
 * **1.1.30**: `insights` 0013_grade_titles (the two asset tables of the starter dashboard get back the titles **Top 10
   Graded Assets** and **Bottom 10 Graded Assets**, where they are still as 1.1.29 named them) and
   0014_software_starter_text (the description of the starter dashboard **Software** names the setting as the menu
@@ -408,7 +424,7 @@ flagged, or why its finding did not close, is in [5. Troubleshooting](05-trouble
 | Open a shell in the application container | `docker compose exec api sh` |
 
 ```bash
-docker compose logs --since 24h api worker beat | grep -i -e error -e traceback -e critical
+docker compose logs --since 24h api worker beat | grep -E 'ERROR|CRITICAL|Traceback|(Error|Exception): '
 ```
 
 The application writes its logs to standard output: `docker compose logs` is the log. Set `YQ_LOG_LEVEL=DEBUG` in
@@ -448,7 +464,7 @@ data with SQL: use Yaqiz, or ask the vendor.
 
 A growing `llen celery` with a live worker means the worker is busy (large uploads); with no answer to `inspect ping`,
 restart it: `docker compose restart worker`. Background scan uploads and connector syncs are listed in the application
-too: Upload › Scan history and Connect › Upstream.
+too: Scope › Scans and Intake › Connected tools.
 
 *(1.1.14)* The worker also runs **Check matches** of **Many assets** reports larger than `YQ_SYNC_IMPORT_MB`: while it
 is busy, the page shows **Checking matches…** and, after a minute in the queue, points to **Settings › System status**.
@@ -464,7 +480,7 @@ docker compose logs --since 1h worker | grep -i "check of matches"
 
 | Task | Command |
 |---|---|
-| Does the web address answer? | `curl -fsSk https://<host>/api/v2/health/` |
+| Does the web address answer? | `curl -fsSk https://<host>/api/v3/health/` |
 | Certificate in use: names and validity | `openssl x509 -in deploy/certs/tls.crt -noout -subject -issuer -dates` |
 | Certificate the browser receives | the first command below the table |
 | Ports listening on the host | `ss -ltnp '( sport = :80 or sport = :443 )'` |
@@ -545,7 +561,7 @@ section 9.
 | The site does not open | `docker compose ps`; `docker compose logs --since 30m web api`; section 7 |
 | "Bad Request (400)" when opening by IP or another name | add the name to `YQ_ALLOWED_HOSTS` in `.env`, then `docker compose up -d` |
 | Sign-in loops or CSRF errors | `YQ_SITE_URL` must be exactly the address users type (scheme, host, port) |
-| "Too many failed sign-in attempts" | `docker compose exec api python manage.py unlock_account <username>` |
+| "Too many failed sign-in attempts" | **Unlock** on Settings › Users › the user *(2.0.0)*, or `docker compose exec api python manage.py unlock_account <username>` |
 | Lost authenticator app | `docker compose exec api python manage.py reset_mfa <username>` |
 | A script or pipeline gets 401 "Invalid token." or "Token expired." | the token was replaced, revoked or has expired (tokens are shown once and cannot be displayed again): create a new one under Profile › API token or on the service user's page, or `docker compose exec api python manage.py drf_create_token -r <username>`, and store it in the CI system |
 | Scan uploads stay "queued" | section 6; `docker compose restart worker` |
