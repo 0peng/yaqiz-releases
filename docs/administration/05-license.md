@@ -98,8 +98,8 @@ user why. *(Changed in 1.1.21: before, exports, reports, API tokens and schedule
 | Add, change, delete, upload, sync (administrators too) | No: the buttons are not shown, settings pages show their values without **Save** |
 | CSV and Excel exports, generated reports, report previews | No: refused, and the buttons are not shown |
 | Requests with an API token (scripts, CI pipelines), new tokens | No: refused |
-| A token for a script that signs in with a user name and password (`POST /api/v2/api-token-auth/`) *(1.1.26)* | No: refused before the password is checked; the token the user already has is kept |
-| Scheduled jobs: connector syncs, scheduled rules, report e-mails, issue-tracker sync, advisory feeds, enrichment, the daily checks, *(new in 1.1.28)* the nightly ownership check | They wait, and start again on their own once a license is installed |
+| A token for a script that signs in with a user name and password (`POST /api/v3/auth/token/`, on the 1.x API `POST /api/v2/api-token-auth/`) *(1.1.26)* | No: refused before the password is checked; the token the user already has is kept |
+| Scheduled jobs: connector syncs, scheduled playbooks, report e-mails, issue-tracker sync, advisory feeds, enrichment, the daily checks, *(new in 1.1.28)* the nightly ownership check | They wait, and start again on their own once a license is installed |
 
 The API answers 403 with the code `license_read_only`. *(Changed in 1.1.26)* Before, a script that asked for a token
 with a user name and password got a new one while Yaqiz was view only: a token nothing could use, which replaced the
@@ -136,9 +136,9 @@ When the license limits assets or users, the **Usage** card shows how many are i
 more assets or users than licensed; existing data and existing users are never affected. Service users do not count.
 The API answers 403 with the code `license_limit`.
 
-*(New in 1.1.23)* When an upstream connector finds new hosts after the asset limit is reached, it stops creating
-assets and leaves the remaining records **New**. The connector's page and the summary of the sync say how many were
-not created ("… not created: asset limit reached (see the log)"); the sync itself carries on.
+*(New in 1.1.23)* When a connected tool finds new hosts after the asset limit is reached, it stops creating assets
+and leaves the remaining records **New**. The tool's page and the summary of the sync say how many were not created
+("… not created: asset limit reached (see the log)"); the sync itself carries on.
 
 To free a seat, deactivate users who no longer need access with **Deactivate** on their page. *(Changed in 1.1.28)*
 It first shows what changes for the owners of assets and vulnerabilities and lets you hand them over

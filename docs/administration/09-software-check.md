@@ -18,7 +18,7 @@ loaded](../images/settings-software-check.png)
 
 Every signed-in user can read the settings. Changing them, **Check all now** and loading NVD feed files need **Edit
 system settings** (`config.settings`); without it the page shows the settings read-only. **Open the software list**
-opens **Inventory › Software › All**.
+opens **Scope › Software › All**.
 
 ## The settings
 
@@ -33,15 +33,15 @@ background ("Saved. Findings are brought in line in the background.").
 ## Findings from software
 
 With **Create findings from software matches** on, the software inventory's matches count like a scanner's findings:
-SLAs, triage rules, tickets, Insights and reports include them.
+SLAs, playbooks, tickets, Statistics and reports include them.
 
 * Each finding is one CVE on one asset: "CVE-2024-38476 in Apache Software Foundation HTTP Server 2.4.57", with the
-  severity and CVSS from NVD and the software as its component.
+  severity and CVSS from NVD and the software in its **Library** field.
 * The findings are made by the scanner **Yaqiz software check**, in an assessment of that name on each asset (scan
   **Installed software**).
 * A finding closes by itself when the software is upgraded to a version the CVE does not affect, or removed from the
   asset, and reopens if it is affected again.
-* A risk acceptance is kept: an accepted finding, a false positive or an out-of-scope finding is never closed or
+* An accepted risk is kept: an accepted finding, a false positive or an out-of-scope finding is never closed or
   changed.
 * When a scanner reports the same CVE on the same asset, the software check's finding is a duplicate of the scanner's,
   so nothing is counted twice. When the scanner stops reporting it, the software check's finding counts again.
@@ -49,7 +49,7 @@ SLAs, triage rules, tickets, Insights and reports include them.
 * Switching the setting off closes the findings it made.
 
 The findings of an asset are brought up to date after every check, after its software changes, and after every upload
-into the asset. Before switching it on, check the software matched **By name** on **Inventory › Software › All**
+into the asset. Before switching it on, check the software matched **By name** on **Scope › Software › All**
 (filter **Matched by** › **Name (to confirm)**): a wrong name match would become findings.
 
 ## Where the NVD data comes from
@@ -135,12 +135,12 @@ from software are on ([Server commands](../support/01-server-commands.md#3-manag
 
 ## From a script
 
-The settings are `GET` and `PUT /api/v2/software/settings/` (`create_findings`, `online_lookups`); an NVD feed file is
-a multipart `POST /api/v2/software/nvd-files/` with the field `file` (answer 202, then `GET` lists the loads):
+The settings are `GET` and `PUT /api/v3/software/settings/` (`create_findings`, `online_lookups`); an NVD feed file is
+a multipart `POST /api/v3/software/nvd-files/` with the field `file` (answer 202, then `GET` lists the loads):
 
 ```bash
-curl -s -X PUT -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "https://vm.example.com/api/v2/software/settings/" -d '{"create_findings": true}'
-curl -s -X POST -H "Authorization: Token $TOKEN" -F "file=@nvdcve-2.0-2025.json.gz" "https://vm.example.com/api/v2/software/nvd-files/"
+curl -s -X PUT -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "https://vm.example.com/api/v3/software/settings/" -d '{"create_findings": true}'
+curl -s -X POST -H "Authorization: Token $TOKEN" -F "file=@nvdcve-2.0-2025.json.gz" "https://vm.example.com/api/v3/software/nvd-files/"
 ```
 
 See [API queries](../support/03-api-queries.md#software-inventory).
@@ -159,7 +159,7 @@ fixed in 1.1.1a to 1.1.1u. A "v" right before a number is still left out (Jetty'
 * No configuration change is needed. Nothing has to be loaded again.
 * The first daily check after the upgrade (within a day) matches all software against the NVD data already stored.
   Software at OpenSSL 1.1.1a to 1.1.1u can show more CVEs, and software at 1.1.1v fewer. With **Create findings from
-  software matches** on, the findings are created or closed to match. **Check now** on **Inventory › Software › All**
+  software matches** on, the findings are created or closed to match. **Check now** on **Scope › Software › All**
   does the same at once for the software you can see.
 * NVD feed files loaded with `import_nvd_files` before 1.1.16 left no record, so they are not listed; their data is in
   use. Load them again only if you want them listed.

@@ -106,7 +106,7 @@ servers**, or **Set by a default owner rule** once that rule is deleted
 
 The rules fill owners that are empty, and replace or clear only the owners a rule set. They never change:
 
-* an owner set by hand, in the asset form, with **Bulk edit…**, by a change plan or through the API;
+* an owner set by hand, in the asset form, with **Bulk edit…**, by a bulk change or through the API;
 * an owner set by hand to **Nobody**: it stays empty on purpose (the asset filter **Owner left empty on purpose**
   finds these);
 * an owner a connector set, such as the business owner from ManageEngine Endpoint Central
@@ -118,7 +118,7 @@ leave them as they are.
 
 In the asset form, **Use the default** clears an owner set by hand and gives it back to the rules ("Chosen by the
 default owner rules"). **Keep (set by hand)** keeps an owner a rule or a connector set as it is, so that rules and
-connectors no longer change it. **Bulk edit…** on **Inventory › Assets › All** offers **Use the default** for many
+connectors no longer change it. **Bulk edit…** on **Scope › Assets › All** offers **Use the default** for many
 assets at once ([Set the owners](../assets/04-owners-and-members.md#set-the-owners)).
 
 ## When the rules run
@@ -126,15 +126,15 @@ assets at once ([Set the owners](../assets/04-owners-and-members.md#set-the-owne
 The rules are applied:
 
 * to a new asset, before its first vulnerabilities are routed: an asset created by hand, by an upload (**By name** or
-  **Many assets**), by a pipeline, by a change plan or by a connector;
+  **Many assets**), by a pipeline, by a bulk change or by a connector;
 * to an asset whose organization, asset type, parent, operating system, category or tags change, also when a scan,
-  a connector or a triage rule changes them ([Triage rules](../automation/01-triage-rules.md));
+  a connector or a playbook changes them ([Playbooks](../automation/01-triage-rules.md));
 * to every asset, after each change of the rules;
 * when someone gains access, to the assets they can now see; when someone loses access, to the assets where a rule
   gave them an owner, which moves to the next rule that fits or is cleared
   ([When someone loses access](01-users-groups-roles.md#when-someone-loses-access-new-in-1128));
 * to every asset every night, after the end-of-life check ("Nightly owner check");
-* to every asset with **Apply default owner rules** on **Inventory › Assets › Data quality**
+* to every asset with **Apply default owner rules** on **Scope › Assets › Data quality**
   ([Data quality](../assets/09-data-quality.md)).
 
 When the server, database or application owner of an asset changes, its open vulnerabilities, and those of the
@@ -151,7 +151,7 @@ gives that owner either, the owner stays empty. The last apply over every asset 
 amber: "3 assets left without an owner (checked …)", with the reasons, for example "Linux team cannot see
 srv03.example.com" or "alice is inactive" (**Show all N reasons** for more). "No other rule gave these assets that
 owner. Give the rule's team or person access to them, or choose another owner." Give access with **Give access…** on
-**Inventory › Assets › All**
+**Scope › Assets › All**
 ([Give access…](../assets/04-owners-and-members.md#give-access-a-role-on-many-assets-at-once)).
 
 An owner set by hand or by a connector, and an application that uses its server's owner, are not listed.
@@ -165,7 +165,7 @@ A rule is turned off, and says why, when all its organizations or all its owners
   to the assets of every organization."
 * "Turned off: its owners were deleted. Choose an owner, then turn it on."
 
-**Inventory › Assets › Data quality** counts the rules that need attention, turned off or with assets they could not
+**Scope › Assets › Data quality** counts the rules that need attention, turned off or with assets they could not
 serve, under **Default owner rules that need attention** ([Data quality](../assets/09-data-quality.md)).
 
 ## Example: servers by operating system
@@ -176,15 +176,15 @@ serve, under **Default owner rules that need attention** ([Data quality](../asse
 3. Create `Laptops` with the asset type **Endpoint** and **Desktop team** as the **Server owner**.
 4. Give each team a role on the organizations it looks after, with **Give access…**: a team owns only what it can see
    itself.
-5. Check the rows for assets left without an owner, then check **Inventory › Assets › Data quality**.
+5. Check the rows for assets left without an owner, then check **Scope › Assets › Data quality**.
 
 Every Windows server without a server owner now gets **Windows team**, and its vulnerabilities of the categories routed
 to the server owner go to that team. A server whose server owner was set by hand keeps it.
 
 ## Through the API
 
-`/api/v2/owner-rules/` lists, creates, changes and deletes the rules, `POST /api/v2/owner-rules/reorder/` sets their
-order, and `POST /api/v2/owner-rules/preview/` counts what a change would do before it is saved (`assets`,
+`/api/v3/owner-rules/` lists, creates, changes and deletes the rules, `POST /api/v3/owner-rules/reorder/` sets their
+order, and `POST /api/v3/owner-rules/preview/` counts what a change would do before it is saved (`assets`,
 `owners_changed`, `findings_affected`). A rule has `name`, `enabled`, `organizations`, `asset_types`, `categories`,
 `operating_system_contains`, `tags`, a team or a person for each role (`server_owner_group` or `server_owner_user`,
 the same for `database_owner` and `application_owner`) and `business_owner`
