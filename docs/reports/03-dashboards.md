@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
-**Overview › Dashboards** shows dashboards built from widgets: count tiles, charts, tables and text. Yaqiz ships eight
+**Workspace › Dashboards** shows dashboards built from widgets: count tiles, charts, tables and text. Yaqiz ships eight
 starter dashboards, and you can build your own. This page explains how to choose and copy a dashboard, the
 **Endpoints** dashboard *(new in 1.1.15)*, the **Ownership** dashboard *(new in 1.1.20)*, the **Servers**, **Software**
 and **Application vulnerabilities** dashboards *(new in 1.1.23)*, how to add and configure widgets, the data models and
@@ -23,7 +23,7 @@ The starter dashboards are listed by their names *(new in 1.1.17; before, each h
 | Starter dashboard | Shows |
 |---|---|
 | **Default Dashboard** | Headline counts, findings by severity, risk, tool and month, best and worst graded assets |
-| **Risk & Exploitability** | Urgent and Needs Action findings, known exploited, EPSS, top CWEs, categories |
+| **Risk & Exploitability** | Urgent and Needs action findings, known exploited, EPSS, top CWEs, categories |
 | **End of life (EOS/EOL)** | End-of-life servers and their findings *(new in 1.1.13; every finding on them, new in 1.1.14)* |
 | **Endpoints** | Vulnerabilities from the endpoint perspective *(new in 1.1.15)*: [below](#the-endpoints-dashboard) |
 | **Ownership** | Open findings under each group and each person, by severity *(new in 1.1.20)*: [below](#the-ownership-dashboard) |
@@ -57,7 +57,7 @@ the menu (⋮) are not shown, and widgets offer no **Download CSV**
 
 *(new in 1.1.15)* **Endpoints**: "Vulnerabilities from the endpoint perspective: the most vulnerable
 endpoints, the most widespread vulnerabilities, endpoints not seen recently." It counts the assets of type
-**Endpoint** ([Endpoints](../assets/08-endpoints.md)) and their open findings. The **Dashboard** button on **Inventory ›
+**Endpoint** ([Endpoints](../assets/08-endpoints.md)) and their open findings. The **Dashboard** button on **Scope ›
 Endpoints** opens it.
 
 | Widget | Counts | A click opens |
@@ -83,13 +83,13 @@ change it.
 
 ## The Ownership dashboard
 
-*(new in 1.1.20)* **Ownership**: "Open findings under each group and each person, by severity: who owns what is
-open." It answers how many vulnerabilities are open under each team and each person, with a row per group or person
-and a column per severity. A group or person owns a finding as the **Group** and **Owner** filters of the Insights pages
-decide ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(Changed in 1.1.28)*
-A finding is in the rows of its owner team and its assignee only; a group also counts the findings assigned to its
-members while no team owns them. Being a member of the asset is not enough: a finding with neither owner is in the last
-row. Vulnerability routing gives new findings their owner team or assignee by category
+*(new in 1.1.20)* **Ownership**: "Open findings under each group and each person, by severity: who owns what is open."
+It answers how many vulnerabilities are open under each team and each person, with a row per group or person and a
+column per severity. A group or person owns a finding as the **Group** and **Owner** filters of the Statistics pages
+decide ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(Changed in 1.1.28)* A
+finding is in the rows of its owner team and its assignee only; a group also counts the findings assigned to its members
+while no team owns them. Being a member of the asset is not enough: a finding with neither owner is in the last row.
+Vulnerability routing gives new findings their owner team or assignee by category
 ([Vulnerability routing](../administration/10-vulnerability-routing.md)).
 
 | Widget | Counts | A click opens |
@@ -226,12 +226,12 @@ A dashboard holds at most 100 widgets. In edit mode, the widget menu (⋮) also 
 
 The **Data model** decides what a widget counts and which filter keys it takes: **Findings**, **Assets**,
 **Assessments**, **Scans** or *(new in 1.1.23)* **Software**. **Top records** ranks **Assets**, **Findings**,
-**Assessments** or **Software**. A widget stores the model by its API name: `finding`, `asset`, `engagement` (an
-assessment), `test` (a scan) or `software` ([A widget as stored](../support/02-filter-queries.md#a-widget-as-stored));
-before 1.1.29 the list showed these names.
+**Assessments** or **Software**. A widget stores the model by its API name: `finding`, `asset`, `assessment`, `scan` or
+`software` ([A widget as stored](../support/02-filter-queries.md#a-widget-as-stored)). *(Changed in 2.0.0)* `/api/v2/`
+calls the assessment and scan models `engagement` and `test`, the names the list showed before 1.1.29.
 
 *(new in 1.1.23)* **Software** counts the items of the software inventory. Its widgets show only the software that the
-**Software** pages show the viewer. On an Insights page, the page's organization narrows them, and its asset filters
+**Software** pages show the viewer. On a Statistics page, the page's organization narrows them, and its asset filters
 narrow them to the software installed on those assets.
 
 ## Charts: Group by, series and limits
@@ -246,7 +246,7 @@ narrow them to the software installed on those assets.
 | **Scans** | **Scanner**, **Scanner category**, **Asset**, **Environment**, **Created** |
 | **Software** *(new in 1.1.23)* | **Vendor**, **Product**, **Organization**, **Worst severity** |
 
-* Findings also group by **Organization**, **Assessment**, **CWE**, **Component**, **Assignee**, **Reachability**,
+* Findings also group by **Organization**, **Assessment**, **CWE**, **Library**, **Assignee**, **Reachability**,
   **Known exploited (KEV)**, **Exploit maturity**, **Environment**, **Tags**, **Business criticality**, **Date
   discovered**, **Created** and **Fixed on**.
 * *(1.1.29)* The groups show the new words: a finding's **Status** is **Open**, **Fixed**, **In review**, **Risk
@@ -264,7 +264,8 @@ narrow them to the software installed on those assets.
 * *(new in 1.1.15)* Findings also group by **Asset type** (Server, Endpoint …), **Title** and **Vulnerability ID
   (CVE)**: with **Count** **Distinct assets**, **Title** answers "on how many endpoints is each vulnerability?".
 * *(new in 1.1.20)* Findings also group by **Owner group** and **Owner**, with the rules of the **Group** and **Owner**
-  filters of the Insights pages ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)):
+  filters of the Statistics pages
+  ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)):
   * *(changed in 1.1.28)* a group owns the findings whose **Owner team** it is, and those assigned to one of its
     members while no team owns them;
   * a person owns the findings assigned to them, and those whose **Owner team** is one of their groups while nobody is
@@ -369,8 +370,8 @@ asset_end_of_life. Did you mean end_of_life or on_end_of_life_server?, the butto
 Servers, End-of-life servers, Windows servers, Unix/Linux servers, Database assets and Network / hardware with More (16),
 and the keys of assets with All 58 keys](../images/widget-filter-examples.png)
 
-The same examples and keys appear under every **Filters (JSON)** box: in report template blocks, the report preview,
-**Generate report**, report schedules and rule scopes.
+The same examples and keys appear under every **Filters (JSON)** box: in report layout blocks, the report preview,
+**Generate report**, report schedules and playbook scopes.
 
 Every key, with more than 60 ready-made queries, is in [Filter queries](../support/02-filter-queries.md).
 
@@ -398,7 +399,7 @@ row and column, a row total those of its row, and the grand total (bottom right)
 column totals of the bottom row do not link. A row has no link when the list cannot select
 exactly it: the rows of an owner grouping whose widget filters already name an owner of that kind (`owned_by_group`
 for **Owner group**, `owned_by` for **Owner**). *(Changed in 1.1.28)* The **No group** and **No person** rows link to
-the findings no team or no person owns (`owned_by_group=none`, `owned_by=none`). On an Insights page, the page's
+the findings no team or no person owns (`owned_by_group=none`, `owned_by=none`). On a Statistics page, the page's
 filters narrow the table and its links.
 
 **Download CSV** (in the widget menu ⋮) gives the same table, with the **Total** column and the totals row.
@@ -472,6 +473,6 @@ The widget menu (⋮) offers **Refresh**, and **Download CSV** for charts and ta
 ## Related
 
 * [End of life dashboard](04-end-of-life-dashboard.md)
-* [Insights](02-insights.md)
+* [Statistics](02-insights.md)
 * [Reports and schedules](05-reports-and-schedules.md): the same data in a document.
 * [Filter queries](../support/02-filter-queries.md#5-dashboard-widgets): widget settings and keys in detail.

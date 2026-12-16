@@ -2,42 +2,43 @@
 
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
-A report turns a template into a file: printable HTML, CSV, Excel or JSON. You generate it on demand, or a schedule
-generates it at a fixed interval and emails it. This page explains how to generate a report, how templates are built
+A report turns a report layout into a file: printable HTML, CSV, Excel or JSON. You generate it on demand, or a schedule
+generates it at a fixed interval and emails it. This page explains how to generate a report, how layouts are built
 from blocks (with the asset columns, asset charts and the **Asset OS** column of 1.1.13, the **Age range** grouping
 and the findings on end-of-life servers of 1.1.14, the asset type and endpoint columns of 1.1.15, and the examples
 under every filters field of 1.1.23), how runtime filters narrow a report, how schedules work, and the other ways to
 export data. The keys of every filter box are listed
-in [Filter queries](../support/02-filter-queries.md#6-report-blocks).
+in [Filter queries](../support/02-filter-queries.md#6-report-blocks). *(Changed in 2.0.0)* Report templates are now
+called report layouts.
 
-**Overview › Reporting** has three pages: **Generated**, **Templates** and **Schedules**. A report shows only data that
+**Workspace › Reports** has three pages: **Created**, **Layouts** and **Scheduled**. A report shows only data that
 the person who generates it may view: the assets on which they hold the **Generate reports** permission.
 
 ## Generate a report
 
-You need the **Generate reports** permission. The Writer, Maintainer and Owner roles include it.
+You need the **Generate reports** permission. The Analyst, Maintainer and Owner roles include it.
 
-1. Open **Overview › Reporting › Generated** and click **Generate report**.
-2. Choose a **Template**, or keep **None — default quick report**: a cover, open-finding metrics, a risk chart and
+1. Open **Workspace › Reports › Created** and click **Generate report**.
+2. Choose a **Layout**, or keep **None — default quick report**: a cover, open-finding metrics, a risk chart and
    the table of open findings.
-3. Optionally change the **Title**. It defaults to the template name.
+3. Optionally change the **Title**. It defaults to the layout name.
 4. Choose the **Format**: **HTML (printable, use Print to PDF)**, **CSV**, **Excel (XLSX)** or **JSON**.
 5. Optionally enter **Runtime filters (JSON)**, for example `{"organization": "2", "severity": "Critical,High"}`
    ([below](#runtime-filters)).
 6. Click **Generate**. When the dialog says "Your report is ready", click **Open** (HTML) or **Download**.
 
-The **Generated** list keeps the reports you requested, with their template, format, status and dates; use **Open**,
-**Download** or **Delete** in the row menu later. To get a PDF, open the HTML report and print it to PDF.
+The **Created** list keeps the reports you requested, with their layout, format, status and dates; use **Open** and
+**Download** on a row, or **Delete** in its row menu, later. To get a PDF, open the HTML report and print it to PDF.
 
 ![Generate report dialog](../user-guide/images/06-generate-report.png)
 
-## Templates
+## Report layouts
 
-**Overview › Reporting › Templates** lists the templates, which are shared with everyone. Anyone can **View** a
-template; with **Generate reports** you can click **Generate**. Creating and changing templates needs the **Manage
-write-ups and report templates** (`config.templates`) permission. A new installation has no templates.
+**Workspace › Reports › Layouts** lists the report layouts, which are shared with everyone. Anyone can **View** a
+layout; with **Generate reports** you can click **Generate**. Creating and changing layouts needs the **Manage
+write-ups and report layouts** (`config.templates`) permission. A new installation has no layouts.
 
-1. Click **New template**. Enter a **Name**, a **Default format** and a **Description**.
+1. Click **New layout**. Enter a **Name**, a **Default format** and a **Description**.
 2. Under **Add block**, click the blocks you need. Reorder them with the arrows, duplicate or remove them.
 3. Fill in the settings of each block (below).
 4. Click **Preview** to render the report in the browser, optionally with **Runtime filters (JSON, optional)**.
@@ -53,12 +54,12 @@ write-ups and report templates** (`config.templates`) permission. A new installa
 | **Assets table** | **Section header**, **Columns**, **Asset filters (JSON)** |
 | **Chart** | **Section header**, **Chart of**, a grouping, **Time bucket**, **Maximum bars** (1 to 1,000), filters |
 
-HTML reports show every block; CSV, Excel and JSON contain the table blocks only. A template holds at most 100 blocks.
+HTML reports show every block; CSV, Excel and JSON contain the table blocks only. A layout holds at most 100 blocks.
 A filter key the block does not know is flagged and refused when you save ("Block 1: Unknown filter: …"). *(Changed in
-1.1.19)* So is a value the filter can never take, which would make every report of the template fail: "Block 1:
-severity: Unknown value 'Bogus'. Use one of: Critical, High, Medium, Low, Info." Templates saved earlier with such a
-value can still be opened and changed. Two templates cannot have the same name, nor names that differ only in letter
-case *(since 1.1.19)*: "A report template with this name already exists." Deleting a template also deletes its
+1.1.19)* So is a value the filter can never take, which would make every report of the layout fail: "Block 1:
+severity: Unknown value 'Bogus'. Use one of: Critical, High, Medium, Low, Info." Layouts saved earlier with such a
+value can still be opened and changed. Two layouts cannot have the same name, nor names that differ only in letter
+case *(since 1.1.19)*: "A report layout with this name already exists." Deleting a layout also deletes its
 schedules; reports already generated are kept.
 
 *(new in 1.1.23)* Every filters (JSON) field of a block, of **Preview**, of **Generate report** and of a schedule shows
@@ -67,7 +68,7 @@ takes are listed as buttons ("Keys of findings: …"); click one to add it. A ke
 instead ("Unknown filter: severty. Did you mean severity?"), with a button that renames it
 ([Filters (JSON)](03-dashboards.md#examples-and-keys-new-in-1123)).
 
-![Report template editor with blocks and the Add block panel](../user-guide/images/06-report-template.png)
+![Report layout editor with blocks and the Add block panel](../user-guide/images/06-report-template.png)
 
 ### Findings table columns
 
@@ -75,9 +76,9 @@ instead ("Unknown filter: severty. Did you mean severity?"), with a button that 
 default set: **ID**, **Severity**, **Risk**, **Title**, **Asset**, **Status**, **Age (days)**, **SLA date** and
 **Vulnerability IDs**. **Age (days)** follows the aging methodology *(new in 1.1.14)*
 ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)). **Reset to default** clears the
-choice. The other columns are **Priority**, **Organization**, **Discovered**, **CWE**, **EPSS**, **KEV**, **Component**,
-**Location**, **Scanner** (**Tool** before 1.1.30), **Assignee**, **Asset OS** *(new in 1.1.13)*, the operating system of the finding's asset, and
-**Asset type** *(new in 1.1.15)*, such as **Server** or **Endpoint**.
+choice. The other columns are **Priority**, **Organization**, **Discovered**, **CWE**, **EPSS**, **KEV**, **Library**,
+**Location**, **Scanner** (**Tool** before 1.1.30), **Assignee**, **Asset OS** *(new in 1.1.13)*, the operating system
+of the finding's asset, and **Asset type** *(new in 1.1.15)*, such as **Server** or **Endpoint**.
 
 ### Assets table columns
 
@@ -116,7 +117,7 @@ backlog ([Vulnerability aging](07-vulnerability-aging.md#dashboards-and-reports-
 
 ### Example: a report of end-of-life servers
 
-1. Create a template **End-of-life servers** and add a **Cover page** and a **Metrics** block with the filters
+1. Create a layout **End-of-life servers** and add a **Cover page** and a **Metrics** block with the filters
    `{"end_of_life": "true"}`.
 2. Add a **Chart**: **Chart of** **Assets**, **Group assets by** **Organization**, filters `{"asset_type": "server",
    "end_of_life": "true"}`.
@@ -150,12 +151,12 @@ They apply on top of each block's own filters, so both hold: they narrow a block
 
 ## Schedules
 
-**Overview › Reporting › Schedules** generates a template at a fixed interval and emails it. *(Changed in 1.1.19)*
-Creating or changing a schedule needs **Generate reports**, as generating a report does. Without it, the page has no
-**New schedule** and no **Edit**, and the **Enabled** switch cannot be changed; schedules you made earlier can still be
-deleted.
+**Workspace › Reports › Scheduled** creates a report from a layout at a fixed interval and emails it. *(Changed in
+1.1.19)* Creating or changing a schedule needs **Generate reports**, as generating a report does. Without it, the page
+has no **New schedule** and no **Edit**, and the **Enabled** switch cannot be changed; schedules you made earlier can
+still be deleted.
 
-1. Click **New schedule** and choose the **Template**. **Name** is filled in for you.
+1. Click **New schedule** and choose the **Layout**. **Name** is filled in for you.
 2. Set **Run every (hours)**, from 1 to 8,784 (a year), or choose **Hourly**, **Daily**, **Weekly**, **Every 2 weeks**
    or **Every 30 days**. *(Fixed in 1.1.19)* A larger value is flagged: "At most 8,784 hours (a year)."
 3. Choose the **Format** and enter **Recipients**: up to 50 email addresses, separated by commas.
@@ -163,7 +164,7 @@ deleted.
 
 Yaqiz checks for due schedules every 15 minutes. The report is generated as you: you need **Generate reports**, and
 the report shows what you may view (`me` in a filter means you). It is attached to the email and listed under
-**Generated**. Without a mail server, recipients receive nothing; **Settings › System status** shows whether mail
+**Created**. Without a mail server, recipients receive nothing; **Settings › System status** shows whether mail
 works. The **Enabled** switch pauses a schedule; **Next run** shows when it runs again.
 
 ## Other ways to export
@@ -171,9 +172,9 @@ works. The **Enabled** switch pauses a schedule; **Next run** shows when it runs
 | Where | How | What you get |
 |---|---|---|
 | Findings lists | **Export** › **Export as CSV** (or **XLSX**, **JSON**) | Up to 50,000 findings matching the filters |
-| **Inventory › Assets › All** | **CSV (page)** | The assets on the page, with operating system and end of life |
-| **Overview › Insights** | Chart menu › **Download CSV**; **CSV**; **Export as PDF** | A chart or a table; the page |
-| **Overview › Dashboards** | Widget menu › **Download CSV** | The data of one chart |
+| **Scope › Assets › All** | **CSV (page)** | The assets on the page, with operating system and end of life |
+| **Workspace › Statistics** | Chart menu › **Download CSV**; **CSV**; **Export as PDF** | A chart or a table; the page |
+| **Workspace › Dashboards** | Widget menu › **Download CSV** | The data of one chart |
 
 *(Changed in 1.1.21)* While Yaqiz is view only, for want of a valid license, no report is generated or previewed and
 nothing is exported: those buttons are not shown, nor **Open** and **Download** for the reports generated earlier.
@@ -182,7 +183,7 @@ Schedules wait, and start again on their own once a license is installed
 
 ## Related
 
-* [Dashboards](03-dashboards.md) and [Insights](02-insights.md)
+* [Dashboards](03-dashboards.md) and [Statistics](02-insights.md)
 * [End of life dashboard](04-end-of-life-dashboard.md)
 * [Filter queries](../support/02-filter-queries.md): every key, with a cookbook of report blocks.
 * [Notifications](../connectors/04-notifications.md): the mail server that schedules use.

@@ -8,6 +8,10 @@ do when one leaks. How to use a token in a call is shown in [API overview](04-ap
 [CI/CD pipelines](02-ci-cd.md). Creating service users is covered in
 [Users, groups and roles](../administration/01-users-groups-roles.md).
 
+*(new in 2.0.0)* Scripts call `/api/v3/`, documented at `/api/v3/docs/`. Scripts written for Yaqiz 1.x call `/api/v2/`;
+the same token works on both. Whether `/api/v2/` still answers them depends on the switch **1.x API for scripts
+(/api/v2/)** ([The 1.x API for scripts](#the-1x-api-for-scripts)).
+
 ## What a token is
 
 * A token carries **all the permissions of its user**. Treat it like a password and keep it in a secret store.
@@ -54,8 +58,8 @@ two-step verification. A user administrator creates it and its token:
 
 1. **Settings › Users › New user**: enter a **Username** such as `ci-payments`, tick **Service user** and click **Create
    user**.
-2. Give it the **API_Importer** role on the organizations it uploads into (the **Members** tab of the organization),
-   or another role if it needs more.
+2. Give it the **Uploader** role (called **API_Importer** before 2.0.0) on the organizations it uploads into (the
+   **Members** tab of the organization), or another role if it needs more.
 3. Open the user and click **Create token** on its **API token** card. Choose the expiry and copy the token from the
    dialog **New API token for ci-payments** into the CI system's secrets.
 
@@ -100,15 +104,32 @@ Creating, replacing and revoking tokens is recorded in the audit log, with the t
 
 ## Tokens from a script
 
-`POST /api/v2/api-token-auth/` with a user name and password returns a token. Every call creates a **new** token and
-the previous one stops working, so a pipeline must not call it on every run: create the token once and store it.
-Accounts with two-step verification also send the current code as `code`. Single sign-on accounts have no password and
-create their token in the web interface. See [API queries](../support/03-api-queries.md).
+`POST /api/v3/auth/token/` with a user name and password returns a token. Every call creates a **new** token and the
+previous one stops working, so a pipeline must not call it on every run: create the token once and store it. Accounts
+with two-step verification also send the current code as `code`. Single sign-on accounts have no password and create
+their token in the web interface. See [API queries](../support/03-api-queries.md).
 
 *(Changed in 1.1.26)* While Yaqiz is view only, without a valid license, this call answers 403 with the code
 `license_read_only`, before the password is checked, and the token the user already has is kept. Before 1.1.26 it
 returned a new token that nothing could use, and the token in use stopped working. The script works again with its
 stored token as soon as a license is installed.
+
+## The 1.x API for scripts
+
+*(new in 2.0.0)* `/api/v3/` offers the calls of `/api/v2/` with the names the app uses: `assessments/` and `scans/`,
+`upload/` and `upload/update/`, `upload_format`, `assessment_name` and so on ([API overview](04-api.md#new-in-200)).
+`/api/v2/`, the 1.x API for scripts, keeps the 1.x names for scripts written before 2.0.0. The switch **1.x API for
+scripts (/api/v2/)** under **Settings › System settings › API** decides whether it answers them:
+
+* It is on after an upgrade from 1.x, so scripts and pipelines keep working, and off on a new installation.
+* While it is off, a request to `/api/v2/` with an API token, and `POST /api/v2/api-token-auth/`, are refused with
+  `410 Gone` and the code `legacy_api_off`. The token itself still works on `/api/v3/`.
+* `/api/v2/health/` and incoming webhooks (`/api/v2/hooks/…`) answer whether the switch is on or off, and so does the
+  web interface.
+
+**Settings › System status** shows, under **1.x API for scripts**, how many script calls `/api/v2/` answered in the
+last 30 days and who called last. Move each script to `/api/v3/`, and turn the switch off once nothing calls `/api/v2/`
+any more ([Upgrading to 2.0.0](../upgrade-notes.md#upgrading-to-200)).
 
 ## When a call is refused
 
@@ -118,7 +139,8 @@ stored token as soon as a license is installed.
 | 401 "Token expired." | Replace it, and choose a longer expiry if needed |
 | 401 "User inactive or deleted." | The account was deactivated: ask a user administrator to **Reactivate** it *(changed in 1.1.28: before, the **Active** checkbox)* |
 | 403 | The token works, but its user lacks the permission: check the user's roles |
-| 403 with the code `license_read_only` | *(Since 1.1.21)* Yaqiz is view only, without a valid license: an administrator installs one under **Settings › License**. *(Since 1.1.26)* Also the answer to `POST /api/v2/api-token-auth/`; keep the stored token |
+| 403 with the code `license_read_only` | *(Since 1.1.21)* Yaqiz is view only, without a valid license: an administrator installs one under **Settings › License**. *(Since 1.1.26)* Also the answer to `POST /api/v3/auth/token/`; keep the stored token |
+| 410 with the code `legacy_api_off` | *(new in 2.0.0)* The script calls `/api/v2/` while the 1.x API for scripts is off: move it to `/api/v3/`, or ask an administrator to turn the switch on again ([The 1.x API for scripts](#the-1x-api-for-scripts)) |
 
 ## Related
 
