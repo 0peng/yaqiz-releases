@@ -12,7 +12,7 @@ same view with your own widgets. How Yaqiz decides that a server is end of life 
 
 ## Open it
 
-Open **Overview › Dashboards** and choose **End of life (EOS/EOL)** in the drop-down list of the title.
+Open **Workspace › Dashboards** and choose **End of life (EOS/EOL)** in the drop-down list of the title.
 The dashboard appears for everyone after the upgrade to 1.1.13; dashboards that existed before are not changed. It
 stays empty until assets have an operating system: upload a scan of your servers or set their operating system with
 **Bulk edit…**.
@@ -47,7 +47,7 @@ end-of-life servers count the findings of the servers and of the applications th
 Before 1.1.23, "servers" meant every asset with an operating system, whatever its asset type. A server whose asset
 type is empty is now left out. To find such servers and give them the type **Server**:
 
-1. Open **Inventory › Assets › All**.
+1. Open **Scope › Assets › All**.
 2. Click **Add filter** › **Asset type is not** and choose **Server**, **Endpoint** and **Application**.
 3. Click **Add filter** › **Operating system** and type `Windows Server` (or **Operating system family** ›
    **Unix/Linux** for Unix and Linux servers; macOS also counts as Unix/Linux, so untick any Mac).
@@ -86,7 +86,7 @@ any asset, as before.
   software, also applications. When a scanner reports the same end-of-life operating system, the generated finding is
   its duplicate, so each server counts once. Findings on end-of-life servers that are not about end of life, such as
   a missing patch, are not counted here but in **Open findings on end-of-life servers**
-  ([Insights](02-insights.md#end-of-life-findings-and-end-of-life-servers)). *(New in 1.1.24)* A finding whose flag
+  ([Statistics](02-insights.md#end-of-life-findings-and-end-of-life-servers)). *(New in 1.1.24)* A finding whose flag
   someone set by hand counts as they set it: **Yes** counts, **No** does not
   ([End of life by hand](../findings/01-introduction.md#the-parts-of-a-finding-page)).
 * **Reaching end of support in 180 days** counts servers that are not end of life yet: their date is still to come.
@@ -150,12 +150,12 @@ Any dashboard can hold the same widgets. Add them with **Add widget** ([Dashboar
 | End-of-life servers or not | **Donut** | **Assets** | **Group by** **End of life**, no filters |
 
 Use the filters of the table above. The asset list offers the same filters, so a count can be checked on
-**Inventory › Assets › All** with **Add filter** › **Asset type** › **Server**, then **End of life (EOS/EOL)** or **End
+**Scope › Assets › All** with **Add filter** › **Asset type** › **Server**, then **End of life (EOS/EOL)** or **End
 of support within N days**. *(new in 1.1.23)* The **Filters (JSON)** field of the widget editor offers the example
 **End-of-life servers**: click it to fill in `{"asset_type": "server", "end_of_life": "true"}`
 ([Filters (JSON)](03-dashboards.md#filters-json)).
 
-For a document, use a report template with an **Assets table** whose **Columns** include **Operating system**, **End
+For a document, use a report layout with an **Assets table** whose **Columns** include **Operating system**, **End
 of life** and **End of support date**, and the asset filters `{"asset_type": "server", "end_of_life": "true"}`
 ([Reports and schedules](05-reports-and-schedules.md)).
 

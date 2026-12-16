@@ -2,31 +2,32 @@
 
 [Documentation](../README.md) › [Connectors](README.md)
 
-Connectors link Yaqiz with the tools around it. Upstream connectors bring findings in from scanners and other tools;
-downstream connectors send findings out to the issue trackers your teams work in; notifications tell people and
-systems what happened. This page explains the two directions, how an upstream connector syncs, what a record is, and
-what every connector needs from the network. To set one up, see [Scanner connectors](02-scanner-connectors.md),
-[Issue trackers](03-issue-trackers.md) or [Notifications](04-notifications.md).
+Connectors link Yaqiz with the tools around it. Connected tools bring findings in from scanners and other tools;
+ticketing sends findings out to the issue trackers your teams work in; notifications tell people and systems what
+happened. *(changed in 2.0.0)* Connected tools were called upstream connectors, and ticketing downstream. This page
+explains the two directions, how a connector syncs, what a record is, and what every connector needs from the network.
+To set one up, see [Scanner connectors](02-scanner-connectors.md), [Issue trackers](03-issue-trackers.md) or
+[Notifications](04-notifications.md).
 
-## Upstream and downstream
+## Connected tools and ticketing
 
 | Direction | Menu | What it does |
 |---|---|---|
-| Upstream | **Connect › Upstream** | Pulls findings from tool APIs and report files, on a schedule or on demand. |
-| Downstream | **Connect › Downstream** | Opens tickets in Jira and other trackers and keeps them in step. |
-| Notifications | **Settings › Notifications** | Sends events to the alert bell, email, Slack, Teams and webhooks. |
+| In | **Intake › Connected tools** | Pulls findings from tool APIs and report files, on a schedule or on demand. |
+| Out | **Respond › Ticketing** | Opens tickets in Jira and other trackers and keeps them in step. |
+| Notifications | **Settings › Notifications** (**My alerts**, **Team alerts**, **Outbound webhooks**) | Sends events to the alert bell, email, Slack, Teams and outbound webhooks. |
 
-Upstream connectors use the same processing as a scan upload, so a synced finding is deduplicated, prioritized and
-given an SLA and, *(new in 1.1.24)*, an owner by its category like any other
+Connected tools use the same processing as a scan upload, so a synced finding is deduplicated, prioritized and given an
+SLA and, *(new in 1.1.24)*, an owner by its category like any other
 ([Introduction to uploading](../import/01-introduction.md#what-happens-on-upload)). *(changed in 1.1.28)* The asset's
 Server, Database or Application owner, or a team, gets a finding only when it can see it; when nobody can take it, the
-finding has **No owner** ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Downstream mappings
+finding has **No owner** ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Ticketing mappings
 and notifications work the same for findings from every source.
 
-## How an upstream connector syncs
+## How a connector syncs
 
-An upstream connector is one configured connection to one tool: its address, its credentials and a few options. It
-works in three steps:
+A connector is one configured connection to one tool: its address, its credentials and a few options. It works in three
+steps:
 
 1. **Discover**: the connector asks the tool what it holds, for example its scans, sites, projects, hosts or image
    repositories, and lists each one as a *record*.
@@ -77,7 +78,7 @@ everything. Each record has a state:
 | **New** | Discovered, not mapped yet. It is not synced. |
 | **Mapped** | Mapped to an asset. Every sync brings in its findings. |
 | **Ignored** | You chose not to bring it in. |
-| **Missing upstream** | The tool no longer lists it. It is not synced, and its findings stay as they are. |
+| **Missing in the tool** | The tool no longer lists it. It is not synced, and its findings stay as they are. *(changed in 2.0.0: was **Missing upstream**)* |
 
 Several records may be mapped to the same asset, for example the http and https addresses of one site. Each record has
 a scan of its own, so their syncs never close each other's findings.
@@ -86,24 +87,24 @@ a scan of its own, so their syncs never close each other's findings.
 the computer's owner could not be made the asset's business owner, and the record's **Owner** column says why. The
 **Owner problems** filter lists those records.
 
-## Downstream: tickets for findings
+## Ticketing: tickets for findings
 
-On **Connect › Downstream** you add an issue tracker, map assets or whole organizations to one of its projects, and
+On **Respond › Ticketing** you add an issue tracker, map assets or whole organizations to one of its projects, and
 choose whether findings are pushed by hand or automatically. Yaqiz then creates one ticket per finding (or per
 bundle), closes it when the finding is closed and reopens it when the finding comes back. The tracker's status of each
 ticket is read back every 30 minutes and shown in Yaqiz ([Issue trackers](03-issue-trackers.md)).
 
 ## Who can set them up
 
-* **Connect › Upstream** is shown when the **Upstream Connectors** module is on under **Settings › Feature flags** (it
-  is by default) and you hold "Manage upstream and downstream connectors" (`config.connectors`).
-* **Connect › Downstream** is visible to everyone; adding trackers and mappings needs the same permission.
+* **Intake › Connected tools** is shown when the optional feature **Connected tools** is on under **Settings › Optional
+  features** (it is by default) and you hold "Manage connected tools and ticketing" (`config.connectors`).
+* **Respond › Ticketing** is visible to everyone; adding trackers and mappings needs the same permission.
   *(new in 1.1.21)* Without it, the page says that you can only view it, and offers no buttons to add, change or test.
 * *(new in 1.1.28)* Choosing **Business owner** under **Owner from Endpoint Central** also needs `member.manage`
   through a global role, such as **Maintainer** or **Owner**: the connector then chooses owners of assets
   ([Owner from Endpoint Central](02-scanner-connectors.md#owner-from-endpoint-central-new-in-1128)).
-* System notifications need "Manage system notifications" (`config.notifications`). Every user chooses their own
-  personal notifications.
+* Team alerts need "Manage team alerts" (`config.notifications`). Every user chooses their own alerts under **My
+  alerts**.
 * While Yaqiz is view only for lack of a valid license, nobody can add, change, test, discover or sync, administrators
   included, and scheduled syncs wait until a license is installed. *(new in 1.1.21)* The pages say so and show no such
   buttons, and the issue trackers' run every 30 minutes waits too

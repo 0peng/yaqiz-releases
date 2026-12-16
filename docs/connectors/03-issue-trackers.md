@@ -2,17 +2,18 @@
 
 [Documentation](../README.md) › [Connectors](README.md)
 
-Issue trackers are the downstream connectors: Yaqiz opens a ticket for a finding in the tracker your engineers use and
-keeps the ticket in step with the finding. This page covers **Connect › Downstream**: the supported trackers, mappings
-from assets to projects, push modes, how tickets are closed and reopened, and ManageEngine ServiceDesk Plus in detail.
-For connectors in general, see [Introduction to connectors](01-introduction.md). To open tickets from a rule, see
-[Triage rules](../automation/01-triage-rules.md).
+Issue trackers are the ticketing side of connectors: Yaqiz opens a ticket for a finding in the tracker your engineers
+use and keeps the ticket in step with the finding. This page covers **Respond › Ticketing** (called **Connect ›
+Downstream** before 2.0.0): the supported trackers, mappings from assets to projects, push modes, how tickets are closed
+and reopened, and ManageEngine ServiceDesk Plus in detail. For connectors in general, see
+[Introduction to connectors](01-introduction.md). To open tickets from a playbook, see
+[Playbooks](../automation/01-triage-rules.md).
 
-## The Downstream page
+## The Ticketing page
 
-**Connect › Downstream** has three tabs: **Issue trackers** (the connections), **Mappings** (which assets go to which
+**Respond › Ticketing** has three tabs: **Issue trackers** (the connections), **Mappings** (which assets go to which
 project) and **Tickets** (every ticket Yaqiz created). Everyone can view the page. Adding and changing trackers and
-mappings needs "Manage upstream and downstream connectors" (`config.connectors`). A tracker on your internal network
+mappings needs "Manage connected tools and ticketing" (`config.connectors`). A tracker on your internal network
 must be allowed under **Settings › System settings › Outbound connections**
 ([System settings](../administration/07-system-settings.md)).
 
@@ -43,12 +44,19 @@ the ticket's status back from these trackers. For ServiceNow, a Scripted REST AP
 events and creates the incident; Yaqiz does not call ServiceNow's Table API. For Linear, a small service creates the
 issue; Yaqiz does not call Linear's API. *(Since 1.1.14 the form says so, and these types take no options.)*
 
+*(new in 2.0.0)* A **Generic webhook** tracker has a **Payload format**, **2.0** or **1.x**: "Which names the payload
+uses. Choose 1.x only for a receiver written for Yaqiz 1.x." In the 2.0 format the `ticket.create` of a bundle ticket
+holds the bundle under `bundle`; in 1.x under `finding_group`. Trackers that existed before the upgrade keep **1.x**;
+new ones start with **2.0**. Switch to **2.0** once the receiver reads `bundle`
+([Payload format](04-notifications.md#payload-format-new-in-200)).
+
 ## Add a tracker
 
 1. On **Issue trackers**, click **Add tracker** and choose the **Type**.
 2. Enter a **Name** and the **URL**, for example `https://jira.example.com`.
 3. Enter the **Username** and the secret the form asks for. Secrets are write-only: they are never shown again.
-4. Optionally fill in **Options (JSON)** (see below), then click **Add tracker**.
+4. Optionally fill in **Options (JSON)** (see below) and, for a **Generic webhook**, the **Payload format**, then click
+   **Add tracker**.
 5. Click **Test connection** on the tracker's card. "Connection OK" means that Yaqiz reached the tracker and, for
    Jira, GitHub, GitLab and ServiceDesk Plus, signed in with the credentials.
 
@@ -91,10 +99,10 @@ minutes, highest priority first, until every open finding in scope has one.
 Tickets are also created, whatever the push mode, by:
 
 * **Push to issue tracker** in a finding's action menu, or the bulk action of the same name on the findings list;
-* the **Create a Ticket** node of a triage rule ([Triage rules](../automation/01-triage-rules.md));
+* the **Create a Ticket** node of a playbook ([Playbooks](../automation/01-triage-rules.md));
 * an upload through the API with `push_to_tracker=true`, for the new findings at or above the minimum severity.
 
-![Downstream integrations, Mappings tab with two Jira mappings: the organization Retail to the project SEC and the
+![Ticketing, Mappings tab with two Jira mappings: the organization Retail to the project SEC and the
 asset Web shop to the project SHOP](../user-guide/images/05-downstream-mappings.png)
 
 ## What a ticket holds
@@ -108,7 +116,7 @@ to 100), and its severity is the highest of the bundle. Automatic pushes skip du
 
 With **Close tickets when findings are fixed**, a finding that is closed, marked false positive or marked out of
 scope closes its ticket, and a reopened finding reopens it. This follows every change: the finding page, bulk actions,
-rules and scan updates. A bundle ticket closes when every finding of the bundle is closed.
+playbooks and scan updates. A bundle ticket closes when every finding of the bundle is closed.
 
 Every 30 minutes Yaqiz reads the status of each ticket from its tracker and shows it under **Status**. This is for
 information only: a ticket closed in the tracker does not close the finding. Webhook-type trackers (ServiceNow,
@@ -123,9 +131,9 @@ tracker itself.
 
 ## ManageEngine ServiceDesk Plus
 
-Yaqiz opens a ServiceDesk Plus request for each finding, on premises or in ServiceDesk Plus Cloud. *(new in 1.1.23)*
-To bring the computers and servers of its asset inventory into Yaqiz, add the ServiceDesk Plus connector under
-**Connect › Upstream** ([Asset inventory connectors](02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
+Yaqiz opens a ServiceDesk Plus request for each finding, on premises or in ServiceDesk Plus Cloud. *(new in 1.1.23)* To
+bring the computers and servers of its asset inventory into Yaqiz, add the ServiceDesk Plus connector under **Intake ›
+Connected tools** ([Asset inventory connectors](02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 
 * **URL**: the address of your server, for example `https://servicedesk.example.com:8080`, or of your cloud portal.
 * **On premises**: leave **Username** empty and enter a technician's API key (in ServiceDesk Plus: Admin ›
@@ -147,6 +155,6 @@ credentials work.
 ## Related
 
 * [Introduction to connectors](01-introduction.md)
-* [Triage rules](../automation/01-triage-rules.md)
+* [Playbooks](../automation/01-triage-rules.md)
 * [Finding statuses and triage](../findings/02-statuses.md)
 * [Troubleshooting tickets](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories)
