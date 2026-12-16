@@ -422,7 +422,7 @@ the support guide ([Endpoints and asset types](../support/03-api-queries.md#endp
 curl -s -H "Authorization: Token $TOKEN" "https://vm.example.com/api/v3/change-plans/" -F "file=@laptops.csv" -F "kind=endpoints" -F "name=New laptops, December" -F "create_missing_assets=true"
 ```
 
-See [Change plans](../support/03-api-queries.md#change-plans) in the support guide.
+See [Change plans](../support/03-api-queries.md#bulk-changes-change-plans) in the support guide.
 
 ## After upgrading to 1.1.16
 
