@@ -7,6 +7,7 @@ How to install Yaqiz on your own server, license it, upgrade it, run it day to d
 
 * [Before you start](#before-you-start)
 * [Install, step by step](#install-step-by-step)
+* [Kubernetes](#kubernetes)
 * [Upgrade](#upgrade)
 * [Operations](#operations)
 * [Licenses](#licenses)
@@ -190,6 +191,49 @@ troubleshooting the server is in **`docs/cli-reference.md`**, also inside the pa
 **Using Yaqiz day to day?** The **[user guide](user-guide/README.md)** walks through the application with
 screenshots: signing in, organizing assets, uploading scanner reports and Excel / Word findings, triaging findings,
 advisories, automating with playbooks and tickets, dashboards and reports, and administration.
+
+## Kubernetes
+
+Docker Compose on a single server is the default and is what most installations should use. For a **cluster** — when
+you want horizontal scaling, self-healing or rolling upgrades across nodes — the package also ships a **Helm chart**
+under `deploy/kubernetes/`. It runs the **same container images** as the single-server install and does not change the
+application; the single-server install stays fully supported.
+
+The chart deploys the API, worker, scheduler and web as cluster workloads, with the bundled PostgreSQL and Valkey as
+StatefulSets (or your own managed datastores), a one-off migrate/bootstrap job, Services, an Ingress (TLS terminated
+there), a media volume, and optional autoscaling, pod disruption budgets and a network policy. Two example value files
+are included:
+
+- `deploy/kubernetes/yaqiz/values-saas.yaml` — managed PostgreSQL and Redis/Valkey, autoscaling and shared (RWX) media
+  storage, for a multi-node or SaaS-style deployment.
+- `deploy/kubernetes/yaqiz/values-airgapped.yaml` — in-cluster datastores and an internal image registry, for a
+  cluster with no internet access.
+
+First push the `yaqiz/api` and `yaqiz/web` images (loaded from the package's images tarball) to a registry your
+cluster can reach. Then, in the extracted package (`/opt/yaqiz`):
+
+```bash
+helm install yaqiz deploy/kubernetes/yaqiz \
+  --namespace yaqiz --create-namespace \
+  --set image.registry=registry.example.com/yaqiz \
+  --set siteUrl=https://vm.example.com \
+  --set ingress.host=vm.example.com \
+  --set ingress.className=nginx
+```
+
+Secrets (`YQ_SECRET_KEY`, `YQ_DATA_KEYS`, the database and admin passwords) are generated on the first install and
+reused on every upgrade — they are never rotated. Read the generated administrator password with:
+
+```bash
+kubectl -n yaqiz get secret yaqiz -o jsonpath='{.data.YQ_ADMIN_PASSWORD}' | base64 -d; echo
+```
+
+Point the ingress host's DNS at your ingress controller and open `https://vm.example.com`. Licensing is the same as on
+a single server: open **Settings › License**, copy the **Installation ID**, send it to your vendor and install the
+license you receive (until then Yaqiz is view only).
+
+The full chart reference — building and pushing the images, the SaaS and air-gapped value files, scaling, upgrades and
+how each piece maps to the Docker Compose install — is in **`deploy/kubernetes/README.md`** inside the package.
 
 ## Upgrade
 

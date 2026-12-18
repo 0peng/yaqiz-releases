@@ -16,6 +16,7 @@
   <a href="https://github.com/0peng/yaqiz-releases/releases/latest"><strong>Download</strong></a> ·
   <a href="#quick-start"><strong>Quick start</strong></a> ·
   <a href="docs/installation.md">Installation</a> ·
+  <a href="docs/installation.md#kubernetes">Kubernetes</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/user-guide/README.md">User guide</a> ·
   <a href="docs/support/README.md">Support guide</a> ·
@@ -475,6 +476,9 @@ Email, LDAP and single sign-on, an external database, backups and the first step
 ## Supported installation options
 
 - **Single server with the bundled database** (default): PostgreSQL 19 and Valkey 9.2 run in containers next to Yaqiz.
+- **Kubernetes** (optional): a Helm chart in the package (`deploy/kubernetes/`) runs the same images across a cluster
+  for horizontal scaling, self-healing and rolling upgrades, with example values for managed datastores and for an
+  air-gapped cluster. The single-server install stays the default. See [Kubernetes](docs/installation.md#kubernetes).
 - **External PostgreSQL**: your own PostgreSQL 14–19 server (`--db-host`; see
   [Your own PostgreSQL server](docs/installation.md#your-own-postgresql-server)).
 - **Air-gapped**: the release package contains every container image, so the server needs no internet access.
