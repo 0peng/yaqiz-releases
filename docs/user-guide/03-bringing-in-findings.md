@@ -17,7 +17,7 @@ In this chapter:
 * [Custom formats](#custom-formats)
 * [Update a scan](#update-a-scan)
 * [Scan history](#scan-history)
-* [Upstream connectors](#upstream-connectors)
+* [Connected tools](#connected-tools)
 * [Set up the CISO Assistant connector](#set-up-the-ciso-assistant-connector)
 * [Collect report files](#collect-report-files)
 * [Removed connector types](#removed-connector-types)
@@ -28,15 +28,15 @@ In this chapter:
 
 Findings live in a hierarchy: **Organization › Asset › Assessment › Scan › Finding**, and each upload creates or
 updates one *scan* ([chapter 2](02-inventory.md#the-data-model)). You need the permission "Upload scans and update
-scans" on the asset (the roles Writer, Maintainer, Owner and API_Importer have it), plus the matching "add"
+scans" on the asset (the roles Analyst, Maintainer, Owner and Uploader have it), plus the matching "add"
 permissions to create a missing organization, asset or assessment during an upload. Ask your administrator if an
 upload is refused ([who can see what](02-inventory.md#members-and-roles-who-can-see-what)). *(Changed in 1.1.21)*
-Without the upload permission, **Connect › Upload › Upload scan** is not in your menu, and the page itself says
-"You need the `import.scan` permission to upload scan reports."
+Without the upload permission, **Intake › Upload scan** is not in your menu, and the page itself says
+"You need the `upload.scan` permission to upload scan reports."
 
 ## Upload a scan report
 
-1. Go to **Connect › Upload › Upload scan**. You can also click **Upload scan** on an asset or assessment page, which
+1. Go to **Intake › Upload scan**. You can also click **Upload scan** on an asset or assessment page, which
    fills in the destination for you.
 2. Under **1. Scan report**, open **Scan type** and type part of the tool name or file extension. The list is grouped
    by category and shows the file types each format expects; a box below the picker describes the chosen format.
@@ -80,7 +80,7 @@ A vulnerability report often covers many servers, for example a Qualys, Nessus o
 With **Many assets** you upload it once, and Yaqiz puts each server's findings on that server's own asset, so every
 asset owner sees exactly their findings. Nothing is split by hand.
 
-1. Go to **Connect › Upload › Upload scan** and choose the **Scan type** and the file, as for any upload.
+1. Go to **Intake › Upload scan** and choose the **Scan type** and the file, as for any upload.
 2. Under **2. Destination**, choose **Many assets** ("Each host's findings go to its own asset, matched by IP address
    or host name, or by the Asset column of a findings spreadsheet").
 3. Enter the **Assessment** that the findings go to on each asset. It is created on each asset that does not have it
@@ -113,8 +113,8 @@ not uploaded.
 **How each host is matched.** The candidates are the assets you may upload into (in the chosen organizations), so the
 preview never names an asset you cannot see. For each host, Yaqiz tries the strongest evidence first: its IP address,
 then its full host name, then an IP address written in an asset's description, then its short host name. Case does
-not matter. Since 1.1.14 the IP addresses and host names recorded on an asset with a change plan count as evidence
-too ([chapter 2](02-inventory.md#change-plans-bulk-changes-from-a-spreadsheet)). The **Matched by** column of the
+not matter. Since 1.1.14 the IP addresses and host names recorded on an asset with a bulk change count as evidence
+too ([chapter 2](02-inventory.md#bulk-changes-from-a-spreadsheet)). The **Matched by** column of the
 preview shows which evidence decided:
 
 | Matched by | The host goes to the asset… |
@@ -124,7 +124,7 @@ preview shows which evidence decided:
 | **Host name** | whose name is the host's full host name, for example `storefront.example.com` |
 | **IP address in description** | whose **Description** contains the host's IP address (asset inventories imported from a CMDB keep it there) |
 | **Short host name** | whose name has the same first part as the host name, up to the first dot: the asset **Storefront** for the host `storefront.example.com` |
-| **IP address (asset inventory)**, **Host name (asset inventory)**, **Short host name (asset inventory)** *(new in 1.1.14)* | that has the host's IP address or host name among the addresses and host names recorded with a change plan (`ip_addresses`, `hostnames`) |
+| **IP address (asset inventory)**, **Host name (asset inventory)**, **Short host name (asset inventory)** *(new in 1.1.14)* | that has the host's IP address or host name among the addresses and host names recorded with a bulk change (`ip_addresses`, `hostnames`) |
 | **IP address of an application**, **Host name of an application** *(new in 1.1.14)* | that is the server of an application whose host name or URL names the host |
 | **Asset column** | whose name is exactly the name in the row's **Asset** column (Generic findings file spreadsheets) |
 | **New asset** | that the upload creates, because the host matched no asset and you chose **Create an asset for each one** |
@@ -132,16 +132,16 @@ preview shows which evidence decided:
 Evidence that fits several assets, for example two assets with the same short name, decides nothing, and Yaqiz tries
 the next kind. When the evidence of a host still points at more than one asset, the host is listed under **More than
 one possible asset** and none of its findings is uploaded. So that your servers are found, record their IP addresses
-and host names with a change plan, name each server's asset after its host name or IP address, or write the IP
+and host names with a bulk change, name each server's asset after its host name or IP address, or write the IP
 address in its **Description** ([chapter 2](02-inventory.md#assets)).
 
 *(Changed in 1.1.30)* Deleting a scan, an assessment or findings also removes from the asset the locations that no
-other finding of the asset reports (locations from a change plan or added by hand stay). So once you delete a scan
+other finding of the asset reports (locations from a bulk change or added by hand stay). So once you delete a scan
 uploaded into the wrong asset, its hosts no longer match that asset as **Existing location**
-([chapter 2](02-inventory.md#locations-and-components)).
+([chapter 2](02-inventory.md#footprint-and-libraries)).
 
 **Applications on a server** *(new in 1.1.14)*. A server can have applications of its own: assets of type
-`application` whose parent is the server, told apart by a port, a host name or a URL, recorded with a change plan
+`application` whose parent is the server, told apart by a port, a host name or a URL, recorded with a bulk change
 ([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
 Once a host is matched to the server, each finding goes to the application whose port, host name or URL it was found
 on; the preview shows it under **Matched by**, for example "Application port 8443" on the server's name. Findings
@@ -168,7 +168,7 @@ lists what is left out:
 assets, **Filter assets or hosts** narrows the table. **Change options** takes you back to the form.
 
 **The upload.** **Upload to N assets** uploads each asset's findings exactly like an upload to that asset: with the
-same permissions, deduplication, SLAs, scoring, triage rules ([chapter 5](05-automation.md)), automatic issue-tracker
+same permissions, deduplication, SLAs, scoring, playbooks ([chapter 5](05-automation.md)), automatic issue-tracker
 pushes and notifications. Each asset gets a new scan in the assessment. The **Upload complete** card shows **Assets**,
 **Created**, **Closed** and **Duplicates**, and for each asset its counts and **View scan**; **Download CSV** saves
 this result. If an asset fails, the card is titled **Upload finished with errors** and shows the error on that asset's
@@ -184,8 +184,8 @@ asset gets a new asset in that organization, named after its host name, or its I
 1.1.15 the new assets are of the type you chose, **Server** or **Endpoint**. You need the permission to add assets in
 that organization. The new assets have only a name: give a team a role on them with
 **Give access…** ([chapter 2](02-inventory.md#give-access-to-many-assets)) and fill in their business context
-(until then they are listed under **Inventory › Assets › Needs attention**, see
-[chapter 2](02-inventory.md#business-context-and-needs-attention)).
+(until then they are listed under **Scope › Assets › Missing context**, see
+[chapter 2](02-inventory.md#business-context-and-missing-context)).
 
 **Limits.**
 
@@ -199,8 +199,8 @@ that organization. The new assets have only a name: give a team a role on them w
   **Run in background** turned on. The page then shows **Upload queued**, and a notification ("Upload finished: … on N
   assets") gives the new and closed findings and the number of findings that were not uploaded.
 
-**From a script.** `POST /api/v2/import-scan/split/` takes the usual upload fields
-([Send results from CI/CD](#send-results-from-cicd)) plus `engagement_name` (the assessment), `organizations`
+**From a script.** `POST /api/v3/upload/split/` takes the usual upload fields
+([Send results from CI/CD](#send-results-from-cicd)) plus `assessment_name` (the assessment), `organizations`
 (organization IDs, comma separated), `unmatched` (`skip` or `create`), `unmatched_organization`,
 `unmatched_asset_type` (`server` or `endpoint`, since 1.1.15) and `dry_run`. With `dry_run=true` it only checks the
 matches. The **Automate from a pipeline** card on **Upload scan** shows the command for the options you chose.
@@ -209,7 +209,7 @@ matches. The **Automate from a pipeline** card on **Upload scan** shows the comm
 
 Yaqiz reads 143 report formats out of the box. For the full list, open the **Scan type** picker on **Upload scan**:
 the search box shows how many scan types exist, and each entry lists its file types and alternative names ("Also:
-…"). Every scanner is also listed under **Settings › Data model › Scanners**.
+…"). Every scanner is also listed under **Settings › Lists & fields › Scanners**.
 
 | Category | Tools |
 |---|---|
@@ -253,7 +253,7 @@ to another system. Name the asset in an **Asset** column instead, and the whole 
 
 1. Download the **Excel**, **Word** or **CSV** template of **Generic findings file** (see
    [Generic findings file](#generic-findings-file-csv-excel-word-json)); it has the **Asset** column.
-2. Fill in one finding per row, and in **Asset** the name of its asset exactly as in Yaqiz (**Inventory › Assets**).
+2. Fill in one finding per row, and in **Asset** the name of its asset exactly as in Yaqiz (**Scope › Assets**).
    Letter case does not matter, and the name may look like anything: "Payments API", "HR System", "Branch Wi-Fi".
    Rows of one asset may follow each other or be spread over the sheet.
 3. Upload the file with **Many assets** as described in [One upload for many assets](#one-upload-for-many-assets),
@@ -337,8 +337,8 @@ values in the second. The Word template contains both layouts.
 
 **Updating a scan with a corrected report.** By default a scan update recognizes a Generic findings file finding by
 its Title, CWE, Line, File path and Description. If you change those between versions, the finding counts as new and
-the old one is closed. The **Matching policy** card on the scan page shows the rule in use; an administrator can change
-it under **Settings › Risk & matching › Matching configuration** ([chapter 7](07-administration.md#risk--matching)),
+the old one is closed. The **Match rules** card on the scan page shows the rule in use; an administrator can change
+it under **Settings › Risk & matching › Match rules** ([chapter 7](07-administration.md#risk--matching)),
 for example to match on the tool's finding ID (the **UniqueIdFromTool** column).
 
 ## Custom formats
@@ -349,7 +349,7 @@ once, and the custom format becomes a scanner named "<label> (custom format)" (b
 the file yourself, the Generic findings file is simpler. Creating and editing custom formats needs the permission
 "Manage custom formats".
 
-1. Go to **Connect › Upload › Custom formats** and click **New custom format**.
+1. Go to **Intake › Custom formats** and click **New custom format**.
 2. **Sample report**: enter a **Label**, upload a real report (at most 5 MB), check the **File type** and, for JSON
    or XML, the **Items path** or **Item element** that holds the findings. Click **Detect fields**.
 3. **Field mapping**: choose the source for each finding field; **Title**, **Severity** and **Description** are
@@ -364,18 +364,18 @@ renames its scanner (update your CI jobs); custom formats in use cannot be delet
 
 Update the existing scan with a newer report to keep one up-to-date picture instead of a new scan per report.
 
-1. Open the scan (for example from **Scan history**) and click **Update scan**. Or, on **Upload scan**, choose
+1. Open the scan (for example from **Scope › Scans**) and click **Update scan**. Or, on **Upload scan**, choose
    **Update scan** under **2. Destination** and pick the **Scan**. The scan type is taken from the scan.
 2. Choose the file and options. **Close old findings** is on by default; **Do not reopen** keeps fixed findings closed
    even if the report lists them again.
 3. Click **Update scan**.
 
 Yaqiz matches each finding in the report against the findings of the scan, using the scanner's rule for scan updates
-(shown on the scan page under **Matching policy**):
+(shown on the scan page under **Match rules**):
 
 | Finding in the new report… | Result |
 |---|---|
-| matches an open finding | Stays open (**Untouched**). Fix version, file path, line and component version are refreshed; new locations are added and locations no longer reported are marked fixed. |
+| matches an open finding | Stays open (**Untouched**). Fix version, file path, line and library version are refreshed; new locations are added and locations no longer reported are marked fixed. |
 | matches a Fixed finding | Reopened (counted as **Reopened**) with the note "Reopened: the … scan reports it again." With **Do not reopen**, it stays closed and gets a note instead. |
 | matches a False positive, Out of scope, Risk accepted or Duplicate finding | Left as it is (**Untouched**): your triage decisions survive scan updates. |
 | has no match | Created as a new finding, then checked for duplicates on the asset. |
@@ -386,9 +386,10 @@ and the result shows a warning.
 
 ## Scan history
 
-**Connect › Upload › Scan history** opens the **Scans** page (also **Inventory › Scans**): every scan upload and
-manual scan with its scanner, asset, assessment, status and finding counts, newest first. Filter it by **Scanner**,
-**Scanner category**, **Organization**, **Asset**, **Assessment**, tags or upload date; click a row to open a scan.
+*(Changed in 2.0.0)* **Scan history** is no longer a menu entry: the **Scan history** button on **Upload scan** opens
+**Scope › Scans**, the same page. It lists every scan upload and manual scan with its scanner, asset, assessment, status
+and finding counts, newest first. Filter it by **Scanner**, **Scanner category**, **Organization**, **Asset**,
+**Assessment**, tags or upload date; click a row to open a scan.
 
 On the scan page, the **Upload history** tab shows every upload and scan update: who ran it, when, the file name, build
 details and the counts of **created**, **closed**, **reactivated** (reopened), **untouched** and **duplicates**. Each
@@ -398,13 +399,14 @@ also offers **Update scan**, **Upload a new scan into the assessment** and **Del
 
 ![Scan page showing the upload history timeline](images/03-import-history.png)
 
-## Upstream connectors
+## Connected tools
 
-Upstream connectors pull findings from your tools on a schedule. An API connector signs in to the tool's API (the
-report-file connectors download report files instead, see [Collect report files](#collect-report-files)), lists its targets (scans, sites, hosts, projects …) as *records*, and pulls
-their open findings; findings the tool no longer reports are closed. **Connect › Upstream** is shown only when the
-**Upstream Connectors** feature flag is on (it is by default, under **Settings › Feature flags**) and you have the
-permission "Manage upstream and downstream connectors".
+Connectors pull findings from your tools on a schedule. An API connector signs in to the tool's API (the report-file
+connectors download report files instead, see [Collect report files](#collect-report-files)), lists its targets (scans,
+sites, hosts, projects …) as *records*, and pulls their open findings; findings the tool no longer reports are closed.
+**Intake › Connected tools** (called **Connect › Upstream** before 2.0.0) is shown only when the optional feature
+**Connected tools** is on (it is by default, under **Settings › Optional features**) and you have the permission
+"Manage connected tools and ticketing".
 
 The page lists your **Configured connectors** first, each with its **State** (**Healthy**, **Warning** when some
 records failed, **Error**, **Never run** or **Disabled**), its mapped records, its last discovery and sync and its
@@ -420,7 +422,7 @@ group). Each card shows the file types of the format and whether the tool is con
 * **Connect to the API** (cards marked **API**): add the tool's API connector (Yaqiz has 49);
 * **Collect report files**: add a report-file connector with the tool's report format already chosen.
 
-![Tool catalog on the Upstream page: 143 tools, 49 API connectors and 7 ways to collect report files, with the group Vulnerability management showing cards such as Qualys VMDR, OpenVAS (Greenbone) and Wazuh, each with Connect to the API and Collect report files](images/03-upstream-catalog.png)
+![Tool catalog on the Connected tools page: 143 tools, 49 API connectors and 7 ways to collect report files, with the group Vulnerability management showing cards such as Qualys VMDR, OpenVAS (Greenbone) and Wazuh, each with Connect to the API and Collect report files](images/03-upstream-catalog.png)
 
 | Group | Connector | What it pulls (one record per …) |
 |---|---|---|
@@ -477,7 +479,7 @@ group). Each card shows the file types of the format and whether the tool is con
 
 **Add a connector**
 
-1. On **Connect › Upstream**, find the tool in the **Tool catalog** and click **Connect to the API**.
+1. On **Intake › Connected tools**, find the tool in the **Tool catalog** and click **Connect to the API**.
 2. Enter a unique **Name**. Synced findings land in the assessment "Connector - <name>" of each mapped asset.
 3. Fill in the connection fields; many have a hint that says where to find the value in the tool. **Tenable
    Nessus**: **Server URL** (`https://<host>:8834`, or `https://cloud.tenable.com`), **API access key** and **API
@@ -538,7 +540,7 @@ and log.
 * *(new in 1.1.23)* The asset inventory connectors fill in the asset's details at every sync. ServiceDesk Plus brings
   in no findings: it sets the assigned user, department, model, serial number, IP and MAC addresses and last seen.
   Endpoint Central sets the operating system and addresses, fills in the user, serial number and model when they are
-  empty, puts the installed software into **Inventory › Software**, and brings in the open vulnerabilities
+  empty, puts the installed software into **Scope › Software**, and brings in the open vulnerabilities
   ([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 * Enabled connectors with a schedule are checked every 30 minutes and run discovery and sync when due. Failing records
   raise a "Connector … had N failing records" alert, and the connector's state turns to **Warning**.
@@ -554,8 +556,8 @@ progress) and the open vulnerabilities (potential or exploitable) of each CISO A
 
 1. In CISO Assistant, create a personal access token (your profile › Personal access tokens). The token sees what its
    user sees; create a new one when it expires.
-2. On **Connect › Upstream**, find **CISO Assistant** under **Platforms and report feeds** and click **Connect to the
-   API**.
+2. On **Intake › Connected tools**, find **CISO Assistant** under **Platforms and report feeds** and click **Connect
+   to the API**.
 3. Enter a **Name**, the **Server URL** (the address of CISO Assistant's web interface; Yaqiz reads its API at
    `<server>/api`) and the **Personal access token**.
 4. Optionally fill in:
@@ -577,7 +579,7 @@ one asset; a vulnerability can be on several assets and then becomes a finding o
 
 **Matching across syncs.** Each item is matched by its CISO Assistant ID, so work done in CISO Assistant (status,
 priority, dates, wording, controls) never creates a second Yaqiz finding, and Yaqiz keeps its own triage: notes,
-assignee, risk acceptance, false positive. Title, severity, description, CVEs, CWE and the recommendation are taken
+assignee, accepted risk, false positive. Title, severity, description, CVEs, CWE and the recommendation are taken
 when an item is first brought in, with a link back to it; the live status, dates and controls stay in CISO Assistant. An
 undefined severity becomes Info, and the findings carry the tag `ciso-assistant`.
 
@@ -605,8 +607,8 @@ newest file again with the parser of the chosen **Report format**.
 | **Azure DevOps pipeline artifacts** | the latest successful run of a pipeline | `project \| pipeline ID \| artifact \| file \| branch` |
 | **Jenkins** | the archived artifacts of the last successful build | `job path \| artifact path` |
 
-1. On **Connect › Upstream**, find the tool that writes the files in the **Tool catalog** and click **Collect report
-   files**, then choose where the files are. The **Report format** is already set to that tool.
+1. On **Intake › Connected tools**, find the tool that writes the files in the **Tool catalog** and click **Collect
+   report files**, then choose where the files are. The **Report format** is already set to that tool.
 2. Enter a **Name**, the server address and sign-in the form asks for (none for the shared folder), and the list of
    files, one per line.
 3. Set the schedule and the other settings, click **Add connector**, then **Discover**, map each record to an asset and
@@ -635,68 +637,73 @@ Tips:
 When a release removes a connector type, the upgrade switches existing connectors of that type off. The findings they
 brought in stay in Yaqiz with their history.
 
-* **Connect › Upstream** still lists these connectors under their names, with the type marked
+* **Intake › Connected tools** still lists these connectors under their names, with the type marked
   **(removed in <version>)**, the state **Disabled** and the reason.
 * Such a connector cannot be switched on again. **Discover**, **Sync**, **Edit** and mapping its records are not
   available; **Ignore** still works.
 * Delete it when you no longer need it. Deleting removes the connector with its records and history; the assets and
   findings it brought in are kept.
-* The upload API is not affected. Scripts and pipelines that send reports to `/api/v2/import-scan/` and
-  `/api/v2/reimport-scan/` keep working; `product_name` and `product_type_name` are still accepted in place of
-  `asset_name` and `organization_name` ([Send results from CI/CD](#send-results-from-cicd)).
+* The upload API is not affected: scripts and pipelines keep sending reports to `/api/v3/upload/` and
+  `/api/v3/upload/update/` ([Send results from CI/CD](#send-results-from-cicd)).
 
 ## Send results from CI/CD
 
-Pipelines upload through the REST API with the same options as the **Upload scan** page. The API keeps its paths and
-field names in 1.1.29 (`import-scan`, `engagement`, `test` …), so existing pipelines work unchanged.
+Pipelines upload through the REST API with the same options as the **Upload scan** page. *(Changed in 2.0.0)* The
+API is at `/api/v3/`, with the names the web app uses (`upload`, `assessment`, `scan` …); the release notes of 2.0.0
+list every name that changed. Pipelines written for Yaqiz 1.x call `/api/v2/` (`import-scan`, `engagement`, `test` …):
+they keep working while the **1.x API for scripts** is on, as it is after an upgrade from 1.x, and get `410 Gone`
+(`legacy_api_off`) once an administrator turns it off; on a new installation it is off
+([chapter 7](07-administration.md#api)).
 
-1. **Get a token.** For a pipeline, ask your administrator for a service user with the API_Importer role: the
+1. **Get a token.** For a pipeline, ask your administrator for a service user with the Uploader role: the
    administrator clicks **Create token** on that user's page and gives you the token. For your own scripts, choose
-   **API token** in the user menu at the top right and click **Create token** ([chapter 1](01-first-steps.md#your-profile)).
+   **API token** in the user menu at the top right and click **Create token**
+   ([chapter 1](01-first-steps.md#your-profile)); a script can also ask for one with `POST /api/v3/auth/token/`.
    A token is shown once, when it is created: Yaqiz keeps only a fingerprint and cannot show it again. A token carries
    all of its user's permissions, so treat it like a password; **Replace token** stops the old one at once.
 2. **Store it** in your CI system as a secret, for example `YAQIZ_API_TOKEN`.
 3. **Build the command.** On **Upload scan**, choose the scan type, destination and options; the **Automate from a
    pipeline** card shows the matching `curl` command to copy into your pipeline.
 
-`POST /api/v2/import-scan/` creates a new scan on every call. `POST /api/v2/reimport-scan/` updates a scan: pass its
-`test` id (the scan's id), or names as below. With names, Yaqiz updates the newest scan of that scanner in the
-assessment named by `engagement_name` (with that `test_title`, if given) or creates it on the first run. Send the token
-as `Authorization: Token …`:
+`POST /api/v3/upload/` creates a new scan on every call. `POST /api/v3/upload/update/` updates a scan: pass its
+`scan` id, or names as below. With names, Yaqiz updates the newest scan of that scanner in the assessment named by
+`assessment_name` (with that `scan_name`, if given) or creates it on the first run. Send the token as
+`Authorization: Token …`:
 
 ```bash
-curl --fail -X POST "https://vm.example.com/api/v2/reimport-scan/" \
+curl --fail -X POST "https://vm.example.com/api/v3/upload/update/" \
   -H "Authorization: Token $YAQIZ_API_TOKEN" \
   -F "file=@trivy-report.json" \
-  -F "scan_type=Trivy" \
+  -F "upload_format=Trivy" \
   -F "organization_name=Retail" \
   -F "asset_name=Web shop" \
-  -F "engagement_name=CI/CD Pipeline" \
-  -F "auto_create_context=true" \
-  -F "commit_hash=$COMMIT_SHA"
+  -F "assessment_name=CI/CD Pipeline" \
+  -F "create_missing=true" \
+  -F "commit=$COMMIT_SHA"
 ```
 
-`scan_type` takes the scanner names that `/api/v2/scan-types/` lists, such as `Trivy`, `ZAP`, `SARIF (any tool)` or
-`Generic findings file`; the names used before 1.1.29 (`Trivy Scan`, `ZAP Scan`, `Generic Findings Import` …) still
-work and land on the same scanner. Other fields mirror the page: `engagement` (the assessment's id), `test_title` (the
-**Scan title**), `scan_date`, `minimum_severity`, `active` (**Open**), `verified` (**Confirmed**), `tags`,
-`close_old_findings`, `do_not_reactivate` (**Do not reopen**), `group_by` (**Bundle findings by**), `service`,
-`version`, `branch_tag` (**Branch**), `build_id`, `environment`, `background_import`. Success returns HTTP 201 with the
-test id (the scan's id) and the created, closed, reactivated (reopened) and untouched counts; 202 means it was queued
-(reports over 8 MB, `background_import=true`, or the field left out while **Background uploads from the API** is on in
-the system settings). Refusals return 400 (a field problem), 403 (not
-allowed) or 404 (target not found). *(New in 1.1.21)* While Yaqiz has no valid license, every request with an API
-token answers 403 (`license_read_only`): pipelines stop until a license is installed. *(Changed in 1.1.26)* So does a
-request for a token with a user name and password, and the pipeline's stored token is kept. The book icon in the top
-bar opens the full API reference.
+`upload_format` takes the scanner names that `/api/v3/upload-formats/` lists, such as `Trivy`, `ZAP`,
+`SARIF (any tool)` or `Generic findings file`; the names used before 1.1.29 (`Trivy Scan`, `ZAP Scan`, `Generic
+Findings Import` …) still work and land on the same scanner. Other fields mirror the page: `assessment` (the
+assessment's id), `scan_name` (the **Scan title**), `scan_date`, `minimum_severity`, `active` (**Open**), `confirmed`
+(**Confirmed**), `tags`, `close_missing` (**Close old findings**), `keep_closed` (**Do not reopen**), `bundle_by`
+(**Bundle findings by**), `service`, `version`, `branch` (**Branch**), `build` (**Build ID**), `environment`,
+`background_upload`. Success returns HTTP 201 with the `scan_id` and the created, closed, reactivated (reopened) and
+untouched counts; 202 means it was queued (reports over 8 MB, `background_upload=true`, or the field left out while
+**Background uploads from the API** is on in the system settings). Refusals return 400 (a field problem; a 1.x name
+such as `engagement_name` is refused with the v3 name to use), 403 (not allowed) or 404 (target not found). *(New in
+1.1.21)* While Yaqiz has no valid license, every request with an API token answers 403 (`license_read_only`):
+pipelines stop until a license is installed. *(Changed in 1.1.26)* So does a request for a token with a user name and
+password, and the pipeline's stored token is kept. The book icon in the top bar opens the full API reference
+(`/api/v3/docs/`).
 
-For a report that covers many servers, `POST /api/v2/import-scan/split/` puts each server's findings on its own asset
+For a report that covers many servers, `POST /api/v3/upload/split/` puts each server's findings on its own asset
 ([One upload for many assets](#one-upload-for-many-assets)). It returns 200 for a check (`dry_run=true`), 201 after
 the upload and 202 when the upload was queued.
 
 ## Add a single finding by hand
 
-For a finding from a manual review, open any list under **Inventory › Findings** and click **New Finding** (you need
+For a finding from a manual review, open any list under **Findings** and click **New Finding** (you need
 permission to add findings). Choose the **Scan** it belongs to, fill in **Title**, **Severity** and **Description
 (markdown)**, optionally the classification, location and **Assignee**, and click **Create finding**. Reusable texts
 are kept as [write-ups](04-working-with-findings.md#write-ups): *(new in 1.1.19)* choose one under **Start from a

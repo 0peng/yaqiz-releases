@@ -46,7 +46,7 @@ tickets, automation and reporting from the engineer to the board.
 
 Yaqiz runs entirely on your own servers, fully air-gapped if you need it: no cloud service, no call-home, one download
 for the whole platform. Your findings, assets and reports stay inside your network and reach only the integrations
-you connect yourself. Built by a vulnerability management Leaders with more than fourteen years in the field, for
+you connect yourself. Built by vulnerability management leaders with more than fourteen years in the field, for
 the teams who live this problem every week.
 
 https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
@@ -94,8 +94,8 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
   <tr>
     <td width="33%" valign="top">
       <h3>⏱️ Track to closure</h3>
-      SLAs by severity or risk, due dates and breach alerts, accepted risks with expiry and approval, vulnerability
-      aging and the full history of every change to every finding.
+      SLAs by severity or risk, due dates and breach alerts, accepted risks that an approver signs off and that expire,
+      vulnerability aging and the full history of every change to every finding.
     </td>
     <td width="33%" valign="top">
       <h3>⚙️ Automate the routine</h3>
@@ -363,9 +363,9 @@ erDiagram
   FINDING }o--o{ VULNERABILITY : references
   FINDING }o--o{ LOCATION : "found at"
   ASSET }o--o{ LOCATION : exposes
-  RISK_ACCEPTANCE }o--o{ FINDING : accepts
+  ACCEPTED_RISK }o--o{ FINDING : accepts
   FINDING ||--o{ NOTE : has
-  ASSET }o--|| SLA_CONFIGURATION : uses
+  ASSET }o--|| SERVICE_LEVEL : uses
   ASSET }o--|| RISK_MODEL : uses
   USER }o--o{ ASSET : "member (role)"
   USER }o--o{ ORGANIZATION : "member (role)"
@@ -406,7 +406,7 @@ flowchart TB
 | App | Responsibility |
 |---|---|
 | `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC backends, account lockout, system settings, optional features, audit log, alerts, demo data seeding (development and beta builds only) and removal, outbound HTTP guard |
-| `inventory` | Organizations, assets, memberships, assessments, scans, scanners, environments, upload history, SLA configurations, risk models, regulations, custom fields, duplicate groups, locations |
+| `inventory` | Organizations, assets, memberships, assessments, scans, scanners, environments, upload history, service level agreements, risk models, regulations, custom fields, duplicate groups, locations |
 | `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, bundles, accepted risks, write-ups, fix guides; status, SLA, scoring, grading and enrichment services |
 | `ingest` | Parser framework and 143 parsers, upload and update-scan engine, matching and deduplication, custom formats, connected tools |
 | `automation` | Playbooks: playbook graphs, node catalog, executor, event dispatch, run history, outbox, incoming webhooks |
@@ -418,17 +418,17 @@ flowchart TB
 
 ## Built with
 
-<img src="docs/images/languages/bar.svg" width="100%" height="8" alt="Python 72.5%, TypeScript 15.6%, JavaScript 10.8%, Shell 1.0%, Other 0.1%">
+<img src="docs/images/languages/bar.svg" width="100%" height="8" alt="Python 74.2%, TypeScript 15.4%, JavaScript 9.5%, Shell 0.9%, Other 0.1%">
 
-<img src="docs/images/languages/python.svg" width="12" height="12" alt=""> <b>Python</b> 72.5% &nbsp;&nbsp;
-<img src="docs/images/languages/typescript.svg" width="12" height="12" alt=""> <b>TypeScript</b> 15.6% &nbsp;&nbsp;
-<img src="docs/images/languages/javascript.svg" width="12" height="12" alt=""> <b>JavaScript</b> 10.8% &nbsp;&nbsp;
-<img src="docs/images/languages/shell.svg" width="12" height="12" alt=""> <b>Shell</b> 1.0% &nbsp;&nbsp;
+<img src="docs/images/languages/python.svg" width="12" height="12" alt=""> <b>Python</b> 74.2% &nbsp;&nbsp;
+<img src="docs/images/languages/typescript.svg" width="12" height="12" alt=""> <b>TypeScript</b> 15.4% &nbsp;&nbsp;
+<img src="docs/images/languages/javascript.svg" width="12" height="12" alt=""> <b>JavaScript</b> 9.5% &nbsp;&nbsp;
+<img src="docs/images/languages/shell.svg" width="12" height="12" alt=""> <b>Shell</b> 0.9% &nbsp;&nbsp;
 <img src="docs/images/languages/other.svg" width="12" height="12" alt=""> <b>Other</b> 0.1%
 
 Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, Shell for
 the installer, upgrades, backups and support tools, and JavaScript for the browser tests that check every form. The
-figures are for Yaqiz 1.1.26.
+figures are for Yaqiz 2.0.0.
 
 ## Quick start
 
@@ -436,7 +436,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=2.0.0
+VERSION=2.0.2
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -490,13 +490,18 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=2.0.0
+VERSION=2.0.2
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Upgrading to 2.0.1 or 2.0.2? Both are drop-in maintenance upgrades with nothing to do. 2.0.1 reopens the built-in API
+documentation page and improves @-mentions in finding notes; 2.0.2 lets an approver decide a risk acceptance's findings
+one by one, tidies the **Accepted risks** queue, makes the API documentation page configurable (`YQ_API_DOCS`) and adds
+an optional Kubernetes install ([Upgrading to 2.0.2](docs/upgrade-notes.md#upgrading-to-202)).
 
 Upgrading to 2.0.0? The menu has new sections and names (**Statistics**, **Playbooks**, **Accepted risks**,
 **Connected tools** …), and the roles Reader, API_Importer and Writer are **Viewer**, **Uploader** and **Analyst**.

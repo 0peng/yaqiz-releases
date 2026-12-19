@@ -5,8 +5,8 @@
 A finding is one vulnerability or weakness on one of your assets. The pages of this section explain how to read a
 finding, how to move it to a decision (fixed, false positive, out of scope or accepted risk), how Yaqiz handles
 duplicates, and how to find the findings that matter with filters, the Vulnerability explorer and advisories. They are
-for analysts and asset owners. Written for Yaqiz 1.1.30, with the names its screens use since 1.1.29
-([what was renamed](../upgrade-notes.md#upgrading-to-1129)); what each release added is marked with its version, such
+for analysts and asset owners. Written for Yaqiz 2.0.0, with the names its menu and screens use since 2.0.0
+([what was renamed](../upgrade-notes.md#upgrading-to-200)); what each release added is marked with its version, such
 as *(new in 1.1.24)*.
 
 | Page | What it covers |
@@ -14,14 +14,23 @@ as *(new in 1.1.24)*.
 | [Introduction to Findings](01-introduction.md) | What a finding is, the parts of a finding page (comment types, editing and deleting notes and files, custom fields, *new in 1.1.19*; **Owner set** and end of life set by hand, *new in 1.1.24*), the categories with **Software** *(new in 1.1.24)*, the findings lists |
 | [Finding statuses and triage](02-statuses.md) | Each status and how it is set, mandatory comment types *(new in 1.1.19)*, reviews, bulk actions and the findings they skip *(1.1.19)*, end of life in **Bulk edit** and the owner team in **Assign** *(new in 1.1.24)*, deleting and the locations it removes *(changed in 1.1.30)*, reopening |
 | [Duplicates and deduplication](03-duplicates.md) | How duplicates are found, one asset per host from connectors *(new in 1.1.23)*, clusters, correcting duplicates |
-| [Risk acceptances](04-risk-acceptances.md) | Quick acceptances and acceptances with approval, approvals, expiry (**Expire now** on active ones only, *1.1.19*), rules that accept risk |
+| [Accepted risks](04-risk-acceptances.md) | **Submit risk acceptance…** and where it is offered, approvals for every risk acceptance and the end of quick acceptance *(changed in 2.0.0)*, expiry (**Expire now** on active ones only, *1.1.19*), **Reinstate**, playbooks that add findings to a risk acceptance |
 | [Creating findings by hand](05-creating-findings.md) | The **New finding** form, its fields (**Start from a write-up** and custom fields, *new in 1.1.19*; a required description, *1.1.19*), write-ups |
-| [Filters and saved views](06-filters-and-views.md) | Filter groups, asset type *(new in 1.1.15)*, **Application security** and **Asset operating system** *(new in 1.1.23)*, yes/no filters, age and aged findings, end-of-life servers, the **Software** category and **Owner set** *(new in 1.1.24)*, owners, **Export** *(1.1.21)*, saved views |
-| [Vulnerability explorer](07-vulnerability-explorer.md) | Findings grouped by vulnerability, root cause and component; counts that open their findings and the endpoint vulnerabilities *(new in 1.1.16)*; what **Sync KEV/EPSS** reports *(1.1.19)* |
+| [Filters and saved views](06-filters-and-views.md) | Filter groups, asset type *(new in 1.1.15)*, **Application security** and **Asset operating system** *(new in 1.1.23)*, yes/no filters, age and aged findings, end-of-life servers, the **Software** category and **Owner set** *(new in 1.1.24)*, owners, **Export** *(1.1.21)* and its column names *(changed in 2.0.0)*, saved views and addresses with the v3 names *(changed in 2.0.0)* |
+| [Vulnerability explorer](07-vulnerability-explorer.md) | Findings grouped by vulnerability, root cause and library; counts that open their findings and the endpoint vulnerabilities *(new in 1.1.16)*; what **Sync KEV/EPSS** reports *(1.1.19)* |
 | [Advisories](08-advisories.md) | New CVEs and exploited vulnerabilities, the watchlist, affected findings, the advisories of the Home **Snapshot** *(new in 1.1.23)* |
 
 New to triage? Read the introduction, then [Finding statuses and triage](02-statuses.md) and
 [Filters and saved views](06-filters-and-views.md).
+
+New in 2.0.0: the menu has new sections. The findings lists are under **Findings** (**Open**, **Fixed**, **Risk
+accepted**, **All**, **Bundles**, **Write-ups**); **Accepted risks**, the **Vulnerability explorer**, **Advisories**
+and **Root causes** are under **Respond**; **Libraries** is under **Scope**. Every risk is accepted through
+**Submit risk acceptance…** and an approver; quick acceptance is gone, and findings accepted quickly in 1.x stay risk
+accepted ([Accepted risks](04-risk-acceptances.md#quick-acceptance)). On a finding page, Component is **Library**,
+Locations is **Footprint** and Mitigation policy is **Fix guidance**; the risk band Needs Action is **Needs action**.
+The page address uses the v3 filter names, and links with the 1.x names still open the same list
+([Saved views](06-filters-and-views.md#saved-views-the-page-address)). **Export** uses new column names.
 
 New in 1.1.30: the setting that switches deduplication on is called **Deduplicate findings** again, as before 1.1.29
 ([Duplicates](03-duplicates.md#for-administrators)). Deleting findings, one, several selected or with their scan or
@@ -40,7 +49,7 @@ The API keeps its paths and field names, but a finding's `display_status` and st
 *(corrected in 1.1.30)* ([API overview](../automation/04-api.md#new-in-1129)).
 
 New in 1.1.26: while an administrator has turned **Bundles** (then called Finding groups) off under **Settings › System
-settings**, **Inventory › Findings › Bundles** is not in the menu and a finding's page does not show its bundle; the
+settings**, **Findings › Bundles** is not in the menu and a finding's page does not show its bundle; the
 bundles are kept ([Introduction to Findings](01-introduction.md#the-findings-lists)).
 
 New in 1.1.24: a new finding gets an owner by its category, the server owner or the application owner of its asset,
@@ -68,8 +77,8 @@ be edited, deleted and given a comment type, and a **Mandatory** comment type is
 actions** list the findings they skipped, with the reason.
 
 New in 1.1.16: every count in the **Vulnerability explorer** opens the findings it counts, and **Assets affected** can
-be shown from **Columns**. **Inventory › Endpoints › Vulnerabilities** is the same page for your endpoints, sorted by
-the number of endpoints affected ([Endpoints](../assets/08-endpoints.md#inventory--endpoints--vulnerabilities)).
+be shown from **Columns**. **Scope › Endpoints › Vulnerabilities** is the same page for your endpoints, sorted by
+the number of endpoints affected ([Endpoints](../assets/08-endpoints.md#scope--endpoints--vulnerabilities)).
 
 New in 1.1.15: the filter **Asset type (endpoint, server …)** on **Findings** and in the **Vulnerability explorer**
 keeps the findings of servers, endpoints or any other asset type, and the column **Asset type** shows it. When an
@@ -88,9 +97,9 @@ no longer approve it while **Block self-approval** is on.
 * The assets that findings belong to: [Organizations and assets](../assets/01-introduction.md)
 * Servers past end of support: [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)
 * Workstations and laptops: [Endpoints](../assets/08-endpoints.md)
-* Rules that do the routine triage for you: [Automation & API](../automation/README.md)
+* Playbooks that do the routine triage for you: [Automation & API](../automation/README.md)
 * Who owns a new finding: [Vulnerability routing](../administration/10-vulnerability-routing.md)
 * Deadlines and priorities: [SLAs and prioritization](../administration/03-slas-and-prioritization.md)
-* Counting findings over time: [Insights](../reports/02-insights.md), and how old they are:
+* Counting findings over time: [Statistics](../reports/02-insights.md), and how old they are:
   [Vulnerability aging](../reports/07-vulnerability-aging.md)
 * Every filter key, for scripts and dashboards: [Filter queries](../support/02-filter-queries.md)

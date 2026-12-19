@@ -1,7 +1,7 @@
 # 1. First steps
 
 This chapter shows you how to sign in to Yaqiz, protect your account with two-step verification and find your way
-around the interface. It ends with the two pages you will open most often, Home and My work, and explains why two
+around the interface. It ends with the two pages you will open most often, Home and My tasks, and explains why two
 people can see different menus and different data.
 
 In this chapter:
@@ -13,8 +13,8 @@ In this chapter:
 * [Your profile](#your-profile)
 * [The layout](#the-layout)
 * [Home: the Command Center](#home-the-command-center)
-* [My work](#my-work)
-* [What you can see: permissions and feature flags](#what-you-can-see-permissions-and-feature-flags)
+* [My tasks](#my-tasks)
+* [What you can see: permissions and optional features](#what-you-can-see-permissions-and-optional-features)
 
 ## Sign in
 
@@ -44,7 +44,7 @@ mark; on a narrow screen it is the whole page.
 An amber box above the form is a message from your administrator, such as an acceptable-use notice. The first time
 you sign in with a directory or single sign-on account, Yaqiz creates your account automatically. Until someone gives
 you a role on an organization or asset, most pages are empty (see
-[What you can see](#what-you-can-see-permissions-and-feature-flags)).
+[What you can see](#what-you-can-see-permissions-and-optional-features)).
 
 If sign-in fails, the message tells you why:
 
@@ -157,23 +157,27 @@ browser tab. From 1.1.23 to 1.1.25 it was a ring of five parts in the colors of 
 blue square with a "Y"; the posture ring on Home is unchanged. The screenshots in this guide may still show an older
 logo. *(new in 1.1.19)* Under the product name, the sidebar shows your **Team name** when your administrator set one.
 
-* **Overview**: **Home**, **Dashboards**, **Insights**, **My work**, **Reporting** (Generated, Templates, Schedules)
-  and **Calendar**. **Insights** holds Leadership, Risk, Coverage, Fix progress and Sources, since 1.1.14 **Aging** and
-  since 1.1.15 **Endpoints**. *(new in 1.1.18)* Superusers choose the Insights pages for everyone, so your list can
+*(Changed in 2.0.0)* The menu has six sections, in this order, and many entries have new names (for example
+**Statistics** was **Insights**, **My tasks** was **My work** and **Playbooks** was **Triage engine**):
+
+* **Workspace**: **Home**, **Dashboards**, **Statistics**, **My tasks**, **Reports** (Created, Layouts, Scheduled) and
+  **Calendar**. **Statistics** holds Leadership, Risk, Coverage, Fix progress and Sources, since 1.1.14 **Aging** and
+  since 1.1.15 **Endpoints**. *(new in 1.1.18)* Superusers choose the Statistics pages for everyone, so your list can
   differ, and *(new in 1.1.21)* a page can be shown to chosen people only.
-* **Connect**: **Upstream** (scanner API connectors, and *(new in 1.1.23)* asset inventory connectors), **Downstream**
-  (ticketing and other integrations) and **Upload** (Upload scan, Custom formats, Scan history).
-* **Act**: **Triage engine** (automation rules), **Vulnerability explorer**, **Advisories** (new CVEs, exploited
-  vulnerabilities and vendor advisories), **Root causes** and **Risk acceptances**.
-* **Inventory**: **Locations**, **Components**, **Organizations**, **Assets**, **Assessments**, **Scans** and
-  **Findings** (Open, Fixed, Risk accepted, All, Bundles, Write-ups). Since 1.1.15 also **Software** (All,
-  Vulnerabilities, Uploads) after **Components**, and since 1.1.16 **Endpoints** (All, Vulnerabilities, Uploads)
-  after **Software**.
+* **Findings**: **Findings** (Open, Fixed, Risk accepted, All, Bundles, Write-ups).
+* **Respond**: **Playbooks** (Playbooks, Run history, Outbox, Incoming webhooks), **Vulnerability explorer**,
+  **Advisories** (new CVEs, exploited vulnerabilities and vendor advisories), **Root causes**, **Accepted risks** and
+  **Ticketing** (issue trackers).
+* **Scope**: **Organizations**, **Assets** (All, Structure, Bulk changes, Missing context, Data quality),
+  **Assessments**, **Scans**, **Endpoints** (All, Vulnerabilities, Uploads), **Software** (All, Vulnerabilities,
+  Uploads), **Libraries** and **Footprint**.
+* **Intake**: **Upload scan**, **Connected tools** (scanner API connectors, and *(new in 1.1.23)* asset inventory
+  connectors) and **Custom formats**.
 * **Settings**: configuration pages, shown only to administrators (see
-  [What you can see](#what-you-can-see-permissions-and-feature-flags)).
+  [What you can see](#what-you-can-see-permissions-and-optional-features)).
 
 **Short menu** *(new in 1.1.21)*. If every role you hold has **Short menu** switched on, the sidebar shows only
-**Home**, **Dashboards**, **Insights**, **Reporting** and **Calendar**, plus **Settings** if you hold a configuration
+**Home**, **Dashboards**, **Statistics**, **Reports** and **Calendar**, plus **Settings** if you hold a configuration
 permission, and the search box offers the same pages. Administrators use it for people who only read, such as
 executives ([chapter 7](07-administration.md#users-groups-and-roles)). It changes the menu only: what you may see and
 do still follows your roles.
@@ -181,7 +185,7 @@ do still follows your roles.
 **Top bar.** From left to right:
 
 * **Search findings, assets, CVEs…** opens the search box (also **Ctrl K**, or **⌘ K** on a Mac, and the **Search**
-  field at the top of the sidebar). Type at least two characters to find findings (by title, CVE or component),
+  field at the top of the sidebar). Type at least two characters to find findings (by title, CVE or library),
   assets, organizations, assessments, scans, vulnerabilities and menu pages. Use the arrow keys and Enter to open a
   result, or choose **Search findings for "…"** to see a filtered findings list. Results only include what you may
   see.
@@ -192,18 +196,18 @@ do still follows your roles.
   **Mark all read** to clear the badge.
 * Your initials, username and role open the menu with **Profile**, **API token** and **Sign out**.
 
-**Choosing your notifications.** **Settings › Notifications › Personal** (page **My notifications**) lets you tick,
+**Choosing your notifications.** **Settings › Notifications › My alerts** (page **My alerts**) lets you tick,
 per event (for example **SLA breached** or **Review requested**), whether it reaches you as an **In-app alert** in
 the bell and by **Email**; click **Save**. The **Advisories** group holds the alerts about new advisories, for
 example **New exploited vulnerability (CISA KEV)**. Email needs an address in your profile and mail enabled by your
-administrator. If your sidebar has no Settings section, press **Ctrl K**, type `Personal` and open **Notifications ›
-Personal**.
+administrator. If your sidebar has no Settings section, open the page at the address `/settings/notifications` (after
+the Yaqiz address, for example `https://vm.example.com/settings/notifications`).
 
 **Banners.** Colored bars above the top bar carry messages from your administrator (some have a **Dismiss** link). A
 red bar saying Yaqiz is in read-only mode means you can view and export, but not change anything for now. *(new in
 1.1.21)* A red bar saying Yaqiz is view only, for example "No license is installed. Yaqiz is view only until an
 administrator installs one under Settings › License.", means that no valid license is installed (see [Without a valid
-license](#what-you-can-see-permissions-and-feature-flags)).
+license](#what-you-can-see-permissions-and-optional-features)).
 
 **Lists.** Most pages are tables: click a row to open it, click a column header to sort, use **Add filter** and the
 search field to narrow the list, and **Columns** to choose visible columns (remembered in this browser). The footer
@@ -211,7 +215,7 @@ shows the Yaqiz version, which is useful when you contact support.
 
 ## Home: the Command Center
 
-**Overview › Home** greets you and summarizes how findings flow from your scanners to a fix. Every number counts
+**Workspace › Home** greets you and summarizes how findings flow from your scanners to a fix. Every number counts
 only the organizations and assets you may see, and every tile is a link to the matching list.
 
 1. Pick the time window at the top right: **7d**, **30d**, **90d** or **1y** (remembered in this browser). *(new in
@@ -223,12 +227,12 @@ only the organizations and assets you may see, and every tile is a link to the m
    long as none of the assets you can see has been scanned, there is no score: the card says **No score yet** and
    offers **Upload scan** and **Connect a scanner**, because nothing found is not the same as secure.
 3. Follow the **Flow** card: **Processed** findings in the window, **Unique after dedupe**, **Ready to work** (open
-   findings rated Urgent or Needs Action) and **Resolved**, plus **Top sources** and **Open by risk**.
+   findings rated Urgent or Needs action) and **Resolved**, plus **Top sources** and **Open by risk**.
 4. Use the tiles below to jump to work: **Needs attention** (past-SLA Critical/High or known exploited findings),
    **Open findings**, **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk** and
    **Reduced with controls**.
 5. *(new in 1.1.23)* Look at the **Snapshot** card for the whole installation as it is now: your assets by type,
-   end-of-life and never-scanned assets, open findings, software and its CVEs, remediation, upstream connectors and
+   end-of-life and never-scanned assets, open findings, software and its CVEs, fix progress, connected tools and
    advisories. Every number opens the list behind it
    ([Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
@@ -236,25 +240,25 @@ While you can see no assets and no findings, Home shows a **Get started** card w
 upload scans), **Set up a connector** (if you manage connectors) and **Add an organization** (if you may add
 organizations or assets). Chapters 2 and 3 cover these steps.
 
-## My work
+## My tasks
 
-**Overview › My work** is your personal to-do list. It collects:
+**Workspace › My tasks** (called **My work** before 2.0.0) is your personal to-do list. It collects:
 
 * findings assigned to you that are open or in review (**Assigned to me**),
 * findings whose review you were asked for (**Review requested**),
-* active risk acceptances you own or approve that expire within 30 days (**Acceptance expiring**),
-* pending risk acceptances you may approve (**Approval requested**),
+* active accepted risks you own or approve that expire within 30 days (**Accepted risk expiring**),
+* pending accepted risks you may approve (**Approval requested**),
 * *(new in 1.1.28)* the open findings your teams own that nobody has taken yet (**Unclaimed team work**).
 
-![My work with the four counters and the Overdue section](images/01-my-work.png)
+![My tasks with the four counters and the Overdue section](images/01-my-work.png)
 
 1. Check the counters: **Overdue** (due today or earlier), **Due in 7 days**, **Reviews waiting** and **Waiting on
    others** (reviews you requested). Click a counter to jump to its items.
-2. Narrow the list with the tabs **All**, **Findings**, **Reviews** and **Acceptances**. Items are grouped into
+2. Narrow the list with the tabs **All**, **Findings**, **Reviews** and **Accepted risks**. Items are grouped into
    **Overdue**, **Due in 7 days**, **Later** and **No due date**; the due date is the finding's SLA date or the
-   acceptance's expiration date. Switch between list and grid with the two icons at the top right.
-3. Click the button on an item (**Resolve finding**, **Complete review**, **Review acceptance** or **Approve
-   acceptance**) to open it, or **Start triage** to open all your open assigned findings in the findings list.
+   accepted risk's expiration date. Switch between list and grid with the two icons at the top right.
+3. Click the button on an item (**Resolve finding**, **Complete review**, **Review accepted risk** or **Approve
+   accepted risk**) to open it, or **Start triage** to open all your open assigned findings in the findings list.
 4. *(New in 1.1.28)* If you are a member of a team, **Unclaimed team work** lists the open findings whose **Owner
    team** is one of your teams and that nobody is assigned to, those due first at the top. Click **Take it** to assign
    a finding to yourself: your team stays its owner team, and the row reads "Assigned to you". If a colleague took it
@@ -262,15 +266,15 @@ organizations or assets). Chapters 2 and 3 cover these steps.
    instead. The link below the section opens them all in the findings list.
 5. On the right, **My team's queue** counts the open findings your teams own (**Open team queue** opens them) and how
    many are "not taken by anyone yet". **Shortcuts** link to **My open findings**, **Findings I review**, **Urgent
-   findings without an owner** and **Risk acceptances**. *(Changed in 1.1.28)* The team queue counts what the
-   **Group** filter of Insights counts: the findings whose owner team is one of your teams, and the findings assigned
+   findings without an owner** and **Accepted risks**. *(Changed in 1.1.28)* The team queue counts what the
+   **Group** filter of Statistics counts: the findings whose owner team is one of your teams, and the findings assigned
    to one of their members while no team owns them. Being a member of an asset or an organization no longer counts:
    members can see findings, they do not own them
    ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
 
 When nothing is waiting, the page says **You're all caught up**.
 
-## What you can see: permissions and feature flags
+## What you can see: permissions and optional features
 
 Two colleagues can see different menus and different data. Three things decide what you see:
 
@@ -278,30 +282,30 @@ Two colleagues can see different menus and different data. Three things decide w
   membership (on an organization or asset, for you or one of your groups) or through a global role that applies
   everywhere. Everything below them (assessments, scans, findings) follows, and so do search results, Home numbers
   and reports. Chapter 2 explains memberships and roles. Superusers see everything.
-* **Your permissions.** Some menu entries need a configuration permission: **Connect › Upstream** needs
-  `config.connectors` and **Act › Triage engine** needs `config.rules`. The **Settings** section appears only for
+* **Your permissions.** Some menu entries need a configuration permission: **Intake › Connected tools** needs
+  `config.connectors` and **Respond › Playbooks** needs `config.rules`. The **Settings** section appears only for
   superusers and users with at least one configuration permission; some of its pages then show "You can view this
   configuration, but changing it requires … permission". If you may configure assets (`asset.configure`) but hold no
-  configuration permission, the section shows just **Risk & matching › Dedupe pools**. *(Changed in 1.1.21)* The menu
-  also leaves out the pages you cannot read, for example **Inventory › Findings** without the permission to view
-  findings and **Connect › Upload › Upload scan** without the permission to upload scans. On the other pages, the
-  buttons, menus and selection checkboxes for actions you may not use are hidden, for example **New organization**,
-  **Edit**, **Delete** or **Bulk edit…**. A page that exists only for one action, such as **Upload scan** or **New
-  asset**, names the permission it needs instead of showing its form: "You need the `import.scan` permission to upload
+  configuration permission, the section shows just **Risk & matching › Duplicate groups**. *(Changed in 1.1.21)* The
+  menu also leaves out the pages you cannot read, for example **Findings** without the permission to view findings
+  and **Intake › Upload scan** without the permission to upload scans. On the other pages, the buttons, menus and
+  selection checkboxes for actions you may not use are hidden, for example **New organization**, **Edit**, **Delete**
+  or **Bulk edit…**. A page that exists only for one action, such as **Upload scan** or **New
+  asset**, names the permission it needs instead of showing its form: "You need the `upload.scan` permission to upload
   scan reports." What you may do has not changed: the server refused these actions before as well.
-* **Feature flags.** Administrators turn optional modules on or off for everyone under **Settings › Feature flags**.
-  **Locations** (flag Locations), **Root causes** (flag Root Cause Correlation), **Upstream** (flag Upstream
-  Connectors) and **Triage engine** (flag Triage Engine) disappear from the menu when their flag is off.
-  *(New in 1.1.26)* **Overview › Calendar** and **Inventory › Findings › Bundles** disappear the same way, also from the
-  short menu and the search, when an administrator turns off **Calendar** or **Bundles** under
-  **Settings › System settings**; opened from a bookmark or a link, the page says that it is turned off.
+* **Optional features.** Administrators turn optional modules on or off for everyone under **Settings › Optional
+  features** (called **Feature flags** before 2.0.0). **Footprint** (feature Footprint), **Root causes** (feature Root
+  cause correlation), **Connected tools** (feature Connected tools) and **Playbooks** (feature Playbooks) disappear from
+  the menu when their feature is off. *(New in 1.1.26)* **Workspace › Calendar** and **Findings › Bundles** disappear
+  the same way, also from the short menu and the search, when an administrator turns off **Calendar** or **Bundles**
+  under **Settings › System settings**; opened from a bookmark or a link, the page says that it is turned off.
 
 **Without a valid license** *(new in 1.1.21)*. Until an administrator installs a valid license, or once a license has
 expired and its grace period has ended, Yaqiz is view only for everyone, administrators included. You can open every
 page, but nothing can be added, changed, deleted, uploaded, exported or reported, and the buttons for it are not shown.
 Requests with an API token are refused, so scripts and CI pipelines stop, and no new token can be created,
 *(changed in 1.1.26)* also not by a script that asks for one with a user name and password. Scheduled jobs, such as
-connector syncs, rules, report emails and advisory feeds, wait. Your profile, password and two-step verification,
+connector syncs, playbooks, report emails and advisory feeds, wait. Your profile, password and two-step verification,
 revoking an API token and **Settings › License** keep working. As soon as a license is installed, everything works
 again ([License](07-administration.md#license)).
 

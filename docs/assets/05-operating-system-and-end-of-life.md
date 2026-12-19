@@ -23,9 +23,9 @@ The line under the field says where the value comes from:
 | Hint | Meaning |
 |---|---|
 | **From a scan (Tenable (Nessus, Tenable.io, Tenable.sc))** | A scan set it; the scanner is named in brackets; the next scan that states another operating system updates it |
-| **From an upload** *(new in 1.1.23)* | A change plan or an endpoint upload set it; scans leave it alone, an inventory connector may replace it |
+| **From an upload** *(new in 1.1.23)* | A bulk change or an endpoint upload set it; scans leave it alone, an inventory connector may replace it |
 | **From ManageEngine Endpoint Central** *(new in 1.1.23)* | An inventory connector set it ("From an inventory connector"); its next sync updates it, scans leave it alone |
-| **Set by hand** | Someone typed it, or set it with **Bulk edit…** or the API; scans and connectors never change it. Values that a change plan set before 1.1.23 also stay **Set by hand** |
+| **Set by hand** | Someone typed it, or set it with **Bulk edit…** or the API; scans and connectors never change it. Values that a bulk change set before 1.1.23 also stay **Set by hand** |
 | **Set by hand when saved: scans will not change it** | You changed the field; this applies once you save |
 | **Empty: scans may fill it in** | No operating system yet |
 
@@ -54,18 +54,18 @@ sets the asset's operating system only when the report gives one clear answer fo
 through its agent. Its value replaces one from a scan or an upload, never one set by hand
 ([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 
-**Uploads** *(new in 1.1.23)*. The `operating_system` column of a change plan, and an endpoint upload, set the value
-**From an upload**. A change plan always writes what it says, whatever the source of the value before.
+**Uploads** *(new in 1.1.23)*. The `operating_system` column of a bulk change, and an endpoint upload, set the value
+**From an upload**. A bulk change always writes what it says, whatever the source of the value before.
 
 **By hand.** Typing it makes the value "set by hand".
 
 * **Asset form**: **Edit**, then **Classification** › **Operating system**, then **Save changes**.
-* **Many assets**: tick them on **Inventory › Assets › All**, click **Bulk edit…** and choose **Operating system** ›
+* **Many assets**: tick them on **Scope › Assets › All**, click **Bulk edit…** and choose **Operating system** ›
   **Set to…** (or **Clear**).
-* **Spreadsheet**: the `operating_system` column of a change plan; `null` clears it
-  ([Change plans](02-hierarchy-and-change-plans.md#change-plans)). Since 1.1.23 the value is **From an upload**
+* **Spreadsheet**: the `operating_system` column of a bulk change; `null` clears it
+  ([Bulk changes](02-hierarchy-and-change-plans.md#bulk-changes)). Since 1.1.23 the value is **From an upload**
   (above).
-* **API**: `PATCH /api/v2/assets/<id>/` with `{"operating_system": "Windows Server 2019 Standard"}`; an empty text
+* **API**: `PATCH /api/v3/assets/<id>/` with `{"operating_system": "Windows Server 2019 Standard"}`; an empty text
   clears it ([API](../automation/04-api.md)). The asset also returns, read-only, `operating_system_source` (`manual`,
   `scan`, *(new in 1.1.23)* `upload`, `inventory`, or empty), `end_of_life`, `end_of_support_date`,
   `end_of_support_entry_name` and `end_of_life_state`.
@@ -84,7 +84,7 @@ filled in by the next scan that states one.
 
 *(new in 1.1.23)* **Which value wins:**
 
-| The value now | A scan | An inventory connector | A person, **Bulk edit…** or the API | A change plan |
+| The value now | A scan | An inventory connector | A person, **Bulk edit…** or the API | A bulk change |
 |---|---|---|---|---|
 | Empty | Fills it in | Fills it in | Sets it | Sets it |
 | **From a scan** | Updates it | Replaces it | Replaces it | Replaces it |
@@ -123,9 +123,9 @@ Every end-of-life asset gets one finding, for example:
   ([Assessments and scans](03-engagements-and-tests.md#the-end-of-life-check-assessment)).
 * The description names the operating system, the entry, the date and where the operating system came from. **How to
   fix** says to upgrade or retire the server.
-* It is a finding like any other: it gets a priority and an SLA date, starts triage rules, sends notifications and
+* It is a finding like any other: it gets a priority and an SLA date, starts playbooks, sends notifications and
   opens tickets where a mapping does that automatically. The findings filter **End-of-life software (EOS/EOL)**,
-  Insights, dashboards, reports and SLAs count it.
+  Statistics, dashboards, reports and SLAs count it.
 * *(new in 1.1.24)* Like any new vulnerability, it gets an owner by its category: by default the server owner of the
   asset. *(Changed in 1.1.28)* When the server owner cannot see the asset and its vulnerabilities, it goes to the
   team chosen under **If nobody can take it** for the route, if that team can, and otherwise it has no owner
@@ -145,17 +145,18 @@ Yaqiz keeps the finding in line with the asset:
 * **No double counting.** When the asset has an open or risk-accepted scanner finding about an end-of-life operating
   system (category **Windows OS** or **Unix / Linux OS**), the generated finding is its duplicate, whichever came
   first. Once the scanner's finding is closed, the generated one counts again, as long as the server is end of life.
-* **Paid extended security updates.** For a server still covered by paid vendor updates, accept the risk on its
-  finding with an expiration date at the end of that cover ([Risk acceptances](../findings/04-risk-acceptances.md)).
-  Yaqiz never reopens or closes an accepted finding; when the acceptance expires, its own settings apply.
+* **Paid extended security updates.** For a server still covered by paid vendor updates, submit a risk acceptance for
+  its finding (**Submit risk acceptance…**) with an **Expiration date** at the end of that cover; the finding is risk
+  accepted once an approver approves it ([Accepted risks](../findings/04-risk-acceptances.md)). Yaqiz never reopens
+  or closes an accepted finding; when the acceptance expires, its own settings apply.
 
 ## Find end-of-life servers
 
-**Inventory › Assets › All** has an **End of life** column. It shows a red badge with the end-of-support date and how
+**Scope › Assets › All** has an **End of life** column. It shows a red badge with the end-of-support date and how
 long ago it was, an amber **End of support in …** badge when the date is less than 180 days away, and — otherwise.
 Click the heading to sort by end-of-support date. **Columns** › **Operating system** adds the operating system.
-Workstations and laptops are checked the same way *(new in 1.1.15)*: **Inventory › Endpoints › All** shows the **End
-of life** and **Operating system** columns, for example for endpoints still on Windows 10, and the **Endpoints**
+Workstations and laptops are checked the same way *(new in 1.1.15)*: **Scope › Endpoints › All** shows the **End of
+life** and **Operating system** columns, for example for endpoints still on Windows 10, and the **Endpoints**
 dashboard counts the **Endpoints on an end-of-life operating system** ([Endpoints](08-endpoints.md)).
 
 ![Asset list searched for fin: five assets, three servers and two applications, each type under its name, with the End
@@ -195,8 +196,8 @@ Elsewhere:
   **Operating system** text ([Dashboards](../reports/03-dashboards.md)).
 * The report **Assets table** has the columns **Operating system**, **End of life** and **End of support date**
   ([Reports and schedules](../reports/05-reports-and-schedules.md)).
-* Triage rules can scope assets by **End of life (EOS/EOL)** and **Operating system contains**
-  ([Triage rules](../automation/01-triage-rules.md)).
+* Playbooks can scope assets by **End of life (EOS/EOL)** and **Operating system contains**
+  ([Playbooks](../automation/01-triage-rules.md)).
 
 ## Findings on end-of-life servers
 
@@ -215,16 +216,16 @@ product is out of support, on any asset. *(New in 1.1.24)* The flag can also be 
 
 | Where | How |
 |---|---|
-| **Insights** | **EOS / EOL** › **On end-of-life servers**: every number, chart and table of the page ([Insights](../reports/02-insights.md#end-of-life-findings-and-end-of-life-servers)) |
+| **Statistics** | **EOS / EOL** › **On end-of-life servers**: every number, chart and table of the page ([Statistics](../reports/02-insights.md#end-of-life-findings-and-end-of-life-servers)) |
 | Findings page, Vulnerability explorer | **Add filter** › **On end-of-life server (EOS/EOL)** = **Yes**, or `/findings?is_open=true&asset_end_of_life=true` |
 | Asset list | **On an end-of-life server (the server or its applications)**: the servers and their applications |
 | Dashboards | The tile **Open findings on end-of-life servers** and the chart **Open findings per end-of-life server** of the [End of life dashboard](../reports/04-end-of-life-dashboard.md), or any finding widget with `{"is_open": "true", "asset_end_of_life": "true"}` |
 | Reports | The same filter in a block, or the runtime filter `{"asset_end_of_life": "true"}`, which also narrows an **Assets table** to the end-of-life servers and their applications |
 | An asset page | The red **End of life** badge opens all the open findings of the server; an application shows **Server end of life** and, in its **Application** card, a red note |
 
-![The Application card of Payroll API: runs on srv01.example.com, a red note that the server is end of life (Windows
-Server 2012 R2 Standard) so the findings of this application count as findings on an end-of-life server, and the
-identifier port 8443](../images/asset-page-application.png)
+![The Application card of an application on fin-legacy-01.example.com: Runs on fin-legacy-01.example.com, a red note
+that the server is end of life (Windows Server 2012 R2 Standard) so the findings of this application count as
+findings on an end-of-life server, and Open footprint](../images/asset-page-application.png)
 
 In 1.1.13 the only way to count these findings was to tag the end-of-life servers and filter by the tag; the filter
 follows upgrades by itself, so such tags are no longer needed.
@@ -263,7 +264,7 @@ After the upgrade no asset has an operating system yet, so nothing is flagged. T
 
 * [End-of-support list](../administration/04-end-of-support-list.md)
 * [End of life dashboard](../reports/04-end-of-life-dashboard.md)
-* [Insights](../reports/02-insights.md#end-of-life-findings-and-end-of-life-servers): EOS / EOL filter
+* [Statistics](../reports/02-insights.md#end-of-life-findings-and-end-of-life-servers): EOS / EOL filter
 * [Filter queries](../support/02-filter-queries.md#714-end-of-life-servers): ready-made queries for end-of-life servers
-* [Risk acceptances](../findings/04-risk-acceptances.md)
+* [Accepted risks](../findings/04-risk-acceptances.md)
 * [Organizations and assets](01-introduction.md)
