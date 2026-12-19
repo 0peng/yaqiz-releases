@@ -14,15 +14,18 @@ is listed in [Filter queries](../support/02-filter-queries.md). For the lists th
 
 1. **Severity buttons.** Above the table, one button per severity shows how many findings of that severity match the
    other filters. Click one or more to show only those severities; click again to clear.
-2. **Keyword search.** Finds text in the title, the component, the file path and the vulnerability IDs; a number also
+2. **Keyword search.** Finds text in the title, the library, the file path and the vulnerability IDs; a number also
    finds the finding with that id.
 3. **Add filter.** Opens the filter groups. Pick a filter, enter or choose its value and click **Apply**.
 4. **Chips.** Each active filter shows as a chip such as **Outside of SLA: true**. Click a chip to change its value,
    click its **×** to remove it, or click **Clear filters** to remove them all.
 5. **Columns** shows or hides columns, **Export** downloads every matching finding (**Export as CSV**, **Export as
    XLSX** or **Export as JSON**, up to 50,000), and a click on a column heading sorts by it. *(Since 1.1.21)*
-   **Export** is shown only to people with the permission "Export asset data" (Writer and above), and not while Yaqiz
-   is view only; the file holds the findings of the assets you may export.
+   **Export** is shown only to people with the permission "Export asset data" (Analyst and above), and not while Yaqiz
+   is view only; the file holds the findings of the assets you may export. *(Changed in 2.0.0)* The files use the v3
+   column names, for example `asset_name`, `organization_name`, `assessment_name`, `upload_format`, `sla_due_date`,
+   `sla_days_left` and `remediation` (before: `asset`, `organization`, `engagement`, `scan_type`,
+   `sla_expiration_date`, `sla_days_remaining` and `mitigation`).
 
 The same filter bar, with fewer filters, is on the [Vulnerability explorer](07-vulnerability-explorer.md) and on the
 findings tables of asset, assessment and scan pages.
@@ -40,10 +43,10 @@ findings tables of asset, assessment and scan pages.
   after**, **Discovered before**, **Created on or after**, **Created on or before**, **Fixed on or after**, **Fixed
   on or before**, **Status changed in last N days**, **Age at least (days)**, **Age at most (days)**,
   **Aged (past the aging threshold)** *(new in 1.1.14)*.
-* **Details**: **Title contains**, **Vulnerability ID**, **Vulnerability ID (exact)**, **CWE**, **Component**,
-  **Component (exact)**, **Component version contains**, **Component version (exact)**, **Has a component**, **Has a
-  component version**, **File path contains**, **Location contains**, **Tags (any)**, **Tags on finding or asset**,
-  **Without tags**.
+* **Details**: **Title contains**, **Vulnerability ID**, **Vulnerability ID (exact)**, **CWE**, **Library**, **Library
+  (exact)**, **Library version contains**, **Library version (exact)**, **Has a library**, **Has a library version**
+  (called Component … until 1.1.30), **File path contains**, **Location contains**, **Tags (any)**, **Tags on finding
+  or asset**, **Without tags**.
 * **Source**: **Scanner (of the scan)**, **Found by scanner (any)**, **Scanner category**, **Asset name contains**,
   **Organization contains**, **Service**, **Application security (applications and app-sec scanners)** *(new in
   1.1.23)*: findings on assets of type **Application**, or found by a SAST, SCA, DAST, API, Secrets, IaC, Container or
@@ -61,7 +64,7 @@ findings tables of asset, assessment and scan pages.
   location**, **Environment ID**, **Bundle ID**, **Owner team ID**, **Owned by user ID (or me, or none)**, **Owned by
   group ID (or none)**, **Upload ID** and **Upload action**.
 
-The **Vulnerability ID (exact)** and **Component (exact)** filters match the whole value, so CVE-2021-1234 does not also
+The **Vulnerability ID (exact)** and **Library (exact)** filters match the whole value, so CVE-2021-1234 does not also
 find CVE-2021-12345. **Scanner category** is chosen from a list and matches in any letter case.
 
 ## Yes/no filters
@@ -138,8 +141,8 @@ support?", **On end-of-life server** is "what stays exposed on the servers that 
   organization never do. A person owns the findings assigned to them, and those whose owner team is one of their
   groups while nobody is assigned. A group owns the findings whose owner team it is, and those assigned to one of its
   members while no team owns them. `none` lists the findings no person (`owned_by`) or no group (`owned_by_group`)
-  owns ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). A number on an
-  Insights page filtered by owner opens the list with this filter set.
+  owns ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). A number on a
+  Statistics page filtered by owner opens the list with this filter set.
   *(New in 1.1.20)* So does a row of a table or chart grouped by **Owner group** or **Owner**, for example on the
   **Ownership** dashboard ([Dashboards](../reports/03-dashboards.md#the-ownership-dashboard)); *(new in 1.1.28)* the
   last row, **No group** or **No person**, opens the findings nobody owns.
@@ -149,9 +152,9 @@ support?", **On end-of-life server** is "what stays exposed on the servers that 
   them.
 * **Asset business owner (id or 'me')** *(new in 1.1.28)*: the findings on assets whose business owner is that person.
   The business owner owns none of them: it is never part of **Owned by**.
-* **Owner team ID**: the findings whose **Owner team** is that group, for example as set by a rule or by routing.
+* **Owner team ID**: the findings whose **Owner team** is that group, for example as set by a playbook or by routing.
 * **Owner set** *(new in 1.1.24)*: how the finding got its owner. **Routed by category** (Yaqiz routed it by its
-  category), **Set by hand** (on the finding page, with **Assign…** or by a triage rule) or **Not set** (no owner team
+  category), **Set by hand** (on the finding page, with **Assign…** or by a playbook) or **Not set** (no owner team
   and no assignee) ([Vulnerability routing](../administration/10-vulnerability-routing.md)). For example, **Owner set**
   = **Not set** with **Open (actionable)** = **Yes** lists the open findings nobody owns yet.
 
@@ -169,8 +172,14 @@ and the page are all in it, for example:
   permissions allow.
 * The sidebar entries **Open**, **Fixed** and **Risk accepted** are such links (`is_open=true`, `status_any=Fixed`,
   `status_any=Risk Accepted`). *(Since 1.1.29)* `status_any` takes the new words (Open, Confirmed, Fixed, In review …)
-  and still takes the earlier ones, such as `Mitigated`, so saved links keep working. A number on Home, Insights or a
+  and still takes the earlier ones, such as `Mitigated`, so saved links keep working. A number on Home, Statistics or a
   dashboard opens a link with the filters of what it counted, each shown as a chip.
+* *(Changed in 2.0.0)* The address uses the v3 filter names, for example `scan`, `assessment`, `confirmed`,
+  `is_fixed`, `false_positive`, `scan_upload` and `upload_action` (1.x: `test`, `engagement`, `verified`,
+  `is_mitigated`, `false_p`, `import_id` and `import_action`). A link with 1.x names, such as
+  `/findings?test=12&verified=true` in an older bookmark or e-mail, still opens the same list: the address is changed
+  to `/findings?scan=12&confirmed=true` when it opens. Sort keys change the same way (`o=-numerical_severity` becomes
+  `o=-severity_rank`). This holds for the other lists too, such as assessments and scans.
 * **Columns** are not in the address: your choice is remembered in your browser.
 
 **Unknown filters are refused** *(new in 1.1.13)*. When the address holds a filter key that the findings list does not
@@ -186,6 +195,6 @@ The same check applies to the API: see [API overview](../automation/04-api.md).
 
 * [Filter queries](../support/02-filter-queries.md): every key, with ready-made queries
 * [Introduction to Findings](01-introduction.md)
-* [Insights](../reports/02-insights.md)
+* [Statistics](../reports/02-insights.md)
 * [Dashboards](../reports/03-dashboards.md)
-* [Triage rules](../automation/01-triage-rules.md): rule scopes use the same filters
+* [Playbooks](../automation/01-triage-rules.md): playbook scopes use the same filters

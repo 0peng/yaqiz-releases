@@ -5,10 +5,10 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an upload works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how **Update scan** keeps a scan up to
-date and closes what was fixed, and where to see what each upload did. Written for Yaqiz 1.1.30, with the names its
-screens use since 1.1.29 ([what was renamed](../upgrade-notes.md#upgrading-to-1129)), and with the changes of 1.1.28
-and 1.1.27; what each release added is marked with its version, such as *(new in 1.1.24)*. To add or change endpoints
-themselves from a spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#inventory--endpoints--uploads)
+date and closes what was fixed, and where to see what each upload did. Written for Yaqiz 2.0.0, with the names its
+menu and screens use since 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)), and with the changes of
+1.1.28 and 1.1.27; what each release added is marked with its version, such as *(new in 1.1.24)*. To add or change
+endpoints themselves from a spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#scope--endpoints--uploads)
 *(new in 1.1.16)*.
 
 | Page | What it covers |
@@ -18,7 +18,17 @@ themselves from a spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#
 | [Excel, Word and CSV findings](03-spreadsheets-and-word.md) | Templates, columns, host, Port and Asset columns |
 | [Custom formats](04-universal-parser.md) | Teach Yaqiz a CSV, JSON or XML format without code, and who may create and use custom formats |
 | [Updating a scan and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
-| [Scan history](06-import-history.md) | The list of scans, the upload history of a scan, what each count opens |
+| [Scan history](06-import-history.md) | The list of scans (**Scope › Scans**), the upload history of a scan, what each count opens |
+
+New in 2.0.0: the upload pages are in the **Intake** section of the menu: **Intake › Upload scan** and **Intake ›
+Custom formats**. Scan history is no longer in the menu: it was the same page as **Scope › Scans**, which **Scan
+history** on the upload page still opens ([Scan history](06-import-history.md)). Scripts and pipelines use `/api/v3/`
+with the names the app uses: `upload/`, `upload/update/` and `upload/split/`, with `upload_format`, `assessment`,
+`assessment_name`, `scan` and `scan_name` (1.x: `import-scan/`, `reimport-scan/`, `scan_type`, `engagement`,
+`engagement_name`, `test` and `test_title`); scripts written for `/api/v2/` keep working while the 1.x API is on
+([One asset or many assets](02-one-or-many-assets.md#from-a-script), [Updating a scan](05-reimport.md)). On a scan's
+page, the **Matching policy** card is called **Match rules**, and the upload page needs the permission `upload.scan`
+(`import.scan` in 1.x). The role API_Importer is called **Uploader**.
 
 New in 1.1.30: deleting a scan, an assessment or findings also removes from the asset the locations (host names, IP
 addresses, URLs) that only those findings reported, so **Many assets** no longer matches a host to an asset through a
@@ -68,7 +78,7 @@ editor.
 
 New in 1.1.15: **Many assets** creates the hosts that match no asset as **Servers** or **Endpoints**; every upload
 sets the asset's **Last seen**, and brings the software check's findings of the asset up to date. The software
-inventory has its own uploads, under **Inventory › Software › Uploads**
+inventory has its own uploads, under **Scope › Software › Uploads**
 ([Software inventory and CVE matching](../assets/07-software-inventory.md#upload-a-software-list)).
 
 New in 1.1.14: **Many assets** uploads and connector syncs send each finding to the application on a server whose

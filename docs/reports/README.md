@@ -3,10 +3,13 @@
 [Documentation](../README.md)
 
 Yaqiz shows the state of your vulnerability program in several places: the Command Center on Home with its Posture
-Score, six Insights pages that answer standard questions, dashboards you build from widgets, and reports that are
+Score, six Statistics pages that answer standard questions, dashboards you build from widgets, and reports that are
 generated on demand or sent by email on a schedule. Every number counts only the organizations and assets you may see,
-and almost every number opens the findings or assets it counted. Written for Yaqiz 1.1.30; what each release added is
-marked with its version, such as *(new in 1.1.24)*. In 1.1.26, an administrator can turn the calendar off for everyone
+and almost every number opens the findings or assets it counted. Written for Yaqiz 2.0.0; what each release added is
+marked with its version, such as *(new in 1.1.24)*. 2.0.0 puts Home, Dashboards, **Statistics** (was Insights),
+**Reports** and the Calendar under **Workspace**, calls report templates **report layouts** (**Reports › Created**,
+**Layouts**, **Scheduled**), and names the risk band **Needs action** and the finding grouping **Library** *(changed in
+2.0.0)*. In 1.1.26, an administrator can turn the calendar off for everyone
 *(new in 1.1.26)*. 1.1.25 changes nothing in this section. In 1.1.24, a vulnerability with an owner team or an
 assignee counts only for them in the **Owner** and **Group** filters and the owner groupings, installed programs are a
 **Category** of their own, **Software**, and the filters (JSON) fields have keys and examples for the server owner and
@@ -31,22 +34,22 @@ added vulnerability aging (the **Insights › Aging** page, the **Age range** gr
 Insights) and every finding on end-of-life servers (**EOS / EOL › On end-of-life servers** on Insights, and a tile and a
 chart on the end-of-life dashboard).
 
-The pages use the names the screens show since 1.1.29: the Insights pages **Leadership**, **Risk**, **Coverage**, **Fix
-progress** and **Sources** (before: Executive, Priority, Program, Remediation and Tool), assessments and scans, and
-**Open** and **Fixed** findings ([what was renamed](../upgrade-notes.md#upgrading-to-1129)). *(Changed in 1.1.30)* An
-asset shows its grade, **A** to **F**, again, as before 1.1.29: the **Grade** column of Insights and reports, the
+The pages use the names the screens show since 1.1.29: the Statistics pages **Leadership**, **Risk**, **Coverage**,
+**Fix progress** and **Sources** (before: Executive, Priority, Program, Remediation and Tool), assessments and scans,
+and **Open** and **Fixed** findings ([what was renamed](../upgrade-notes.md#upgrading-to-1129)). *(Changed in 1.1.30)*
+An asset shows its grade, **A** to **F**, again, as before 1.1.29: the **Grade** column of Insights and reports, the
 **Grade** grouping, and the tables **Top 10 Graded Assets** and **Bottom 10 Graded Assets** of **Default Dashboard**
 ([Grades](../assets/06-business-context.md#grades)).
 
 | Page | What it covers |
 |---|---|
 | [Home and the Posture Score](01-home-and-posture.md) | The Command Center, its tiles and the Posture Score, the **Custom** period and the **Snapshot** *(new in 1.1.23)* |
-| [Insights](02-insights.md) | The six Insights pages, their filters, the **Timeframe** calendar *(new in 1.1.23)*, **Asset type** and **Insights › Endpoints** *(new in 1.1.15)*, the **Age** calendar, **On end-of-life servers**, the **Software** category and **Owner** and **Group** by a vulnerability's own owner *(new in 1.1.24)*, changing the menu and pages of widgets *(new in 1.1.18)*, page names unique in any letter case *(fixed in 1.1.19)*, pages for chosen people *(new in 1.1.21)*, view only *(changed in 1.1.21)* |
+| [Statistics](02-insights.md) | The six Statistics pages (called Insights before 2.0.0), their filters, the **Timeframe** calendar *(new in 1.1.23)*, **Asset type** and **Statistics › Endpoints** *(new in 1.1.15)*, the **Age** calendar, **On end-of-life servers**, the **Software** category and **Owner** and **Group** by a vulnerability's own owner *(new in 1.1.24)*, changing the menu and pages of widgets *(new in 1.1.18)*, page names unique in any letter case *(fixed in 1.1.19)*, pages for chosen people *(new in 1.1.21)*, view only *(changed in 1.1.21)* |
 | [Dashboards](03-dashboards.md) | Widgets, data models, groupings, filters, **Top records**, starter dashboards, the **Endpoints** dashboard and **Distinct assets** *(new in 1.1.15)*, **Set as my default** on your own dashboards and a wrong filter value refused on **Save widget** *(changed in 1.1.19)*, the **Table** widget, the **Owner group** and **Owner** groupings and the **Ownership** dashboard *(new in 1.1.20)*, view only *(changed in 1.1.21)*, the **Servers**, **Software** and **Application vulnerabilities** dashboards, the `software` data model and the filter examples *(new in 1.1.23)*, the **Software** category, owners by a vulnerability's own owner, and the keys and examples for owner roles and how an owner was set *(new in 1.1.24)* |
 | [End of life dashboard](04-end-of-life-dashboard.md) | The starter dashboard for EOS/EOL servers *(new in 1.1.13)* and their findings *(new in 1.1.14)*; servers only *(new in 1.1.23)*; the end-of-life flag set by hand *(new in 1.1.24)* |
-| [Reports and schedules](05-reports-and-schedules.md) | Templates, blocks, runtime filters, schedules, exports, endpoint columns *(new in 1.1.15)*, filter values and template names checked on save, who may schedule and **Run every (hours)** up to a year *(changed in 1.1.19)*, the **Owner group** and **Owner** groupings *(new in 1.1.20)*, view only *(changed in 1.1.21)*, the filter examples, the **Operating system family** grouping and the runtime key `asset_os_family` *(new in 1.1.23)* |
+| [Reports and schedules](05-reports-and-schedules.md) | Report layouts (called templates before 2.0.0), blocks, runtime filters, schedules, exports, endpoint columns *(new in 1.1.15)*, filter values and layout names checked on save, who may schedule and **Run every (hours)** up to a year *(changed in 1.1.19)*, the **Owner group** and **Owner** groupings *(new in 1.1.20)*, view only *(changed in 1.1.21)*, the filter examples, the **Operating system family** grouping and the runtime key `asset_os_family` *(new in 1.1.23)* |
 | [Calendar](06-calendar.md) | Assessments and scans by month; the assessment types and the month in the address *(fixed in 1.1.19)*; the calendar turned off under **Settings › System settings** *(new in 1.1.26)* |
-| [Vulnerability aging](07-vulnerability-aging.md) | *(New in 1.1.14)* **Insights › Aging**, age charts, the **Age** filter, **Age range** in dashboards and reports |
+| [Vulnerability aging](07-vulnerability-aging.md) | *(New in 1.1.14)* **Statistics › Aging**, age charts, the **Age** filter, **Age range** in dashboards and reports |
 
 ## Related sections
 

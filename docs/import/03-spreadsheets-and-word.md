@@ -11,7 +11,7 @@ or asset, and the scanner exports that belong to another scanner. To upload the 
 
 ## Start from a template
 
-1. Go to **Connect › Upload › Upload scan** and choose the scan type **Generic findings file**.
+1. Go to **Intake › Upload scan** and choose the scan type **Generic findings file**.
 2. In the box that describes the scanner, click **Excel**, **Word** or **CSV** next to **Templates:**. The template
    has the headers and instructions only, so an untouched template brings in nothing.
 3. Fill in one finding per row (or per table in Word) and upload the file.
@@ -24,9 +24,10 @@ every column. The Word template contains both Word layouts (see below).
 **Title** and **Severity** are required; every other cell may stay empty. Rows without a title are skipped. Severity is
 one of Critical, High, Medium, Low or Info; common words such as Moderate or Informational and scores from 0 to 10 are
 understood too, and a value that is not understood becomes Info. Column names are not case sensitive, and spaces and
-punctuation are ignored: "Component Name" works as well as "ComponentName". The column names stay as they are in
-1.1.29, even where the finding page uses other words: **Mitigation** fills **How to fix**, **Active** and **Verified**
-fill **Open** and **Confirmed**, and **UniqueIdFromTool** fills **Tool's finding ID**.
+punctuation are ignored: "Component Name" works as well as "ComponentName". The column names did not change in 1.1.29
+or 2.0.0, even where the finding page uses other words: **Mitigation** fills **How to fix**, **Active** and
+**Verified** fill **Open** and **Confirmed**, **UniqueIdFromTool** fills **Tool's finding ID**, and **ComponentName**
+fills **Library**.
 
 | Column | What it holds |
 |---|---|
@@ -113,7 +114,7 @@ Use an object with a `findings` list. Each finding needs `title` and `severity`;
 
 Other keys follow the column names: `mitigation`, `impact`, `references`, `cwe`, `vulnerability_ids`, `cvssv3`,
 `file_path`, `line`, `component_name`, `component_version`, `vuln_id_from_tool`, `tags`, `active`, `verified`,
-`false_p`, `is_mitigated`, `date`.
+`false_p`, `is_mitigated`, `date`. Like the column names, these keys did not change in 2.0.0.
 
 ## Scanner exports belong to their own scanner
 
@@ -135,8 +136,8 @@ the files each scanner takes.
 An update of the scan recognizes a Generic findings file finding by its **Title**, **CWE**, **Line**, **File path**
 and **Description**. If you change those between two versions of the report, the finding counts as new and the old
 one is closed. To keep findings stable while you edit their text, give each one a **UniqueIdFromTool** and ask an
-administrator to match on it (**Tool's finding ID**) under **Settings › Risk & matching › Matching configuration**. The
-**Matching policy** card on the scan page shows the rule in use
+administrator to match on it (**Tool's finding ID**) under **Settings › Risk & matching › Match rules**. The
+**Match rules** card on the scan page shows the rule in use
 ([Updating a scan and closing fixed findings](05-reimport.md)).
 
 ## Related
@@ -144,4 +145,4 @@ administrator to match on it (**Tool's finding ID**) under **Settings › Risk &
 * [One asset or many assets](02-one-or-many-assets.md)
 * [Custom formats](04-universal-parser.md)
 * [Creating findings by hand](../findings/05-creating-findings.md)
-* [Troubleshooting uploads](../support/05-troubleshooting.md#imports)
+* [Troubleshooting uploads](../support/05-troubleshooting.md#uploads)

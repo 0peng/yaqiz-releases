@@ -2,12 +2,20 @@
 
 [Documentation](../README.md)
 
-Connectors link Yaqiz with the tools around it. Upstream connectors pull findings from scanners, cloud tools and the
-report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; downstream
-connectors open tickets for findings in Jira, ServiceDesk Plus and other trackers and keep them in step; notifications
-reach people in the alert bell, by email, in Slack and Teams, and other systems through webhooks. Written for Yaqiz
-1.1.30; 1.1.28 also contains the changes of 1.1.27. What each release added is marked with its version, such as *(new
+Connectors link Yaqiz with the tools around it. Connected tools pull findings from scanners, cloud tools and the
+report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; ticketing
+opens tickets for findings in Jira, ServiceDesk Plus and other trackers and keeps them in step; notifications reach
+people in the alert bell, by email, in Slack and Teams, and other systems through outbound webhooks. Written for Yaqiz
+2.0.0; 1.1.28 also contains the changes of 1.1.27. What each release added is marked with its version, such as *(new
 in 1.1.23)*. 1.1.27 changes nothing in this section.
+
+New in 2.0.0: the upstream connectors are **Connected tools** (**Intake › Connected tools**), the downstream page is
+**Ticketing** (**Respond › Ticketing**), and **Settings › Notifications** has **My alerts**, **Team alerts** and
+**Outbound webhooks** (were **Personal**, **System** and **Webhooks**). A record that the tool no longer lists is
+**Missing in the tool** ([Records](01-introduction.md#records)). Outbound webhooks and generic-webhook trackers have a
+**Payload format**: those made before the upgrade keep **1.x**, new ones send the 2.0 event names, such as
+`assessment_added` ([Payload format](04-notifications.md#payload-format-new-in-200)). The permission
+`config.connectors` is called "Manage connected tools and ticketing", and `config.notifications` "Manage team alerts".
 
 New in 1.1.30: **Notify on SLA breach**, which the SLA notifications need, is in the section **SLA & grading** of
 **Settings › System settings** again, as before 1.1.29 ([Events](04-notifications.md#events)).
@@ -32,11 +40,12 @@ as **Application** ([Categories](../findings/01-introduction.md#categories)).
 New in 1.1.24: vulnerability routing, on by default, gives the new findings of every sync an owner by their category,
 as for any upload ([Vulnerability routing](../administration/10-vulnerability-routing.md#when-routing-runs)).
 
-New in 1.1.21: people see only the buttons they may use. Without "Manage upstream and downstream connectors",
-**Connect › Downstream** says that you can only view it, and offers no **Test connection**. While Yaqiz is view only
-for lack of a valid license, the connector pages say so and offer no buttons to add, change, test, discover or sync,
-the notification settings are shown without a way to change them, and the issue trackers' run every 30 minutes waits,
-like the scheduled syncs ([View only](../administration/05-license.md#view-only)).
+New in 1.1.21: people see only the buttons they may use. Without "Manage upstream and downstream connectors" (now
+"Manage connected tools and ticketing"), **Connect › Downstream** (now **Respond › Ticketing**) says that you can only
+view it, and offers no **Test connection**. While Yaqiz is view only for lack of a valid license, the connector pages
+say so and offer no buttons to add, change, test, discover or sync, the notification settings are shown without a way to
+change them, and the issue trackers' run every 30 minutes waits, like the scheduled syncs
+([View only](../administration/05-license.md#view-only)).
 
 New in 1.1.19: a **Shared folder** connector refuses a file pattern outside the imports folder when you save it, not
 only when it runs.
@@ -57,14 +66,14 @@ tracker forms say what each tracker uses, and GitHub issues that Yaqiz closes ge
 
 | Page | What it covers |
 |---|---|
-| [Introduction to connectors](01-introduction.md) | Upstream and downstream, how a sync works and finds existing assets *(new in 1.1.23)*, records, who can set them up, network |
-| [Scanner connectors](02-scanner-connectors.md) | **Connect › Upstream**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, the business owner from Endpoint Central *(new in 1.1.28)*, report files, mapping records, the license's asset limit *(new in 1.1.23)*, schedules, what a sync does, run summaries |
-| [Issue trackers](03-issue-trackers.md) | **Connect › Downstream**: trackers, mappings, push modes, tickets |
-| [Notifications](04-notifications.md) | Slack, Teams, email, webhooks, notification settings, **Asset added** *(new in 1.1.28)*, advisory alerts |
+| [Introduction to connectors](01-introduction.md) | Connected tools and ticketing, how a sync works and finds existing assets *(new in 1.1.23)*, records, who can set them up, network |
+| [Scanner connectors](02-scanner-connectors.md) | **Intake › Connected tools**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, the business owner from Endpoint Central *(new in 1.1.28)*, report files, mapping records, the license's asset limit *(new in 1.1.23)*, schedules, what a sync does, run summaries |
+| [Issue trackers](03-issue-trackers.md) | **Respond › Ticketing**: trackers, mappings, push modes, tickets, the **Payload format** of a generic webhook *(new in 2.0.0)* |
+| [Notifications](04-notifications.md) | Slack, Teams, email, outbound webhooks and their **Payload format** *(new in 2.0.0)*, my alerts and team alerts, **Asset added** *(new in 1.1.28)*, advisory alerts |
 
 ## Related sections
 
 * [Supported Tools](../tools/README.md): every API connector with the settings it needs, and every report format.
 * [Upload data](../import/README.md): how uploads and scan updates treat findings, which connectors use too.
-* [Automation & API](../automation/README.md): triage rules that open tickets and send messages.
-* [Administration](../administration/README.md): outbound connections, feature flags and permissions.
+* [Automation & API](../automation/README.md): playbooks that open tickets and send messages.
+* [Administration](../administration/README.md): outbound connections, optional features and permissions.

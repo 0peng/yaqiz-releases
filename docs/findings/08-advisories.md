@@ -3,8 +3,8 @@
 [Documentation](../README.md) › [Triage Findings](README.md)
 
 An advisory is a public notice about a vulnerability: a new CVE, a vulnerability exploited in the wild (often the first
-sign of a zero-day) or a vendor's security advisory. **Act › Advisories** collects them from advisory feeds, shows which
-of your open findings each one affects and which match your watchlist, and lets you mark them as reviewed. This page
+sign of a zero-day) or a vendor's security advisory. **Respond › Advisories** collects them from advisory feeds, shows
+which of your open findings each one affects and which match your watchlist, and lets you mark them as reviewed. This page
 covers the user side: reading the page, going from an advisory to your findings, reviewing and alerts. Choosing the
 feeds and keeping the watchlist is an administrator task, see
 [System settings](../administration/07-system-settings.md).
@@ -69,20 +69,21 @@ When you have checked an advisory, for example found that you do not run the pro
 row or panel. It then shows **Reviewed** for everyone, with who reviewed it and when, and leaves the **Not reviewed**
 tab. Click **Reviewed** to take it back.
 
-Marking needs the permission "Edit system settings" or a global role that may edit findings, such as Writer. Others
+Marking needs the permission "Edit system settings" or a global role that may edit findings, such as Analyst. Others
 see **Reviewed** or **Not reviewed** only.
 
 ## Alerts about new advisories
 
-To hear about new advisories without opening the page, subscribe under **Settings › Notifications › Personal** to:
+To hear about new advisories without opening the page, subscribe under **Settings › Notifications › My alerts** to:
 
 * **New exploited vulnerability (CISA KEV)**: a new entry in the CISA catalog;
 * **New advisory matching the watchlist**;
 * **New advisory affecting your findings**: comes only when you can see at least one affected finding, and counts
   only those.
 
-Choose **In-app alert**, **Email** or both, and click **Save**. If your sidebar has no **Settings** section, press
-**Ctrl K**, type `Personal` and open **Notifications › Personal**. A feed's first successful poll fills the list without
+Choose **In-app alert**, **Email** or both, and click **Save**. If your sidebar has no **Settings** section, open the
+address `/settings/notifications` of Yaqiz, for example `https://vm.example.com/settings/notifications`: **Ctrl K**
+does not list the **Settings** pages for you either. A feed's first successful poll fills the list without
 alerts, and more than 10 advisories for the same event in one poll arrive as one summary. Administrators can also send
 these events to Slack, Teams, email and webhooks; see [Notifications](../connectors/04-notifications.md).
 

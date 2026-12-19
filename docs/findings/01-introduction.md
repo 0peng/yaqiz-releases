@@ -29,13 +29,13 @@ Every finding belongs to a scan, and every scan to an assessment of an asset:
 4. computes its priority and risk from the severity, the exploit data and the business context of the asset, and sets
    its SLA due date;
 5. *(new in 1.1.24)* gives it an owner by its category: the server owner or the application owner of its asset, or a
-   team ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Triage rules run after that and win.
+   team ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Playbooks run after that and win.
 
 ## The parts of a finding page
 
 Click a finding's title in any list to open it.
 
-![A finding page with its header, tabs, Threat Intelligence, Locations and Details](../images/finding-detail.png)
+![A finding page with its header, tabs, Threat Intelligence, Footprint and Details](../images/finding-detail.png)
 
 **Header.** The breadcrumb shows where the finding lives (**Organization › Asset › Assessment › Scan › #id**). Next to
 the title are the severity, the status and badges such as **Confirmed** and **Known exploited**, the tags and when it
@@ -48,7 +48,7 @@ when it is in review.
 | Field | What it is |
 |---|---|
 | **Severity** | Critical, High, Medium, Low or Info, as the tool reported it. Change it with **Edit**. |
-| **Risk** | A band, **Urgent**, **Needs Action**, **Medium** or **Low**, with a bar for the 0-100 risk score. |
+| **Risk** | A band, **Urgent**, **Needs action**, **Medium** or **Low**, with a bar for the 0-100 risk score. |
 | **Priority** | The number that lists are sorted by. It grows with exploit evidence, exposure and business context. |
 
 **Priority override** and **Risk override** under **Edit** replace the computed values for one finding. How the
@@ -62,12 +62,12 @@ time.
 **Status.** One of Open, In review, Fixed, False positive, Out of scope, Risk accepted, Duplicate or Inactive;
 see [Finding statuses and triage](02-statuses.md).
 
-**Locations.** Every affected URL, host, file or dependency, with its own status (for example **Open** or **Fixed**)
+**Footprint.** Every affected URL, host, file or dependency, with its own status (for example **Open** or **Fixed**)
 and the date it was first seen. Click a value to open the location.
 
-**Components and vulnerability IDs.** **Component** names the package and version, **Fix** the version that fixes it
+**Libraries and vulnerability IDs.** **Library** names the package and version, **Fix** the version that fixes it
 (or "No fix available"), and **Vulnerability IDs** the CVE or other identifiers, each a link to its public page. To see
-every finding of one CVE or one component, use the [Vulnerability explorer](07-vulnerability-explorer.md).
+every finding of one CVE or one library, use the [Vulnerability explorer](07-vulnerability-explorer.md).
 
 **EPSS and KEV.** The **Threat Intelligence** card shows the **EPSS probability (30 days)** with its percentile, whether
 the CVE is **Listed** in **CISA KEV** (with the federal due date), the **Exploit maturity** and the **Reachability**.
@@ -85,7 +85,7 @@ hand**, and the **End of life** filter, the EOL badge and the dashboards follow 
 **Assignee and owner team.** **Assignee** is the person who works on the finding; **Owner team** is the group
 responsible for it. Change them with **Edit**. *(New in 1.1.24)* **Owner set** says how the owner was set: "Routed:
 Server owner of srv01.example.com" when Yaqiz routed it by its category, or "Set by hand". An owner set by hand, on
-this page, with **Bulk actions › Assign…** or by a triage rule, is never changed by routing. The assignee and the owner
+this page, with **Bulk actions › Assign…** or by a playbook, is never changed by routing. The assignee and the owner
 team must be able to see the finding, and a closed finding cannot get a new one: otherwise **Save** is refused, for
 example with "The team Database team has no access to this finding. Give it access to the asset first."
 ([Vulnerability routing](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its-owner)).
@@ -97,13 +97,15 @@ srv01.example.com](../images/finding-owner-set.png)
 › Vulnerability aging** *(new in 1.1.14)*: by default from the discovered date to today, or to its closing date for a
 closed finding ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)).
 
-**Notes.** Type a note and click **Add note**. Mention a colleague with @username to alert them; tick **Private: only
-you (the author) can see it** to keep a note to yourself. Notes typed when closing a finding appear here too.
+**Notes.** Type a note and click **Add note**. Mention a colleague to alert them: *(changed in 2.0.1)* type **@** and
+Yaqiz suggests the people you can mention and inserts the one you pick, so the mention reaches a real user, who is
+notified; service accounts, such as scanners that only file findings, are not suggested. Tick **Private: only you (the
+author) can see it** to keep a note to yourself. Notes typed when closing a finding appear here too.
 *(New in 1.1.19)* Choose a **Comment type** when your administrator has set some up. The pencil next to a note edits it
-(permission *note.edit*: Writer and above) and the bin deletes it after asking (*note.delete*: Maintainer and above).
+(permission *note.edit*: Analyst and above) and the bin deletes it after asking (*note.delete*: Maintainer and above).
 A comment type marked **Single** allows one note of that type per finding; one marked **Mandatory** asks for a note of
 that type before the finding is closed, marked a false positive or put out of scope
-([Comment types](../administration/07-system-settings.md#data-model)).
+([Comment types](../administration/07-system-settings.md#lists--fields)).
 
 **Files.** Attach evidence, up to 50 MB per file (documents, images, reports and archives), and click **Upload**. A file
 name may be up to 255 bytes long (in UTF-8, for example 140 Arabic letters); a longer one is refused with a message.
@@ -115,16 +117,16 @@ and **Uploads**.
 **Duplicates panel.** **Duplicate & Similar Findings** has two tabs: **Duplicate cluster** lists the original and its
 duplicates, **Similar findings** lists findings that look alike. See [Duplicates and deduplication](03-duplicates.md).
 
-The other tabs hold the **Description**, **How to fix**, **Mitigation policy** (your organization's standard guidance),
+The other tabs hold the **Description**, **How to fix**, **Fix guidance** (your organization's standard guidance),
 **Impact**, **References** and **How to reproduce**, plus **Request / Response** when the tool recorded HTTP traffic.
-Cards on the right show the **Risk acceptance** and the issue tracker **Tickets** of the finding, when it has them.
-*(New in 1.1.19)* The **Custom fields** card shows the fields your administrator set up under **Settings › Data model ›
-Custom fields**, when one of them is filled in; change them with **Edit**
-([Data model](../administration/07-system-settings.md#data-model)).
+Cards on the right show the **Accepted risk** and the issue tracker **Tickets** of the finding, when it has them.
+*(New in 1.1.19)* The **Custom fields** card shows the fields your administrator set up under **Settings › Lists &
+fields › Custom fields**, when one of them is filled in; change them with **Edit**
+([Lists & fields](../administration/07-system-settings.md#lists--fields)).
 
 ## Categories
 
-Every finding gets one category, worked out from its title, its component, the scanner's own category, the operating
+Every finding gets one category, worked out from its title, its library, the scanner's own category, the operating
 system of its host and the kind of scanner. **Edit › Category** sets it by hand; **Automatic** works it out again.
 
 | Category | Covers |
@@ -148,40 +150,40 @@ kept. The category decides who owns a new finding
 
 | Where | What it lists |
 |---|---|
-| **Inventory › Findings › Open** | Open (actionable) findings: not closed, accepted or duplicate |
-| **Inventory › Findings › Fixed** | Findings closed as fixed |
-| **Inventory › Findings › Risk accepted** | Findings whose risk was accepted |
-| **Inventory › Findings › All** | Every finding you may see |
-| **Inventory › Findings › Bundles** | Bundles: findings bundled for joint triage and tickets. *(Changed in 1.1.26)* Not shown while **Bundles** is turned off under **Settings › System settings** |
-| **Overview › My work** | Your assigned findings, reviews and risk acceptances waiting for you |
+| **Findings › Open** | Open (actionable) findings: not closed, accepted or duplicate |
+| **Findings › Fixed** | Findings closed as fixed |
+| **Findings › Risk accepted** | Findings whose risk was accepted |
+| **Findings › All** | Every finding you may see |
+| **Findings › Bundles** | Bundles: findings bundled for joint triage and tickets. *(Changed in 1.1.26)* Not shown while **Bundles** is turned off under **Settings › System settings** |
+| **Workspace › My tasks** | Your assigned findings, reviews and accepted risks waiting for you |
 | An asset, assessment or scan page | The findings of that object, with the same filters |
 
 Lists are sorted by priority, highest first; a click on the **Age** heading sorts by age, as the aging methodology
 counts it *(new in 1.1.14)*. Above the table, one button per severity shows its count and filters the list. **Keyword
 search**, **Add filter**, **Columns** and **Export** (CSV, XLSX or JSON, up to 50,000 findings) work as described in
-[Filters and saved views](06-filters-and-views.md). **Columns** adds **Asset type** *(new in 1.1.15)*. **My work**
+[Filters and saved views](06-filters-and-views.md). **Columns** adds **Asset type** *(new in 1.1.15)*. **My tasks**
 also offers shortcuts such as **My open findings** and **Urgent findings without an owner**.
 
 ![Open findings list with severity buttons, filter chips and selected rows](../user-guide/images/04-findings-list.png)
 
-A number or chart on Home, on an Insights page or on a dashboard opens this list with exactly the findings it counted;
+A number or chart on Home, on a Statistics page or on a dashboard opens this list with exactly the findings it counted;
 see [Home and posture](../reports/01-home-and-posture.md). *(New in 1.1.23)* So do the numbers under **Open findings**
 in the **Snapshot** card on Home, for example **Critical / High, no owner** (*changed in 1.1.28*: formerly
 **Critical / High, unassigned**; [Snapshot](../reports/01-home-and-posture.md#snapshot)).
 
 ## Common ways to work with findings
 
-* **New urgent findings first.** Open **Inventory › Findings › Open**: it is already sorted by priority. Add the
+* **New urgent findings first.** Open **Findings › Open**: it is already sorted by priority. Add the
   filter **Risk** set to **Urgent**, assign the findings or open tickets for them.
 * **By deadline.** Filter by **Outside of SLA**, or **SLA days remaining ≤** `7`, to fix what is overdue or due soon.
-* **By team.** Use **Owned by group ID (or none)**, or the team queue on **My work**, so each team sees its own
+* **By team.** Use **Owned by group ID (or none)**, or the team queue on **My tasks**, so each team sees its own
   work. *(New in 1.1.24)* A finding with an owner team or an assignee is owned by them only
   ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
-* **By vulnerability.** Start from the [Vulnerability explorer](07-vulnerability-explorer.md) or **Act › Root causes**:
-  one upgrade can close many findings.
+* **By vulnerability.** Start from the [Vulnerability explorer](07-vulnerability-explorer.md) or **Respond › Root
+  causes**: one upgrade can close many findings.
 * **By new threats.** Check [Advisories](08-advisories.md) for new exploited vulnerabilities that affect you.
-* **Let rules do the routine.** Assign owners, open tickets and send messages with
-  [Triage engine rules](../automation/01-triage-rules.md).
+* **Let playbooks do the routine.** Assign owners, open tickets and send messages with
+  [Playbooks](../automation/01-triage-rules.md).
 
 ## Related
 

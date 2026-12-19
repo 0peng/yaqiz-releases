@@ -14,8 +14,8 @@ Deduplication runs on every upload, for each finding the upload creates:
 
 1. Yaqiz compares the new finding with the findings already on the same asset, first those of the same scanner, then
    those of other scanners.
-2. It compares them by the fields the scanner's matching rule names, for example the title, the CVE and the
-   component. Administrators choose these rules (see [For administrators](#for-administrators) below).
+2. It compares them by the fields the scanner's match rule names, for example the title, the CVE and the
+   library. Administrators choose these rules (see [For administrators](#for-administrators) below).
 3. When an existing finding matches, the oldest match becomes the original. The new finding becomes a **Duplicate**:
    it is neither open nor confirmed, and it does not count among the open findings.
 4. When the match comes from another scanner, that scanner is added to the original's **Found by**.
@@ -23,7 +23,7 @@ Deduplication runs on every upload, for each finding the upload creates:
 What a new finding is compared with:
 
 * Findings of the same asset. An assessment with **Match findings within this assessment only** compares only within
-  itself. A dedupe pool widens the comparison to a group of assets.
+  itself. A duplicate group widens the comparison to a group of assets.
 * Findings that are not duplicates themselves. A finding closed as **Fixed** is not used as an original: when a
   fixed issue comes back, the new finding stays open. False positive and out-of-scope findings are used, so the
   decision you made applies to the new report too.
@@ -44,15 +44,15 @@ An original and its duplicates form a cluster.
 * On every member, **Duplicate & Similar Findings › Duplicate cluster** lists the other members of the cluster, the
   original and the duplicates, with their severity, asset and status. The tab shows how many there are.
 * **Similar findings** lists findings that are not linked but look alike: the same title, a shared vulnerability ID,
-  or the same CWE and file path. Use it to spot duplicates that the matching rules missed.
+  or the same CWE and file path. Use it to spot duplicates that the match rules missed.
 
 In lists, the filter **Duplicate** set to **Yes** shows only duplicates, and **No** hides them. The **Upload history**
-of a scan links to the duplicates each upload created, and **Inventory › Components** counts them per component.
+of a scan links to the duplicates each upload created, and **Scope › Libraries** counts them per library.
 
 ## Correct a duplicate by hand
 
 All three actions are in the **⋯** menu of the finding and need the permission "Change finding status (close, reopen,
-false positive, out of scope, accept risk, confirm, duplicates, reviews)".
+false positive, out of scope, remove risk acceptance, confirm, duplicates, reviews)".
 
 **Mark as duplicate.** On the finding that should be the duplicate:
 
@@ -97,18 +97,17 @@ finding opens again. See [Operating system and end of life](../assets/05-operati
 
 * **Settings › System settings**, section **Deduplication**: **Deduplicate findings** switches deduplication on or off.
   **Prune old duplicates** with **Keep at most** keeps only the newest duplicates of each original (once a day;
-  originals are never deleted). **Remember false positives** marks new findings that match an earlier false positive
-  as false positive.
-* **Settings › Risk & matching › Matching configuration**: per scanner, the rule for **Same scanner**, **Across
+  originals are never deleted). *(Removed in 2.0.0)* **Remember false positives**, which Yaqiz did not use, is gone.
+* **Settings › Risk & matching › Match rules**: per scanner, the rule for **Same scanner**, **Across
   scanners** and **Update scan** matching. The **Algorithm** is **Fingerprint**, **Tool's finding ID**, **Tool's
   finding ID, then fingerprint**, **Title, severity and location** or **Disabled**; **Fingerprint fields** names the
   compared fields (`service` is always included). **Recompute fingerprints** applies new fields to the findings
   already there. **Changed from defaults only** lists your changes; **Reset to default** undoes one.
-* **Settings › Risk & matching › Dedupe pools**: groups of assets whose findings are compared with each other, with the
-  **Kind** **Same scanner** or **Across scanners**. Adding an asset needs the permission to configure that asset.
-  Pools apply to later uploads.
+* **Settings › Risk & matching › Duplicate groups**: groups of assets whose findings are compared with each other, with
+  the **Kind** **Same scanner** or **Across scanners**. Adding an asset needs the permission to configure that asset.
+  Duplicate groups apply to later uploads.
 
-Changes to matching rules apply to the next uploads; existing duplicate links are kept.
+Changes to match rules apply to the next uploads; existing duplicate links are kept.
 
 ## Related
 

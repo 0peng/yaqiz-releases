@@ -3,26 +3,30 @@
 [Documentation](../README.md) › [Automation & API](README.md)
 
 Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, upload
-reports, change statuses, manage risk acceptances, read dashboards. This page explains the basics every script needs:
-the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys. A ready-to-run
-call for every function is in [API queries](../support/03-api-queries.md), and every filter key in
+reports, change statuses, manage accepted risks, read dashboards. This page explains the basics every script needs:
+the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys, and what each
+release changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A ready-to-run call for
+every function is in [API queries](../support/03-api-queries.md), and every filter key in
 [Filter queries](../support/02-filter-queries.md). To get a token, see [API tokens](03-api-tokens.md).
 
 ## Base URL and reference
 
-The API lives under `/api/v2/` of the address people use in the browser, for example
-`https://vm.example.com/api/v2/`. Every path ends with `/`.
+The API lives under `/api/v3/` of the address people use in the browser, for example
+`https://vm.example.com/api/v3/`. Every path ends with `/`. *(new in 2.0.0)* Scripts written for Yaqiz 1.x call
+`/api/v2/`, the 1.x API for scripts, with the 1.x names; it answers them only while its switch is on
+([The 1.x API for scripts](03-api-tokens.md#the-1x-api-for-scripts)).
 
-* The book icon in the top bar opens the generated reference of every endpoint and field (`/api/v2/docs/`); the schema
-  itself is at `/api/v2/schema/`.
-* `GET /api/v2/health/` answers without a token: use it to check that the server is reachable.
+* The book icon in the top bar opens the generated reference of every endpoint and field (`/api/v3/docs/`); the schema
+  itself is at `/api/v3/schema/`.
+* `GET /api/v3/health/` answers without a token: use it to check that the server is reachable. `/api/v2/health/`
+  answers too, also while the 1.x API for scripts is off.
 
 ## Authentication
 
 Send your token in every request:
 
 ```bash
-curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/findings/?is_open=true&limit=5"
+curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v3/findings/?is_open=true&limit=5"
 ```
 
 The token has the permissions of its user: a call sees only the organizations and assets that user may see. Calls with
@@ -42,22 +46,23 @@ Lists are paged with `limit` and `offset`: 25 rows by default, at most 1,000 per
 `count`, the URLs of the `next` and `previous` pages (`null` at the ends) and the `results`:
 
 ```json
-{"count": 96, "next": "https://vm.example.com/api/v2/findings/?limit=25&offset=25", "previous": null, "results": []}
+{"count": 96, "next": "https://vm.example.com/api/v3/findings/?limit=25&offset=25", "previous": null, "results": []}
 ```
 
-Follow `next` until it is `null`. A few short configuration lists (roles, SLA configurations, feature flags, …) answer
-a plain JSON list without paging, and the findings export (`GET /api/v2/findings/export/`) returns up to 50,000
-findings in one file. *(new in 1.1.28)* The default owner rules (`GET /api/v2/owner-rules/`) are not paged either:
+Follow `next` until it is `null`. A few short configuration lists (roles, SLA policies, optional features, …) answer
+a plain JSON list without paging, and the findings export (`GET /api/v3/findings/export/`) returns up to 50,000
+findings in one file. *(new in 1.1.28)* The default owner rules (`GET /api/v3/owner-rules/`) are not paged either:
 the answer is `{"results": […], "can_edit": …}`, every rule in its order.
 
 ## Errors
 
 | Status | Meaning |
 |---|---|
-| 400 | A value is missing or not acceptable; the answer names the field |
+| 400 | A value is missing or not acceptable; the answer names the field. *(new in 2.0.0)* So does a 1.x name sent to `/api/v3/`: `{"scan_type": ["Not a v3 field: use upload_format."]}` |
 | 401 | No token, or the token is not valid: "Invalid token.", "Token expired." |
-| 403 | Signed in, but not allowed; read-only mode answers 403 too, and without a valid license every request with an API token does *(1.1.21)*, as does `POST /api/v2/api-token-auth/` *(1.1.26)* |
+| 403 | Signed in, but not allowed; read-only mode answers 403 too, and without a valid license every request with an API token does *(1.1.21)*, as does `POST /api/v3/auth/token/` *(1.1.26)* |
 | 404 | Not found, **or** you may not see it |
+| 410 | *(new in 2.0.0)* A call to `/api/v2/` with an API token while the 1.x API for scripts is off (code `legacy_api_off`), or a call that 2.0.0 removed, such as `POST /api/v3/findings/{id}/accept-risk/` |
 | 429 | Too many requests; wait the seconds in the `Retry-After` header |
 
 The body of an error is JSON in one of two shapes:
@@ -78,7 +83,7 @@ A script should print the body of every 4xx answer: it says what to correct.
 an unfiltered list:
 
 ```bash
-curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/findings/?severty=Critical"
+curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v3/findings/?severty=Critical"
 ```
 
 ```json
@@ -86,9 +91,9 @@ curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v
 ```
 
 In 1.1.12 and earlier, such a key was ignored and the call returned every finding, as if it were filtered. The check
-covers the findings list, its counts (`/findings/counts/`) and its export, the Vulnerability explorer, Components, and
-the lists of assets, assessments (`/engagements/`) and scans (`/tests/`). Accepted besides the filter keys: `limit`,
-`offset`, `o` (or `ordering`), `format`, and on the export `format_type`.
+covers the findings list, its counts (`/findings/counts/`) and its export, the Vulnerability explorer, Libraries
+(`/components/`), and the lists of assets, assessments (`/assessments/`) and scans (`/scans/`). Accepted besides the
+filter keys: `limit`, `offset`, `o` (or `ordering`), `format`, and on the export `format_type`.
 
 Scripts that worked before can now get a 400. Typical causes:
 
@@ -100,8 +105,82 @@ Scripts that worked before can now get a 400. Typical causes:
 Correct or remove the parameter. The keys of each list are in [Filter queries](../support/02-filter-queries.md);
 dashboards, reports and schedules have refused unknown keys since 1.1.12. The lists of the software inventory
 *(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`, and
-so does the list of change plans *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter keys of change
-plans."]}`.
+so does the list of bulk changes (`/change-plans/`) *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter
+keys of bulk changes."]}`.
+
+## New in 2.0.0
+
+2.0.0 gives scripts an API with the names the app uses, under `/api/v3/`. `/api/v2/`, the 1.x API for scripts, keeps
+the 1.x names, so scripts written for 1.x keep working while its switch is on. Your API tokens work on both. To move a
+script, change it with the tables of **Moving scripts to /api/v3/** in the
+[2.0.0 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.0.0)
+([Upgrading to 2.0.0](../upgrade-notes.md#upgrading-to-200)).
+
+* **Paths**: `assessments/` and `scans/` instead of `engagements/` and `tests/`; `upload/`, `upload/update/` and
+  `upload/split/` instead of `import-scan/`, `reimport-scan/` and `import-scan/split/`; `auth/token/` instead of
+  `api-token-auth/`; and `settings/`, `sla-policies/`, `risk-models/`, `bundles/`, `write-ups/`, `custom-formats/`,
+  `scanners/`, `upload-formats/` and `change-plans/` (bulk changes). Actions use `-` instead of `_`, for example
+  `assets/bulk-update/`. The other paths keep their names under `/api/v3/`.
+* **Fields and filters**: `upload_format` instead of `scan_type`, `assessment` and `assessment_name` instead of
+  `engagement` and `engagement_name`, `scan` and `scan_name` instead of `test` and `test_title`, `confirmed` and
+  `is_fixed` instead of `verified` and `is_mitigated`, `create_missing` instead of `auto_create_context`, `bundle`
+  instead of `finding_group`, and so on ([CI/CD pipelines](02-ci-cd.md#fields)). A 1.x name sent to `/api/v3/`
+  answers 400 and names the v3 name.
+* **Values**: assessment types `manual` and `pipeline` (were `Interactive` and `CI/CD`), assessment statuses
+  `planned`, `in_progress`, `on_hold`, `done` and `cancelled`, the finding statuses `confirmed` and `fixed` (were
+  `verified` and `mitigated`), and the permission `upload.scan` (was `import.scan`).
+* **The 1.x API for scripts**: on after an upgrade from 1.x, off on a new installation (**Settings › System settings ›
+  API**, **1.x API for scripts (/api/v2/)**). While it is off, a request to `/api/v2/` with an API token, and
+  `POST /api/v2/api-token-auth/`, answer `410 Gone` with the code `legacy_api_off`. `/api/v2/health/` and incoming
+  webhooks (`/api/v2/hooks/…`, also at `/api/v3/hooks/…`) always answer
+  ([The 1.x API for scripts](03-api-tokens.md#the-1x-api-for-scripts)).
+* **Accepted risks**: `POST …/findings/{id}/accept-risk/` answers 410, and a bulk change with `"risk_accept":
+  "accept"` or the status `risk_accepted` is refused. Submit a risk acceptance with `POST /api/v3/risk-acceptances/`
+  instead: it is created pending approval. Assets no longer have `simple_risk_acceptance`.
+* **Findings export**: the CSV, JSON and Excel files of `GET /api/v3/findings/export/` use the columns `asset_name`,
+  `organization_name`, `assessment_name`, `upload_format`, `sla_due_date`, `sla_days_left` and `remediation`;
+  `GET /api/v2/findings/export/` keeps the 1.x columns.
+* **Playbooks** (`/api/v3/rules/`): the node types and settings use the v3 names, for example the trigger
+  `trigger.upload` and the run trigger `upload.completed` (were `trigger.import` and `import.completed`). An export is
+  in the format `yaqiz-playbook/v1`; an import also takes `yaqiz-rule/v1` ([Playbooks](01-triage-rules.md)).
+* **Webhooks**: outbound webhooks and generic-webhook issue trackers have `payload_format`, `2.0` or `1.x`. The 2.0
+  format names the events `assessment_added`, `scan_created`, `assessment_closed` and `assessment_upcoming` (were
+  `engagement_added`, `test_added`, `close_engagement` and `upcoming_engagement`)
+  ([Notifications](../connectors/04-notifications.md#payload-format-new-in-200)).
+* **Roles**: the built-in roles Reader, API_Importer and Writer are **Viewer**, **Uploader** and **Analyst**. A script
+  that looks up a role by its name must use the new name, on `/api/v2/` too.
+* **Other answers**: on `/api/v3/`, the audit log, finding history, the Statistics and Home counts, saved filters and
+  custom Statistics widgets use the v3 names too; `/api/v2/` shows them as before.
+
+The sections below name the `/api/v2/` paths and fields of their release. On `/api/v3/`, use the v3 names.
+
+## New in 2.0.2
+
+The API itself does not change in 2.0.2, so scripts and integrations need no changes. What a script or an administrator
+may notice:
+
+* **The API documentation page is configurable.** A new server setting, `YQ_API_DOCS`, chooses what `/api/v3/docs/`
+  serves: `swagger` (the default) — Swagger UI with *Try it out*, which calls the live API as you; `redoc` — a
+  read-only reference with no *Execute* button; or `off` — no documentation or schema page, just a short notice. It
+  changes only the documentation page; the API and the web app are unaffected, and the page stays limited to signed-in
+  administrators in every case. The administrator sets it in `.env` (`YQ_API_DOCS`); see
+  [Server commands](../support/01-server-commands.md).
+* **Accepted risks**: an approver can now accept or reject the findings of a pending risk acceptance one by one, and
+  the queue hides rejected and revoked requests by default. The API is unchanged and still returns every state of a
+  risk acceptance ([Accepted risks](../findings/04-risk-acceptances.md)).
+
+## New in 2.0.1
+
+The API itself does not change in 2.0.1, so scripts and integrations need no changes. Its built-in documentation is
+clearer:
+
+* **The documentation page opens again.** In 2.0.0 the built-in reference at `/api/v3/docs/` showed a blank page,
+  because the page's content security policy blocked the script it loaded; it now loads that script from the server and
+  opens under the same policy. It is still for signed-in administrators only.
+* **A clearer reference.** Each operation has a short summary (for example *Upload a scan report*, *Get the signed-in
+  user*); operations that need explaining have a description that names the real request fields and the permission they
+  need; and they are grouped under the same menu names the web app uses (Findings, Scope, Respond, …), each with a
+  short description, in menu order. Internal and 1.x wording has been removed throughout.
 
 ## New in 1.1.30
 
@@ -219,10 +298,10 @@ the calls in [API queries](../support/03-api-queries.md).
   `running` is `{kind, started_at, by}` or `null`; `last` is `{kind, finished_at, result, by}`, where `result` of a
   routing run is `{"updated", "cleared"}`. Poll it until `running` is `null`:
 
-  ```bash
+```bash
   curl -s -X POST -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/owner-routing/apply/"
   curl -s -H "Authorization: Token $YAQIZ_API_TOKEN" "https://vm.example.com/api/v2/ownership/status/"
-  ```
+```
 
 * **Data quality**: `GET /api/v2/data-quality/` lists every check with its `count`, the list it opens and its
   `fixes`; `GET /api/v2/data-quality/summary/` answers `{"issues": …}`; `POST /api/v2/data-quality/fix/` with
@@ -303,8 +382,8 @@ the calls in [API queries](../support/03-api-queries.md).
 * **Widget data**: the model `software`, and the groupings `os_family` (assets) and `asset_os_family` (findings). An
   unknown key in the filters of a widget, a report block or a schedule names the key to use instead, for example
   "Unknown filter: severty. Did you mean severity?"
-* **Upstream connectors**: `POST /api/v2/connectors/test/` tests the settings of a new connector and
-  `POST /api/v2/connectors/{id}/test/` those of a saved one, without saving or importing anything
+* **Upstream connectors** (now **Connected tools**): `POST /api/v2/connectors/test/` tests the settings of a new
+  connector and `POST /api/v2/connectors/{id}/test/` those of a saved one, without saving or importing anything
   ([Test connection](../connectors/02-scanner-connectors.md#test-connection-new-in-1123)).
 
 ## New in 1.1.21
@@ -353,11 +432,11 @@ the calls in [API queries](../support/03-api-queries.md).
 
 ## New in 1.1.18
 
-* **Insights pages**: `/api/v2/insights-pages/` is the Insights menu, in its order. Everyone reads it; superusers add
-  pages (`POST`), rename them or change their widgets (`PATCH`), and delete or remove them (`DELETE`).
-  `POST /api/v2/insights-pages/{id}/restore/` restores a removed built-in page, and
+* **Insights pages**: `/api/v2/insights-pages/` is the Insights menu (now **Statistics**), in its order. Everyone reads
+  it; superusers add pages (`POST`), rename them or change their widgets (`PATCH`), and delete or remove them
+  (`DELETE`). `POST /api/v2/insights-pages/{id}/restore/` restores a removed built-in page, and
   `POST /api/v2/insights-pages/reorder/` sets the order
-  ([Changing the Insights menu](../reports/02-insights.md#changing-the-insights-menu)).
+  ([Changing the Statistics menu](../reports/02-insights.md#changing-the-statistics-menu)).
 
 ## New in 1.1.16
 

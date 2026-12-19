@@ -2,7 +2,7 @@
 
 Every finding in Yaqiz belongs to an asset, and every asset to an organization. This chapter explains that model with
 a running example, then shows how to create and maintain organizations and assets, reorganize them in bulk with
-change plans, how memberships and roles decide who sees which part of the inventory, how to give a team a role on
+bulk changes, how memberships and roles decide who sees which part of the inventory, how to give a team a role on
 many assets at once, and *(new in 1.1.24, changed in 1.1.28)* who owns an asset and receives its vulnerabilities.
 
 In this chapter:
@@ -10,12 +10,12 @@ In this chapter:
 * [The data model](#the-data-model)
 * [Organizations](#organizations)
 * [Assets](#assets)
-* [Business context and Needs attention](#business-context-and-needs-attention)
-* [The asset hierarchy](#the-asset-hierarchy)
-* [Change plans: bulk changes from a spreadsheet](#change-plans-bulk-changes-from-a-spreadsheet)
+* [Business context and Missing context](#business-context-and-missing-context)
+* [The asset structure](#the-asset-structure)
+* [Bulk changes from a spreadsheet](#bulk-changes-from-a-spreadsheet)
 * [Assessments](#assessments)
 * [Scans](#scans)
-* [Locations and Components](#locations-and-components)
+* [Footprint and Libraries](#footprint-and-libraries)
 * [Members and roles: who can see what](#members-and-roles-who-can-see-what)
 * [Give access to many assets](#give-access-to-many-assets) *(changed in 1.1.28)*
 * [The owners of an asset](#the-owners-of-an-asset) *(new in 1.1.24, changed in 1.1.28)*
@@ -47,7 +47,7 @@ its child assets.
 
 ## Organizations
 
-**Inventory › Organizations** lists the organizations you can see with their asset count and open, Critical and High
+**Scope › Organizations** lists the organizations you can see with their asset count and open, Critical and High
 findings. Filter with **Type**, **Critical** and **Key**, or search by name.
 
 To create an organization you need the global permission `organization.add` (global **Maintainer** or **Owner**);
@@ -65,7 +65,7 @@ assets, assessments, scans and findings.
 
 ## Assets
 
-**Inventory › Assets › All** lists your assets with organization, parent, criticality, grade (**A** to **F**, from
+**Scope › Assets › All** lists your assets with organization, parent, criticality, grade (**A** to **F**, from
 open findings weighted by severity; point at it to see the score out of 100; **—** for an asset that is not graded
 yet), finding counts, owners and last scan date. **Add filter** offers, among others, **Organization**, **Business
 criticality**, **Grade**, **Internet accessible**, **Not scanned in last N days** and **Missing priority data**;
@@ -74,12 +74,12 @@ before**, which the **Snapshot** on Home links to. **CSV (page)** downloads the 
 export assets); *(changed in 1.1.30)* its `grade` column holds the grade (A to F) again, in place of the `health`
 column of 1.1.29.
 
-Since 1.1.15, **Inventory › Endpoints** shows the same list for laptops and desktops, with the person who uses each
-device, their department and when it was last seen ([Endpoints](../assets/08-endpoints.md)), and **Inventory ›
+Since 1.1.15, **Scope › Endpoints** shows the same list for laptops and desktops, with the person who uses each
+device, their department and when it was last seen ([Endpoints](../assets/08-endpoints.md)), and **Scope ›
 Software** lists the software your organizations run, the assets it is installed on and the CVEs that NVD lists for
 its version ([Software inventory and CVE matching](../assets/07-software-inventory.md)).
 
-Since 1.1.16, **Inventory › Endpoints** is a menu group after **Software**, with three pages:
+Since 1.1.16, **Scope › Endpoints** is a menu group, with three pages:
 
 * **All**: the endpoint list, at the same address as before.
 * **Vulnerabilities**: the Vulnerability explorer for endpoints only, sorted by **Endpoints affected**; every number
@@ -104,10 +104,10 @@ To create an asset you need `asset.add` in its organization, through a role on t
    (for example PCI DSS).
    Since 1.1.16 the regulations are grouped by country, the UAE, Saudi Arabia and Egypt have their own, and pointing
    at a regulation shows its name and jurisdiction ([Regulations](../assets/06-business-context.md#regulations)).
-4. Under **Classification**, choose **Runs on**, **Stage** and **Built by**. Administrators maintain these lists
-   under **Settings › Data model › Asset attributes**. Since 1.1.13 this section also holds the **Operating system**,
-   for example `Microsoft Windows Server 2019 Standard`, and shows whether it is at its **End of life (EOS/EOL)**,
-   worked out from the end-of-support list
+4. Under **Classification**, choose **Runs on**, **Stage** and **Built by**. Administrators maintain these lists under
+   **Settings › Lists & fields › Asset attributes**. Since 1.1.13 this section also holds the **Operating system**, for
+   example `Microsoft Windows Server 2019 Standard`, and shows whether it is at its **End of life (EOS/EOL)**, worked
+   out from the end-of-support list
    ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)).
 5. Under **Contacts (information only)** *(changed in 1.1.28, formerly **People**)*, pick the **Technical contact**,
    **Team lead** and **Service manager**.
@@ -117,14 +117,15 @@ To create an asset you need `asset.add` in its organization, through a role on t
    can see the asset can be an owner, and choosing one needs `member.manage`
    ([The owners of an asset](#the-owners-of-an-asset)).
 7. Under **Risk & SLA**, choose the **SLA configuration** and **Risk model** (empty means the default; choosing
-   others needs `asset.configure`), and set **Allow quick acceptance**, **Allow acceptance with approval** and **Mute
-   SLA breach alerts**.
+   others needs `asset.configure`), and set **Allow risk acceptance** and **Mute SLA breach alerts**.
+   *(Changed in 2.0.0)* **Allow risk acceptance** was called **Allow acceptance with approval**; **Allow quick
+   acceptance** is gone, because every accepted risk is approved.
 8. Click **Create asset**.
 
 ![Asset page of Web shop on the Overview tab](images/02-asset-detail.png)
 
-The asset page has the tabs **Overview**, **Findings**, **Assessments**, **Scans**, **Locations**, **Components**,
-**Software** (since 1.1.15: the software installed on the asset and its CVEs), **Members** and **Risk acceptances**.
+The asset page has the tabs **Overview**, **Findings**, **Assessments**, **Scans**, **Footprint**, **Libraries**,
+**Software** (since 1.1.15: the software installed on the asset and its CVEs), **Members** and **Accepted risks**.
 Since 1.1.14 the **Overview** of a server also shows its **Addresses and host names** and the **Applications on this
 server** with their open findings; an application shows the server it **Runs on**. The **Overview** shows tiles
 (**Open**, **Past SLA**, **Known exploited**, **Fixed**, **Assessments**, **Scans**; each tile opens the findings or
@@ -132,7 +133,7 @@ items it counts, and **Fixed** counts the findings closed as fixed, not false po
 the grade and its score out of 100 under **Posture** (**Not graded** until the asset has been scanned), the
 **Priority drivers** (how each business field changes the priority of the asset's findings), **Child assets** and all
 **Details**. At the top, **Upload scan** uploads a report straight into this asset and **Edit** opens the form. The
-**…** menu offers **New assessment**, **New risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete
+**…** menu offers **New assessment**, **Submit risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete
 asset**. Deleting an asset deletes its assessments, scans and findings; its child assets are kept and become
 top-level.
 
@@ -149,23 +150,24 @@ another organization, change its **Organization** in the edit form; its child as
 `asset.add` in the target organization and `asset.edit` on every child.
 
 **Servers in one report.** A vulnerability report that covers many servers can be uploaded at once
-(**Connect › Upload › Upload scan**, choose **Many assets**), and Yaqiz puts each server's findings on that server's
+(**Intake › Upload scan**, choose **Many assets**), and Yaqiz puts each server's findings on that server's
 own asset ([chapter 3](03-bringing-in-findings.md#one-upload-for-many-assets) gives the details). It recognizes the
 asset when its **Name** contains the server's IP address or is the server's host name, in full or short (the asset
 **Storefront** for the host `storefront.example.com`), when the asset has the server among its locations from
 earlier scans, or when the server's IP address is written in its **Description**. Since 1.1.14 it also uses the IP
-addresses and host names recorded on the asset with a change plan (columns `ip_addresses` and `hostnames`, below), and
+addresses and host names recorded on the asset with a bulk change (columns `ip_addresses` and `hostnames`, below), and
 sends a finding found on a port, host name or URL of an application on the server to that application. So record the
-IP addresses and host names of your servers with a change plan, name the asset of a server after its host name or IP
+IP addresses and host names of your servers with a bulk change, name the asset of a server after its host name or IP
 address, or note the IP address in its **Description**.
 
-## Business context and Needs attention
+## Business context and Missing context
 
 The risk model weighs every finding by the business context of its asset. When **Business criticality**, **Records
 held** or **Revenue** is not set, the asset page warns "The risk model is using incomplete business context" and its
 findings are scored as if that field had no weight.
 
-**Inventory › Assets › Needs attention** lists every asset you can see that misses one of these three fields:
+**Scope › Assets › Missing context** (called **Needs attention** before 2.0.0) lists every asset you can see that misses
+one of these three fields:
 
 1. Click a row, or its **Fill in** button.
 2. In the **Business context** dialog, fill in the fields marked **missing**, and check **Internet accessible** and
@@ -174,33 +176,34 @@ findings are scored as if that field had no weight.
 
 (The **Needs attention** tile on Home is different: it counts urgent findings.)
 
-## The asset hierarchy
+## The asset structure
 
-**Inventory › Assets › Hierarchy** shows a tree: each organization, its top-level assets and their child assets, with
-**Grade**, **Open** and **Critical** per row. An organization row adds up all of its assets, and a parent row shows
-how many open findings its children have (for example **2 children · +32 open below**). Type in **Find an asset** to
-filter the tree, and use **Expand all** and **Collapse all**.
+**Scope › Assets › Structure** (called **Hierarchy** before 2.0.0) shows a tree: each organization, its top-level
+assets and their child assets, with **Grade**, **Open** and **Critical** per row. An organization row adds up all of
+its assets, and a parent row shows how many open findings its children have (for example **2 children · +32 open
+below**). Type in **Find an asset** to filter the tree, and use **Expand all** and **Collapse all**.
 
-![Asset hierarchy tree with Corporate Finance, Data Platform and Retail expanded, Retail showing Web shop with its child assets Checkout API and Storefront, and a Grade column](images/02-asset-hierarchy.png)
+![Asset structure tree with Corporate Finance, Data Platform and Retail expanded, Retail showing Web shop with its child assets Checkout API and Storefront, and a Grade column](images/02-asset-hierarchy.png)
 
 A parent and its child always belong to the same organization. Set a parent in the asset form (**Parent asset**,
-which needs `asset.edit` on the parent) or with a change plan.
+which needs `asset.edit` on the parent) or with a bulk change.
 
-## Change plans: bulk changes from a spreadsheet
+## Bulk changes from a spreadsheet
 
-**Inventory › Assets › Change plans** creates, moves, updates and deletes many assets at once from a CSV or Excel file.
-Nothing is written when you upload: Yaqiz first shows every effect for review, and an applied plan can be undone. You
-can create plans if you may edit, configure or add assets somewhere, or create organizations; every row is still
-checked against your permissions on its own asset. The list shows the plans you created or applied (superusers and
-global Owners see all of them). Since 1.1.16 the list also shows the endpoint uploads, marked **Endpoint upload**, and
-the page points to **Inventory › Endpoints › Uploads**, which has a template made for endpoints.
+**Scope › Assets › Bulk changes** (called **Change plans** before 2.0.0) creates, moves, updates and deletes many
+assets at once from a CSV or Excel file. Nothing is written when you upload: Yaqiz first shows every effect for review,
+and an applied bulk change can be undone. You can create bulk changes if you may edit, configure or add assets
+somewhere, or create organizations; every row is still checked against your permissions on its own asset. The list
+shows the bulk changes you created or applied (superusers and global Owners see all of them). Since 1.1.16 the list
+also shows the endpoint uploads, marked **Endpoint upload**, and the page points to **Scope › Endpoints › Uploads**,
+which has a template made for endpoints.
 
 1. Click **Download current state** to get one row per asset you may export (needs `asset.export`), or **Empty
    template** to start from scratch.
 2. Edit the file in Excel. Keep only the rows you change. The columns are `asset_id`, `asset_name`, `organization`,
    `parent_id`, `parent_name`, `asset_type`, `business_criticality`, `user_records`, `revenue`, `external_audience`,
-   `internet_accessible`, `prioritization_engine`, `sla_configuration`, `lifecycle`, `technical_contact`,
-   `team_manager`, `asset_manager`, `tags_add`, `tags_remove` and `delete`; since 1.1.13 also `operating_system`,
+   `internet_accessible`, `risk_model`, `sla_policy`, `lifecycle`, `technical_contact`, `team_manager`,
+   `asset_manager`, `tags_add`, `tags_remove` and `delete`; since 1.1.13 also `operating_system`,
    since 1.1.14 `owner`, `owner_group`, `ip_addresses`, `hostnames`, `ports` and `urls`, which give access with the
    **Owner** role (access, not ownership; *changed in 1.1.28*) and record the addresses of a server and the
    applications on it
@@ -211,11 +214,13 @@ the page points to **Inventory › Endpoints › Uploads**, which has a template
    `group:` or `user:` in front when a name is both), `business_owner` sets the business owner (a user name), and
    `null` clears one on purpose ([Owner columns](../assets/02-hierarchy-and-change-plans.md#owner-columns)). Each
    row needs `asset_id` or `asset_name`; other columns are optional. The column names did not change in 1.1.29:
-   `user_records` is **Records held**, `external_audience` **Used by customers**, `prioritization_engine` the **Risk
-   model**, `lifecycle` the **Stage**, `team_manager` the **Team lead** and `asset_manager` the **Service manager**.
+   `user_records` is **Records held**, `external_audience` **Used by customers**, `lifecycle` the **Stage**,
+   `team_manager` the **Team lead** and `asset_manager` the **Service manager**. *(Changed in 2.0.0)* `risk_model`
+   (the **Risk model**) and `sla_policy` (the **SLA configuration**) were called `prioritization_engine` and
+   `sla_configuration`; a file with the old names is still accepted.
    * An empty cell changes nothing; `null` clears a value (`null` in `parent_id` or `parent_name` makes the asset
      top-level).
-   * Contacts are usernames, risk models (`prioritization_engine`) and SLA configurations are names, tags are
+   * Contacts are usernames, risk models (`risk_model`) and SLA configurations (`sla_policy`) are names, tags are
      comma-separated, yes/no columns take `true` or `false`.
    * Changing `organization` moves the asset and its children. A row without `asset_id` whose `asset_name` does not
      exist yet, with an `organization`, becomes a new asset (when **Create assets that don't exist yet** is on).
@@ -223,18 +228,18 @@ the page points to **Inventory › Endpoints › Uploads**, which has a template
      ignored; its child assets become top-level). Leave it empty, or write `no`, to keep the asset. Deleting needs
      the Owner role on the asset.
 3. Click **Import CSV / Excel**, choose the **File** (CSV or `.xlsx`, first sheet, up to 10 MB and 10,000 rows) and,
-   optionally, a **Plan name**. Leave **Create assets that don't exist yet** on; switch on **Create organizations that
-   don't exist yet** only if unknown organization names should become new organizations. Click **Create plan for
-   review**.
-4. Review the plan. The tiles count **Operations**, **With changes**, **Assets created**, **Assets moved**, **Parents
-   changed**, **Fields changed**, **Organizations created**, **Assets deleted** (when the plan deletes) and **Errors**;
-   the cards below list each change. **Assets deleted** shows, for each asset, how many assessments, scans and findings
-   go with it and which child assets become top-level; a red banner repeats the totals. Watch **Parent links removed**
-   (a parent and child must stay in one organization) and **Recalculation** (findings that will be rescored). **Export
-   as CSV** downloads the review.
-5. If there are **Errors**, fix the file and import it again: a plan with errors cannot run. Otherwise click **Run
-   plan** and confirm (**Run plan and delete** when the plan deletes assets). The status changes to **Applying** and
-   then **Applied**. Deleted assets cannot be restored, not even by Undo.
+   optionally, a **Bulk change name**. Leave **Create assets that don't exist yet** on; switch on **Create
+   organizations that don't exist yet** only if unknown organization names should become new organizations. Click
+   **Create bulk change for review**.
+4. Review the bulk change. The tiles count **Operations**, **With changes**, **Assets created**, **Assets moved**,
+   **Parents changed**, **Fields changed**, **Organizations created**, **Assets deleted** (when the bulk change deletes)
+   and **Errors**; the cards below list each change. **Assets deleted** shows, for each asset, how many assessments,
+   scans and findings go with it and which child assets become top-level; a red banner repeats the totals. Watch
+   **Parent links removed** (a parent and child must stay in one organization) and **Recalculation** (findings that will
+   be rescored). **Export as CSV** downloads the review.
+5. If there are **Errors**, fix the file and import it again: a bulk change with errors cannot run. Otherwise click
+   **Run bulk change** and confirm (**Run bulk change and delete** when it deletes assets). The status changes to
+   **Applying** and then **Applied**. Deleted assets cannot be restored, not even by Undo.
 
 For example, this file moves the existing asset 42 under **Web shop** and creates a new asset in **Retail**:
 
@@ -244,21 +249,21 @@ asset_id,asset_name,organization,parent_name,business_criticality,internet_acces
 ,Mobile app,Retail,,high,true,"pci,tier1"
 ```
 
-![Draft change plan under review with summary tiles and the Assets created, Parents changed and Fields changed cards](images/02-change-plan-review.png)
+![Draft bulk change under review with summary tiles and the Assets created, Parents changed and Fields changed cards](images/02-change-plan-review.png)
 
-* **Stale** means the hierarchy changed after your review (for example, findings were uploaded into an asset the
-  plan deletes), so the plan did not run. Click **Re-run dry run** to
-  review the current state in a new plan. **Discard** abandons a draft; **Review again** rebuilds a **Failed** plan.
-* **Undo** on an applied plan creates a draft that reverses every change and deletes the assets the plan created,
-  with everything recorded under them since; review it and run it. Organizations the plan created are kept, and assets
-  deleted in the meantime are left out.
-* To delete assets without a spreadsheet, tick them on **Inventory › Assets › All** and click **Delete…**: a change
-  plan opens for review.
+* **Stale** means the asset structure changed after your review (for example, findings were uploaded into an asset
+  the bulk change deletes), so the bulk change did not run. Click **Re-run dry run** to review the current state in a
+  new bulk change. **Discard** abandons a draft; **Review again** rebuilds a **Failed** bulk change.
+* **Undo** on an applied bulk change creates a draft that reverses every change and deletes the assets the bulk change
+  created, with everything recorded under them since; review it and run it. Organizations the bulk change created are
+  kept, and assets deleted in the meantime are left out.
+* To delete assets without a spreadsheet, tick them on **Scope › Assets › All** and click **Delete…**: a bulk change
+  opens for review.
 
 ## Assessments
 
-An assessment groups the scans run against one asset during one activity. **Inventory › Assessments › Active** shows
-assessments whose status is not **Done** or **Cancelled**; **Inventory › Assessments › All** shows every one. On the
+An assessment groups the scans run against one asset during one activity. **Scope › Assessments › Active** shows
+assessments whose status is not **Done** or **Cancelled**; **Scope › Assessments › All** shows every one. On the
 page, the buttons **Active**, **Overdue** (active, past the end date) and **All** switch between these views, and
 **Calendar** shows assessments on a calendar. *(Changed in 1.1.26)* While the calendar is turned off under
 **Settings › System settings**, the button opens a page that says "The calendar is turned off".
@@ -278,35 +283,36 @@ into this assessment. **Finish** sets the status to **Done** without changing it
 
 ## Scans
 
-A scan is the result of one scan upload. **Inventory › Scans** (also opened by **Connect › Upload › Scan history**)
-lists every scan with its scanner, category, asset, assessment, environment and finding counts. Filter by
-**Scanner**, **Scanner category**, **Organization**, **Asset** or **Assessment**; **Upload scan** opens the upload
-page.
+A scan is the result of one scan upload. **Scope › Scans** (also opened by **Scan history** on the **Upload scan** page;
+*changed in 2.0.0*: no longer a menu entry of its own) lists every scan with its scanner, category, asset, assessment,
+environment and finding counts. Filter by **Scanner**, **Scanner category**, **Organization**, **Asset** or
+**Assessment**; **Upload scan** opens the upload page.
 
-The scan page shows **Total findings**, **Open**, **Duplicates** and **Uploads**, the **Details**, the **Matching
-policy** used for deduplication, and the tabs **Findings** and **Upload history** (what each upload created, closed
+The scan page shows **Total findings**, **Open**, **Duplicates** and **Uploads**, the **Details**, the **Match
+rules** used for deduplication, and the tabs **Findings** and **Upload history** (what each upload created, closed
 and reopened). **Update scan** loads a newer report into the same scan; the **…** menu offers **Upload a new scan into
 the assessment** and **Delete scan**. Chapter 3 explains uploads and scan updates.
 
-## Locations and Components
+## Footprint and Libraries
 
-**Inventory › Locations** (if the **Locations** flag is enabled under **Settings › Feature flags**, as it is by
-default) lists where findings live: URLs, hosts, IP addresses, domains, dependencies, source code, container images,
-cloud resources and certificates. Several assets can share a location. Narrow the list with the type tabs; open a
-location to see the **Assets** that reference it and its findings. Each asset also has a **Locations** tab.
+**Scope › Footprint** (called **Locations** before 2.0.0; shown if the optional feature **Footprint** is on under
+**Settings › Optional features**, as it is by default) lists where findings live: URLs, hosts, IP addresses, domains,
+dependencies, source code, container images, cloud resources and certificates. Several assets can share a location.
+Narrow the list with the type tabs; open a location to see the **Assets** that reference it and its findings. Each asset
+also has a **Footprint** tab.
 
 *(Changed in 1.1.30)* Deleting findings (one, several selected, or with their scan or assessment) also removes from the
-asset the locations that none of its other findings report. Locations from a change plan and locations you added to
+asset the locations that none of its other findings report. Locations from a bulk change and locations you added to
 the asset yourself stay, and merging findings is unchanged. Locations that deletes before 1.1.30 left on assets stay
 until a server administrator lists them with `docker compose exec api python manage.py prune_location_links` and
 removes them by running it again with `--apply` (add `--asset <id>` for one asset; see
 [Command-line help](07-administration.md#command-line-help)). Check the list first: a location added by hand before
 1.1.30 looks the same as a leftover.
 
-**Inventory › Components** lists the third-party packages that software composition (SCA) and container scans
-reported, across all assets you can see, with **Open** and **Total** findings, **Assets** and **Max priority** per
-name and version. Type in **Filter by name or version**, switch on **Only with active findings**, and click a
-component to open its findings. Each asset also has a **Components** tab.
+**Scope › Libraries** (called **Components** before 2.0.0) lists the third-party packages that software composition
+(SCA) and container scans reported, across all assets you can see, with **Open** and **Total** findings, **Assets**
+and **Max priority** per name and version. Type in **Filter by name or version**, switch on **Only with active
+findings**, and click a library to open its findings. Each asset also has a **Libraries** tab.
 
 ## Members and roles: who can see what
 
@@ -320,15 +326,16 @@ a role on it:
 
 What you may do depends on the role. The built-in roles are:
 
-* **Reader**: view everything in scope.
-* **API_Importer**: view, plus upload and update scans (for CI/CD service users).
-* **Writer**: view, upload scans, triage and edit findings, assessments and scans.
-* **Maintainer**: Writer, plus edit assets, delete objects and manage members.
+* **Viewer**: view everything in scope.
+* **Uploader**: view, plus upload and update scans (for CI/CD service users).
+* **Analyst**: view, upload scans, triage and edit findings, assessments and scans.
+* **Maintainer**: Analyst, plus edit assets, delete objects and manage members.
 * **Owner**: full control of the asset, including deleting it and choosing its owners. Membership is access, not
   ownership.
 
 As global roles, Maintainer and Owner can also create organizations. Administrators can define more roles under
-**Settings › Roles**. To give a colleague or a team access:
+**Settings › Roles**. *(Changed in 2.0.0)* **Viewer**, **Uploader** and **Analyst** were called **Reader**,
+**API_Importer** and **Writer**; what they allow did not change. To give a colleague or a team access:
 
 1. Open the organization (or asset) and click the **Members** tab.
 2. Click **Add member**, choose **User** or **Group**, select who, and pick a **Role**.
@@ -355,13 +362,13 @@ asset and on the assets of all its servers. Instead of adding the team on one **
 person or one group a role on many assets at once. This gives access, not ownership: to make someone responsible, make
 them an owner of the assets ([The owners of an asset](#the-owners-of-an-asset)).
 
-1. Open **Inventory › Assets › All** and tick the assets. Filter the list first if that helps, for example by
+1. Open **Scope › Assets › All** and tick the assets. Filter the list first if that helps, for example by
    **Organization**.
 2. Click **Give access…** above the list. A dialog opens, titled with the number of assets you ticked, for example
    **Give 3 assets access**.
 3. Keep **Give access** selected. Choose **A group (team)** or **A person**, then pick the **Group** or the
    **Person**.
-4. Choose the **Role on the assets**: what they may do there. **Reader** views, **Writer** also triages and edits
+4. Choose the **Role on the assets**: what they may do there. **Viewer** views, **Analyst** also triages and edits
    findings, **Maintainer** also edits the assets and manages members. The list also offers the other roles, among
    them **Owner** and the roles your administrator created.
 5. Tick **Also their child assets (for example the servers of a platform)** to give the same role on every asset below
@@ -396,11 +403,11 @@ organization owns none of its findings. A finding is owned only by its **Owner t
   them;
 * a finding with neither has **No owner**.
 
-The **Owner** and **Group** filters of the Insights pages ([chapter 6](06-dashboards-and-reports.md#insights)) and the
-**Owned by user ID (or me, or none)** and **Owned by group ID (or none)** filters of the findings list
+The **Owner** and **Group** filters of the Statistics pages ([chapter 6](06-dashboards-and-reports.md#statistics)) and
+the **Owned by user ID (or me, or none)** and **Owned by group ID (or none)** filters of the findings list
 ([chapter 4](04-working-with-findings.md#find-the-findings-you-need)) count this way. A team's work shows up there once
-findings are routed or assigned to it ([Owner and
-group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
+findings are routed or assigned to it
+([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)).
 
 <a name="server-owner-and-application-owner"></a>
 
@@ -424,7 +431,7 @@ owner is never taken from the server.
 An owner gets a vulnerability only when they can see it. When nobody can take it, because nobody holds that owner or
 the holder cannot see the asset, it goes to the team chosen under **If nobody can take it** for its category, if that
 team can see it. For **Database** without such a team, the team called **Database team** takes it. Otherwise the
-vulnerability gets no owner, and **Inventory › Assets › Data quality** lists it
+vulnerability gets no owner, and **Scope › Assets › Data quality** lists it
 ([Data quality](../assets/09-data-quality.md)).
 
 To set them up:
@@ -433,7 +440,7 @@ To set them up:
    cannot see the asset is refused: "Database team has no access to srv02.example.com. Give them access first with
    Give access… on the asset list."
 2. Set the owners: **Edit** › **Owners** on one asset, **Bulk edit…** on many, or the `server_owner`,
-   `database_owner`, `application_owner` and `business_owner` columns of a change plan. Choosing owners needs
+   `database_owner`, `application_owner` and `business_owner` columns of a bulk change. Choosing owners needs
    `member.manage` on the asset.
 3. *(New in 1.1.28)* Or let rules choose them: under **Settings › Risk & matching › Default owners**, an
    administrator sets rules such as "Linux servers → Linux team". Rules fill only the owners that nobody set by hand
@@ -443,7 +450,7 @@ To set them up:
 form first asks in the dialog **Save the owners**, for example "4 vulnerabilities move to a new owner, 1 loses its
 owner, 2 set by hand keep their owner." Click **Save changes** to go ahead. **Bulk edit…** asks the same in a second
 step. Then the open vulnerabilities of the asset that have no owner, or were routed before, go to the new owner. An
-owner that someone set by hand, on the finding or with a triage rule, is never changed.
+owner that someone set by hand, on the finding or with a playbook, is never changed.
 
 Where each owner came from, what happens when an owner loses access, and the **Owners** card of the asset page are
 described in [The four owners of an asset](../assets/04-owners-and-members.md#the-four-owners-of-an-asset). A worked

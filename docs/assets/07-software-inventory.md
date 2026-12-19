@@ -6,10 +6,10 @@
 other end: you upload the software your organizations run, with its version and the assets it is installed on, and
 Yaqiz shows which CVEs affect exactly those versions, on which assets. This page explains the software list, how to
 add software by hand or upload a whole list, how versions are matched to NVD's affected versions, the software page,
-**Inventory › Software › Vulnerabilities**, the **Software** tab of an asset, and the findings that the software check
+**Scope › Software › Vulnerabilities**, the **Software** tab of an asset, and the findings that the software check
 can create. Where the NVD data comes from, and the settings, are in [Software check](../administration/09-software-check.md).
 
-![Inventory › Software: tiles for Software 8, Affected 6 with 15 distinct CVEs, Known exploited 3, Critical 1, High 5,
+![Scope › Software: tiles for Software 8, Affected 6 with 15 distinct CVEs, Known exploited 3, Critical 1, High 5,
 Medium 0, May be affected 1 and Highest CVSS 9.8, and the list with Apache Software Foundation HTTP Server 2.4.57 (5
 CVEs, matched by name), Google Chrome 120.0.6099.109 (3 CVEs, 1 KEV, CPE) and six more](../images/software-list.png)
 
@@ -36,7 +36,7 @@ Software belongs to one organization and is installed on assets of that organiza
 
 ## The software list
 
-**Inventory › Software › All** lists the software you can see, sorted by the highest severity of its CVEs.
+**Scope › Software › All** lists the software you can see, sorted by the highest severity of its CVEs.
 
 * **Tiles**: **Software** (and how many have no NVD data), **Affected** (software with at least one CVE, and the
   number of distinct CVEs), **Known exploited** (software with a CVE in the CISA KEV catalogue), **Critical**, **High**
@@ -88,10 +88,10 @@ The same version of the same product in one organization is one software item: a
 
 ## Upload a software list
 
-**Inventory › Software › Uploads** changes many software items from one CSV or Excel file. As with asset change plans,
+**Scope › Software › Uploads** changes many software items from one CSV or Excel file. As with asset bulk changes,
 nothing is written when you upload: Yaqiz first lists every change for review, and an applied upload can be undone.
-*(new in 1.1.16)* The same upload is step 2 of **Inventory › Endpoints › Uploads**, after the endpoints themselves
-([Endpoint uploads](08-endpoints.md#inventory--endpoints--uploads)).
+*(new in 1.1.16)* The same upload is step 2 of **Scope › Endpoints › Uploads**, after the endpoints themselves
+([Endpoint uploads](08-endpoints.md#scope--endpoints--uploads)).
 
 1. **Download.** Click **Download current list** for the software you may export, one row per software and version
    with the assets it is installed on, or **Template** for example rows.
@@ -141,14 +141,14 @@ deleted**, **Installations added**, **Installations removed** and **Errors**, an
 matched**, **Software added**, **Software changed** (each changed field with its old and new value, and the assets added
 and removed) and **Software deleted**. **Filter by software, asset or message** narrows the cards.
 
-![Review of the upload Software list, December: 3 rows, 1 software added (7-Zip 24.09 on laptop-063.example.com), 2
-changed (Google Chrome from 120.0.6099.109 to 120.0.6099.129, RARLAB WinRAR from 6.22 to 7.01 and removed from
-desktop-121.example.com), and laptop-099.example.com under Hosts not matched](../images/software-upload-review.png)
+![Review of the upload Endpoint software, December, to review: 2 software added (Mozilla Firefox 115.0 on
+laptop-055.example.com and laptop-063.example.com, Igor Pavlov 7-Zip 22.01 on desktop-108.example.com), 3 installations
+added, no errors, and laptop-099.example.com (3 rows) under Hosts not matched](../images/software-upload-review.png)
 
 * **Errors** name the row, the column and the value, for example an organization that does not exist or an asset of
   another organization. An upload with errors cannot be applied: fix the file and upload it again.
 * **Hosts not matched** are warnings, for example "laptop-099.example.com matches no asset you can see: the software is
-  not installed on it. Check the name, or add the asset first (Assets › Change plans)." The upload can still be
+  not installed on it. Check the name, or add the asset first (Assets › Bulk changes)." The upload can still be
   applied.
 * **Apply upload** checks every row again, as the person who applies it, and writes everything at once. When the
   software or the assets changed since the review, nothing is written and the new review is shown: check it and apply
@@ -188,8 +188,8 @@ versions, ranges ("from 2.4.17 and before 2.4.59") and "every version".
 * **An unknown version** (empty, `latest`, `unknown`, or without a digit): a CVE that affects a range or an exact
   version gives **May be affected (version unknown)**. Such CVEs are listed apart and are never counted as affecting
   the software or made into findings. A CVE that NVD lists for every version still counts.
-* **KEV**: a CVE is flagged known exploited when NVD says so, when a CISA KEV advisory names it, or when finding
-  enrichment marked it.
+* **KEV**: a CVE is flagged known exploited when NVD says so, when a CISA KEV advisory names it, or when
+  auto-enrichment marked it.
 * NVD's "running on" conditions (an application only affected on a given operating system) are not evaluated: such a
   CVE counts for the application wherever it runs.
 
@@ -240,7 +240,7 @@ tab with CVE-2024-38476 (Critical, before 2.4.60) and four more](../images/softw
 
 ## Software vulnerabilities
 
-**Inventory › Software › Vulnerabilities** lists every CVE that affects your software, with **CVE**, **Severity**,
+**Scope › Software › Vulnerabilities** lists every CVE that affects your software, with **CVE**, **Severity**,
 **CVSS**, **KEV**, **Software**, **Assets** and **Published**. Filter by **Status**, **Known exploited (KEV)**,
 **Severity**, **Organization** and **Asset**. A CVE opens its page: the description, **Published**, **Last changed in
 NVD**, the CVSS vector, the KEV facts (**Known exploited (CISA KEV)**, **KEV due date**, **Required action**), the
@@ -257,7 +257,7 @@ The asset page has a **Software** tab: the software installed on the asset, with
 
 The software inventory lists CVEs and changes nothing else. An administrator can make the matches findings, under
 **Settings › Risk & matching › Software check › Create findings from software matches** (off by default). Each asset
-then gets one finding per CVE that affects software installed on it, so SLAs, triage rules, tickets, Insights and
+then gets one finding per CVE that affects software installed on it, so SLAs, playbooks, tickets, Statistics and
 reports count them:
 
 * the title is "CVE-2024-38476 in Apache Software Foundation HTTP Server 2.4.57", the severity and CVSS come from NVD,
@@ -282,7 +282,7 @@ into the asset. See [Software check](../administration/09-software-check.md#find
 
 ## From a script
 
-Everything on these pages has an API under `/api/v2/software/`: the list with the same filters, `summary/`, `export/`,
+Everything on these pages has an API under `/api/v3/software/`: the list with the same filters, `summary/`, `export/`,
 `template/`, `check/`, the CVEs (`/software/cves/`) and uploads (`/software/uploads/`, with `apply/`, `discard/` and
 `undo/`). An unknown query key is refused with a 400 naming it. See
 [API queries](../support/03-api-queries.md#software-inventory) and
@@ -293,5 +293,5 @@ Everything on these pages has an API under `/api/v2/software/`: the list with th
 * [Software check](../administration/09-software-check.md): NVD data, online lookups, NVD feed files, findings
 * [Endpoints](08-endpoints.md): the workstations and laptops the software runs on
 * [One asset or many assets](../import/02-one-or-many-assets.md#how-hosts-are-matched): how hosts are matched
-* [Hierarchy and change plans](02-hierarchy-and-change-plans.md): add the assets first
+* [Structure and bulk changes](02-hierarchy-and-change-plans.md): add the assets first
 * [Advisories](../findings/08-advisories.md): new CVEs and the watchlist

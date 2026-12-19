@@ -3,18 +3,18 @@
 [Documentation](../README.md) › [Connectors](README.md)
 
 Scanner connectors pull findings into Yaqiz on a schedule, from a tool's API or from the report files a tool writes.
-This page covers **Connect › Upstream**: the tool catalog, adding an API connector, testing the connection *(new in
-1.1.23)*, collecting report files from web servers, shared folders, S3 buckets and CI systems, the asset inventory
-connectors for ManageEngine *(new in 1.1.23)* and the business owner from Endpoint Central *(new in 1.1.28)*, mapping
-records and how existing assets are found, schedules, what each sync does, the first one included, and what a run's
-summary says. For how connectors work in general, see [Introduction to
-connectors](01-introduction.md). Every connector and the settings it needs are listed in [API
-connectors](../tools/02-api-connectors.md).
+This page covers **Intake › Connected tools** (called **Connect › Upstream** before 2.0.0): the tool catalog, adding an
+API connector, testing the connection *(new in 1.1.23)*, collecting report files from web servers, shared folders, S3
+buckets and CI systems, the asset inventory connectors for ManageEngine *(new in 1.1.23)* and the business owner from
+Endpoint Central *(new in 1.1.28)*, mapping records and how existing assets are found, schedules, what each sync does,
+the first one included, and what a run's summary says. For how connectors work in general, see
+[Introduction to connectors](01-introduction.md). Every connector and the settings it needs are listed in
+[API connectors](../tools/02-api-connectors.md).
 
-## The Upstream page
+## The Connected tools page
 
-**Connect › Upstream** ("Pull findings and assets straight from your tools' APIs instead of uploading files.") has two
-parts:
+**Intake › Connected tools** ("Pull findings and assets straight from your tools' APIs instead of uploading files.") has
+two parts:
 
 * **Configured connectors**: your connectors with their **State**, **Records** (mapped of discovered), **Last
   discover**, **Last sync**, **Schedule** and an **Enabled** switch. A report-file connector shows the tool whose
@@ -27,7 +27,7 @@ parts:
   *(new in 1.1.23)* The group **Asset inventory** holds the cards **ManageEngine ServiceDesk Plus** and **ManageEngine
   Endpoint Central** ([below](#asset-inventory-connectors-new-in-1123)).
 
-*(new in 1.1.23)* The **Upstream connectors** numbers of the Home **Snapshot** open this list narrowed to the enabled
+*(new in 1.1.23)* The **Connected tools** numbers of the Home **Snapshot** open this list narrowed to the enabled
 connectors, or to those whose last run failed. The list then says so, for example "Showing enabled connectors in state
 "error".", and **Show all** shows every connector again.
 
@@ -36,14 +36,14 @@ license is installed: you can view this configuration, but nobody can change it.
 Settings › License." The **Enabled** switches are greyed out, and the row menus, the buttons of the catalog cards and
 the buttons of the connector's page are not shown ([View only](../administration/05-license.md#view-only)).
 
-![Tool catalog on the Upstream page: 143 tools, 49 API connectors and 7 ways to collect report files, with the
-group Vulnerability management showing cards such as Qualys VMDR, OpenVAS / Greenbone and Wazuh, each with Connect to
+![Tool catalog on the Connected tools page: 143 tools, 49 API connectors and 7 ways to collect report files, with the
+group Vulnerability management showing cards such as Qualys VMDR, OpenVAS (Greenbone) and Wazuh, each with Connect to
 the API and Collect report files](../user-guide/images/03-upstream-catalog.png)
 
 ## Add an API connector
 
-1. On **Connect › Upstream**, find the tool in the **Tool catalog** and click **Connect to the API**. When Yaqiz has
-   more than one connector for the tool, choose the product you use.
+1. On **Intake › Connected tools**, find the tool in the **Tool catalog** and click **Connect to the API**. When Yaqiz
+   has more than one connector for the tool, choose the product you use.
 2. Enter a unique **Name**, for example `Nessus (data center)`. Synced findings land in the assessment
    "Connector - *name*" of each mapped asset.
 3. Fill in the connection fields: the server address, the credentials and the options of the tool. Many fields have a
@@ -60,7 +60,7 @@ the API and Collect report files](../user-guide/images/03-upstream-catalog.png)
 
 ## Test connection *(new in 1.1.23)*
 
-Every upstream connector has a **Test connection** button:
+Every connector has a **Test connection** button:
 
 * at the bottom of the add and edit form: "Sign in with these settings and show what the connector would find.
   Nothing is saved." In the edit form, secrets you leave empty are taken from the saved connector, unless you changed
@@ -146,15 +146,15 @@ Their field names were built from ManageEngine's API documentation and not yet c
 
 ### ManageEngine ServiceDesk Plus
 
-ServiceDesk Plus was only in **Connect › Downstream**, for tickets. Its asset inventory (CMDB) now comes in through
-Upstream, on premises or in the cloud. Tickets still go through Downstream: the card says "Tickets for findings in
-ServiceDesk Plus are set up in Downstream." with a link, **Open Downstream**.
+ServiceDesk Plus was only in **Connect › Downstream** (now **Respond › Ticketing**), for tickets. Its asset inventory
+(CMDB) now comes in through **Connected tools**, on premises or in the cloud. Tickets still go through **Ticketing**:
+the card says "Tickets for findings in ServiceDesk Plus are set up in Ticketing." with a link, **Open Ticketing**.
 
 * **Bring in** chooses what becomes an asset: **Computers: workstations, laptops, desktops and tablets (as
   endpoints)** and **Servers and virtual machines (as servers)**. Other assets, such as monitors and printers, are
   skipped unless you name their product types in **Also bring in these product types**.
 * **Skip assets in these states** (by default `Disposed, Retired`): a computer that moves to one of these states
-  becomes a **Missing** record, and its Yaqiz asset is kept.
+  becomes a **Missing in the tool** record, and its Yaqiz asset is kept.
 * **Organization for servers**: new server assets go to this organization; empty means the default organization.
   With automatic mapping on, you need the permission to add assets there too.
 * It brings in no findings, so its form has no **Minimum severity** and its **Records** table no **Findings** column.
@@ -163,8 +163,8 @@ ServiceDesk Plus are set up in Downstream." with a link, **Open Downstream**.
   only when the asset has none.
 * The assigned user is information only: it makes nobody an owner of the asset. *(new in 1.1.28)* Unlike Endpoint
   Central, ServiceDesk Plus has no option to set the business owner in 1.1.28: its user fields name the person who uses
-  the device, not the person accountable for it. Set the business owner with default owner rules, **Bulk edit** or a
-  change plan instead ([Owners and members](../assets/04-owners-and-members.md)).
+  the device, not the person accountable for it. Set the business owner with default owner rules, **Bulk edit…** or a
+  bulk change instead ([Owners and members](../assets/04-owners-and-members.md)).
 
 Test connection counts what would come in, for example "Signed in. 9 assets in ServiceDesk Plus: 4 computers, 2 servers
 to bring in; 2 of other types (monitors, printers ...) and 1 disposed or in another skipped state skipped. First 5: …".
@@ -177,7 +177,7 @@ Vulnerability Manager Plus. **Bring in** has three choices, all ticked by defaul
 
 * **Computer details: operating system, addresses, user, last contact**: the operating system, IP and MAC addresses,
   the user, serial number and model. The user, serial number and model are filled in only when the asset has none.
-* **Installed software (Inventory › Software)**: the computer's software goes into the software inventory of the
+* **Installed software (Scope › Software)**: the computer's software goes into the software inventory of the
   asset's organization, with the source **Connector**. Software that Endpoint Central no longer lists is removed from
   the asset at the next sync; an empty list removes nothing
   ([Software inventory](../assets/07-software-inventory.md)).
@@ -239,7 +239,7 @@ empty owner ([Default owners](../administration/11-default-owners.md)). The audi
 sync set and those the connector gave back.
 
 Through the API the option is `owner_field_use`: `""` for information only, or `business_owner`. Records have
-`owner_problem`, and `GET /api/v2/connectors/{id}/records/?owner_problem=true` lists those with a problem.
+`owner_problem`, and `GET /api/v3/connectors/{id}/records/?owner_problem=true` lists those with a problem.
 
 ### What these connectors change on an asset
 
@@ -274,7 +274,7 @@ address, or an address in an asset's description, over the assets in any organiz
 discovery may upload into (in a scheduled run, the connector's creator)
 ([How hosts are matched](../import/02-one-or-many-assets.md#how-hosts-are-matched)). Only one asset found this way
 counts; otherwise the record is mapped by name, or to a new asset, as before. Give your servers their addresses with a
-change plan first, and new host records land on them
+bulk change first, and new host records land on them
 ([Addresses, owners and applications](../assets/02-hierarchy-and-change-plans.md#addresses-owners-and-applications)).
 
 Filter the records with **All**, **New**, **Mapped**, **Ignored** and **Missing**, or type in **Filter records**. The
@@ -343,12 +343,12 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
   ([Updating a scan and closing fixed findings](../import/05-reimport.md)).
 * Where the tool exports its own report (Rapid7, Tenable, Harbor, Nuclei, ZAP, Invicti …), the connector reads that
   report with the same parser as a file upload, so a sync and an upload give the same findings.
-* A record that the tool no longer lists becomes **Missing upstream** and is not synced; its findings stay. The CISO
+* A record that the tool no longer lists becomes **Missing in the tool** and is not synced; its findings stay. The CISO
   Assistant and ManageEngine Vulnerability Manager Plus connectors keep such records, so the next sync closes their
   findings.
-* Connectors of tools that report a host's operating system set it on the asset *(new in 1.1.13)*: Tenable Nessus
-  and Security Center, Qualys VMDR, Rapid7 InsightVM, Greenbone / OpenVAS, Microsoft Defender for Endpoint and
-  CrowdStrike Falcon Spotlight, and report files of those formats
+* Connectors of tools that report a host's operating system set it on the asset *(new in 1.1.13)*: Tenable Nessus and
+  Security Center, Qualys VMDR, Rapid7 InsightVM, Greenbone / OpenVAS, Microsoft Defender for Endpoint and CrowdStrike
+  Falcon Spotlight, and report files of those formats
   ([Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)). Like an uploaded scan, they
   never replace a value set by hand, nor *(new in 1.1.23)* one from an upload or an inventory connector
   ([Where the operating system comes from](../assets/05-operating-system-and-end-of-life.md#where-the-operating-system-comes-from)).

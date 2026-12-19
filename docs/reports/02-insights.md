@@ -1,39 +1,40 @@
-# Insights
+# Statistics
 
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
-**Overview › Insights** has six pages that answer standard questions about your vulnerability program: how the posture
-is overall, where risk concentrates, how productive the program is, whether fixes keep up, how old the backlog is *(new
-in 1.1.14)*, and what each scanner contributes. This page explains the pages, the filter bar they share, with the
-**Timeframe** calendar *(new in 1.1.23)*, the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar *(new in
-1.1.14)*, what the **EOS / EOL** filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every number
-opens the findings behind it. Superusers choose the pages of the menu for everyone: they add pages of widgets, rename
-and move pages, and remove the ones you do not use *(new in 1.1.18, [below](#changing-the-insights-menu))*, and can show
-a page to chosen people only *(new in 1.1.21, [below](#who-sees-a-page))*. For your own choice of charts, use
-[Dashboards](03-dashboards.md).
+**Workspace › Statistics** has six pages that answer standard questions about your vulnerability program: how the
+posture is overall, where risk concentrates, how productive the program is, whether fixes keep up, how old the backlog
+is *(new in 1.1.14)*, and what each scanner contributes. This page explains the pages, the filter bar they share, with
+the **Timeframe** calendar *(new in 1.1.23)*, the **Asset type** filter *(new in 1.1.15)* and the **Age** calendar *(new
+in 1.1.14)*, what the **EOS / EOL** filter counts, also **On end-of-life servers** *(new in 1.1.14)*, and how every
+number opens the findings behind it. Superusers choose the pages of the menu for everyone: they add pages of widgets,
+rename and move pages, and remove the ones you do not use *(new in 1.1.18, [below](#changing-the-statistics-menu))*, and
+can show a page to chosen people only *(new in 1.1.21, [below](#who-sees-a-page))*. For your own choice of charts, use
+[Dashboards](03-dashboards.md). *(Changed in 2.0.0)* Insights is now called **Statistics**; the pages and their
+addresses stay the same.
 
 ## The pages
 
 | Page | Question | What it shows |
 |---|---|---|
 | **Leadership** | How is our posture overall? | Summary strip, findings over time, past SLA, MTTR, age, category |
-| **Risk** | Where does risk concentrate? | Risk bands, priority, top assets, components and hosts |
+| **Risk** | Where does risk concentrate? | Risk bands, priority, top assets, libraries and hosts |
 | **Coverage** | Is the program productive? | Findings fixed, noise removed, scans run, assets scanned |
 | **Fix progress** | Are we keeping up? | Open backlog, **Velocity**, MTTR, risk accepted, past SLA |
 | **Aging** *(new in 1.1.14)* | How old is the backlog? | Open findings by severity and age range, average and median age, aged findings, the oldest findings |
 | **Sources** | What does each scanner contribute? | Severity, false positives and EPSS by scanner, monthly counts |
 
 * **Leadership** also has the tables **Organizations** and **Assets** with **Open** findings per severity, **Urgent**
-  and **Needs Action**, **Past SLA**, **SLA %**, **Fixed** and **MTTR (d)**; the **Assets** table also shows each
+  and **Needs action**, **Past SLA**, **SLA %**, **Fixed** and **MTTR (d)**; the **Assets** table also shows each
   asset's **Grade** ([Grades](../assets/06-business-context.md#grades)).
 * **Fix progress** has the cards **Total Open Findings**, **Critical & High Open Findings**, **Fixed** (closed in the
   timeframe), **Fixed Within SLA**, **Highly Exploitable Findings** (EPSS 20% or more, or known exploited) and **Open
   Past SLA**.
 * Before 1.1.29 these pages were called **Executive**, **Priority**, **Program**, **Remediation** and **Tool**
   ([Built-in pages](#built-in-pages)); **Aging** and **Endpoints** keep their names.
-* **Aging** is described in [Vulnerability aging](07-vulnerability-aging.md#insights--aging).
+* **Aging** is described in [Vulnerability aging](07-vulnerability-aging.md#statistics--aging).
 
-![Leadership insights with the filter bar and the summary strip](../user-guide/images/06-insights-executive.png)
+![Leadership statistics with the filter bar and the summary strip](../user-guide/images/06-insights-executive.png)
 
 ## The filter bar
 
@@ -44,7 +45,7 @@ place when you switch between the pages, and a banner below the bar repeats them
 |---|---|
 | **Timeframe** | Last 7, 14, 30, 90 or 180 days, or **Last 12 months** (90 days by default), or *(new in 1.1.23)* any days picked on a calendar ([below](#timeframe)) |
 | **Organization**, **Asset** | Findings of these |
-| **Asset type** *(new in 1.1.15)* | **All asset types**, or the findings of **Servers**, **Endpoints**, **Applications**, **Network devices**, **Cloud resources**, **Containers** or **Repositories** ([below](#asset-type-and-insights--endpoints)) |
+| **Asset type** *(new in 1.1.15)* | **All asset types**, or the findings of **Servers**, **Endpoints**, **Applications**, **Network devices**, **Cloud resources**, **Containers** or **Repositories** ([below](#asset-type-and-statistics--endpoints)) |
 | **Owner**, **Group** | The work of a person or a team ([Owners and members](../assets/04-owners-and-members.md)). *(Changed in 1.1.28)* A finding counts only for its owner team and its assignee; a team also counts the findings assigned to its members while no team owns them. A finding with neither counts for nobody: being a member of its asset is not enough ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)) |
 | **Category** | What the vulnerability is about: **Windows OS**, **Unix / Linux OS**, **Application**, **Software** *(new in 1.1.24)*, **Database**, … ([Categories](../findings/01-introduction.md#categories)) |
 | **EOS / EOL** | **All findings**, **On end-of-life servers** *(new in 1.1.14)*, **End-of-life software** or **Without end-of-life software** ([below](#end-of-life-findings-and-end-of-life-servers)) |
@@ -75,20 +76,22 @@ range of days, for example one quarter:
 * **Clear** next to **Apply** in the filter bar resets every filter, and the timeframe goes back to the last 90 days.
 * Pages of widgets have no **Timeframe**: each widget sets its own dates ([below](#pages-of-widgets)).
 
-## Asset type and Insights › Endpoints
+<a name="asset-type-and-insights--endpoints"></a>
 
-*(new in 1.1.15)* **Asset type** scopes every number, chart, table and link of every Insights page to the findings of
+## Asset type and Statistics › Endpoints
+
+*(new in 1.1.15)* **Asset type** scopes every number, chart, table and link of every Statistics page to the findings of
 one asset type: **All asset types**, **Servers**, **Endpoints**, **Applications**, **Network devices**, **Cloud
 resources**, **Containers** or **Repositories** ([Endpoints](../assets/08-endpoints.md#asset-types)). The banner then
 says, for example, "Asset type: **Endpoints**", and every link opens the findings list with `asset_type`. The filter
 stays when you switch between the pages.
 
-**Insights › Endpoints** in the sidebar opens **Leadership insights** with **Asset type** **Endpoints**, so the
+**Statistics › Endpoints** in the sidebar opens **Leadership statistics** with **Asset type** **Endpoints**, so the
 vulnerabilities of workstations and laptops can be followed on their own: their open findings, SLA compliance,
-remediation and age. The **Insights** button on **Inventory › Endpoints › All** does the same.
+remediation and age. The **Statistics** button on **Scope › Endpoints › All** does the same.
 
-![Insights › Endpoints, Leadership insights with Asset type Endpoints: the filter bar, the banner Last 90 days · Asset
-type: Endpoints, and the cards Open findings 26 (Critical 2,
+![Statistics › Endpoints, Leadership statistics with Asset type Endpoints: the filter bar, the banner Last 90 days ·
+Asset type: Endpoints, and the cards Open findings 26 (Critical 2,
 High 18, Medium 5, Low 1), Risk bands, SLA compliance 73.1% (19 within SLA, 7 outside) and Fix progress with Scans run
 13 and Assets scanned 11](../images/insights-asset-type.png)
 
@@ -166,11 +169,13 @@ ranges follow the methodology since 1.1.14)*. A bar opens the findings of its ra
 
 ![Leadership charts: open findings by category and by age](../user-guide/images/06-insights-categories.png)
 
-## Changing the Insights menu
+<a name="changing-the-insights-menu"></a>
 
-*(new in 1.1.18)* The superusers set the Insights menu for everyone: the sidebar under **Insights**, the tabs above
+## Changing the Statistics menu
+
+*(new in 1.1.18)* The superusers set the Statistics menu for everyone: the sidebar under **Statistics**, the tabs above
 the filter bar and the search (Ctrl K) show the same pages in the same order, except pages shown to chosen people only
-([Who sees a page](#who-sees-a-page)). Superusers change it from the **⋮** button at the top right of any Insights
+([Who sees a page](#who-sees-a-page)). Superusers change it from the **⋮** button at the top right of any Statistics
 page: **Add page**, **Page settings** (it was **Rename page** before 1.1.21), **Manage pages** and **Remove page** (or
 **Delete page** on a page you added). Everyone else sees the menu the superusers set, without the ⋮ button, and every
 page shows only the organizations and assets they may see.
@@ -187,10 +192,10 @@ page shows only the organizations and assets they may see.
   back at the end of the menu;
 * **Add page** adds a page of widgets.
 
-![Manage Insights pages: the seven built-in pages, each shown to Everyone, and Board view, a page of widgets shown to 1
-person; each with arrows, a pencil, a lock and a bin](../images/insights-manage-pages.png)
+![Manage Statistics pages: the seven built-in pages, each shown to Everyone, and Board view, a page of widgets shown
+to 1 person; each with arrows, a pencil, a lock and a bin](../images/insights-manage-pages.png)
 
-*(Fixed in 1.1.19)* No two pages of the menu can have the same name, whatever the letter case: "The Insights menu
+*(Fixed in 1.1.19)* No two pages of the menu can have the same name, whatever the letter case: "The Statistics menu
 already has a page with this name." A description takes up to 500 characters.
 
 ### Who sees a page
@@ -215,8 +220,8 @@ this gives executives a simple menu with the pages meant for them.
 A superuser can rename them, give them a description of your own (shown under the title instead of the built-in one;
 empty keeps it), move them and remove them. A removed page is kept for **Restore**, and an upgrade does not bring it
 back. *(Fixed in 1.1.19)* When another page of the menu has its name by then, **Restore** asks you to rename that page
-first: "The Insights menu already has a page named “Aging”. Rename that page first, then restore this one." Someone
-who opens the address of a removed page, from a bookmark for example, sees that it was removed from Insights.
+first: "The Statistics menu already has a page named “Aging”. Rename that page first, then restore this one." Someone
+who opens the address of a removed page, from a bookmark for example, sees that it was removed from Statistics.
 
 *(Renamed in 1.1.29)* **Leadership**, **Risk**, **Coverage**, **Fix progress** and **Sources** were called
 **Executive**, **Priority**, **Program**, **Remediation** and **Tool** before 1.1.29. The upgrade renames a built-in
@@ -230,7 +235,7 @@ bookmarks keep working.
 dashboards. The page is added at the end of the menu and opens; an empty page opens ready for its first widget.
 
 A page of widgets works like a [dashboard](03-dashboards.md): **Edit page** adds widgets from the same catalog, and
-lets you move, resize and configure them; **Save** keeps the changes for everyone, **Cancel** drops them. The Insights
+lets you move, resize and configure them; **Save** keeps the changes for everyone, **Cancel** drops them. The Statistics
 filters of the page (**Organization**, **Asset**, **Asset type**, **Owner**, **Group**, **Category**, **EOS / EOL**,
 **Age**, **Scanner**, **Scanner category** and **Tags**) narrow every widget, and every number and chart opens what it
 counts with those filters. A widget sets its own dates, so these pages have no **Timeframe**. **Export as PDF** prints
@@ -250,9 +255,9 @@ Every change to the menu is recorded in **Settings › Audit logs** (object type
 ## Related
 
 * [Vulnerability aging](07-vulnerability-aging.md)
-* [Endpoints](../assets/08-endpoints.md): asset types, **Inventory › Endpoints** (**All**, **Vulnerabilities**,
+* [Endpoints](../assets/08-endpoints.md): asset types, **Scope › Endpoints** (**All**, **Vulnerabilities**,
   **Uploads**) and the **Endpoints** dashboard
 * [Dashboards](03-dashboards.md) and [Reports and schedules](05-reports-and-schedules.md)
 * [Filters and saved views](../findings/06-filters-and-views.md)
-* [Filter queries](../support/02-filter-queries.md#3-insights-filters-and-their-findings-keys): the Insights
+* [Filter queries](../support/02-filter-queries.md#3-statistics-filters-and-their-findings-keys): the Statistics
   parameters and their findings keys.

@@ -14,16 +14,16 @@ and triage](02-statuses.md).
 * **A scan to put the finding in.** Every finding belongs to a scan, and through it to an assessment and an asset. The
   **Scan** list of the form offers the scans you can see, shown as title (or scan type), asset and id. The web
   interface creates scans through uploads; to keep manual findings in a scan of their own, a script can create one
-  with `POST /api/v2/tests/` (see [API queries](../support/03-api-queries.md)), or upload the first findings of the
+  with `POST /api/v3/scans/` (see [API queries](../support/03-api-queries.md)), or upload the first findings of the
   assessment from a spreadsheet.
-* **The permission to add findings** on that asset. The Writer, Maintainer and Owner roles have it. Without it, the
+* **The permission to add findings** on that asset. The Analyst, Maintainer and Owner roles have it. Without it, the
   **New Finding** button is not shown. *(Since 1.1.21)* If you open the form's address anyway, it says "You need the
   `finding.add` permission to create findings." instead of showing the form. While Yaqiz is view only, nobody can
   create findings ([License](../administration/05-license.md#view-only)).
 
 ## Add a finding
 
-1. Open any list under **Inventory › Findings** and click **New Finding**. The **New finding** form opens.
+1. Open any list under **Findings** and click **New Finding**. The **New finding** form opens.
 2. Fill in the **Details** card:
    * **Start from a write-up** *(new in 1.1.19)*: shown when write-ups exist. Choosing one fills the form from it
      ([Write-ups](#write-ups)); change anything before you create the finding.
@@ -39,11 +39,11 @@ and triage](02-statuses.md).
 3. Fill in what you know in the cards on the right:
    * **Classification**: **Vulnerability IDs (CVE, GHSA…)** (press Enter after each), **CWE** (a number such as `79`,
      or `CWE-79`), **CVSS v3 vector** (for example `CVSS:3.1/AV:N/AC:L/…`) and **Tags**.
-   * **Location**: **File path** and **Line**, or **Component** and **Version**.
+   * **Location**: **File path** and **Line**, or **Library** and **Version**.
    * **Ownership**: the **Assignee**.
-   * **Custom fields** *(new in 1.1.19)*: the finding fields your administrator added under **Settings › Data model ›
-     Custom fields**. A required one must be filled in: until it is, **Create finding** stays disabled and says which
-     field is missing.
+   * **Custom fields** *(new in 1.1.19)*: the finding fields your administrator added under **Settings › Lists &
+     fields › Custom fields**. A required one must be filled in: until it is, **Create finding** stays disabled and
+     says which field is missing.
 4. Click **Create finding**. The finding page opens.
 
 ## What Yaqiz does with it
@@ -67,14 +67,14 @@ description, how to fix, impact, references, vulnerability IDs and tags.
 
 **Use a write-up**
 
-1. Open **Inventory › Findings › Write-ups** and type in **Search write-ups**.
+1. Open **Findings › Write-ups** and type in **Search write-ups**.
 2. Click a write-up to read it. The **Last used** column shows when it was used.
 3. On **New finding**, choose it under **Start from a write-up** *(new in 1.1.19)*. The form is filled from the
    write-up; add what is specific to this finding (the scan, the location, the steps to reproduce) and create it. The
    write-up's **Last used** is updated.
 
 **Manage write-ups.** Creating, changing and deleting write-ups needs the permission "Manage write-ups and report
-templates" (`config.templates`). Others can read write-ups but not change them.
+layouts" (`config.templates`). Others can read write-ups but not change them.
 
 1. Click **New write-up**. Enter the **Title** (for example `Reflected cross-site scripting`), the **Severity**, the
    **CWE** and the **CVSS v3 vector**.
@@ -87,7 +87,7 @@ from it.
 
 ## By API
 
-`POST /api/v2/findings/` creates a finding with the same fields, plus `locations` (for example a URL). See
+`POST /api/v3/findings/` creates a finding with the same fields, plus `locations` (for example a URL). See
 [API overview](../automation/04-api.md) and the ready-made call in [API queries](../support/03-api-queries.md).
 *(Since 1.1.19)* `description` is required: a call without one answers 400 with "Enter a description: say what the
 finding is and where it was found." Required custom fields are required in `custom_fields` too. `template`, the id of

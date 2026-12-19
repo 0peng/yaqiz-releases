@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › [Metrics & Reports](README.md)
 
-**Overview › Calendar** shows assessment schedules and scans on the assets you can see, one month at a time. Use it
+**Workspace › Calendar** shows assessment schedules and scans on the assets you can see, one month at a time. Use it
 to see which pentests and reviews are planned, which pipelines run, and which scans failed. This page explains how to
 move through the calendar, what it shows and how to open an entry. Assessments and scans themselves are described in
 [Assessments and scans](../assets/03-engagements-and-tests.md).
@@ -39,8 +39,8 @@ month that does not exist in the address, such as `month=2026-13`, opens the cur
 ## When the calendar is turned off *(new in 1.1.26)*
 
 An administrator can turn the calendar off for everyone with **Calendar** under **Settings › System settings**
-(section **General**, on by default). While it is off, **Overview › Calendar** is not in the menu, the short menu or
-the search (Ctrl K), and the page itself, opened from a bookmark, a link or the **Calendar** button of **Inventory ›
+(section **General**, on by default). While it is off, **Workspace › Calendar** is not in the menu, the short menu or
+the search (Ctrl K), and the page itself, opened from a bookmark, a link or the **Calendar** button of **Scope ›
 Assessments**, says "The calendar is turned off". People who may change system settings get a link to the setting;
 everyone else reads "An administrator can turn it on under Settings › System settings." Turning it on brings the
 calendar back at once. Before 1.1.26 the switch did nothing

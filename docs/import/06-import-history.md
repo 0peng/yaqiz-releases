@@ -10,8 +10,9 @@ what each count opens. To change how findings are matched when a scan is updated
 
 ## The Scan history list
 
-**Connect › Upload › Scan history** opens the **Scans** page, the same page as **Inventory › Scans**. It lists every
-scan upload and manual scan, newest first.
+**Scope › Scans** opens the **Scans** page. It lists every scan upload and manual scan, newest first. *(Changed in
+2.0.0)* **Scan history** is no longer in the menu: it was the same page. **Scan history** on **Upload scan** still opens
+it.
 
 | Column | What it shows |
 |---|---|
@@ -35,14 +36,14 @@ instead of showing every scan. Correct or remove the key
 
 The scan page shows the scan's **Total findings**, **Open** findings, **Duplicates** and **Uploads**, a **Details**
 card (scan type, scanner, assessment, asset, environment, version, branch, commit, build ID, service, status, owner
-and dates) and the **Matching policy** card with the rules for **Update scan**, **Same scanner** and **Across
-scanners**. **Configure** opens the matching configuration; *(new in 1.1.21)* it is shown only to those who may edit
-system settings.
+and dates) and the **Match rules** card (called Matching policy until 1.1.30) with the rules for **Update scan**,
+**Same scanner** and **Across scanners**. **Configure** opens **Settings › Risk & matching › Match rules**; *(new in
+1.1.21)* it is shown only to those who may edit system settings.
 
 * **Update scan** (header) opens **Upload scan** with this scan chosen ([Updating a scan](05-reimport.md)).
 * **Upload a new scan into the assessment** (menu) opens **Upload scan** with the scan's assessment chosen.
 * **Delete scan** (menu) deletes the scan with its findings and its upload history. This cannot be undone.
-  *(Changed in 1.1.30)* It also removes the locations on the asset's **Locations** tab that only those findings
+  *(Changed in 1.1.30)* It also removes the locations on the asset's **Footprint** tab that only those findings
   reported; locations from the asset inventory and those added by hand stay
   ([The asset page](../assets/01-introduction.md#the-asset-page)).
 
@@ -64,7 +65,7 @@ The **Upload history** tab lists every upload into the scan, newest first. Each 
   findings.
 
 ![Scan page of the scan SCA pipeline scan with Trivy: tiles for total, open and duplicate findings and uploads, the
-Details and Matching policy cards, and the Upload history tab with updates from the user ci-bot, each with its
+Details and Match rules cards, and the Upload history tab with updates from the user ci-bot, each with its
 counts of created, closed, reactivated, untouched and duplicate findings](../user-guide/images/03-import-history.png)
 
 | Count | Opens the findings that this upload… |
@@ -75,10 +76,11 @@ counts of created, closed, reactivated, untouched and duplicate findings](../use
 | **untouched** | matched and left as they were (still open, or triaged as false positive, risk accepted …). |
 | **duplicates** | created and marked as duplicates of existing findings. |
 
-The counts keep their words of 1.1.28 in 1.1.29: **reactivated** counts the findings that the upload result calls
-**Reopened**. Each link opens the findings list with the filters `import_id` and `import_action`, so a filter chip
-names the upload. The list shows each finding once and matches the number on the link. The counts are those of the
-upload when it ran: a finding closed later by hand still appears under **created** of the upload that created it.
+The counts keep their words of 1.1.28: **reactivated** counts the findings that the upload result calls
+**Reopened**. Each link opens the findings list with the filters `scan_upload` and `upload_action` (`import_id` and
+`import_action` until 1.1.30), so a filter chip names the upload. The list shows each finding once and matches the
+number on the link. The counts are those of the upload when it ran: a finding closed later by hand still appears under
+**created** of the upload that created it.
 
 When an update closed every open finding of the scan and matched none, the entry shows a warning: "This update closed
 every previously open finding and matched none. Check that the right report (scan type, scope) was uploaded." To undo
@@ -90,11 +92,11 @@ A background upload appears in the list when it has finished. Until then, **Uplo
 and the alert bell tells you when it is done or why it failed
 ([Run in background and the 8 MB limit](02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)). An upload
 that stays queued for long usually means that the background worker is not running
-([Troubleshooting uploads](../support/05-troubleshooting.md#imports)).
+([Troubleshooting uploads](../support/05-troubleshooting.md#uploads)).
 
 ## Related
 
 * [Updating a scan and closing fixed findings](05-reimport.md)
 * [Assessments and scans](../assets/03-engagements-and-tests.md)
 * [Duplicates and deduplication](../findings/03-duplicates.md)
-* [Database queries for uploads](../support/04-database-queries.md#4-imports)
+* [Database queries for uploads](../support/04-database-queries.md#4-uploads)
