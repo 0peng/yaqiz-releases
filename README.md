@@ -436,7 +436,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=2.0.0
+VERSION=2.0.2
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -490,13 +490,18 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=2.0.0
+VERSION=2.0.2
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Upgrading to 2.0.1 or 2.0.2? Both are drop-in maintenance upgrades with nothing to do. 2.0.1 reopens the built-in API
+documentation page and improves @-mentions in finding notes; 2.0.2 lets an approver decide a risk acceptance's findings
+one by one, tidies the **Accepted risks** queue, makes the API documentation page configurable (`YQ_API_DOCS`) and adds
+an optional Kubernetes install ([Upgrading to 2.0.2](docs/upgrade-notes.md#upgrading-to-202)).
 
 Upgrading to 2.0.0? The menu has new sections and names (**Statistics**, **Playbooks**, **Accepted risks**,
 **Connected tools** …), and the roles Reader, API_Importer and Writer are **Viewer**, **Uploader** and **Analyst**.

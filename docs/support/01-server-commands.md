@@ -525,6 +525,7 @@ Without systemd the schedule is in `/etc/cron.d/yaqiz-backup`.
 | One setting | `grep '^YQ_SITE_URL=' .env` |
 | Apply a changed setting | edit `.env`, then `docker compose up -d` (recreates the services whose settings changed) |
 | Size up to which **Check matches** and direct uploads work while the browser waits (default 8 MB) | `YQ_SYNC_IMPORT_MB`, see below |
+| What the interactive API documentation page serves *(new in 2.0.2)* | `YQ_API_DOCS`, see below |
 
 **`YQ_SYNC_IMPORT_MB`** is the size of a report, in MB, up to which **Check matches** (**Many assets**) checks it and a
 scan upload, in the browser or through the API, runs while the browser or the script waits (default `8`). A larger
@@ -547,6 +548,13 @@ docker compose up -d
 `docker compose exec api python -c "import os; print(os.environ.get('YQ_SYNC_IMPORT_MB', '8 (default)'))"` shows the
 value the `api` service uses. A larger value keeps a web worker busy for longer with each such request: raise it in
 small steps. Reports up to `YQ_MAX_UPLOAD_MB` (200 MB by default) are accepted either way.
+
+**`YQ_API_DOCS`** *(new in 2.0.2)* chooses what the interactive API documentation at `/api/v3/docs/` serves: `swagger`
+(the default) — Swagger UI with *Try it out*, which calls the live API as the signed-in administrator; `redoc` — a
+read-only reference with no *Execute* button; or `off` — no documentation or schema page, just a short notice. It
+changes only the documentation page; the API and the web app are unaffected, and the page stays limited to signed-in
+administrators in every case. Add it to `.env` the same way as `YQ_SYNC_IMPORT_MB` above (for example
+`YQ_API_DOCS=redoc`) and run `docker compose up -d`.
 
 `.env` holds the secret key, the database password and the data keys: never send it; the support bundle contains the
 safe settings. The settings are described in the installation guide (`docs/on-prem-installation.md` in the package),

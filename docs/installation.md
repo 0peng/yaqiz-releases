@@ -59,7 +59,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=2.0.0
+VERSION=2.0.2
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -246,7 +246,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=2.0.0
+   VERSION=2.0.2
    ```
 
    ```bash
@@ -274,6 +274,11 @@ and Writer to **Viewer**, **Uploader** and **Analyst**. Scripts and pipelines ke
 upgrade leaves on: move them to `/api/v3/`, then turn **1.x API for scripts** off under **Settings › System settings ›
 API**. Update anything that reads the findings **Export** files, and switch outbound webhooks to the **2.0** payload
 format once their receivers are ready: see [Upgrading to 2.0.0](upgrade-notes.md#upgrading-to-200).
+
+*(New in 2.0.2)* 2.0.1 and 2.0.2 are drop-in maintenance upgrades with no data or configuration changes. 2.0.2 adds
+the server setting `YQ_API_DOCS` for the interactive API documentation page (see
+[Server commands](support/01-server-commands.md)) and ships an optional Kubernetes install (see [Kubernetes](#kubernetes)):
+read [Upgrading to 2.0.1](upgrade-notes.md#upgrading-to-201) and [Upgrading to 2.0.2](upgrade-notes.md#upgrading-to-202).
 
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the

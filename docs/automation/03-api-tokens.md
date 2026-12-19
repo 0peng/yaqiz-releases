@@ -46,8 +46,10 @@ The token is still shown only once. If you closed the dialog without storing it,
 new one.
 
 After **Done**, the card shows the token's first characters, when it was **Created**, **Last used** and when it
-**Expires**. An amber badge warns when it expires within 14 days; an expired token is marked **Expired** and refused.
-The card also shows an example `curl` command that uploads a scan with the token (**Example: upload a scan**).
+**Expires**. *(New in 2.0.2)* A note on the card explains that these first characters are only a fingerprint, not a
+token you can copy: the full token is shown once, with a copy button, when it is created or replaced, and cannot be
+retrieved afterwards. An amber badge warns when it expires within 14 days; an expired token is marked **Expired** and
+refused. The card also shows an example `curl` command that uploads a scan with the token (**Example: upload a scan**).
 
 ![The API token card with the token's first characters and its dates](../user-guide/images/01-api-token.png)
 

@@ -132,8 +132,9 @@ tells you when the finding is a duplicate (with a link to the original) or in re
 - **Footprint**: every affected URL, host, file or library with its status (for example Open or Fixed).
 - **Duplicate & Similar Findings**: **Duplicate cluster** lists the original and all its duplicates; **Similar
   findings** lists findings with the same title, a shared vulnerability ID, or the same CWE and file path.
-- **Notes**: type a note and click **Add note**. Mention a colleague with @username to notify them; tick **Private**
-  to keep the note to yourself. Notes you enter when closing a finding appear here too. *(New in 1.1.19)* Choose a
+- **Notes**: type a note and click **Add note**. Mention a colleague to notify them: *(changed in 2.0.1)* type **@**
+  and Yaqiz suggests the people you can mention and inserts the one you pick (service accounts are not suggested). Tick
+  **Private** to keep the note to yourself. Notes you enter when closing a finding appear here too. *(New in 1.1.19)* Choose a
   **Comment type** if your administrator set some up; the pencil and bin next to a note edit and delete it.
 - **Files**: attach evidence (up to 50 MB; common document, image, report and archive types) and click **Upload**.
   *(New in 1.1.19)* The bin next to a file deletes it.
@@ -299,7 +300,9 @@ An accepted risk is a formal, documented decision about the risk of one or more 
 and an expiry date. *(Changed in 2.0.0)* It is the only way to accept a risk: you submit a risk acceptance, and its
 findings become **Risk accepted** once someone else approves it. **Accept risk (quick)** is gone. **Respond › Accepted
 risks** lists them with their **State**, **Decision**, number of findings, **Owner** and **Expires** date; filter by
-**State**, **Expiring within N days**, **Asset** or **Owner**.
+**State**, **Expiring within N days**, **Asset** or **Owner**. *(Changed in 2.0.2)* By default the list shows the live
+states — **Pending approval**, **Active** and **Expired**; rejected and revoked requests appear when you select them
+under **State**.
 
 **Submit one**
 
@@ -317,10 +320,13 @@ risks** lists them with their **State**, **Decision**, number of findings, **Own
    **Submit for approval**. The request is **Pending approval**; its findings stay open until it is approved.
 
 **Approval.** An approver, someone with the permission "Approve or reject accepted risks" (the Maintainer and Owner
-roles have it), opens the request, for example from **Workspace › My tasks**, and clicks **Approve** or **Reject**
-(with a reason). On approval the findings become **Risk accepted**; a finding already in another accepted risk is left
-out. **Block self-approval** under **Settings › System settings › Accepted risks** is on by default: then you cannot
-approve your own request, superusers included, and the page says "Awaiting approval. You requested it, so another
+roles have it), opens the request, for example from **Workspace › My tasks**. *(Changed in 2.0.2)* They decide each
+finding on its own — **Accept** it (it becomes **Risk accepted** straight away) or **Reject** it (it goes back to open,
+with an optional reason) — or use **Approve remaining** and **Reject remaining** to decide the rest at once. The
+request resolves on its own once every finding has been decided: **Active** if any was accepted, **Rejected** if none;
+a line tracks progress, for example *3 accepted · 2 to review*. A finding already in another accepted risk is left out.
+**Block self-approval** under **Settings › System settings › Accepted risks** is on by default: then you cannot accept
+your own request's findings, superusers included, and the page says "Awaiting approval. You requested it, so another
 approver approves it."
 
 **Expiry.** An alert is sent some days before the expiration date (10 by default). On the date, the accepted risk
