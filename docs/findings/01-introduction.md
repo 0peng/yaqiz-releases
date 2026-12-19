@@ -97,8 +97,10 @@ srv01.example.com](../images/finding-owner-set.png)
 › Vulnerability aging** *(new in 1.1.14)*: by default from the discovered date to today, or to its closing date for a
 closed finding ([Vulnerability aging methodology](../administration/08-vulnerability-aging.md)).
 
-**Notes.** Type a note and click **Add note**. Mention a colleague with @username to alert them; tick **Private: only
-you (the author) can see it** to keep a note to yourself. Notes typed when closing a finding appear here too.
+**Notes.** Type a note and click **Add note**. Mention a colleague to alert them: *(changed in 2.0.1)* type **@** and
+Yaqiz suggests the people you can mention and inserts the one you pick, so the mention reaches a real user, who is
+notified; service accounts, such as scanners that only file findings, are not suggested. Tick **Private: only you (the
+author) can see it** to keep a note to yourself. Notes typed when closing a finding appear here too.
 *(New in 1.1.19)* Choose a **Comment type** when your administrator has set some up. The pencil next to a note edits it
 (permission *note.edit*: Analyst and above) and the bin deletes it after asking (*note.delete*: Maintainer and above).
 A comment type marked **Single** allows one note of that type per finding; one marked **Mandatory** asks for a note of

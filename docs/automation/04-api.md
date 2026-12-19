@@ -154,6 +154,34 @@ script, change it with the tables of **Moving scripts to /api/v3/** in the
 
 The sections below name the `/api/v2/` paths and fields of their release. On `/api/v3/`, use the v3 names.
 
+## New in 2.0.2
+
+The API itself does not change in 2.0.2, so scripts and integrations need no changes. What a script or an administrator
+may notice:
+
+* **The API documentation page is configurable.** A new server setting, `YQ_API_DOCS`, chooses what `/api/v3/docs/`
+  serves: `swagger` (the default) — Swagger UI with *Try it out*, which calls the live API as you; `redoc` — a
+  read-only reference with no *Execute* button; or `off` — no documentation or schema page, just a short notice. It
+  changes only the documentation page; the API and the web app are unaffected, and the page stays limited to signed-in
+  administrators in every case. The administrator sets it in `.env` (`YQ_API_DOCS`); see
+  [Server commands](../support/01-server-commands.md).
+* **Accepted risks**: an approver can now accept or reject the findings of a pending risk acceptance one by one, and
+  the queue hides rejected and revoked requests by default. The API is unchanged and still returns every state of a
+  risk acceptance ([Accepted risks](../findings/04-risk-acceptances.md)).
+
+## New in 2.0.1
+
+The API itself does not change in 2.0.1, so scripts and integrations need no changes. Its built-in documentation is
+clearer:
+
+* **The documentation page opens again.** In 2.0.0 the built-in reference at `/api/v3/docs/` showed a blank page,
+  because the page's content security policy blocked the script it loaded; it now loads that script from the server and
+  opens under the same policy. It is still for signed-in administrators only.
+* **A clearer reference.** Each operation has a short summary (for example *Upload a scan report*, *Get the signed-in
+  user*); operations that need explaining have a description that names the real request fields and the permission they
+  need; and they are grouped under the same menu names the web app uses (Findings, Scope, Respond, …), each with a
+  short description, in menu order. Internal and 1.x wording has been removed throughout.
+
 ## New in 1.1.30
 
 The API does not change in 1.1.30: its paths, its field names and the values a script sends stay as they were. What a

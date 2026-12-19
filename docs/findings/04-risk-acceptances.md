@@ -47,9 +47,10 @@ The risk acceptance is **Pending approval**. Its findings stay open until an app
 ![Submit risk acceptance dialog with findings selected](../user-guide/images/04-risk-acceptance-new.png)
 
 **Respond › Accepted risks** lists every risk acceptance with its **Asset**, **State**, **Decision**, number of
-**Findings**, **Accepted by**, **Owner** and **Expires** date; **Recommendation** is a column you can add. Filter by
-**State** (**Pending approval**, **Active**, **Rejected**, **Expired**, **Revoked**), **Expiring within N days**,
-**Asset** or **Owner**.
+**Findings**, **Accepted by**, **Owner** and **Expires** date; **Recommendation** is a column you can add. *(Changed in
+2.0.2)* By default the list shows the live states — **Pending approval**, **Active** and **Expired**; **Rejected** and
+**Revoked** requests are left out of the queue until you ask for them under **State**. Filter by **State** (**Pending
+approval**, **Active**, **Rejected**, **Expired**, **Revoked**), **Expiring within N days**, **Asset** or **Owner**.
 
 ## Approvals
 
@@ -59,18 +60,33 @@ findings are not risk accepted until it is approved.
 
 1. People who subscribed to the **Accepted risk requested** notification are alerted, and the request appears on the
    **Workspace › My tasks** page of those who may approve it, tab **Accepted risks**, as **Approval requested**.
-2. The approver opens the risk acceptance, reads the decision and the findings, and clicks **Approve**, or **Reject**
-   with a **Reason**.
+2. The approver opens the risk acceptance and reads the decision and the findings. *(Changed in 2.0.2)* They decide
+   each finding on its own — **Accept** or **Reject** it — or use **Approve remaining** and **Reject remaining** in the
+   header to decide everything still under review at once.
 
 Approving needs the permission "Approve or reject accepted risks" (the Maintainer and Owner roles have it). With
 **Block self-approval** on (the default, under **Settings › System settings**, section **Accepted risks**), the
-requester cannot approve their own request. Since 1.1.14 this applies to superusers too. The requester's page has no
-**Approve** and says "You requested it, so another approver approves it."; they can still **Reject** it if they may
-approve. If the request changes after the approver opened it, **Approve** is refused until they review it again.
+requester cannot approve their own request; accepting a finding is an approval, so this covers accepting findings too.
+Since 1.1.14 this applies to superusers too. The requester's page offers no **Accept** and says "You requested it, so
+another approver approves it."; they can still **Reject** findings if they may approve. If the request changes after the
+approver opened it, approving is refused until they review it again.
 
-On approval, the risk acceptance becomes **Active** and its open findings become **Risk accepted**. Accepting a finding
-removes its assignee, and it no longer counts as open or outside its SLA. A finding that was closed in the meantime, or
-that is in another risk acceptance, is left as it is. The requester gets the **Accepted risk approved** notification.
+### Decide findings one by one
+
+*(New in 2.0.2.)* A risk acceptance groups several findings, and an approver decides each one:
+
+* **Accept** a finding and it becomes **Risk accepted** straight away; the first acceptance records the approver. The
+  request stays **Pending approval** while other findings are still to review.
+* **Reject** a finding and it leaves the request and goes back to open, with an optional reason saved to the finding's
+  history.
+* **Approve remaining** and **Reject remaining** in the header decide everything still under review at once; rejecting
+  in bulk behaves exactly like rejecting one by one.
+* A short line tracks progress, for example *3 accepted · 2 to review*. The request resolves on its own once every
+  finding has been decided: **Active** if any finding was accepted, **Rejected** if none were.
+
+Accepting a finding removes its assignee, and it no longer counts as open or outside its SLA. A finding that was closed
+in the meantime, or that is in another risk acceptance, is left as it is. The requester gets the **Accepted risk
+approved** notification when the request becomes active.
 
 Widening an approved risk acceptance also needs an approver, and not its requester while **Block self-approval** is
 on: adding findings to it, a later expiration date or none, keeping its findings accepted on expiry (turning

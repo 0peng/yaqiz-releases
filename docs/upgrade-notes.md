@@ -18,6 +18,8 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [2.0.2](#upgrading-to-202) | Nothing to do; a drop-in upgrade from 2.0.1. An approver can accept or reject the findings of a pending risk acceptance one by one, and the **Accepted risks** queue hides rejected and revoked requests by default. The interactive API documentation page is configurable with `YQ_API_DOCS` (`swagger`, `redoc` or `off`). A Helm chart for Kubernetes ships under `deploy/kubernetes/` |
+| [2.0.1](#upgrading-to-201) | Nothing to do; a drop-in upgrade from 2.0.0. The built-in API documentation page (`/api/v3/docs/`) opens again, @-mentions in finding notes suggest and insert a real user, and the `/api/v3/` reference reads in plain language. A few labels are corrected in the web app |
 | [2.0.0](#upgrading-to-200) | The menu has new sections and names, and the roles Reader, API_Importer and Writer are **Viewer**, **Uploader** and **Analyst**. Scripts and pipelines keep working on `/api/v2/`, which the upgrade leaves on: move them to `/api/v3/`, then turn **1.x API for scripts** off. The findings **Export** files have new column names: update anything that reads them. Outbound webhooks keep the 1.x payload format until you switch them to 2.0. Findings accepted quickly before stay risk accepted; from now on every accepted risk goes to an approver: give playbooks with an **Add to Accepted Risk** step their risk acceptance |
 | [1.1.30](#upgrading-to-1130) | Nothing to do for most installations. The asset **Grade** (A–F) and **Deduplicate findings** are back. The **CSV (page)** export of the asset list has the `grade` column again in place of the `health` column of 1.1.29: update anything that reads it. Deleting findings now also removes the locations only they reported; locations that earlier deletes left on assets can be listed and removed with `prune_location_links` |
 | [1.1.29](#upgrading-to-1129) | Nothing to do for most installations, but the screens use new names: **Assessments**, **Scans**, **Upload scan**, **Open**, **Fixed** and more (the full list is in the section). Each scanner now has one name, and scans recorded under an earlier name move to it. Old browser addresses and bookmarks still work. Uploads from scripts and pipelines are unchanged: the API keeps its paths and field names, and earlier scanner names still upload. Scripts that read finding statuses, scanner names or assessment statuses from the API must expect the new values |
@@ -54,6 +56,65 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System status** and fix anything it lists.
+
+## Upgrading to 2.0.2
+
+2.0.2 is a maintenance release and a drop-in upgrade from 2.0.1. Your data, license and settings are kept; there are
+no data or configuration changes. Run the upgrade as usual ([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.0.2-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+* **Accept or reject findings one by one.** On a pending risk acceptance, an approver can **Accept** or **Reject** each
+  finding on its own, as well as **Approve remaining** and **Reject remaining** in the header. Accepting a finding risk
+  accepts it straight away and records the approver; rejecting one sends it back to open. The request resolves on its
+  own once every finding has been decided — **Active** if any was accepted, **Rejected** if none. Accepting is still an
+  approval, so the requester cannot accept their own request's findings while **Block self-approval** is on
+  ([Accepted risks](findings/04-risk-acceptances.md)).
+* **A tidier Accepted risks queue.** **Respond › Accepted risks** shows the live states — **Pending approval**,
+  **Active** and **Expired** — by default; **Rejected** and **Revoked** requests are shown when you select them under
+  **State**. The API is unchanged and still returns every state.
+* **A configurable API documentation page.** The server setting `YQ_API_DOCS` chooses what `/api/v3/docs/` serves:
+  `swagger` (the default, with *Try it out*), `redoc` (a read-only reference) or `off` (no documentation or schema
+  page). It changes only the documentation page and stays limited to signed-in administrators
+  ([REST API](automation/04-api.md#new-in-202)).
+* **A clearer API token page.** The token page explains that the characters it shows are only a fingerprint: the full
+  token is shown once, with a copy button, when it is created or replaced, and cannot be retrieved afterwards. How
+  tokens are stored has not changed ([API tokens](automation/03-api-tokens.md)).
+
+**Kubernetes (optional).** Alongside the single-host Docker Compose install, which stays the default and fully
+supported, the package now ships a Helm chart under `deploy/kubernetes/` for running Yaqiz on a cluster, with
+horizontal scaling, self-healing and rolling upgrades. It uses the same images and `YQ_*` settings. See
+[Installation › Kubernetes](installation.md#kubernetes) and `deploy/kubernetes/README.md` inside the package.
+
+## Upgrading to 2.0.1
+
+2.0.1 is a maintenance release and a drop-in upgrade from 2.0.0. Your data, license and settings are kept; there are
+no data or configuration changes. Run the upgrade as usual ([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.0.1-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+* **The API documentation page opens again.** In 2.0.0 the built-in reference at **Settings › API** (`/api/v3/docs/`)
+  showed a blank page, because the page's content security policy blocked the script it loaded; it now loads that
+  script from the server and opens under the same policy. It is still for signed-in administrators only.
+* **@-mentions in finding notes.** Typing **@** in a note suggests the people you can mention and inserts the one you
+  pick, so the mention reaches a real user, who is notified. Service accounts, such as scanners that only file
+  findings, are not suggested ([Triage findings](findings/01-introduction.md)).
+* **A clearer API reference.** The `/api/v3/` reference describes the API in plain language — a short summary for every
+  operation, descriptions that name the real fields and permissions, and operations grouped under the menu names the
+  web app uses. The API itself is unchanged, so scripts need no changes ([REST API](automation/04-api.md#new-in-201)).
+* **Smaller fixes in the web app.** The automation editor's link to a playbook's past runs reads **Run history**, and
+  its webhook trigger is named **Incoming webhook** throughout; the vulnerability routing note refers to **Playbooks**;
+  the **Payload format** option is shown for every integration that posts a Yaqiz payload (a generic webhook,
+  ServiceNow and Linear); and the asset-import dialog for bulk changes lists the columns it accepts (`risk_model`,
+  `sla_policy`).
 
 ## Upgrading to 2.0.0
 

@@ -48,15 +48,16 @@ issue; Yaqiz does not call Linear's API. *(Since 1.1.14 the form says so, and th
 uses. Choose 1.x only for a receiver written for Yaqiz 1.x." In the 2.0 format the `ticket.create` of a bundle ticket
 holds the bundle under `bundle`; in 1.x under `finding_group`. Trackers that existed before the upgrade keep **1.x**;
 new ones start with **2.0**. Switch to **2.0** once the receiver reads `bundle`
-([Payload format](04-notifications.md#payload-format-new-in-200)).
+([Payload format](04-notifications.md#payload-format-new-in-200)). *(Changed in 2.0.1)* The **Payload format** is shown
+for every tracker that posts a Yaqiz payload — **ServiceNow** and **Linear** as well as **Generic webhook**.
 
 ## Add a tracker
 
 1. On **Issue trackers**, click **Add tracker** and choose the **Type**.
 2. Enter a **Name** and the **URL**, for example `https://jira.example.com`.
 3. Enter the **Username** and the secret the form asks for. Secrets are write-only: they are never shown again.
-4. Optionally fill in **Options (JSON)** (see below) and, for a **Generic webhook**, the **Payload format**, then click
-   **Add tracker**.
+4. Optionally fill in **Options (JSON)** (see below) and, for a tracker that posts a Yaqiz payload (a **Generic
+   webhook**, **ServiceNow** or **Linear**), the **Payload format**, then click **Add tracker**.
 5. Click **Test connection** on the tracker's card. "Connection OK" means that Yaqiz reached the tracker and, for
    Jira, GitHub, GitLab and ServiceDesk Plus, signed in with the credentials.
 
