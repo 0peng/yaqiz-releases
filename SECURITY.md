@@ -38,28 +38,6 @@ Upgrades are drop-in and preserve your data, license and settings:
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.gz
 ```
 
-## Resolved security issues
-
-All issues listed below are **resolved** in the release shown. Operators on an earlier
-release should upgrade to that release (or later) to be protected.
-
-| Area | Severity | Fixed in | Status |
-| ---- | -------- | -------- | ------ |
-| Server-side request forgery — outbound requests (webhooks, connectors, feeds, "report from URL") could reach internal addresses | High | 1.1.10 | ✅ Resolved |
-| Secrets and passwords could appear in page/API responses | Low | 1.1.10 | ✅ Resolved |
-| Security response headers / HSTS not applied consistently | Low | 1.1.10 | ✅ Resolved |
-| API tokens — display and one-time handling | Low | 1.1.10 | ✅ Resolved |
-| Sign-in brute-force / lockout protection | Low | 1.1.10 | ✅ Resolved |
-| Triage & risk-acceptance permissions enforced consistently | Low | 1.1.10 | ✅ Resolved |
-| Offline-licensing integrity: clock-rollback resistance, start-up integrity check, per-installation binding | Hardening | 1.1.21–1.1.26 | ✅ Resolved |
-| Directory isolation — a few form fields could reveal user/team names from other directories | Medium | 2.0.3 | ✅ Resolved |
-| Security settings relaxable only by superusers (legacy API, local sign-in, min password length, idle timeout) | Medium | 2.0.3 | ✅ Resolved |
-| Hardened password change, two-step verification and lockout handling | Low | 2.0.3 | ✅ Resolved |
-| Rate limiting on the unauthenticated incoming-webhook endpoint | Low | 2.0.3 | ✅ Resolved |
-| Advisory-enrichment downloads bounded against oversized / "zip-bomb" responses | Low | 2.0.3 | ✅ Resolved |
-| API-token detail endpoint restricted to account managers | Low | 2.0.3 | ✅ Resolved |
-| Licensing fails safe (view-only) when verification cannot run; clearer license/installation status; more robust date handling | Hardening | 2.0.4 | ✅ Resolved |
-
 ### Release notes
 
 - **1.1.10** — security release remediating an independent, authenticated (grey-box)
