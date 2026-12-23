@@ -13,8 +13,6 @@ publicly until a fix is available.
 
 - **Preferred:** use GitHub's private vulnerability reporting on this repository
   (**Security → Report a vulnerability**).
-- **Or:** contact your Yaqiz vendor through the support channel named in your
-  agreement.
 
 Please include the affected version, a description of the issue, and the steps or
 proof-of-concept needed to reproduce it. We aim to acknowledge a report within a 5
