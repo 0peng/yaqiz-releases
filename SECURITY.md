@@ -17,7 +17,7 @@ publicly until a fix is available.
   agreement.
 
 Please include the affected version, a description of the issue, and the steps or
-proof-of-concept needed to reproduce it. We aim to acknowledge a report within a few
+proof-of-concept needed to reproduce it. We aim to acknowledge a report within a 5
 business days, agree a severity and a remediation timeline with you, and credit
 reporters who wish to be named once a fix has shipped.
 
