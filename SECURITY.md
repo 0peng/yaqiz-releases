@@ -22,11 +22,11 @@ reporters who wish to be named once a fix has shipped.
 ## Supported versions
 
 Security fixes are delivered in new release packages. We recommend every installation
-run the latest release. The current latest release is **2.0.4**.
+run the latest release. The current latest release is **2.1.0**.
 
 | Version | Supported |
 | ------- | --------- |
-| 2.0.x (latest) | ✅ Yes — security fixes delivered here |
+| 2.1.x (latest) | ✅ Yes — security fixes delivered here |
 | 1.1.x | ⚠️ Upgrade recommended |
 | < 1.1 | ❌ No |
 
