@@ -416,15 +416,7 @@ flowchart TB
 | `software` | Software inventory, its uploads, version-aware CVE matching against NVD and KEV, the software check's findings |
 | `api_v3` | The REST API under `/api/v3/`: the same calls as the 1.x API for scripts (`/api/v2/`) with Yaqiz's own names, and its documentation at `/api/v3/docs/` |
 
-## Built with
 
-<img src="docs/images/languages/bar.svg" width="100%" height="8" alt="Python 74.2%, TypeScript 15.4%, JavaScript 9.5%, Shell 0.9%, Other 0.1%">
-
-<img src="docs/images/languages/python.svg" width="12" height="12" alt=""> <b>Python</b> 74.2% &nbsp;&nbsp;
-<img src="docs/images/languages/typescript.svg" width="12" height="12" alt=""> <b>TypeScript</b> 15.4% &nbsp;&nbsp;
-<img src="docs/images/languages/javascript.svg" width="12" height="12" alt=""> <b>JavaScript</b> 9.5% &nbsp;&nbsp;
-<img src="docs/images/languages/shell.svg" width="12" height="12" alt=""> <b>Shell</b> 0.9% &nbsp;&nbsp;
-<img src="docs/images/languages/other.svg" width="12" height="12" alt=""> <b>Other</b> 0.1%
 
 Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, Shell for
 the installer, upgrades, backups and support tools, and JavaScript for the browser tests that check every form. The
