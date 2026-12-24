@@ -1,0 +1,10 @@
+# The languages box of this page: see .github/languages/README.md
+/.github/languages/python.txt      linguist-language=Python linguist-detectable linguist-vendored=false linguist-generated=false
+/.github/languages/typescript.txt  linguist-language=TypeScript linguist-detectable linguist-vendored=false linguist-generated=false
+/.github/languages/javascript.txt  linguist-language=JavaScript linguist-detectable linguist-vendored=false linguist-generated=false
+/.github/languages/shell.txt       linguist-language=Shell linguist-detectable linguist-vendored=false linguist-generated=false
+/.github/languages/go-template.txt linguist-language=gotmpl linguist-detectable linguist-vendored=false linguist-generated=false
+/.github/languages/dockerfile.txt  linguist-language=Dockerfile linguist-detectable linguist-vendored=false linguist-generated=false
+/.github/languages/hcl.txt         linguist-language=HCL linguist-detectable linguist-vendored=false linguist-generated=false
+/.github/languages/nginx.txt       linguist-language=Nginx linguist-detectable linguist-vendored=false linguist-generated=false
+/.github/languages/css.txt         linguist-language=CSS linguist-detectable linguist-vendored=false linguist-generated=false
