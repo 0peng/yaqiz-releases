@@ -418,10 +418,6 @@ flowchart TB
 
 
 
-Python with Django, Django REST framework and Celery on the server, TypeScript with React in the browser, Shell for
-the installer, upgrades, backups and support tools, and JavaScript for the browser tests that check every form. The
-figures are for Yaqiz 2.0.0.
-
 ## Quick start
 
 You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 12) with 4 vCPU, 8 GB RAM, 50 GB disk
