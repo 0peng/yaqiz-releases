@@ -42,7 +42,7 @@ What people may do has not changed: the server refused these actions before as w
 | **Viewer** | View everything in scope |
 | **Uploader** | View, plus upload and update scans (for CI/CD service users) |
 | **Analyst** | View, upload scans, triage and edit findings, assessments and scans; generate reports and export |
-| **Maintainer** | Analyst, plus edit assets, delete objects, give and remove access and choose the owners of assets, approve or reject accepted risks |
+| **Maintainer** | Analyst, plus edit assets, delete objects, give and remove access and choose the owners of assets, approve or reject accepted risks and controls *(new in 2.2.2)* |
 | **Owner** | Maintainer, plus delete assets, edit and delete organizations, give and remove the **Owner** role |
 
 Maintainer and Owner as a **global** role also allow creating organizations. Built-in roles cannot be changed.
@@ -85,6 +85,9 @@ can grant them.
 *(Changed in 2.0.0)* The codes `config.risk_models` and `config.scanners` were `config.engines` and
 `config.test_types`; the 1.x API for scripts (`/api/v2/`) still shows the old codes.
 
+*(New in 2.1.0)* **Manage groups** also covers **Settings › SSO group mappings**, where the groups of your directory or
+identity provider become teams in Yaqiz ([SSO group mappings](02-sign-in.md#sso-group-mappings-new-in-210)).
+
 **Edit system settings** covers System settings, System status, Match rules, Duplicate groups, Fix guidance,
 Auto-enrichment, Advisory feeds, Custom fields, Asset attributes, Regulations, Comment types, *(new in
 1.1.13)* the [End-of-support list](04-end-of-support-list.md), *(new in 1.1.14)* [Vulnerability
@@ -110,6 +113,10 @@ requires … permission". Users who may configure assets but hold no configurati
 access roles** (`member.manage_owner`) may give or take away as a membership. Such a role gives access, not ownership;
 held globally, it also shows every bulk change and endpoint upload. Only superusers can switch it. A role that is still
 assigned, as a global role, in a membership or in the default group, cannot be deleted.
+
+*(New in 2.2.2)* The permissions of **Accepted risks** (view, add, edit, delete) and **Approve or reject accepted
+risks** also decide who sees, adds, ends and approves the controls that lower the risk of a finding. No role has to
+change after the upgrade ([Who may do what](../findings/09-controls.md#who-may-do-what)).
 
 ### Removing view permissions *(new in 1.1.28)*
 
@@ -194,7 +201,7 @@ gives the user another global role or removes **Superuser** when it affects owne
 ([When someone loses access](#when-someone-loses-access-new-in-1128)).
 
 You cannot deactivate or delete yourself. Deactivating, deleting or unlocking an account that holds permissions you do
-not hold needs a superuser.
+not hold needs a superuser. *(Changed in 2.0.3)* So does seeing when its API token was created, last used and expires.
 
 ## Service users
 
@@ -231,6 +238,10 @@ leaves those vulnerabilities as they are, and the routing page warns.
 Under **Settings › System settings**, section **Users**, the **Default group** and **Role in the default group** are
 given to every new user, including directory and single sign-on users at their first sign-in.
 
+*(New in 2.1.0)* **Settings › SSO group mappings** fills groups for you: people who sign in through LDAP or single
+sign-on join the Yaqiz group mapped to their directory's or identity provider's group, with a role if you choose one,
+and leave it when they are no longer in that group ([SSO group mappings](02-sign-in.md#sso-group-mappings-new-in-210)).
+
 ## When someone loses access *(new in 1.1.28)*
 
 An owner must be able to see what they own. These actions can take that away, so Yaqiz first shows what they change
@@ -259,6 +270,9 @@ changes for owners, on N assets**:
 
 When nothing is affected, it reads "No owner role and no open vulnerability is affected." When the check fails, it
 says "What this changes for owners could not be checked: …" (with **Try again** where it can); you can still go ahead.
+
+*(New in 2.1.0)* A sign-in that takes a person out of a group through an SSO group mapping asks nobody and offers no
+handover ([SSO group mappings](02-sign-in.md#sso-group-mappings-new-in-210) says what to check).
 
 Deleting a person or a team empties its owner roles: the default owner rules fill them where a rule fits, and its
 vulnerabilities are routed again.
@@ -335,14 +349,20 @@ group given a global role, a new membership on an organization or asset, a role 
   vulnerabilities without an owner that it can now take as the team or the **If nobody can take it** team of a route.
 
 A grant is not an **Apply** of [Vulnerability routing](10-vulnerability-routing.md): other vulnerabilities keep their
-owners. A directory or single sign-on account that joins the default group at its first sign-in is taken up by the
-nightly ownership check.
+owners. A directory or single sign-on account that joins the default group at its first sign-in, or *(new in 2.1.0)* a
+group through an SSO group mapping, is taken up by the nightly ownership check.
 
 ## Who sees whom
 
 User pickers (assignee, reviewer, owner) and @mentions list the people who share an organization with you: members of
 your organizations and of their assets, the members of your groups, and the people who see every organization. User
 administrators, and people who manage members of an organization or asset, still find everyone.
+
+*(Changed in 2.0.3 and 2.1.0)* You can also save only people and teams you find this way; for teams, these are your own
+and those with a role on your organizations or their assets. This holds for the assignee, the reviewers and the owner
+team of a vulnerability, the **Technical contact**, **Team lead** and **Service manager** of an asset, the owner of an
+assessment or scan, and the owner teams of assets and software. Through the API, any other id is answered like one that
+does not exist.
 
 *(Changed in 1.1.28)* Where Yaqiz names a person (assignees, members, note authors, owners and approvers of
 accepted risks, assessment owners), their email address is shown only to those who hold **Manage users** and to the person

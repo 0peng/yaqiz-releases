@@ -22,11 +22,19 @@ and the names it had until 1.1.28. To upload a report, see
   file's extension does not match. Fortify `.fpr` and Black Duck report `.zip` files are uploaded as they are.
 * **A format that is not listed** can still come in: write your findings into a
   [Generic findings file](../import/03-spreadsheets-and-word.md) spreadsheet, or teach Yaqiz the format with a
-  [custom format](../import/04-universal-parser.md). Custom formats appear in the picker under **Other**.
+  [custom format](../import/04-universal-parser.md), from CSV, JSON, XML or Excel *(new in 2.2.0)*. Custom formats
+  appear in the picker under **Other**.
 * The picker's search box finds a scanner by its name, an earlier name, its category, a word of its description or a
   file extension, and shows how many scan types exist.
+* *(New in 2.1.0)* **Fixed findings in a report**: when the report itself marks a finding as fixed, a false positive or
+  not open, a scan update closes the finding ([When the report says what is
+  fixed](../import/05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)).
+* *(New in 2.2.0)* **Reachability**: some scanners say whether the vulnerable code can be reached. The reports of **Snyk
+  Open Source and Container**, **Semgrep**, **Black Duck** and **govulncheck** fill in the **Reachability** of new
+  findings, which counts in their priority ([What happens on
+  upload](../import/01-introduction.md#what-happens-on-upload)).
 
-This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 2.0.0, with the scanner names of
+This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 2.2.2, with the scanner names of
 1.1.29. The same 143 scanners are the tools of the **Tool catalog** on **Intake › Connected tools**, which groups them
 a little differently (see [Catalog groups](#catalog-groups)).
 
@@ -218,7 +226,9 @@ Formats that any tool or person can write. 1 scanner.
   CSV, Excel (.xlsx) or Word (.docx) with Title and Severity columns (download a template), or the generic JSON format.
   Host columns (IP, DNS, host name, FQDN, NetBIOS) and, *(new in 1.1.14)*, a **Port** column send each row to its server
   or to the application on that port with **Many assets** ([Excel, Word and CSV
-  findings](../import/03-spreadsheets-and-word.md#hosts-and-the-asset-column)). Earlier name: Generic Findings Import.
+  findings](../import/03-spreadsheets-and-word.md#hosts-and-the-asset-column)). *(new in 2.1.0)* A **Status** column
+  says what is fixed ([The Status column](../import/03-spreadsheets-and-word.md#the-status-column-new-in-210)). Earlier
+  name: Generic Findings Import.
 
 ## Pentest
 
@@ -284,8 +294,8 @@ Static code analysis (source code, linters and code-quality reports). 35 scanner
   higher. Earlier name: Rubocop Scan.
 * <a name="format-sarif"></a>**SARIF (any tool)** (`.sarif`, `.json`). Any tool producing SARIF 2.1.0 output (CodeQL, Semgrep, Checkov, ESLint,
   Bandit, Snyk Code, ...). Earlier name: SARIF.
-* <a name="format-semgrep-json-report"></a>**Semgrep** (`.json`). Semgrep CLI/App JSON output (code findings and Supply Chain reachability findings). Earlier
-  names: Semgrep JSON Report, Semgrep Scan.
+* <a name="format-semgrep-json-report"></a>**Semgrep** (`.json`). Semgrep CLI/App JSON output (code findings and Supply Chain reachability findings).
+  *(new in 2.2.0)* Supply Chain findings fill in **Reachability**. Earlier names: Semgrep JSON Report, Semgrep Scan.
 * <a name="format-shellcheck-scan"></a>**ShellCheck** (`.json`). ShellCheck JSON report (shellcheck -f json1, or the legacy -f json) for shell scripts.
   Earlier name: ShellCheck Scan.
 * <a name="format-slither-scan"></a>**Slither** (`.json`). Slither JSON report (slither --json) for Solidity smart contracts: detectors with impact and
@@ -312,8 +322,9 @@ Software composition analysis: vulnerable, outdated or end-of-life packages. 32 
 * <a name="format-auditjs-scan"></a>**AuditJS** (`.json`). Sonatype AuditJS JSON output (auditjs ossi --json) for npm dependencies, checked against OSS
   Index. Earlier name: AuditJS Scan.
 * <a name="format-blackduck-hub-scan"></a>**Black Duck** (`.csv`, `.zip`, `.json`). Black Duck project version vulnerability report (security CSV or the report
-  ZIP containing it) and the REST API vulnerable-bom-components JSON. Earlier names: Blackduck Hub Scan, Black Duck
-  Scan, BlackDuck API.
+  ZIP containing it) and the REST API vulnerable-bom-components JSON. *(new in 2.2.0)* A CSV column **Reachable** or
+  **Reachability** fills in **Reachability** when it says `reachable`, `potentially reachable` or `unreachable`; a yes or
+  no is not understood. Earlier names: Blackduck Hub Scan, Black Duck Scan, BlackDuck API.
 * <a name="format-bomber-scan"></a>**bomber** (`.json`). bomber JSON output (bomber scan --output json) of the vulnerable packages of an SBOM. Earlier
   name: bomber Scan.
 * <a name="format-bundler-audit-scan"></a>**bundler-audit** (`.txt`, `.json`). bundler-audit (`bundle-audit check`) text output or `--format json` report of
@@ -334,7 +345,8 @@ Software composition analysis: vulnerable, outdated or end-of-life packages. 32 
 * <a name="format-gitlab-dependency-scanning-report"></a>**GitLab dependency scanning** (`.json`). GitLab dependency scanning report (gl-dependency-scanning-report.json),
   every schema version GitLab still writes. Earlier name: GitLab Dependency Scanning Report.
 * <a name="format-govulncheck-scanner"></a>**govulncheck** (`.json`). govulncheck `-json` output (stream of config/progress/osv/finding messages) for Go modules
-  and binaries. Earlier names: Govulncheck Scanner, govulncheck Scan.
+  and binaries. *(new in 2.2.0)* Fills in **Reachability**: a called function is reachable, an imported package
+  potentially reachable. Earlier names: Govulncheck Scanner, govulncheck Scan.
 * <a name="format-jfrog-xray-unified-scan"></a>**JFrog Xray** (`.json`). JFrog Xray vulnerabilities export (unified rows JSON) and the Xray REST API artifact summary
   JSON. Earlier names: JFrog Xray Unified Scan, JFrog Xray Scan, JFrog Xray API Summary Artifact Scan.
 * <a name="format-mend-scan"></a>**Mend (WhiteSource)** (`.json`). Mend (WhiteSource) SCA vulnerability report JSON: legacy vulnerability report /
@@ -362,8 +374,8 @@ Software composition analysis: vulnerable, outdated or end-of-life packages. 32 
 * <a name="format-scantist-scan"></a>**Scantist** (`.json`). Scantist SCA JSON report of vulnerable open-source libraries (one row per issue). Earlier
   name: Scantist Scan.
 * <a name="format-snyk-scan"></a>**Snyk Open Source and Container** (`.json`, `.sarif`). Snyk CLI JSON for Open Source and Container tests (single or
-  --all-projects); Snyk Code SARIF is also accepted. Earlier names: Snyk Scan, Snyk Open Source Scan, Snyk Container
-  Scan.
+  --all-projects); Snyk Code SARIF is also accepted. *(new in 2.2.0)* The JSON fills in **Reachability** when Snyk says
+  what is reachable. Earlier names: Snyk Scan, Snyk Open Source Scan, Snyk Container Scan.
 * <a name="format-sonatype-application-scan"></a>**Sonatype Nexus IQ** (`.json`). Sonatype Nexus IQ application report JSON (raw report with security data, or the
   policy violations report). Earlier names: Sonatype Application Scan, Sonatype Nexus IQ Scan.
 * <a name="format-php-symfony-security-check"></a>**Symfony security check** (`.json`). Symfony security check JSON output (symfony check:security,

@@ -36,8 +36,8 @@ trigger, the connections may not form a loop, and a change made by a playbook do
 
 | Trigger | Starts when |
 |---|---|
-| **On Finding Event** | Findings are created, updated, closed or reopened (**Event**) |
-| **When a Scan Has Landed** | A scan upload or a scan update finishes (**Scanners**, **Emit**) |
+| **On Finding Event** | Findings are created, updated, closed or reopened (**Event**). *(new in 2.1.0)* A retest with the result **Pass** closes the finding, so it counts as closed |
+| **When a Scan Has Landed** | A scan upload or a scan update finishes (**Scanners**, **Emit**). *(new in 2.1.0)* **Preview changes** on **Upload scan** changes nothing and starts no playbook |
 | **On Asset Event** | Assets are created or updated |
 | **On a Schedule** | Every N minutes, from 15 to 525,600; due playbooks are picked up every 15 minutes |
 | **Manual Run** | Someone clicks **Run now** |
@@ -60,7 +60,8 @@ The other nodes, by palette group:
   risk acceptance; a step without one, kept from 1.x, changes nothing and the run lists a warning. To add findings to a
   risk acceptance that is already approved, the playbook's owner needs the permission to approve it, and while **Block
   self-approval** is on, it must not be the person who requested it. **Set Fix Guide** was called **Set Mitigation
-  Policy**.
+  Policy**. *(changed in 2.2.2)* **Change Priority** and **Set Risk** start from the values without a control. See
+  [Playbooks and controls](#playbooks-and-controls-new-in-222).
 * **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Risk Model.
   *(new in 1.1.28)* When **Set an Asset Field** changes the `asset_type`, or **Add Asset Tags** gives an asset a
   new tag, the default owner rules run again for that asset, as they do after an edit by hand
@@ -72,8 +73,10 @@ A condition compares a field, such as `finding.severity`, `finding.known_exploit
 `asset.internet_accessible` or, in a playbook over assets, `asset.grade` (the grade, A to F), with a value, using
 operators such as **equals**, **is one of**, **is at least** or **is more than N days ago**. *(Since 1.1.19)* A
 condition whose operator needs a value is refused without one when the playbook is saved, and changing the operator
-clears a value of another kind. Texts accept tokens such as `{{count}}` and `{{rule.name}}`, and per-item texts finding
-fields such as `{{finding.title}}`.
+clears a value of another kind. *(changed in 2.2.0)* `finding.reachability` is now filled in by the upload that creates
+a finding, so a condition on it, or a scope with **Reachability**, works for new findings without a playbook or a person
+setting it first ([Filter queries](../support/02-filter-queries.md#exploitability)). Texts accept tokens such as
+`{{count}}` and `{{rule.name}}`, and per-item texts finding fields such as `{{finding.title}}`.
 
 ## Scope and asset scope
 
@@ -186,6 +189,24 @@ To give assets their owners, use default owner rules under **Settings › Risk &
 a playbook ([Default owners](../administration/11-default-owners.md)). A playbook changes vulnerabilities, not
 the owners of assets.
 
+## Playbooks and controls *(new in 2.2.2)*
+
+A control lowers the risk of a finding until an end date, after a second person has approved it
+([Controls](../findings/09-controls.md)). In a playbook:
+
+* **Change Priority** and **Set Risk** start from the priority and the risk without the control. **Set Risk** to
+  **Urgent**, for example, changes nothing on a finding that is Urgent without its control: the control still counts.
+* What these two steps set counts as set by hand. It stays when the control has ended, and as long as it is there, no
+  control lowers the risk of this finding, a new one included. To change that, empty **Priority override** or **Risk
+  override** under **Edit** on the finding. To leave findings with a control alone, add the filter **Control in place** =
+  **No** to the scope.
+* **Control in place** (`has_control`) in a scope keeps the findings with a control (**Yes**) or without one (**No**).
+* The filter **Risk**, conditions on `finding.risk`, `finding.risk_score` and `finding.priority`, and the step **Limit**
+  read the values with the control.
+* **When a Scan Has Landed** and **On Finding Event** see the lower risk of a new finding, because the controls count
+  before the playbooks start.
+* An approval, the end of a control and switching it off start no playbook. No step asks for a control or approves one.
+
 ## Example: send new end-of-life findings to the server team
 
 This playbook gives every new end-of-life finding on a Windows server to the Windows server team and opens a ticket.
@@ -287,9 +308,15 @@ An incoming webhook gives another system, such as a SIEM, an endpoint that start
 The caller posts JSON to the URL, for example `{"items": [{"finding_id": 123}]}`. **Generate new URL**, under
 **Endpoint & curl example** in the row menu, replaces a leaked URL; the old one stops working at once.
 
+*(new in 2.0.3)* Yaqiz answers at most 120 calls a minute from one address and refuses further calls with `429 Too Many
+Requests`. The `Retry-After` header says how many seconds the caller should wait. A system with many findings to report
+sends them as the `items` of one call, at most 10,000. If that is not possible, the server administrator raises the rate
+with `YQ_WEBHOOK_RATE` in `.env`, for example `300/min`.
+
 ## Related
 
 * [Finding statuses and triage](../findings/02-statuses.md)
+* [Controls](../findings/09-controls.md)
 * [Issue trackers](../connectors/03-issue-trackers.md)
 * [Notifications](../connectors/04-notifications.md)
 * [End-of-support list](../administration/04-end-of-support-list.md)

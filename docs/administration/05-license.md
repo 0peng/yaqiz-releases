@@ -26,6 +26,16 @@ what the limits block. Server-side license commands are in [Server commands](../
 
 Licenses are checked on the server itself; no internet connection is needed.
 
+*(New in 2.0.4)* Two messages of the **Status** card, also shown by the **License** check of **Settings › System
+status**, are about the installation, not about your license file:
+
+* "License verification is unavailable: …" Yaqiz cannot check any license, for example because the installation is
+  damaged. The badge then reads **unverifiable**, and Yaqiz is [view only](#view-only) until this is fixed; nothing is
+  deleted. Reinstall from your vendor's package (an [upgrade](../installation.md#upgrade) over the same folder keeps
+  your data), and contact your vendor if the message stays.
+* "Warning: this installation's ID has changed from … to … since it was first recorded." A license issued for the
+  earlier ID is refused. If you did not expect this, contact your vendor before you ask for another license.
+
 ## One license, one installation *(new in 1.1.21)*
 
 Every installation has an **Installation ID**, like `YQI-7KQ2-M9XD-4TPR-H3WF`. Your vendor issues each license for one
@@ -86,8 +96,9 @@ same way.
 ## View only
 
 Without a valid license (none installed, a license for another installation, *(1.1.25)* a license that names no
-installation, or after the grace period) people can look at every page and nothing more. A red banner tells every
-user why. *(Changed in 1.1.21: before, exports, reports, API tokens and scheduled jobs kept working.)*
+installation, a license that cannot be verified, or after the grace period) people can look at every page and
+nothing more. A red banner tells every user why. *(Changed in 1.1.21: before, exports, reports, API tokens and
+scheduled jobs kept working.)*
 
 | | Without a valid license |
 |---|---|
@@ -99,7 +110,7 @@ user why. *(Changed in 1.1.21: before, exports, reports, API tokens and schedule
 | CSV and Excel exports, generated reports, report previews | No: refused, and the buttons are not shown |
 | Requests with an API token (scripts, CI pipelines), new tokens | No: refused |
 | A token for a script that signs in with a user name and password (`POST /api/v3/auth/token/`, on the 1.x API `POST /api/v2/api-token-auth/`) *(1.1.26)* | No: refused before the password is checked; the token the user already has is kept |
-| Scheduled jobs: connector syncs, scheduled playbooks, report e-mails, issue-tracker sync, advisory feeds, enrichment, the daily checks, *(new in 1.1.28)* the nightly ownership check | They wait, and start again on their own once a license is installed |
+| Scheduled jobs: connector syncs, scheduled playbooks, report e-mails, issue-tracker sync, advisory feeds, enrichment, the daily checks, *(new in 1.1.28)* the nightly ownership check, *(new in 2.2.0)* the clean-up of old reports, *(new in 2.2.2)* the check that ends a [control](../findings/09-controls.md) after its last day | They wait, and start again on their own once a license is installed |
 
 The API answers 403 with the code `license_read_only`. *(Changed in 1.1.26)* Before, a script that asked for a token
 with a user name and password got a new one while Yaqiz was view only: a token nothing could use, which replaced the
@@ -108,8 +119,8 @@ one the script had. Now it is refused, and the existing token works again as soo
 ## The server clock *(new in 1.1.21)*
 
 License dates are judged by the server clock. Turning the clock back does not bring an expired license back: Yaqiz also
-goes by the latest date it has seen and by its newest records (audit log, uploads, sign-ins). While the clock is behind
-those, the **Status** message and **Settings › System status** say so, and dates are judged by the latest date seen.
+goes by the latest date it has seen and by its newest records. While the clock is behind those, the **Status** message
+and **Settings › System status** say so, and dates are judged by the latest date seen.
 
 If the clock was set too far ahead by mistake:
 
@@ -134,7 +145,8 @@ date. A new request replaces the previous one. The request and the reset are rec
 
 When the license limits assets or users, the **Usage** card shows how many are in use. A limit blocks only creating
 more assets or users than licensed; existing data and existing users are never affected. Service users do not count.
-The API answers 403 with the code `license_limit`.
+The API answers 403 with the code `license_limit`. While all licensed users are in use, someone who signs in through
+LDAP or single sign-on for the first time gets no account and cannot sign in; the log of the `api` service says why.
 
 *(New in 1.1.23)* When a connected tool finds new hosts after the asset limit is reached, it stops creating assets
 and leaves the remaining records **New**. The tool's page and the summary of the sync say how many were not created

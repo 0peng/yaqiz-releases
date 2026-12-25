@@ -57,6 +57,8 @@ The score adds five parts:
 * **No score yet**: as long as none of the assets you can see has been scanned, the card says this instead of a
   score, and offers **Upload scan** and **Connect a scanner**. Nothing found is not the same as secure.
 * The tile **Weakest posture area** names the part whose improvement raises the score most.
+* *(New in 2.2.2)* None of the five parts uses the risk of a finding, so a control does not change the score. Fixing the
+  finding does.
 
 ## Flow
 
@@ -66,7 +68,8 @@ The **Flow** card follows the findings of the window:
   before.
 * **Unique after dedupe**: the processed findings that are not duplicates, and how many matched existing findings
   ([Duplicates](../findings/03-duplicates.md)).
-* **Ready to work**: open findings rated Urgent or Needs action.
+* **Ready to work**: open findings rated Urgent or Needs action. *(Changed in 2.2.2)* A finding with a control in place
+  counts with the lower risk that is left, here and in **Open by risk** ([Controls](../findings/09-controls.md)).
 * **Resolved**: findings closed as fixed in the window, with the median days to fix and *(new in 1.1.23)* the change
   from the window before.
 
@@ -76,17 +79,28 @@ Below are **Top sources** (findings per scanner) and **Open by risk**.
 
 | Tile | Counts |
 |---|---|
-| **Needs attention** | Open past-SLA Critical and High findings, and open known exploited findings |
+| **Needs attention** | Open past-SLA Critical and High findings, and open known exploited findings. *(Changed in 2.2.2)* Without those whose attack a control blocks and whose risk is Medium or Low |
 | **Open findings** | Open findings, by severity |
 | **Vulnerable assets** | Assets with at least one open finding, and how many were never scanned |
 | **In progress** | Open findings in review or with a ticket |
 | **Assets scanned** | Assets scanned in the window |
 | **Accepted risk** | Active accepted risks that accept the risk, and how many expire within 30 days |
-| **Reduced with controls** | Active accepted risks with the decision **Reduce** (called Mitigate before 1.1.29) |
+| **Reduced with controls** *(changed in 2.2.2)* | Open findings with a control in place ([below](#reduced-with-controls-changed-in-222)) |
 | **Weakest posture area** | The part of the Posture Score whose improvement raises the score most |
 
 End-of-life findings *(new in 1.1.13)* count in these tiles like any other finding. To see end-of-life servers, open
 the [End of life dashboard](04-end-of-life-dashboard.md).
+
+### Reduced with controls *(changed in 2.2.2)*
+
+The tile counts the open findings on which an approved control acts now, for example a web application firewall that
+blocks the attack ([Controls](../findings/09-controls.md)). A click opens them. Up to 2.2.1, the tile counted the active
+accepted risks with the decision **Reduce** (called Mitigate before 1.1.29). They have not changed, but their findings
+are not open. While there are any, the small line below the number names them: "also 2 accepted risks with decision
+Reduce". So the number can be smaller after the upgrade.
+
+To keep such a finding open with a lower risk instead, choose **Unaccept risk** in its **⋯** menu, then **Add
+control…**.
 
 ## Snapshot
 
@@ -127,15 +141,19 @@ you have a role on the organizations or assets ([Owners and members](../assets/0
 ## My tasks
 
 **Workspace › My tasks** (called **My work** before 2.0.0) is each person's to-do list: the findings assigned to them,
-the reviews they were asked for and the accepted risks that need their decision. For team leads, **Waiting on others**
-lists the reviews they requested, **My team's queue** counts the open findings owned by their groups (**Open team
-queue**), and **Shortcuts** include **Urgent findings without an owner**
+the reviews they were asked for, and the accepted risks and controls *(new in 2.2.2)* that need their decision. For team
+leads, **Waiting on others** lists the reviews they requested, **My team's queue** counts the open findings owned by
+their groups (**Open team queue**), and **Shortcuts** include **Urgent findings without an owner**
 ([Introduction to Findings](../findings/01-introduction.md)). *(Changed in 1.1.28)* The team queue counts what the
 **Group** filter counts: the findings whose owner team is one of the groups, and those assigned to their members while
 no team owns them. Being a member of an asset no longer makes a group its owner
 ([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(new in 1.1.28)* **Unclaimed
 team work** lists the open findings your teams own that nobody has taken yet; **Take it** assigns one to you, and the
-team stays its owner team ([My tasks](../user-guide/01-first-steps.md#my-tasks)).
+team stays its owner team ([My tasks](../user-guide/01-first-steps.md#my-tasks)). *(new in 2.1.0)* Retests are not
+listed here: when you are asked for one, the alert bell says "Retest requested:" and the title of the finding, and the
+alert opens the finding ([Retest a fix](../findings/02-statuses.md#retest-a-fix)). *(New in 2.2.2)* The tab **Controls**
+lists the controls that wait for your approval (**Decide on control**), and those you asked for or approved that end
+within 30 days (**Extend control**).
 
 ## Related
 
@@ -143,3 +161,4 @@ team stays its owner team ([My tasks](../user-guide/01-first-steps.md#my-tasks))
 * [Dashboards](03-dashboards.md)
 * [SLAs and prioritization](../administration/03-slas-and-prioritization.md): risk bands and SLA dates.
 * [Business context](../assets/06-business-context.md): what raises a finding's priority.
+* [Controls](../findings/09-controls.md): what lowers its risk until it is fixed.

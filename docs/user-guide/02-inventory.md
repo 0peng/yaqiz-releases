@@ -61,7 +61,9 @@ otherwise the button is hidden.
 
 The organization page shows its **Details**, finding tiles and the tabs **Assets**, **Findings** and **Members**.
 **Add asset** creates an asset in it, **Edit** changes it, and the trash icon deletes it together with all of its
-assets, assessments, scans and findings.
+assets, assessments, scans and findings. *(New in 2.1.0)* Next to **Open findings**, **Critical** and **High**, the
+tiles **Total findings** (every finding, whatever its status) and **Remediated** (closed as fixed) show how much of what
+was found has been fixed. Click a tile to open the findings it counts.
 
 ## Assets
 
@@ -122,20 +124,21 @@ To create an asset you need `asset.add` in its organization, through a role on t
    acceptance** is gone, because every accepted risk is approved.
 8. Click **Create asset**.
 
-![Asset page of Web shop on the Overview tab](images/02-asset-detail.png)
+![Asset page of Web Portal on the Overview tab](images/02-asset-detail.png)
 
 The asset page has the tabs **Overview**, **Findings**, **Assessments**, **Scans**, **Footprint**, **Libraries**,
-**Software** (since 1.1.15: the software installed on the asset and its CVEs), **Members** and **Accepted risks**.
-Since 1.1.14 the **Overview** of a server also shows its **Addresses and host names** and the **Applications on this
-server** with their open findings; an application shows the server it **Runs on**. The **Overview** shows tiles
-(**Open**, **Past SLA**, **Known exploited**, **Fixed**, **Assessments**, **Scans**; each tile opens the findings or
-items it counts, and **Fixed** counts the findings closed as fixed, not false positives or out-of-scope findings),
-the grade and its score out of 100 under **Posture** (**Not graded** until the asset has been scanned), the
-**Priority drivers** (how each business field changes the priority of the asset's findings), **Child assets** and all
-**Details**. At the top, **Upload scan** uploads a report straight into this asset and **Edit** opens the form. The
-**…** menu offers **New assessment**, **Submit risk acceptance**, **Add child asset**, **Copy asset ID** and **Delete
-asset**. Deleting an asset deletes its assessments, scans and findings; its child assets are kept and become
-top-level.
+**Software** (since 1.1.15: the software installed on the asset and its CVEs), **Members**, **Accepted risks** and
+**Controls** (since 2.2.2: what protects the asset from attacks, such as a web application firewall;
+[chapter 4](04-working-with-findings.md#controls)). Since 1.1.14 the **Overview** of a server also shows its **Addresses
+and host names** and the **Applications on this server** with their open findings; an application shows the server it
+**Runs on**. The **Overview** shows tiles (**Open**, **Past SLA**, **Known exploited**, **Fixed**, **Assessments**,
+**Scans**; each tile opens the findings or items it counts, and **Fixed** counts the findings closed as fixed, not false
+positives or out-of-scope findings), the grade and its score out of 100 under **Posture** (**Not graded** until the
+asset has been scanned), the **Priority drivers** (how each business field changes the priority of the asset's
+findings), **Child assets** and all **Details**. At the top, **Upload scan** uploads a report straight into this asset
+and **Edit** opens the form. The **…** menu offers **New assessment**, **Submit risk acceptance…**, **Add child asset**,
+**Copy asset ID** and **Delete asset**. Deleting an asset deletes its assessments, scans and findings; its child assets
+are kept and become top-level.
 
 To change many assets at once, tick them in the list, click **Bulk edit…**, set **Business criticality**, **Internet
 accessible**, **Used by customers** or **Add tags**, since 1.1.13 the **Operating system** and since 1.1.15 the **Asset
@@ -174,7 +177,8 @@ one of these three fields:
    **Used by customers**.
 3. Click **Save**. Yaqiz rescores the asset's findings; the asset leaves the list once all three fields are set.
 
-(The **Needs attention** tile on Home is different: it counts urgent findings.)
+(The **Needs attention** tile on Home is different: it counts open findings that cannot wait, Critical and High past
+their SLA date and known exploited ones.)
 
 ## The asset structure
 
@@ -183,7 +187,7 @@ assets and their child assets, with **Grade**, **Open** and **Critical** per row
 its assets, and a parent row shows how many open findings its children have (for example **2 children · +32 open
 below**). Type in **Find an asset** to filter the tree, and use **Expand all** and **Collapse all**.
 
-![Asset structure tree with Corporate Finance, Data Platform and Retail expanded, Retail showing Web shop with its child assets Checkout API and Storefront, and a Grade column](images/02-asset-hierarchy.png)
+![Asset structure tree with four organizations expanded, Customer Apps showing Web Portal with its child assets Web Portal - BFF and Web Portal - Frontend, and a Grade column](images/02-asset-hierarchy.png)
 
 A parent and its child always belong to the same organization. Set a parent in the asset form (**Parent asset**,
 which needs `asset.edit` on the parent) or with a bulk change.
@@ -277,9 +281,10 @@ page, the buttons **Active**, **Overdue** (active, past the end date) and **All*
 5. Leave **Match findings within this assessment only** off unless findings must not be matched against the rest of
    the asset, and click **Create assessment**.
 
-The assessment page shows tiles, **Details** and the tabs **Scans** and **Findings**. **Upload scan** uploads a report
-into this assessment. **Finish** sets the status to **Done** without changing its findings; **Reopen** sets it to
-**In progress**. The **…** menu offers **Open in scan list** and **Delete assessment** (with its scans and findings).
+The assessment page shows tiles, **Details** and the tabs **Scans** and **Findings**. *(New in 2.1.0)* **Total
+findings** and **Remediated** are among the tiles, as on the organization page. **Upload scan** uploads a report into
+this assessment. **Finish** sets the status to **Done** without changing its findings; **Reopen** sets it to **In
+progress**. The **…** menu offers **Open in scan list** and **Delete assessment** (with its scans and findings).
 
 ## Scans
 
@@ -290,8 +295,10 @@ environment and finding counts. Filter by **Scanner**, **Scanner category**, **O
 
 The scan page shows **Total findings**, **Open**, **Duplicates** and **Uploads**, the **Details**, the **Match
 rules** used for deduplication, and the tabs **Findings** and **Upload history** (what each upload created, closed
-and reopened). **Update scan** loads a newer report into the same scan; the **…** menu offers **Upload a new scan into
-the assessment** and **Delete scan**. Chapter 3 explains uploads and scan updates.
+and reopened). **Update scan** loads a newer report into the same scan; *(new in 2.1.0)* **Preview changes** on that
+page first shows how many findings it would create, close, reopen or leave untouched, and saves nothing. The **…** menu
+offers **Upload a new scan into the assessment** and **Delete scan**. [Chapter 3](03-bringing-in-findings.md) explains
+uploads and scan updates.
 
 ## Footprint and Libraries
 
@@ -341,14 +348,16 @@ As global roles, Maintainer and Owner can also create organizations. Administrat
 2. Click **Add member**, choose **User** or **Group**, select who, and pick a **Role**.
 3. Click **Add member**. Remove a member with the trash icon in its row.
 
-![Members tab of the Retail organization with the Add member dialog open](images/02-organization-members.png)
+![Members tab of the Customer Apps organization with the Add member dialog open](images/02-organization-members.png)
 
 Managing members needs `member.manage` there (Maintainer or Owner). You can only grant or remove a role whose
 permissions you hold there, and *(changed in 1.1.28)* a role marked **Owner access role**, such as **Owner**, also
 needs `member.manage_owner`, which the **Owner** role has. A member can see the asset; a member is not its owner
 ([The owners of an asset](#the-owners-of-an-asset)). Your global permissions are listed under
 **Profile › Your permissions**; administrators manage groups and global roles under **Settings › Groups** and
-**Settings › Users**.
+**Settings › Users**. *(New in 2.1.0)* With single sign-on or LDAP, they can let the groups of your identity provider
+decide who is in which group (**Settings › SSO group mappings**): your groups are then brought up to date each time you
+sign in ([SSO group mappings](../administration/02-sign-in.md#sso-group-mappings-new-in-210)).
 
 To give a person or a group a role on many assets at once, use **Give access…** (next section) instead of the
 **Members** tab of each asset.

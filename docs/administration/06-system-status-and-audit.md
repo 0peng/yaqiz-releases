@@ -3,10 +3,10 @@
 [Documentation](../README.md) › [Administration](README.md)
 
 Two pages tell administrators how the installation is doing and who did what. **System status** checks that Yaqiz is
-configured and healthy; the **audit log** records every change and sign-in. This page explains both, how to send a test
-email, and the alerts and notifications that reach administrators. Fixes on the server are described in the
-[support guide](../support/README.md); routing notifications to Slack, Teams and email in
-[Notifications](../connectors/04-notifications.md).
+configured and healthy; the **audit log** records changes and sign-ins. This page explains both, how to send a test
+email, the addresses a monitoring system can ask *(new in 2.2.0)*, and the alerts and notifications that reach
+administrators. Fixes on the server are described in the [support guide](../support/README.md); routing notifications
+to Slack, Teams and email in [Notifications](../connectors/04-notifications.md).
 
 ## System status
 
@@ -20,17 +20,17 @@ fix.
 
 | Check | What it tells you |
 |---|---|
-| **Background jobs** | The worker and scheduler run; without them background uploads, playbooks, emails and syncs stop |
+| **Background jobs** | The worker and scheduler run; without them background uploads, reports *(2.2.0)*, playbooks, emails and syncs stop |
 | **Database** | The database is reachable, its version and size |
 | **Disk space** | Free space on the data disk: amber below 15% or 10 GB, red below 5% or 2 GB |
 | **Backups** | The last backup, its encryption and location, and the copy to another server |
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted and readable |
 | **Email** | A mail server is configured and the last playbook email did not fail |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed |
-| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen *(1.1.21)*; a license that names no installation *(1.1.25)*. The fix names the Installation ID |
+| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen *(1.1.21)*; a license that names no installation *(1.1.25)*; a license that cannot be verified, or an Installation ID that has changed *(2.0.4)*. The fix names the Installation ID |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded; amber after 3 days without an update |
 | **Owners and routing** *(new in 1.1.28)* | Assets that have waited more than an hour for their owners and vulnerability routing |
-| **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; administrators without MFA |
+| **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; what is wrong with the SAML settings *(2.2.1)*; administrators without MFA |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address |
 | **1.x API for scripts** *(new in 2.0.0)* | Whether scripts may still use `/api/v2/`, how many script calls it answered (or refused) in the last 30 days, and who called last |
 | **Time zone and clock** | The server time zone and time |
@@ -55,7 +55,14 @@ uses `/api/v3/`. While the 1.x API is on, the check is grey and counts the scrip
 last caller: "The 1.x API is on: 12 script calls in the last 30 days, last by ci-bot on 12 Dec. Move these scripts to
 /api/v3/, then turn it off." With no calls, it says you can turn it off. Once it is off, the check is green, or amber
 when it refused script calls in the last 30 days (it names the last caller). Turn it off or on under **Settings ›
-System settings**, section **API** ([System settings](07-system-settings.md#system-settings)).
+System settings**, section **API** ([System settings](07-system-settings.md#system-settings)); *(changed in 2.0.3)*
+turning it on needs a superuser.
+
+**Sign-in with SAML** *(new in 2.2.1)*. While SAML single sign-on is on, the **Sign-in** check also reads the metadata
+of your identity provider. It is red, and names the setting to correct, when the metadata is missing, cannot be
+downloaded or is not valid, when a file cannot be read, or when the site is not on HTTPS. If the provider's address
+stops answering, people can still sign in with the metadata read before, for up to a day; the check says so
+([Single sign-on (SAML 2.0)](02-sign-in.md#single-sign-on-saml-20)).
 
 ![System status with two warnings listed first](../user-guide/images/07-system-status.png)
 
@@ -63,6 +70,23 @@ System settings**, section **API** ([System settings](07-system-settings.md#syst
 **Send test email**. The card shows what the mail server answered: accepted, or the reason it refused. This is the
 same path as notifications and the email action of playbooks. The button is off while email is not configured; up to 10
 test emails can be sent per hour.
+
+## Addresses for a monitoring system *(new in 2.2.0)*
+
+A monitoring system, a load balancer or a container platform can ask Yaqiz whether it runs. These addresses answer
+without signing in. Ask under a name that people use for Yaqiz: under a name or IP address that is not in
+`YQ_ALLOWED_HOSTS`, the answer is `400` ([Troubleshooting](../support/05-troubleshooting.md#the-site-and-signing-in)).
+
+| Address | Answer |
+|---|---|
+| `/api/v3/liveness/` | `200` while the application runs. It looks at nothing else, so a database that is away for a moment does not matter |
+| `/api/v3/readiness/` | `200` when the application can work: it reaches the database and the queue of the background jobs. Otherwise `503`. Under `checks`, the answer says which of the two failed; `worker` says when the background worker last reported, for information only |
+| `/api/v3/health/` | `200` while the application reaches its database. This older address stays as it is |
+
+They say nothing about backups, disk space, email or the certificate. For these, open System status, or run its checks
+on the server with `docker compose exec api python manage.py system_status --strict`: the command ends with exit status
+1 when a check is red ([Server
+commands](../support/01-server-commands.md#3-management-commands-inside-the-api-container)).
 
 ## The admin banner
 
@@ -88,7 +112,9 @@ the Statistics menu](../reports/02-insights.md#changing-the-statistics-menu)). *
 clock reset requests and resets made on the server ([The server clock](05-license.md#the-server-clock-new-in-1121)),
 with the actor "command line". *(New in 1.1.24)* It also records each change of the vulnerability routes and each **Apply**,
 with the number of vulnerabilities that got a new owner and, *(changed in 1.1.28)*, the number that lost their routed
-owner ([Vulnerability routing](10-vulnerability-routing.md)).
+owner ([Vulnerability routing](10-vulnerability-routing.md)). *(Changed in 2.0.3)* An API token that ends because its
+owner changed their password is recorded as revoked. *(New in 2.2.1)* SAML sign-ins are recorded too; why one did not
+complete is in the log of the `api` service ([Single sign-on (SAML 2.0)](02-sign-in.md#single-sign-on-saml-20)).
 
 *(New in 1.1.28)* It also records:
 
@@ -105,8 +131,14 @@ owner ([Vulnerability routing](10-vulnerability-routing.md)).
 * the business owners a connector set or released ("Business owners set by connector …"), and the vulnerabilities
   that **Give them an owner** on **Scope › Assets › Data quality** gave an owner.
 
+*(New in 2.2.2)* It records the controls of assets (type `control`) and what happened to them: who asked for a control,
+who approved, rejected or ended it, and when it expired (type `control request`; the entry opens its page). A change of
+the **Vulnerability IDs** of a finding is recorded with the finding ([Controls](../findings/09-controls.md)).
+
 Owners changed on an asset's page, with **Bulk edit** or a bulk change are recorded as changes of the asset. For
-long-term retention or reporting, read the log through the API ([API queries](../support/03-api-queries.md)).
+long-term retention or reporting, read the log through the API ([API queries](../support/03-api-queries.md)). The
+technical log of the application is another one: *(new in 2.2.0)* it can be written as JSON and sent to a syslog server
+([Server commands](../support/01-server-commands.md#4-services-logs-and-resources-docker-compose)).
 
 ## Alerts and notifications for administrators
 

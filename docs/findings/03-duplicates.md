@@ -45,6 +45,9 @@ An original and its duplicates form a cluster.
   original and the duplicates, with their severity, asset and status. The tab shows how many there are.
 * **Similar findings** lists findings that are not linked but look alike: the same title, a shared vulnerability ID,
   or the same CWE and file path. Use it to spot duplicates that the match rules missed.
+* *(New in 2.2.2)* With a duplicate group, an original can stand for duplicates on other assets. A control protects only
+  its own asset, so it does not lower the risk of such an original
+  ([Why a control has no effect](09-controls.md#why-a-control-has-no-effect)).
 
 In lists, the filter **Duplicate** set to **Yes** shows only duplicates, and **No** hides them. The **Upload history**
 of a scan links to the duplicates each upload created, and **Scope › Libraries** counts them per library.

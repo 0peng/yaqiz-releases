@@ -2,19 +2,22 @@
 
 Every key that the **Filters (JSON)** boxes understand, what it does and which values it takes, with a cookbook of
 ready-to-paste queries. The same keys filter the Findings page (in its address), dashboard widgets, report blocks,
-report previews and schedules, and the API. Written for **Yaqiz 2.0.0**; what each release added is marked with its
+report previews and schedules, and the API. Written for **Yaqiz 2.2.2**; what each release added is marked with its
 version, such as *(new in 1.1.24)*. 1.1.16 adds no key; it adds the page **Scope › Endpoints › Vulnerabilities**
 (marked *(new in 1.1.16)*). Later releases add the **Table** widget and the **Owner group** and **Owner**
 groupings *(new in 1.1.20)*; the asset keys `not_asset_type`, `never_scanned`, `last_scanned_after`,
 `last_scanned_before` and `os_family`, the finding keys `application_security` and `asset_os_family`, the widget data
 model `software` and its keys, and the example filters under each **Filters (JSON)** box *(new in 1.1.23)*; the
 category `software`, the finding key `owner_source` and the owner role keys of assets *(new in 1.1.24)*; the keys
-marked *(new in 1.1.28)*. 1.1.17 to 1.1.19, 1.1.21, 1.1.22, 1.1.25, 1.1.26, 1.1.29 and 1.1.30 add no key. Every key
-and every example on this page was run against 1.1.12; the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*)
-were checked against the 1.1.13 code, those new in 1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test
-installation with fictional data, and those new in 1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the
-software lists) against a 1.1.15 test installation with fictional endpoints and software. Where the cookbook's newer
-queries were run is said at the start of [7. Cookbook](#7-cookbook).
+marked *(new in 1.1.28)*; the finding key `has_control` *(new in 2.2.2)*. 1.1.17 to 1.1.19, 1.1.21, 1.1.22, 1.1.25,
+1.1.26, 1.1.29 and 1.1.30 add no key, and neither do 2.0.1 to 2.2.1: 2.1.0 adds a sort, `worklist`
+([Order and paging](#order-and-paging-findings-page-and-api)), and since 2.2.0 an upload fills in what the key
+`reachability` reads ([Exploitability](#exploitability)). Every key and every example on this page was run against
+1.1.12; the keys and queries new in 1.1.13 (marked *(new in 1.1.13)*) were checked against the 1.1.13 code, those new in
+1.1.14 (marked *(new in 1.1.14)*) were run against a 1.1.14 test installation with fictional data, and those new in
+1.1.15 (marked *(new in 1.1.15)*: asset types, endpoints, the software lists) against a 1.1.15 test installation with
+fictional endpoints and software. Where the cookbook's newer queries were run is said at the start of
+[7. Cookbook](#7-cookbook).
 
 *(1.1.29)* The screens name things in Yaqiz's own words since 1.1.29: assessments (`engagement` in the keys), scans
 (`test`), scanners (`test_type`), bundles (`finding_group`), and **Open**, **Confirmed** and **Fixed** findings. The
@@ -51,7 +54,7 @@ In this page:
 
 | Where | Box or place | Keys | Good to know |
 |---|---|---|---|
-| **Findings** (**Open**, **Fixed**, **Risk accepted**, **All**), and the findings tables on asset, assessment and scan pages | The page address, and the chips of **Add filter** and **Keyword search** | [Finding keys](#2-finding-filter-keys) | `https://vm.example.com/findings?is_open=true&severity=Critical,High`. Bookmark it or send it: the receiver sees only what their own permissions allow. A key the page does not know shows "Unknown filter" instead of the list (since 1.1.13). *(2.0.0)* An address with 1.x keys is changed to the v3 names when it opens. |
+| **Findings** (**Fix first** *(new in 2.1.0)*, **Open**, **Fixed**, **Risk accepted**, **All**), and the findings tables on asset, assessment and scan pages | The page address, and the chips of **Add filter** and **Keyword search** | [Finding keys](#2-finding-filter-keys) | `https://vm.example.com/findings?is_open=true&severity=Critical,High`. Bookmark it or send it: the receiver sees only what their own permissions allow. *(2.2.0)* **Views** saves the filters, the sort and the columns under a name, for you or for a team ([Filters and saved views](../findings/06-filters-and-views.md)). A key the page does not know shows "Unknown filter" instead of the list (since 1.1.13). *(2.0.0)* An address with 1.x keys is changed to the v3 names when it opens. |
 | **Workspace › Dashboards**, **Customize**, **Add widget** or **Configure** | **Filters (JSON, same keys as the list pages)** | Finding, asset, assessment or scan keys, after the **Data model** | Clicking a count tile, or an element of a finding chart, opens the list with the same keys. |
 | **Workspace › Reports › Layouts**, blocks **Metrics**, **Chart**, **Findings table** and **Finding details** | **Filters (JSON)** | Finding keys | **Metrics** always adds `"is_open": "true"`. |
 | Same, block **Assets table**, and a **Chart** of assets *(new in 1.1.13)* | **Asset filters (JSON)** (**Filters (JSON)** of the chart) | [Asset keys](#41-asset-keys) | Of the runtime filters, only the [keys with an asset equivalent](#how-runtime-filters-combine-with-block-filters) reach these blocks. |
@@ -105,7 +108,7 @@ keeps the 1.x names, for scripts written for Yaqiz 1.x.
 | Widget **Group by** and **Split series by** | `engagement`, `engagement_type`, `test_type`, `test_type_category`, `mitigated` | `assessment`, `assessment_type`, `scanner`, `scanner_category`, `fixed_at` |
 
 The other keys keep their names, and so do the keys of the software lists: there `product` is the software's product
-name. The Findings page and the API take 127 finding keys on `/api/v3/` (129 on `/api/v2/`, with `product` and
+name. The Findings page and the API take 128 finding keys on `/api/v3/` (130 on `/api/v2/`, with `product` and
 `prod_type`).
 
 ### Rules for the JSON
@@ -254,11 +257,10 @@ Since 1.1.13 the `GET` lists answer 400 to a parameter that is neither one of th
 
 ## 2. Finding filter keys
 
-The boxes, the Findings page and `/api/v3/` take 127 finding keys (*1.1.14 adds `aged` and `asset_end_of_life`; later
-releases the keys marked with their version*; `/api/v2/` takes 129, with `product` and `prod_type`). The tables follow
+The boxes, the Findings page and `/api/v3/` take 128 finding keys (*1.1.14 adds `aged` and `asset_end_of_life`; later
+releases the keys marked with their version*; `/api/v2/` takes 130, with `product` and `prod_type`). The tables follow
 the groups of the **Add filter** menu of the Findings page; the label is what the chip shows. Keys marked *(no chip)*
-work in the address, the JSON boxes and the API, but the **Add filter** menu does not offer them and no chip shows
-them.
+work in the address, the JSON boxes and the API, but the **Add filter** menu does not offer them and no chip shows them.
 
 ### Triage
 
@@ -279,7 +281,8 @@ them.
 | `risk_accepted` | **Risk accepted** | `true` / `false` | `{"risk_accepted": "true"}` |
 | `in_review` | **In review** | `true` / `false` | `{"in_review": "true"}` |
 | `in_progress` | **In progress (in review or ticketed)** | `true`: in review, or linked to a ticket; `false`: neither | `{"is_open": "true", "in_progress": "true"}` |
-| `needs_attention` | **Needs attention (open: past-SLA Critical/High or KEV)** | `true`: open, and Critical or High with an SLA date in the past, or known exploited | `{"needs_attention": "true"}` |
+| `needs_attention` | **Needs attention (open: past-SLA Critical/High or KEV, attack not blocked)** *(changed in 2.2.2)* | `true`: open, and Critical or High with an SLA date in the past, or known exploited. *(2.2.2)* Not when a control blocks the attack and the risk is `medium` or `low` | `{"needs_attention": "true"}` |
+| `has_control` | **Control in place** *(new in 2.2.2)* | `true`: an approved control acts on the finding now ([Controls](../findings/09-controls.md)). `false`: every other finding, closed ones included | `{"is_open": "true", "has_control": "true"}` |
 | `category` | **Category** | `windows_os`, `unix_os`, `application`, `software` *(new in 1.1.24)*, `web`, `database`, `network`, `tls_config`, `other` (the keys, not the labels) | `{"category": "windows_os,unix_os"}` |
 | `end_of_life` | **End-of-life software (EOS/EOL)** (**End of life (EOS/EOL)** in 1.1.13) | `true` / `false`: the finding is about software past its end of life or end of support | `{"end_of_life": "true"}` |
 | `asset_end_of_life` | **On end-of-life server (EOS/EOL)** *(new in 1.1.14)* | `true`: the finding's asset is an end-of-life server, or its parent is (an application on an end-of-life server), whatever the finding is about. `false`: every other finding | `{"is_open": "true", "asset_end_of_life": "true"}` |
@@ -413,6 +416,12 @@ status change.
 
 A value outside the scale (`"epss_score_gte": "20"`) is refused with "Must be at most 1."
 
+*(2.2.0)* **Where the reachability comes from.** The upload that creates a finding fills it in: from the scanner's
+report (Snyk, Semgrep, govulncheck and Black Duck say it), else from a tag of the finding
+(`reachability:reachable_static`, `reachable`, `unreachable` …), else `potentially_reachable` when the asset is
+**Internet accessible**, else `unknown`. Before 2.2.0 an upload left it `unknown`, and the upgrade does not change the
+findings you already have: they stay `unknown` until somebody sets it (**Edit › Reachability** on the finding).
+
 ### Asset context
 
 | Key | Label on screen | Values | Example |
@@ -477,6 +486,7 @@ A widget or a report block given `routing` as a key says "Unknown filter: routin
 | Key | Values |
 |---|---|
 | `o` (or `ordering`) | `priority`, `severity`, `date`, `created`, `fixed_at`, `title`, `risk_score`, `epss_score`, `cvssv3_score`, `sla_due_date`, `asset_name`, `component_name`, `category`, `age` *(new in 1.1.14: by the aging methodology)*, `id`, each with `-` in front for descending; several separated by commas. An unknown sort name is skipped (the key `o` itself is always accepted). The lists sort by `-priority` (highest first) by default. |
+| `o=worklist` *(new in 2.1.0, changed in 2.2.2)* | The order of **Findings › Fix first**: open findings by risk level (Urgent, Needs action, Medium, Low, then those without a score), within a level the earliest SLA date first and findings without one last, then the highest risk score, priority, severity and the newest. Findings that are not open come last. Up to 2.2.1 the SLA date came before the risk; for the date alone use `o=sla_due_date`. It is the whole order: other names in `o` have no effect next to it. `-worklist` reverses it. For findings lists only, for example `/findings?is_open=true&o=worklist`. |
 | `limit`, `offset` | Rows per page (25 by default, at most 1,000) and the first row. |
 
 These keys do not filter: widgets, report blocks and bulk changes accept them and do not use them. Report tables always
@@ -519,12 +529,19 @@ an asset or its organization owns nothing: before 1.1.28 the members owned the f
 
 **SLA.** `sla_days_left_max` includes overdue findings (their remaining days are below zero). For
 "due soon but not yet overdue" add `"sla_days_left_min": "0"`. `needs_attention` counts open
-findings only. `outside_of_sla` also keeps findings that were fixed late: add `"is_open": "true"` for the open
-backlog (101 in the sample data, against 262 with the findings fixed late).
+findings only; *(2.2.2)* a finding whose attack a control blocks, and whose risk is Medium or Low, does not count.
+`outside_of_sla` also keeps findings that were fixed late: add `"is_open": "true"` for the open backlog (101 in the
+sample data, against 262 with the findings fixed late).
 
 **Known exploited: yes, no and unknown.** `known_exploited` and `fix_available` have three states. `"false"` keeps the
 findings checked and found not exploited (or without a fix); findings that were never checked (for example without a
 CVE) match neither `"true"` nor `"false"`.
+
+**Risk with a control.** *(2.2.2)* While a control is in place, `risk`, `risk_score_gte`, `risk_score_lte`,
+`priority_gte` and `priority_lte` read the lower values that are left, and so do charts by **Risk**, sums and averages
+of the score, and the order of the lists. `{"is_open": "true", "risk": "urgent"}` therefore leaves out a finding that is
+Urgent only without its control: `has_control` finds it. There is no key for the effect of a control or for the risk
+without it: both are in the answers of the API and in the export, as `control_effect` and `risk_without_control`.
 
 **Category of the vulnerability or of the scanner.** `category` is what the vulnerability is about (Windows OS, Web, …),
 both as a filter key and as the chart setting **Group by** **Category**. The category of the scanner (SAST, Container,
@@ -854,7 +871,7 @@ widget shows "group_by: Cannot group asset by 'severity'. Use one of: …".
 | asset | `end_of_life` (**End of life**) *(new in 1.1.13)* | End of life, Not end of life | `/assets?end_of_life=true` or `false` |
 | asset | `os_family` (**Operating system family**) *(new in 1.1.23)* | Windows, Unix/Linux, Other, Unknown, in that order | `/assets?os_family=…` |
 | asset | `category` (**Category**) *(new in 1.1.28)* | The asset's category: Windows OS, Application, Database … | `/assets?category=…` |
-| asset | `server_owner`, `database_owner`, `application_owner`, `business_owner` (**Server owner** …, **Business owner**) *(new in 1.1.28)* | Each team ("<name> (team)") or person that holds the role (an application without its own holder counts under its server's) or is the business owner; "No server owner set" … last. The **Group by** only, never the split | `/assets?server_owner_group=<id>` (or `…_user=<id>`, `business_owner=<id>`); the last row `has_server_owner=false` … |
+| asset | `server_owner`, `database_owner`, `application_owner`, `business_owner` (**Server owner** …, **Business owner**) *(new in 1.1.28)* | Each team ("*name* (team)") or person that holds the role (an application without its own holder counts under its server's) or is the business owner; "No server owner set" … last. The **Group by** only, never the split | `/assets?server_owner_group=<id>` (or `…_user=<id>`, `business_owner=<id>`); the last row `has_server_owner=false` … |
 | assessment | `status` (by its label: **Planned** …), `assessment_type` (**Assessment type**: **Manual**, **Pipeline**), `asset`, `organization`, `created`, `target_start` (**Starts**) | As named | — |
 | scan | `scanner`, `category` (**Scanner category**), `asset`, `environment`, `created` | As named | — |
 
@@ -957,8 +974,8 @@ is in [7.14](#714-end-of-life-servers).
 ## 6. Report blocks
 
 **Workspace › Reports › Layouts** › **New layout** (or a layout's **Edit**) › **Add block**. A layout holds at most 100
-blocks; they render top to bottom. HTML shows every block; CSV, Excel and JSON contain the tabular blocks only
-(**Metrics**, **Findings table**, **Finding details**, **Assets table**).
+blocks; they render top to bottom. HTML and *(new in 2.1.0)* PDF show every block; CSV, Excel and JSON contain the
+tabular blocks only (**Metrics**, **Findings table**, **Finding details**, **Assets table**).
 
 ### Block types
 
@@ -993,7 +1010,9 @@ category), **Scanner category**, **CWE**, **Library**, **Assignee**, **Reachabil
 **Exploit maturity**, **Age range** *(new in 1.1.14)*, and *(new in 1.1.15)* **Asset type**, **Title** and
 **Vulnerability ID (CVE)**. They group as in [Group by values](#group-by-values). **Time
 bucket** (**Default**, **Day**, **Week**, **Month**) appears for the dates; the bars are in date order, one per day by
-default. **Maximum bars**: 1 to 1,000, "empty = all groups". A chart block has no series split.
+default. *(Changed in 2.2.0)* With **Day**, **Week** or **Month** the chart is a line over time; every other chart has
+bars, in the severity colors when it is grouped by severity. **Maximum bars**: 1 to 1,000, "empty = all groups". A chart
+block has no series split.
 
 **Group assets by** offers the asset groupings of [Group by values](#group-by-values): **Organization**, **Business
 criticality**, **Grade**, **Operating system version** (`end_of_support_entry`), **Operating system**, **End of
@@ -1049,9 +1068,9 @@ By default the columns **Asset**, **Organization**, **Grade**, **Critical**, **H
 
 | Column key (API) | Column label | Shows | Default set |
 |---|---|---|---|
-| `name` | Asset (in HTML; Name in the editor, CSV, Excel and JSON) | The asset name | 1st |
+| `name` | Asset (in HTML and PDF; Name in the editor, CSV, Excel and JSON) | The asset name | 1st |
 | `organization` | Organization | | 2nd |
-| `grade` | Grade | The grade, A to F, colored in HTML; for an asset never scanned — in HTML and **Not graded** in CSV, Excel and JSON. *(1.1.30)* 1.1.29: **Health**, the score 0 to 100 | 3rd |
+| `grade` | Grade | The grade, A to F, colored in HTML and PDF; for an asset never scanned — in HTML and PDF and **Not graded** in CSV, Excel and JSON. *(1.1.30)* 1.1.29: **Health**, the score 0 to 100 | 3rd |
 | `critical`, `high`, `open` | Critical, High, Open | Open findings | 4th to 6th |
 | `operating_system` | Operating system | The asset's operating system | — |
 | `end_of_life` | End of life | `yes` or `no` | — |
@@ -1099,7 +1118,8 @@ The queries new in 1.1.14 (in [7.14](#714-end-of-life-servers) and [7.15](#715-v
 endpoints of Internal IT on 2 December 2026. The tables of [7.17](#717-tables-by-owner-group-and-owner) are new in 1.1.20
 and were run on the sample data with 1.1.20 on 6 December 2026. The queries of
 [7.18](#718-owners-routing-and-software) are new in 1.1.24 and were checked on a 1.1.24 test installation with fictional
-assets.
+assets. The queries of [7.19](#719-controls) are new in 2.2.2 and were run on the sample data of 2.2.2, which has one
+control in place, on 25 December 2026.
 
 Where a query says **Count tile**, it works unchanged as a chart (add a **Group by**), as a **Findings table** or
 **Finding details** filter, as runtime filters, and in the Findings address shown with it. Replace the ids with yours.
@@ -1149,7 +1169,8 @@ name.
 ```
 
 Findings address: `/findings?is_open=true&needs_attention=true`. Sample result: 72. `needs_attention` counts open
-findings only, so `{"needs_attention": "true"}` alone gives the same.
+findings only, so `{"needs_attention": "true"}` alone gives the same. *(2.2.2)* A finding whose attack a control blocks,
+and whose risk is Medium or Low, is not counted; `has_control` lists it ([7.19](#719-controls)).
 
 ### 7.2 Exploitability
 
@@ -1534,8 +1555,8 @@ series split.
 ### 7.12 An executive monthly report
 
 A report layout for management: one page of numbers, the trend, and the decisions to take. Generate it with **Format**
-**HTML (printable, use Print to PDF)**, or schedule it every 720 hours (**Every 30 days**). For one organization, add
-the runtime filters `{"organization": "2"}`: they narrow every block, the **Assets table** included.
+**PDF** *(new in 2.1.0)* or **HTML (printable)**, or schedule it every 720 hours (**Every 30 days**). For one
+organization, add the runtime filters `{"organization": "2"}`: they narrow every block, the **Assets table** included.
 
 | # | Block | Settings | Filters (JSON) |
 |---|---|---|---|
@@ -2002,6 +2023,39 @@ Test result: 1 (srv02.example.com). Their new vulnerabilities get no owner until
 Test result signed in as app.owner (or with `"2"`): 1 (Payroll API). An application that uses its server's role
 matches the server's owner: `{"server_owner_group": "1"}` finds srv01.example.com, db01.example.com and Payroll API.
 
+### 7.19 Controls
+
+*(new in 2.2.2)* A control, such as a web application firewall, lowers the risk of a finding until an end date
+([Controls](../findings/09-controls.md)). The results are from the fictional sample data, where one control is in place:
+a firewall in front of Checkout API that blocks Spring4Shell.
+
+**97. Open findings with a control in place.** **Count tile**, as the Home tile **Reduced with controls**.
+
+```json
+{"is_open": "true", "has_control": "true"}
+```
+
+Findings address: `/findings?is_open=true&has_control=true`. Sample result: 1.
+
+**98. Known exploited findings that depend on a control.** Attackers use these vulnerabilities, so check from time to
+time that the control still works. **Count tile**, or a **Findings table** with the columns ID, Risk, Title, Asset, SLA
+date: its **Risk** column reads, for example, "Medium (Urgent without the control)".
+
+```json
+{"is_open": "true", "known_exploited": "true", "has_control": "true"}
+```
+
+Findings address: `/findings?is_open=true&known_exploited=true&has_control=true`. Sample result: 1.
+
+**99. Urgent findings that no control protects.** What to fix first.
+
+```json
+{"is_open": "true", "risk": "urgent", "has_control": "false"}
+```
+
+Findings address: `/findings?is_open=true&risk=urgent&has_control=false`. Sample result: 11. Without `has_control`, the
+result also holds the findings that are Urgent although a control is in place.
+
 ---
 
 ## 8. Troubleshooting
@@ -2130,6 +2184,26 @@ and assets group by **Score band** (**Grade** again since 1.1.30). Saved filters
 (`"status_any": "Mitigated"`, `"test_type": "Trivy Scan"`) keep working; *(2.0.0)* their boxes show them with the v3
 names.
 
+**Numbers changed after upgrading to 2.1.0 or 2.2.0.**
+
+* *(2.1.0)* A scan update closes the findings that the report itself marks as fixed, a false positive or not open. Open
+  counts can go down, and `fixed_past_days` can count more. It also reopens **Inactive** findings that the report lists
+  as open, so open counts can go up too.
+* *(2.2.0)* New findings on internet accessible assets are `potentially_reachable` and get a slightly higher priority
+  than the same findings got before: `priority_gte`, `risk_score_gte` and `risk` can keep more of them. New findings
+  that a scanner or a tag calls `unreachable` get a lower one. A chart grouped by **Reachability** shows more than one
+  bar.
+
+**Numbers changed after upgrading to 2.2.2.** Nothing changes until the first control is approved. From then on:
+
+* `risk`, `risk_score_gte` and `priority_gte` can keep fewer findings, and charts by **Risk** move them to a lower
+  level, because the findings with a control in place count with the risk that is left.
+* `needs_attention` leaves out the findings whose attack a control blocks, when their risk is Medium or Low.
+
+The number of the Home tile **Reduced with controls** can change with the upgrade itself: it now counts the open
+findings with a control in place, and before the accepted risks with the decision **Reduce**
+([Home](../reports/01-home-and-posture.md#reduced-with-controls-changed-in-222)).
+
 **A chart grouped by Age range shows "Starts in the future".** Some findings have a start date after today: a discovered
 date in the future (a wrong scan date), or, with **Age starts at** set to another date, that date. Correct the
 finding's date, or leave them: they are in no age range.
@@ -2143,7 +2217,7 @@ finding's date, or leave them: they are in no age range.
 | **Assets table** block | The first 1,000 assets |
 | **Chart** block, chart widgets | 1,000 groups |
 | **Top records** widget | **Limit**: 1 to 100 rows (default 10) |
-| Bulk changes on the Findings page | At most 5,000 findings per bulk action; a bulk change by filters through the API takes the first 5,000 |
+| Bulk changes on the Findings page | At most 5,000 ticked findings per bulk action; *(changed in 2.2.0)* up to 50,000 with **Select all … matching**, and with a bulk change by filters through the API (before, the first 5,000) |
 | **Export** on the Findings page | Up to 50,000 findings |
 | Findings API | 1,000 rows per page (`limit`); page with `offset` |
 

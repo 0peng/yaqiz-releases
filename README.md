@@ -69,7 +69,8 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
     <td width="33%" valign="top">
       <h3>🎯 Prioritize by real risk</h3>
       A 0–100 risk score from severity, EPSS exploit probability, the CISA Known Exploited Vulnerabilities catalog,
-      internet exposure and business criticality. Fix first what attackers will use first.
+      internet exposure and business criticality. An approved control, such as a web application firewall, lowers it
+      until an end date. Fix first what attackers will use first.
     </td>
   </tr>
   <tr>
@@ -105,7 +106,7 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
     <td width="33%" valign="top">
       <h3>📊 Report at every level</h3>
       A Command Center with a posture score, drag-and-drop dashboards you can rename, delete and restore, an Ownership
-      dashboard that counts what has no owner, leadership statistics and scheduled reports in HTML, Excel, CSV and JSON.
+      dashboard that counts what has no owner, leadership statistics and scheduled reports in PDF, HTML, Excel, CSV and JSON.
       Every number opens exactly the findings it counted.
     </td>
   </tr>
@@ -364,6 +365,8 @@ erDiagram
   FINDING }o--o{ LOCATION : "found at"
   ASSET }o--o{ LOCATION : exposes
   ACCEPTED_RISK }o--o{ FINDING : accepts
+  ASSET ||--o{ CONTROL : "protected by"
+  CONTROL }o--o{ VULNERABILITY : "acts against"
   FINDING ||--o{ NOTE : has
   ASSET }o--|| SERVICE_LEVEL : uses
   ASSET }o--|| RISK_MODEL : uses
@@ -381,12 +384,12 @@ flowchart TB
   end
 
   subgraph be["Backend: Django 5.2 + Django REST Framework"]
-    AUTH["Authentication<br/>session, API token, TOTP MFA, LDAP, OIDC"]
+    AUTH["Authentication<br/>session, API token, TOTP MFA, LDAP, OIDC, SAML"]
     RBAC["Authorization (authz)<br/>roles on organizations / assets, config permissions"]
     subgraph apps["Django apps"]
       CORE["core<br/>users, roles, groups, settings,<br/>audit log, demo data"]
       INV["inventory<br/>orgs, assets, assessments, scans,<br/>SLA, risk models, locations"]
-      FIND["findings<br/>findings, vulnerabilities, accepted risks,<br/>status, SLA, scoring, enrichment"]
+      FIND["findings<br/>findings, vulnerabilities, accepted risks,<br/>controls, status, SLA, scoring, enrichment"]
       ING["ingest<br/>parsers, upload / update scan,<br/>dedupe, custom formats, connectors"]
       AUTO["automation<br/>playbooks, run history, outbox,<br/>incoming webhooks"]
       INS["insights<br/>dashboards, metrics, reports,<br/>search, calendar"]
@@ -405,9 +408,9 @@ flowchart TB
 ```
 | App | Responsibility |
 |---|---|
-| `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC backends, account lockout, system settings, optional features, audit log, alerts, demo data seeding (development and beta builds only) and removal, outbound HTTP guard |
+| `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC/SAML backends, account lockout, system settings, optional features, audit log, alerts, demo data seeding (development and beta builds only) and removal, outbound HTTP guard |
 | `inventory` | Organizations, assets, memberships, assessments, scans, scanners, environments, upload history, service level agreements, risk models, regulations, custom fields, duplicate groups, locations |
-| `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, bundles, accepted risks, write-ups, fix guides; status, SLA, scoring, grading and enrichment services |
+| `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, bundles, accepted risks, controls, write-ups, fix guides; status, SLA, scoring, grading and enrichment services |
 | `ingest` | Parser framework and 143 parsers, upload and update-scan engine, matching and deduplication, custom formats, connected tools |
 | `automation` | Playbooks: playbook graphs, node catalog, executor, event dispatch, run history, outbox, incoming webhooks |
 | `insights` | Dashboards and widget engine, Statistics metrics, Command Center, posture score, My tasks, search, calendar, report builder and schedules |
@@ -424,7 +427,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=2.0.2
+VERSION=2.2.2
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -478,13 +481,21 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=2.0.2
+VERSION=2.2.2
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Upgrading to 2.2.2? There is nothing to do: the versions since 2.0.2 are drop-in upgrades, and their database changes run
+by themselves. 2.2.2 adds [controls](docs/findings/09-controls.md), which lower the risk of a finding while a firewall
+or another measure stops the attack, and puts the findings with the highest risk on top of **Fix first**
+([Upgrading to 2.2.2](docs/upgrade-notes.md#upgrading-to-222),
+[release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.2)). 2.2.1 keeps generated reports, which
+2.2.0 deleted after 90 days, and makes SAML single sign-on work on a standard installation
+([Upgrading to 2.2.1](docs/upgrade-notes.md#upgrading-to-221)).
 
 Upgrading to 2.0.1 or 2.0.2? Both are drop-in maintenance upgrades with nothing to do. 2.0.1 reopens the built-in API
 documentation page and improves @-mentions in finding notes; 2.0.2 lets an approver decide a risk acceptance's findings

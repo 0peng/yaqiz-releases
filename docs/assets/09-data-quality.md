@@ -76,6 +76,10 @@ They open the findings list with **Has an owner** set to **No**, the severities 
 categories routing gives an owner; and with **Owner cannot see it** set to **Yes**. The card of **Vulnerabilities
 without an owner** adds: "To route every open vulnerability again, use Vulnerability routing (preview, then Apply)."
 
+*(New in 2.1.0)* If you use [SSO group mappings](../administration/02-sign-in.md#sso-group-mappings-new-in-210), look at
+**Owners who cannot see their vulnerabilities** now and then: a sign-in that takes someone out of a group changes no
+owner by itself.
+
 A vulnerability can be without an owner because nobody who can see it holds the owner role its category goes to, and
 no team of **If nobody can take it** can see it either, or because it got no owner before routing reached it. Its
 page shows **No owner** and, when routing found nobody, why, for example "Nobody can take Unix / Linux OS on

@@ -8,24 +8,53 @@ the software inventory is checked against NVD, who owns a new vulnerability *(ne
 by default *(new in 1.1.28)*, the license, the health of the installation and the system-wide settings. Most pages are
 under **Settings** in the sidebar, which appears only for superusers and for users who hold at least one configuration
 permission. Server tasks such as TLS, the mail server, backups and upgrades are done on the server: see the [support
-guide](../support/README.md) for the server commands. Written for Yaqiz 2.0.0; what each release added is marked with
+guide](../support/README.md) for the server commands. Written for Yaqiz 2.2.2; what each release added is marked with
 its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |
 |---|---|
-| [Users, groups and roles](01-users-groups-roles.md) | Roles (**Viewer**, **Uploader** and **Analyst**, *renamed in 2.0.0*), permissions, people see only what their roles allow *(new in 1.1.21)*, the short menu and a read-only view for executives *(new in 1.1.21)*, users (a person needs a name, an email address and a password, *changed in 1.1.21*; **Unlock** of a locked account, *new in 2.0.0*), service users, groups, also as server or application owner *(new in 1.1.24)* |
-| [Sign-in](02-sign-in.md) | The sign-in page *(changed in 1.1.26)*, local accounts, two-step verification, LDAP, single sign-on, sign-out, sign-in protection (**Unlock** on the user's page, *new in 2.0.0*) |
-| [SLAs and prioritization](03-slas-and-prioritization.md) | SLA configurations, risk models (called prioritization engines before 1.1.29), fix guidance (called mitigation policies before 2.0.0) |
+| [Users, groups and roles](01-users-groups-roles.md) | Roles (**Viewer**, **Uploader** and **Analyst**, *renamed in 2.0.0*), permissions, people see only what their roles allow *(new in 1.1.21)*, the short menu and a read-only view for executives *(new in 1.1.21)*, users (a person needs a name, an email address and a password, *changed in 1.1.21*; **Unlock** of a locked account, *new in 2.0.0*), service users, groups, also as server or application owner *(new in 1.1.24)* and filled by your directory *(new in 2.1.0)*, who may ask for and approve controls *(new in 2.2.2)* |
+| [Sign-in](02-sign-in.md) | The sign-in page *(changed in 1.1.26)*, local accounts, two-step verification, LDAP, single sign-on with OpenID Connect and SAML 2.0 (SAML *new in 2.1.0*, on a standard installation from 2.2.1 on), SSO group mappings *(new in 2.1.0)*, sign-out, sign-in protection (**Unlock** on the user's page, *new in 2.0.0*), who can relax these settings *(changed in 2.0.3)* |
+| [SLAs and prioritization](03-slas-and-prioritization.md) | SLA configurations, SLA alerts *(changed in 2.2.0)*, risk models (called prioritization engines before 1.1.29), reachability and why a finding has its priority *(new in 2.2.0)*, what a control changes in the score *(new in 2.2.2)*, fix guidance (called mitigation policies before 2.0.0) |
 | [End-of-support list](04-end-of-support-list.md) | *(New in 1.1.13)* Operating systems and their support dates, who owns an end-of-life finding *(1.1.24)* |
-| [License](05-license.md) | The Installation ID and one license per installation *(new in 1.1.21)*, a license must name this installation *(changed in 1.1.25)*, installing and renewing the license, view only without a valid license *(changed in 1.1.21)*, also no token for a script *(changed in 1.1.26)*, the server clock *(new in 1.1.21)*, limits, tamper resistance *(new in 1.1.22)*, usage |
-| [System status and audit log](06-system-status-and-audit.md) | Health checks (the license check also covers the server clock, *1.1.21*, and a license that names no installation, *1.1.25*), test email, audit log (also changes to the Statistics menu, *1.1.18*, and to vulnerability routing, *1.1.24*), admin alerts, the 1.x API for scripts *(new in 2.0.0)* |
-| [System settings](07-system-settings.md) | Settings (the **Team name** in the sidebar and in reports, and the **Landing page** after sign-in, *1.1.19*; **Calendar** and **Bundles** that take effect, *changed in 1.1.26*; the **API** section, *new in 2.0.0*), optional features, connections (**Test connection** of connected tools, *1.1.23*), feeds (**Clear the stored key**, *new in 1.1.19*), webhooks (**Payload format**, *new in 2.0.0*), comment types (*1.1.19*), regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week (also vulnerability routing, *1.1.24*) |
+| [License](05-license.md) | The Installation ID and one license per installation *(new in 1.1.21)*, a license must name this installation *(changed in 1.1.25)*, installing and renewing the license, view only without a valid license *(changed in 1.1.21)*, also no token for a script *(changed in 1.1.26)*, messages about the installation *(new in 2.0.4)*, the server clock *(new in 1.1.21)*, limits, tamper resistance *(new in 1.1.22)*, usage |
+| [System status and audit log](06-system-status-and-audit.md) | Health checks (the license check also covers the server clock, *1.1.21*, and a license that names no installation, *1.1.25*; the sign-in check the SAML settings, *2.2.1*), test email, addresses for a monitoring system *(new in 2.2.0)*, audit log (also changes to the Statistics menu, *1.1.18*, and to vulnerability routing, *1.1.24*, and controls, *2.2.2*), admin alerts, the 1.x API for scripts *(new in 2.0.0)* |
+| [System settings](07-system-settings.md) | Settings (the **Team name** in the sidebar and in reports, and the **Landing page** after sign-in, *1.1.19*; **Calendar** and **Bundles** that take effect, *changed in 1.1.26*; the **API** section, *new in 2.0.0*; your logo and color on reports, *new in 2.2.0*; SLA alerts in steps, *changed in 2.2.0*; **Block self-approval** also for controls, *new in 2.2.2*), optional features, connections (**Test connection** of connected tools, *1.1.23*), feeds (**Clear the stored key**, *new in 1.1.19*), webhooks (**Payload format**, *new in 2.0.0*), comment types (*1.1.19*), regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week (also vulnerability routing, *1.1.24*) |
 | [Vulnerability aging methodology](08-vulnerability-aging.md) | *(New in 1.1.14)* Where age starts, risk-accepted findings, age ranges, aged after |
 | [Software check](09-software-check.md) | *(New in 1.1.15)* Findings from software, NVD lookups, NVD feed files for servers without internet access, also those loaded with the command *(new in 1.1.16)* |
 | [Vulnerability routing](10-vulnerability-routing.md) | *(New in 1.1.24)* Who owns a new vulnerability by its category: the server, database or application owner, or a team, with an **If nobody can take it** team; Apply, owners set by hand, how a vulnerability got its owner |
 | [Default owners](11-default-owners.md) | *(New in 1.1.28)* Rules that give assets their server, database, application and business owners by organization, asset type, category, operating system and tags; what they never change, when they run, assets a rule could not serve |
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
+
+New in 2.2.2: a control, such as a web application firewall in front of an asset, lowers the risk score of the findings
+it protects until an end date, after a second person has approved it
+([What a control changes](03-slas-and-prioritization.md#controls-new-in-222)). There is nothing to set up: controls use
+the permissions of accepted risks, **Block self-approval** and **Notify before expiration**, and the audit log records
+them.
+
+New in 2.2.1: SAML single sign-on works on a standard installation, and **Settings › System status** says what is wrong
+with its settings ([Sign-in](02-sign-in.md#single-sign-on-saml-20)). Generated reports stay until somebody deletes them;
+a limit can be set on the server ([System settings](07-system-settings.md#system-settings)).
+
+New in 2.2.0: **Settings › System settings** puts your logo and an accent color on reports ([System
+settings](07-system-settings.md#system-settings)), and **Notify on SLA breach** sends its alerts in steps before the SLA
+date ([SLA alerts](03-slas-and-prioritization.md#sla-alerts)). A monitoring system can ask Yaqiz whether it runs
+([System status and audit log](06-system-status-and-audit.md#addresses-for-a-monitoring-system-new-in-220)), and the log
+of the application can be written as JSON or sent to a syslog server ([Server
+commands](../support/01-server-commands.md#4-services-logs-and-resources-docker-compose)). The optional feature **AI
+assistant**, which had no effect, is gone.
+
+New in 2.1.0: SAML 2.0 single sign-on (use 2.2.1 or later for it), and the page **Settings › SSO group mappings**, which
+puts the members of a group of your directory or identity provider into a Yaqiz group at each sign-in, and takes them
+out again ([SSO group mappings](02-sign-in.md#sso-group-mappings-new-in-210)).
+
+New in 2.0.4: **Settings › License** says so when Yaqiz cannot check its license, and warns when the Installation ID has
+changed ([The License page](05-license.md#the-license-page)).
+
+New in 2.0.3: only a superuser can relax the settings that protect sign-in ([Who can relax these
+settings](02-sign-in.md#who-can-relax-these-settings-changed-in-203)), and people who change their own password need a
+new API token ([Local accounts](02-sign-in.md#local-accounts)).
 
 New in 2.0.0: the menu has new names, such as **Settings › Optional features** (was **Feature flags**) and **Settings ›
 Lists & fields** (was **Data model**). The built-in roles Reader, API_Importer and Writer are now **Viewer**,

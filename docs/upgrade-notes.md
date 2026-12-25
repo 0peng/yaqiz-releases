@@ -18,6 +18,12 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [2.2.2](#upgrading-to-222) | Nothing to do; a drop-in upgrade from 2.2.1, 2.2.0 and 2.1.x, and its database change runs by itself. A **control**, for example a web application firewall, can lower the risk of a finding after a second person has approved it; no risk changes before that. The Home tile **Reduced with controls** counts these findings now. **Findings › Fix first** has a new order: the risk level comes first, and the SLA date sorts within a level. Scripts that use `o=worklist` get the new order too, and webhooks for accepted risks get the messages about controls. Before you go back to 2.2.1, read [Going back](#going-back-from-222) |
+| [2.2.1](#upgrading-to-221) | Nothing to do; a drop-in upgrade from 2.2.0 and 2.1.x. Generated reports are kept: 2.2.0 deleted those older than 90 days, from 2.2.1 on nothing is deleted until you set `YQ_REPORT_RETENTION_DAYS` or `YQ_REPORT_RETENTION_MAX`. SAML sign-in works on a standard installation; if you set `YQ_SAML_*` before, check the points in the section |
+| [2.2.0](#upgrading-to-220) | Install 2.2.2 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
+| [2.1.0](#upgrading-to-210) | Nothing to do; the database changes run by themselves. A scan update now closes a finding that the report itself marks as fixed, a false positive or not open, and reopens a finding you set to **Inactive** when the report lists it as open. For SAML sign-in, install 2.2.1 or later |
+| [2.0.4](#upgrading-to-204) | Nothing to do. The messages about the license are clearer |
+| [2.0.3](#upgrading-to-203) | Nothing to do; a security release, recommended for every installation. Changing your own password now ends your API token: give scripts that use it a new one. Only a superuser can relax the 1.x API, password sign-in, password length and inactivity settings |
 | [2.0.2](#upgrading-to-202) | Nothing to do; a drop-in upgrade from 2.0.1. An approver can accept or reject the findings of a pending risk acceptance one by one, and the **Accepted risks** queue hides rejected and revoked requests by default. The interactive API documentation page is configurable with `YQ_API_DOCS` (`swagger`, `redoc` or `off`). A Helm chart for Kubernetes ships under `deploy/kubernetes/` |
 | [2.0.1](#upgrading-to-201) | Nothing to do; a drop-in upgrade from 2.0.0. The built-in API documentation page (`/api/v3/docs/`) opens again, @-mentions in finding notes suggest and insert a real user, and the `/api/v3/` reference reads in plain language. A few labels are corrected in the web app |
 | [2.0.0](#upgrading-to-200) | The menu has new sections and names, and the roles Reader, API_Importer and Writer are **Viewer**, **Uploader** and **Analyst**. Scripts and pipelines keep working on `/api/v2/`, which the upgrade leaves on: move them to `/api/v3/`, then turn **1.x API for scripts** off. The findings **Export** files have new column names: update anything that reads them. Outbound webhooks keep the 1.x payload format until you switch them to 2.0. Findings accepted quickly before stay risk accepted; from now on every accepted risk goes to an approver: give playbooks with an **Add to Accepted Risk** step their risk acceptance |
@@ -56,6 +62,238 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System status** and fix anything it lists.
+
+## Upgrading to 2.2.2
+
+2.2.2 brings controls, which lower the risk of a finding while something else stops the attack, and a new order for
+**Fix first**. It is a drop-in upgrade from 2.2.1, 2.2.0 and 2.1.x. Your data, license and settings are kept, and there
+is nothing to configure. The upgrade makes one change to the database by itself, which is quick in a large database too.
+Coming from an older version, the database changes of 2.1.0 and 2.2.0 also run by themselves. Run the upgrade as usual
+([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.2.2-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+* **Controls.** When a web application firewall or another protective measure blocks an attack on an asset, or makes it
+  harder, add it to the finding with **⋯ › Add control…**. After a second person has approved it, the finding stays open
+  with a lower risk until an end date. Nothing changes until the first control is approved
+  ([Controls](findings/09-controls.md)).
+* **No role has to change.** Controls use the permissions of accepted risks: an Analyst can ask for a control, a
+  Maintainer or an Owner approves it. **Block self-approval** holds for controls too
+  ([Who may do what](findings/09-controls.md#who-may-do-what)).
+* **Fix first goes by risk level.** **Findings › Fix first** lists the open findings by risk level: **Urgent** first,
+  then **Needs action**, **Medium** and **Low**. Within a level the SLA date decides, the earliest first, so the longest
+  overdue finding is on top. Up to 2.2.1 everything past its SLA date came first, whatever its risk, so an overdue Low
+  finding stood above an Urgent one that was due the next day. Only the order changes: the findings, their risk and
+  their SLA dates stay the same ([The findings lists](findings/01-introduction.md#the-findings-lists)).
+* **Two tiles of Home count differently.** **Reduced with controls** counts the open findings with a control in place.
+  Up to 2.2.1 it counted the active accepted risks with the decision **Reduce**; the small line below the number still
+  names them. **Needs attention**, also as a filter, leaves out findings whose attack a control blocks and whose risk is
+  Medium or Low ([Home](reports/01-home-and-posture.md#reduced-with-controls-changed-in-222)).
+* **Accepted risks** has a second tab, **Controls**, with all requests and approvals. **My tasks** and the asset page
+  have a tab **Controls** too.
+* **The menu highlights the list you opened.** Before, it highlighted **Risk accepted** when you opened **Findings ›
+  Fixed**, and **Fix first** when you opened **Findings › Open**. The lists themselves were right.
+
+**For scripts, webhooks and playbooks**
+
+* `o=worklist` gives the new order of **Fix first**. If a script needs the order by SLA date alone, use `o=sla_due_date`
+  (on `/api/v2/`: `o=sla_expiration_date`).
+* The findings **Export** has two more columns at the end, `control_effect` and `risk_without_control`.
+* While a control is in place, `risk`, `risk_score` and `priority` of a finding are the lower values, also in the
+  filters of widgets, reports and playbooks.
+* Alerts about controls use the events of accepted risks. A webhook that gets these events gets them for controls too,
+  with the fields `control_use` and `workflow_state`
+  ([Alerts about controls](connectors/04-notifications.md#alerts-about-controls-new-in-222)).
+* The playbook steps **Change Priority** and **Set Risk** start from the values without a control, and what they set
+  stays: a control no longer lowers the risk of that finding
+  ([Playbooks and controls](automation/01-triage-rules.md#playbooks-and-controls-new-in-222)).
+* A finding that is copied to another asset through the API gets a risk of its own for that asset. Up to 2.2.1 the copy
+  kept the risk of the original.
+
+All API changes are in the [API overview](automation/04-api.md#new-in-222).
+
+### Going back from 2.2.2
+
+How to go back is described in the installation guide in the package (`docs/on-prem-installation.md`, section 7).
+Versions before 2.2.2 do not know controls, so choose one of these ways:
+
+* **Restore the backup** that the upgrade to 2.2.2 took. Everything is then as it was before the upgrade. Always do this
+  when you go back to 2.1.x or earlier.
+* **Keep the newer data**, when you go back to 2.2.1 or 2.2.0. Before you go back, switch every control off: open
+  **Respond › Accepted risks**, tab **Controls**, and choose **Switch control off…** in the **⋯** menu of each active
+  one. Otherwise the findings keep the lower risk until the older version calculates it again. The older version cannot
+  delete the assets, findings and users that a control refers to.
+
+[2.2.2 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.2)
+
+## Upgrading to 2.2.1
+
+2.2.1 is a maintenance release and a drop-in upgrade from 2.2.0 and 2.1.x. Your data, license and settings are kept, and
+there is nothing to configure. It changes no database table; coming from an older version, the database changes of 2.1.0
+and 2.2.0 run by themselves. Run the upgrade as usual ([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.2.1-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+* **Generated reports are kept.** 2.2.0 deletes generated reports that are older than 90 days, for the first time one
+  day after it was installed. From 2.2.1 on they stay until somebody deletes them. If you do want old reports to be
+  deleted, set a limit in `.env` and run `docker compose up -d`: `YQ_REPORT_RETENTION_DAYS` (for example `90`) is the
+  age in days, `YQ_REPORT_RETENTION_MAX` the number of reports to keep for each user. A limit you have already set stays
+  as it is. Reports that 2.2.0 has deleted do not come back with the upgrade: generate them again, or take the files
+  from a backup made before
+  ([How long reports are kept](reports/05-reports-and-schedules.md#how-long-reports-are-kept-changed-in-221)).
+* **SAML single sign-on works on a standard installation.** In 2.1.0 and 2.2.0 nobody could sign in with SAML there;
+  LDAP and OpenID Connect were not affected. **Settings › System status** now checks the SAML settings and says what is
+  wrong with them, for example that the provider's metadata could not be downloaded, and when a sign-in is refused, the
+  log of the `api` service says why ([Single sign-on (SAML 2.0)](administration/02-sign-in.md#single-sign-on-saml-20)).
+
+**If you have already set `YQ_SAML_*`,** check these points:
+
+1. The addresses registered at the provider end with a slash: `https://<your site>/saml2/metadata/` and
+   `https://<your site>/saml2/acs/`.
+2. By default, the provider must sign both its response and the assertion in it. If it can sign only one of them, set
+   `YQ_SAML_WANT_RESPONSE_SIGNED=false` or `YQ_SAML_WANT_ASSERTIONS_SIGNED=false`. An answer without any signature is
+   refused whatever is set.
+3. Yaqiz no longer asks for a *persistent* name ID, which some providers refuse. If yours needs the request, set
+   `YQ_SAML_NAME_ID_FORMAT=urn:oasis:names:tc:SAML:2.0:nameid-format:persistent`.
+
+What to enter at Microsoft Entra ID, AD FS, Okta, Google Workspace and Keycloak is in the installation guide in the
+package (`docs/on-prem-installation.md`, section 4a).
+
+[2.2.1 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.1)
+
+## Upgrading to 2.2.0
+
+**Install 2.2.2 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
+after 90 days ([Upgrading to 2.2.1](#upgrading-to-221)). On a server that still runs 2.2.0, set
+`YQ_REPORT_RETENTION_DAYS=0` in `.env` and run `docker compose up -d`.
+
+No required configuration change. The upgrade makes its database changes by itself. What is new or works differently
+after the upgrade, on 2.2.1 too:
+
+* **SLA alerts come in steps.** While **Notify on SLA breach** is on (**Settings › System settings › SLA & grading**),
+  Yaqiz announces an open finding 14 days, 7 days and 1 day before its SLA date, and once more when the date has passed:
+  each step once, also when a check was missed. The members of the finding's owner team get the alert directly; without
+  an owner team it goes to the people who chose the event under **My alerts**. An asset with **Mute SLA breach alerts**
+  gets neither kind. Before, the alerts came three days before the date, also for a muted asset, and the day after it.
+  **The first hourly check after the upgrade** therefore announces the findings that are already past their SLA date or
+  due within 14 days, in one alert per asset and owner team for each of the two. Other steps can be set through the API
+  ([SLA alerts](administration/03-slas-and-prioritization.md#sla-alerts)).
+* **Reachability counts for new findings.** An upload records whether the vulnerable code can be reached, when the
+  scanner reports it (Snyk, Semgrep, govulncheck, Black Duck) or a tag such as `reachability:reachable` says so. A new
+  finding that says nothing about it counts as potentially reachable on an asset marked **Internet accessible**.
+  Reachability is a factor of the risk model, so such findings get a slightly higher priority than the same findings got
+  before, and findings that the scanner or a tag calls unreachable a lower one. Findings already in Yaqiz keep the value
+  they have ([Reachability](administration/03-slas-and-prioritization.md#reachability)).
+* **Reports in the background.** **Generate report** no longer waits for the file: the report shows **Queued** and
+  **Running** until it is ready, and **Report ready** arrives as an alert. Scripts that download a report right after
+  `POST /reports/` must wait until its `status` is `done` ([REST API](automation/04-api.md#new-in-220)). Reports can
+  carry your logo and an accent color (**Settings › System settings › Banners**), and their charts are drawn as bars and
+  lines ([Reports and schedules](reports/05-reports-and-schedules.md)).
+* **Bulk actions on everything a filter finds.** On the findings list, tick the whole page and click **Select all …
+  matching**: the bulk action then covers up to 50,000 findings
+  ([Select all matching findings](findings/02-statuses.md#select-all-matching-findings)). A bulk change by `filters`
+  through the API covers as many (before, the first 5,000).
+* **Saved views.** **Views** above the findings list saves the filters, the sort, the columns and the page size under a
+  name, for yourself or for one of your teams ([Saved views](findings/06-filters-and-views.md#saved-views)).
+* **Custom formats** read Excel files, turn the values of a status column into open, fixed or false positive, and can
+  change a value while it is read ([Custom formats](import/04-universal-parser.md)).
+* **Connected tools try again.** With most connectors, a request that times out or gets HTTP 429, 502, 503 or 504 is
+  sent up to three times before the sync fails ([Scanner connectors](connectors/02-scanner-connectors.md)).
+* **Health checks and logs.** `/api/v3/liveness/` and `/api/v3/readiness/` join `/api/v3/health/`, and the Helm chart
+  uses them
+  ([Addresses for a monitoring system](administration/06-system-status-and-audit.md#addresses-for-a-monitoring-system-new-in-220)).
+  `YQ_LOG_FORMAT=json` in `.env` writes the log of the `api` service as JSON, and `YQ_LOG_SYSLOG` also sends it to a
+  syslog server; without them the logs stay as they are ([Server commands](support/01-server-commands.md), section 4).
+* **Why a finding has its score.** `GET /api/v3/findings/{id}/explain/` answers every factor of the priority, and an
+  SSVC decision (Track, Track*, Attend or Act) next to it
+  ([API queries](support/03-api-queries.md#how-a-findings-score-was-reached-new-in-220)).
+* The optional feature **AI assistant**, which had no function, is no longer listed under **Settings › Optional
+  features**.
+
+Reload browser tabs that were open during the upgrade.
+
+[2.2.0 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.0)
+
+## Upgrading to 2.1.0
+
+No required configuration change. The upgrade makes its database changes by itself. For SAML single sign-on install
+2.2.1 or later: on a standard installation of 2.1.0 or 2.2.0 a sign-in could not complete. What is new or works
+differently after the upgrade:
+
+* **A scan update follows the state in the report.** When the report itself marks a finding as fixed, a false positive
+  or not open, the update closes the finding, or leaves it closed; before, it stayed open or was reopened. A fixed
+  finding that the report lists as open is reopened, as before, unless you chose **Do not reopen**. In a **Generic
+  findings file**, a **Status** column with words such as Open, Closed, Fixed or False positive is read this way too
+  ([Updating a scan](import/05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)).
+* **Inactive findings are reopened too.** When the report lists a finding as open that you set to **Inactive**, the
+  update now reopens it; before, it stayed inactive. To keep such a finding closed, mark it as a false positive or out
+  of scope, or accept its risk, before the next update of its scan
+  ([How findings are matched](import/05-reimport.md#how-findings-are-matched)).
+* **Preview changes** on **Upload scan** shows what a report would create, update, close or reopen, and changes nothing
+  (reports up to 8 MB; `dry_run` in the API)
+  ([Preview changes](import/02-one-or-many-assets.md#preview-changes-new-in-210)).
+* **Fix first** in the **Findings** menu lists the open findings in the order to fix them: past their SLA date first,
+  then due within 14 days, then the others, each by risk. *(Changed in 2.2.2: by risk level first,
+  [Upgrading to 2.2.2](#upgrading-to-222).)*
+* **Retest.** **Request retest** in a finding's **⋯** menu asks a colleague to check the fix. A result of **Pass**
+  closes the finding, **Fail** leaves it open. The tester gets a **Retest requested** alert
+  ([Retest a fix](findings/02-statuses.md#retest-a-fix)).
+* **PDF reports**, next to HTML, CSV, Excel and JSON ([Reports and schedules](reports/05-reports-and-schedules.md)).
+* **SSO group mappings** (**Settings › SSO group mappings**, permission **Manage groups**) put the members of a group at
+  your identity provider or directory into a Yaqiz team at each sign-in, for SAML, OpenID Connect and LDAP, and take
+  them out again. Nothing changes until you add a mapping
+  ([SSO group mappings](administration/02-sign-in.md#sso-group-mappings-new-in-210)).
+* **Total findings** and **Remediated** are shown on the pages of organizations and assessments, next to the open count.
+
+Reload browser tabs that were open during the upgrade.
+
+[2.1.0 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.1.0)
+
+## Upgrading to 2.0.4
+
+No configuration change and no database change: run the upgrade as usual
+([installation guide](installation.md#upgrade)). What works differently after the upgrade:
+
+* **Clearer license messages.** When Yaqiz cannot check its license, for example because the installation is damaged,
+  **Settings › License** and **Settings › System status** say so
+  ([License](administration/05-license.md#the-license-page)).
+* **Settings › License** warns when the **Installation ID** of this installation is no longer the one recorded first,
+  for example after a database was restored onto new infrastructure. Compare it with the installation your license
+  names.
+
+[2.0.4 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.0.4)
+
+## Upgrading to 2.0.3
+
+2.0.3 is a security release, recommended for every installation. No configuration change and no database change: run the
+upgrade as usual ([installation guide](installation.md#upgrade)). What works differently after the upgrade:
+
+* **Changing your password ends your API token.** When you change your own password under **Profile**, your API token
+  stops working. Create a new one and store it in every script that used the old one
+  ([API tokens](automation/03-api-tokens.md#revoke-a-token)). The tokens of service users are not affected.
+* **Relaxing sign-in settings needs a superuser.** Everyone who may edit the system settings can still make sign-in
+  stricter. Only a superuser can turn **1.x API for scripts (/api/v2/)** or **Allow password sign-in** on again, lower
+  **Minimum password length**, or lengthen or turn off **Sign out after inactivity**
+  ([Who can relax these settings](administration/02-sign-in.md#who-can-relax-these-settings-changed-in-203)).
+* **People and teams of your directory only.** Where people are limited to their own organizations, the assignee, the
+  reviewers, the owner team, the contacts of an asset and the owner of an assessment or scan can only be people and
+  teams they may look up. If your installation does not limit people, nothing changes.
+* **More attempts count.** Wrong current passwords when changing a password, and wrong codes when managing two-step
+  verification, count toward the lock of the account, as at sign-in. Browsers that signed in before the upgrade are
+  recognized again after their next sign-in; from then on, a password change and **Unlock** also end this recognition.
+* **Incoming webhooks** answer at most 120 calls a minute from one address; further calls get `429 Too Many Requests`.
+  Set another rate with `YQ_WEBHOOK_RATE` in `.env` (for example `300/min`).
+* Whether an account has an API token, and since when, is shown only to those who may manage that account.
+
+[2.0.3 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.0.3)
 
 ## Upgrading to 2.0.2
 
@@ -361,7 +599,7 @@ the upgrade:
 * scans recorded under an earlier name move to the scanner's one entry, with their findings and history;
 * saved filters, triage rules and dashboards that named a scanner follow it to its new name;
 * a matching setup you changed for a scanner is kept;
-* custom formats are renamed **<name> (custom format)**, for example **Payroll audit (custom format)**.
+* custom formats are renamed "*name* (custom format)", for example **Payroll audit (custom format)**.
 
 **Stored values that merge.** These cannot be told apart again after the upgrade (the upgrade's backup keeps the old
 data):

@@ -59,7 +59,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=2.0.2
+VERSION=2.2.2
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -96,8 +96,8 @@ sudo cp fullchain.pem /opt/yaqiz/deploy/certs/tls.crt && sudo cp private.key /op
 ```
 
 For a trial without a certificate, skip this step and use `--tls self-signed` below. If Yaqiz must trust an internal
-CA (LDAPS, internal Jira or GitLab, a TLS-inspecting proxy), copy those CA certificates to
-`/opt/yaqiz/deploy/ca/*.crt`.
+CA (LDAPS, an internal identity provider, internal Jira or GitLab, a TLS-inspecting proxy), copy those CA certificates
+to `/opt/yaqiz/deploy/ca/*.crt`.
 
 ### 5. Install
 
@@ -163,7 +163,9 @@ section 8, in the package.
    Full access starts at once, without a restart. The page then shows who the installation is licensed to, the
    expiry date and the usage.
 4. **Settings › System status**: fix anything it lists, and send a test email.
-5. Connect **LDAP / Active Directory** or **single sign-on**, and create users, groups and roles. To give a team
+5. Connect **LDAP / Active Directory** or **single sign-on** (OpenID Connect or, *from 2.2.1 on*, SAML 2.0;
+   [Sign-in](administration/02-sign-in.md)), and create users, groups and roles. *(New in 2.1.0)* The groups of your
+   directory or identity provider can fill the groups of Yaqiz under **Settings › SSO group mappings**. To give a team
    access to many assets at once, tick them on **Scope › Assets › All** and click **Give access…** *(changed in
    1.1.28; before: **Assign owner…**)*. Access is not ownership: give your assets their server, database and
    application owners by rule under **Settings › Risk & matching › Default owners** *(new in 1.1.28)*, then check
@@ -232,6 +234,12 @@ Point the ingress host's DNS at your ingress controller and open `https://vm.exa
 a single server: open **Settings › License**, copy the **Installation ID**, send it to your vendor and install the
 license you receive (until then Yaqiz is view only).
 
+*(Changed in 2.2.0)* A pod of the API gets requests only while it reaches the database and the queue. Once it has
+started, it is restarted only when the application itself no longer answers: the chart asks the [readiness and liveness
+addresses](administration/06-system-status-and-audit.md#addresses-for-a-monitoring-system-new-in-220). For [SAML single
+sign-on](administration/02-sign-in.md#single-sign-on-saml-20) *(from 2.2.1 on)*, put the `YQ_SAML_*` settings under
+`extraConfig` of your value file.
+
 The full chart reference — building and pushing the images, the SaaS and air-gapped value files, scaling, upgrades and
 how each piece maps to the Docker Compose install — is in **`deploy/kubernetes/README.md`** inside the package.
 
@@ -246,7 +254,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=2.0.2
+   VERSION=2.2.2
    ```
 
    ```bash
@@ -280,11 +288,19 @@ the server setting `YQ_API_DOCS` for the interactive API documentation page (see
 [Server commands](support/01-server-commands.md)) and ships an optional Kubernetes install (see [Kubernetes](#kubernetes)):
 read [Upgrading to 2.0.1](upgrade-notes.md#upgrading-to-201) and [Upgrading to 2.0.2](upgrade-notes.md#upgrading-to-202).
 
+*(New in 2.2.2)* 2.0.3 to 2.2.2 are drop-in upgrades too: their database changes run by themselves, and you need not
+change any setting. Upgrade straight to 2.2.2, not to 2.2.0, which deletes generated reports older than 90 days. Coming
+from 2.1.0 or earlier, expect SLA alerts soon after the upgrade if **Notify on SLA breach** is on. Coming from 2.0.2 or
+earlier, also tell your users that changing their own password now ends their API token: see [Upgrading to
+2.2.2](upgrade-notes.md#upgrading-to-222) and the sections below it. The upgrade does not add new settings to your
+`.env`: to use one, such as SAML single sign-on, copy its lines from the new `.env.example`.
+
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see
 [Upgrading to 1.1.8](upgrade-notes.md#upgrading-to-118)). Going back to the previous version is described in
-`docs/on-prem-installation.md`, section 7, in the package.
+`docs/on-prem-installation.md`, section 7, in the package. *(New in 2.2.2)* Before you go back from 2.2.2, read
+[Going back from 2.2.2](upgrade-notes.md#going-back-from-222): older versions do not know controls.
 
 ## Operations
 
@@ -303,7 +319,9 @@ Run these in `/opt/yaqiz`:
 | Remove the two-step verification of the only administrator (lost phone) | `sudo docker compose exec api python manage.py reset_mfa <username>` (other accounts: **Reset MFA** on the user's page) |
 | License status and Installation ID / install a renewal | `sudo ./deploy/license.sh` (only the ID: `--id`) / `sudo ./deploy/license.sh renewal.lic` (or **Settings › License**) |
 | Support bundle for your vendor (passwords and secrets removed) | `sudo ./deploy/support-bundle.sh` |
-| Logs | `sudo docker compose logs -f api worker` |
+| Logs | `sudo docker compose logs -f api worker`; as JSON, or to a syslog server *(new in 2.2.0)*: [Server commands](support/01-server-commands.md#4-services-logs-and-resources-docker-compose) |
+| Ask from a monitoring system whether Yaqiz runs *(new in 2.2.0)* | `https://vm.example.com/api/v3/readiness/` answers `200` while the application reaches its database and queue ([System status](administration/06-system-status-and-audit.md#addresses-for-a-monitoring-system-new-in-220)) |
+| Delete old generated reports every day *(new in 2.2.0; off unless you set it since 2.2.1)* | `YQ_REPORT_RETENTION_DAYS=90` in `.env`, then `sudo docker compose up -d` ([How long reports are kept](reports/05-reports-and-schedules.md#how-long-reports-are-kept-changed-in-221)) |
 
 **Running `install.sh` again** to change an option keeps your data, secrets, certificate and every setting you do not
 give again, the site address (`--host`), `--tls` and the ports included: for example

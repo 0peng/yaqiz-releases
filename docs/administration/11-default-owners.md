@@ -137,6 +137,9 @@ The rules are applied:
 * to every asset with **Apply default owner rules** on **Scope › Assets › Data quality**
   ([Data quality](../assets/09-data-quality.md)).
 
+*(New in 2.1.0)* When a sign-in puts someone into a team or takes them out of it through an [SSO group
+mapping](02-sign-in.md#sso-group-mappings-new-in-210), the rules take it up in the nightly run, not at once.
+
 When the server, database or application owner of an asset changes, its open vulnerabilities, and those of the
 applications on it that use its owners, are routed again ([Vulnerability routing](10-vulnerability-routing.md)). A
 change of the business owner routes nothing. An asset whose owners did not change is not routed again.

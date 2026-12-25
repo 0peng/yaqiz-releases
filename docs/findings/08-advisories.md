@@ -56,8 +56,8 @@ Yaqiz compares the CVEs of each advisory with the vulnerability IDs of the open 
    "Affects 6 findings on 6 assets that you can see."
 2. Click the count, or **Open findings** in the panel. The findings list opens with the filters **Vulnerability ID
    (exact)** and **Open (actionable)** set.
-3. Assign, ticket, close or accept those findings as usual. Each CVE under **CVEs** in the panel opens the open
-   findings of that CVE alone.
+3. Assign, ticket, close or accept those findings as usual, or *(new in 2.2.2)* add the control that stops the attack
+   ([Controls](09-controls.md)). Each CVE under **CVEs** in the panel opens the open findings of that CVE alone.
 
 The counts include only the findings you may see, so a colleague in another team can see other numbers for the same
 advisory. An advisory about a product you run, with no finding yet, is a reason to scan that product: see
@@ -86,6 +86,10 @@ address `/settings/notifications` of Yaqiz, for example `https://vm.example.com/
 does not list the **Settings** pages for you either. A feed's first successful poll fills the list without
 alerts, and more than 10 advisories for the same event in one poll arrive as one summary. Administrators can also send
 these events to Slack, Teams, email and webhooks; see [Notifications](../connectors/04-notifications.md).
+
+*(New in 2.2.2)* One alert comes without a subscription. When a vulnerability that a control covers is added to the CISA
+catalog, the people who asked for the control and approved it get "Check control: …", because the control may not stop
+the attack that is used now ([Controls](09-controls.md#when-attackers-start-to-use-the-vulnerability)).
 
 ## When the page is empty
 

@@ -22,11 +22,12 @@ reporters who wish to be named once a fix has shipped.
 ## Supported versions
 
 Security fixes are delivered in new release packages. We recommend every installation
-run the latest release. The current latest release is **2.1.0**.
+run the latest release. The current latest release is **2.2.2**.
 
 | Version | Supported |
 | ------- | --------- |
-| 2.1.x (latest) | ✅ Yes — security fixes delivered here |
+| 2.2.x (latest) | ✅ Yes — security fixes delivered here |
+| 2.0.x, 2.1.x | ⚠️ Upgrade recommended |
 | 1.1.x | ⚠️ Upgrade recommended |
 | < 1.1 | ❌ No |
 
@@ -44,9 +45,13 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.g
 - **2.0.3** — security release following a review of every form in the web app; closes
   a small number of medium- and low-rated validation issues and adds tests that keep
   them closed. Recommended for every installation.
-- **2.0.4** — maintenance and hardening release for licensing: license checking now
-  fails safe when it cannot run, with clearer license and installation status.
-  Recommended for every installation.
+- **2.0.4** — maintenance and hardening release for licensing, with clearer license and
+  installation status. Recommended for every installation.
+- **2.1.0** — feature release with one hardening: the owner team fields of assets and
+  software accept only teams that the person may look up, as 2.0.3 did for people and
+  teams on findings.
+
+Every later release contains these fixes: an installation on **2.2.2** has them all.
 
 ## Our practice
 

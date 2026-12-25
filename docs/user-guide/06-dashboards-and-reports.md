@@ -2,8 +2,8 @@
 
 Yaqiz gives you several views of your vulnerability program: the Command Center on the home page, dashboards that
 you build from widgets, the Statistics pages, and a personal task list. When you need a document, Reports turns
-layouts into HTML, CSV, Excel or JSON files, on demand or on a schedule. Every number you see is limited to the
-organizations and assets that you may view.
+layouts into HTML, PDF *(new in 2.1.0)*, CSV, Excel or JSON files, on demand or on a schedule. Every number you see is
+limited to the organizations and assets that you may view.
 
 In this chapter:
 
@@ -41,10 +41,12 @@ attention** (known exploited findings included), **In progress** (ticketed findi
 * **Flow**: **Processed** findings in the window, **Unique after dedupe**, **Ready to work** (open Urgent and Needs
   action findings) and **Resolved**, with the median days to fix. Below are **Top sources** (findings per scanner)
   and **Open by risk**.
-* Tiles: **Needs attention** (open past-SLA Critical and High findings, or open known exploited ones), **Open findings**
-  by severity, **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk**, **Reduced with controls**
-  (accepted risks with the decision **Reduce**) and **Weakest posture area**. The last tile names the part of the
-  Posture Score whose improvement raises the score most.
+* Tiles: **Needs attention** (open past-SLA Critical and High findings, or open known exploited ones; *since 2.2.2*
+  without those whose attack a control blocks and whose risk is Medium or Low), **Open findings** by severity,
+  **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk**, **Reduced with controls** (*changed in
+  2.2.2*: the open findings with a [control](04-working-with-findings.md#controls) in place; before, the accepted risks
+  with the decision **Reduce**) and **Weakest posture area**. The last tile names the part of the Posture Score whose
+  improvement raises the score most.
 * **Snapshot** *(new in 1.1.23)*: the whole installation at a glance, as it is now. **Assets** by type, end-of-life
   servers and endpoints, never scanned and not seen for 30 days; **Open findings** by severity, known exploited, past
   SLA and *(changed in 1.1.28)* **Critical / High, no owner** (no owner team and no assignee); **Software** and the
@@ -200,7 +202,7 @@ The built-in pages keep a name that a superuser gave them; only the names left a
 
 ![Leadership statistics with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
 
-![Fix progress statistics filtered by the organization Retail: the cards Total Open Findings 64, Critical & High Open Findings 41, Fixed 115 closed in the timeframe, Fixed Within SLA 65.22% (75 of 115), Highly Exploitable Findings 5 and Open Past SLA 38, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
+![Fix progress statistics filtered by the organization Payments Platform: the cards Total Open Findings 67, Critical & High Open Findings 33, Fixed 116 closed in the timeframe, Fixed Within SLA 66.38% (77 of 116), Highly Exploitable Findings 6 and Open Past SLA 25, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
 
 Two charts of the **Leadership** page show where the open findings are and how old they are:
 
@@ -231,9 +233,9 @@ executives. Superusers see every page, and the page still shows each person only
 
 ## My tasks
 
-**Workspace › My tasks** collects the findings assigned to you, the reviews you were asked for and the accepted risks
-that need your decision. [Chapter 1](01-first-steps.md#my-tasks) walks through the page. For team leads, four parts
-matter most:
+**Workspace › My tasks** collects the findings assigned to you, the reviews you were asked for, and the accepted risks
+and controls *(new in 2.2.2)* that need your decision. [Chapter 1](01-first-steps.md#my-tasks) walks through the page.
+For team leads, four parts matter most:
 
 * **Waiting on others** (counter and section) lists the reviews that you requested and that are still open.
 * **My team's queue** counts the open findings owned by your groups. Click **Open team queue** to see them in the
@@ -243,6 +245,9 @@ matter most:
   assigns one to you, and your team stays its owner team.
 * **Shortcuts** include **Urgent findings without an owner** (called **Unassigned urgent findings** before 1.1.28),
   the open Urgent findings that nobody owns yet.
+
+*(New in 2.1.0)* Retests are not listed here: when you are asked for one, the alert bell says "Retest requested:" and
+the title of the finding, and the alert opens the finding ([Retest a fix](../findings/02-statuses.md#retest-a-fix)).
 
 ## Reports
 
@@ -259,7 +264,7 @@ asset.
 2. Choose a **Layout**, or keep **None — default quick report**. The quick report has a cover, open-finding metrics,
    a risk chart and the table of open findings.
 3. Optionally change the **Title**. It defaults to the layout name.
-4. Choose the **Format**: **HTML (printable, use Print to PDF)**, **CSV**, **Excel (XLSX)** or **JSON**.
+4. Choose the **Format**: **HTML (printable)**, **PDF** *(new in 2.1.0)*, **CSV**, **Excel (XLSX)** or **JSON**.
 5. Optionally enter **Runtime filters (JSON)**. They use the finding filter keys of the Findings page, for example
    `{"organization": "2", "severity": "Critical,High"}`, and apply on top of each block's own filters: both hold, so
    they narrow a block and never widen it. On an **Assets table**, only the organization, asset, asset name, asset
@@ -267,12 +272,19 @@ asset.
    end-of-life and age filters work here too, for example `{"category": "windows_os", "end_of_life": "true"}` for
    Windows findings about end-of-life software. *(new in 1.1.23)* Ready-made examples and the keys you can use are
    listed under the box; click one to use it.
-6. Click **Generate**. When the dialog says "Your report is ready", click **Open** (HTML) or **Download**.
+6. Click **Generate**. *(Changed in 2.2.0)* Yaqiz builds the report in the background: the dialog shows it as
+   **Queued** or **Running**, and you can go on working. Click **Done** to close the dialog.
+7. When the alert bell says "Report ready:" and the title of your report, reload the **Created** page and click **Open**
+   (HTML only) or **Download** on the row of the report.
 
-The **Created** list shows the reports that you requested, with their layout, format, status and dates. Use
-**Open** and **Download** again later, or **Delete** from the row menu. To get a PDF, open the HTML report and print it
-to PDF from your browser. *(new in 1.1.19)* The footer of an HTML report names your team, for example "Generated by
-Yaqiz for Product Security on …", when your administrator set the **Team name**.
+The **Created** list shows the reports that you requested, with their layout, format, status (**Queued**, **Running**,
+**Done** or **Failed**, with the reason) and dates. The list does not refresh by itself: reload the page to see the new
+status. Use **Open** and **Download** again later, or **Delete** from the row menu. *(new in 1.1.19)* The footer of an
+HTML or PDF report names your team, for example "Generated by Yaqiz for Product Security on …", when your administrator
+set the **Team name**.
+
+*(New in 2.2.2)* While a control lowers the risk of a finding, reports give both levels, for example "Medium (Urgent
+without the control)", and charts by risk count the lower one.
 
 ![Generate report dialog](images/06-generate-report.png)
 
@@ -292,8 +304,15 @@ data.
    refused when you save.
 3. Click **Preview** to render the report, optionally with runtime filters. Then click **Save**.
 
-HTML reports show every block. CSV, Excel and JSON reports contain the table blocks only. A layout holds at most 100
-blocks. Deleting a layout also deletes its schedules; reports already generated are kept.
+HTML and PDF reports show every block. CSV, Excel and JSON reports contain the tabular blocks only (**Metrics**,
+**Findings table**, **Finding details**, **Assets table**). A layout holds at most 100 blocks. Deleting a layout also
+deletes its schedules; reports already generated are kept.
+
+**Your logo and color** *(new in 2.2.0)*. Under **Settings › System settings**, section **Banners**, an administrator
+sets the **Report logo**, which the **Cover page** block shows above the title, and the **Report accent colour** of the
+line under the cover and of the charts. Both apply to every HTML and PDF report generated from then on
+([Logo and accent color](../reports/05-reports-and-schedules.md#logo-and-accent-color-new-in-220)). *(Changed in 2.2.0)*
+Charts are drawn as graphics: bars, or a line over time for a date grouping with a **Time bucket**.
 
 ![Report layout editor with blocks and the Add block panel](images/06-report-template.png)
 
@@ -307,8 +326,8 @@ emails it.
    deleted without it.
 2. Set **Run every (hours)**, from one hour to a year (8,784 hours), or choose **Hourly**, **Daily**, **Weekly**,
    **Every 2 weeks** or **Every 30 days**.
-3. Choose the **Format** and enter **Recipients**: up to 50 email addresses, separated by commas, for example
-   `ciso@example.com, appsec@example.com`.
+3. Choose the **Format**, for example **PDF** *(new in 2.1.0)*, and enter **Recipients**: up to 50 email addresses,
+   separated by commas, for example `ciso@example.com, appsec@example.com`.
 4. Optionally enter **Runtime filters (JSON)**, then click **Create schedule**.
 
 Yaqiz checks for due schedules every 15 minutes, so the first report arrives shortly after you create the schedule.
@@ -316,6 +335,13 @@ The report is generated as you: you need the **Generate reports** permission, an
 Each report is attached to the email and also listed under **Created** with the schedule name and date. If no mail
 server is configured, recipients receive nothing; an administrator can check this under **Settings › System status**.
 Use the **Enabled** switch to pause a schedule; **Next run** shows when it runs again.
+
+### How long reports are kept
+
+*(Changed in 2.2.1)* Reports stay under **Created** until you delete them. Only when a server administrator sets a
+limit, an age in days or a number of reports for each user, does Yaqiz delete the older ones, once a day. 2.2.0 deleted
+reports older than 90 days on its own ([How long reports are
+kept](../reports/05-reports-and-schedules.md#how-long-reports-are-kept-changed-in-221)).
 
 ## Calendar
 
@@ -339,7 +365,7 @@ Use the **Enabled** switch to pause a schedule; **Next run** shows when it runs 
 | **Scope › Assets › All** | **CSV (page)** | The assets on the current page |
 | **Workspace › Statistics** | Chart menu › **Download CSV**; **CSV** on tables; **Export as PDF** | One chart or table; the whole page as PDF |
 | **Workspace › Dashboards** | Widget menu › **Download CSV** | The data of one chart widget |
-| **Workspace › Reports** | **Format** when you generate a report | CSV, Excel, JSON or printable HTML |
+| **Workspace › Reports** | **Format** when you generate a report | PDF *(new in 2.1.0)*, printable HTML, CSV, Excel or JSON |
 
 *(New in 1.1.21)* While Yaqiz has no valid license, it is view only: exports, generated reports and report previews are
 refused and their buttons are not shown

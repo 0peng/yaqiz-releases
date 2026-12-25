@@ -7,9 +7,9 @@ This page covers **Intake › Connected tools** (called **Connect › Upstream**
 API connector, testing the connection *(new in 1.1.23)*, collecting report files from web servers, shared folders, S3
 buckets and CI systems, the asset inventory connectors for ManageEngine *(new in 1.1.23)* and the business owner from
 Endpoint Central *(new in 1.1.28)*, mapping records and how existing assets are found, schedules, what each sync does,
-the first one included, and what a run's summary says. For how connectors work in general, see
-[Introduction to connectors](01-introduction.md). Every connector and the settings it needs are listed in
-[API connectors](../tools/02-api-connectors.md).
+the first one included, what happens when a tool is busy for a moment *(new in 2.2.0)*, and what a run's summary says.
+For how connectors work in general, see [Introduction to connectors](01-introduction.md). Every connector and the
+settings it needs are listed in [API connectors](../tools/02-api-connectors.md).
 
 ## The Connected tools page
 
@@ -83,7 +83,7 @@ fs02.example.local.](../images/connector-test-connection.png)
 | Signed in. 12 records found. First 5: … | The connector works and would discover these records |
 | Signed in to *host*: the API answered. | The sign-in worked; this connector does not count its records in a test |
 | Could not connect to *host*: check the server URL and port, that the server is running, and that no firewall or proxy stops Yaqiz from reaching it. | Nothing answered at that address |
-| *host* did not answer within 60 seconds: check the server URL and port, and that Yaqiz can reach it. | The server is too slow, or a firewall drops the traffic |
+| *host* did not answer within 60 seconds: check the server URL and port, and that Yaqiz can reach it. | The server is too slow, or a firewall drops the traffic. *(changed in 2.2.0)* Most connectors try three times first, so this answer can take about three minutes |
 | The TLS certificate of *host* is not trusted. Put the CA certificate into deploy/ca/ (recommended), or turn off certificate verification for this connector. | The server's certificate is signed by a CA that Yaqiz does not know ([Certificates](../support/05-troubleshooting.md#certificates)) |
 | Sign-in refused: *host* answered HTTP 401 Unauthorized. Check the credentials and that the account may use the API. | Wrong credentials (401), or the account may not use the API (403 Forbidden) |
 | *host* answered 404 Not Found for *path*: check the server URL, and that it is the product this connector is for (another product, or an older version, has no such API). | The address points to another product, or to a version without this API |
@@ -343,9 +343,20 @@ Scheduled syncs pause while Yaqiz is view only for lack of a valid license ([Lic
   ([Updating a scan and closing fixed findings](../import/05-reimport.md)).
 * Where the tool exports its own report (Rapid7, Tenable, Harbor, Nuclei, ZAP, Invicti …), the connector reads that
   report with the same parser as a file upload, so a sync and an upload give the same findings.
+* *(new in 2.1.0)* When a collected report says itself that a finding is fixed, a false positive or not open, the sync
+  closes it that way ([When the report says what is
+  fixed](../import/05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)).
 * A record that the tool no longer lists becomes **Missing in the tool** and is not synced; its findings stay. The CISO
   Assistant and ManageEngine Vulnerability Manager Plus connectors keep such records, so the next sync closes their
   findings.
+* **Short interruptions** *(new in 2.2.0)*: when a request gets no answer (a timeout, a connection that fails or breaks
+  off) or the answer HTTP 429, 502, 503 or 504, most connectors send it again after 1 second and, if need be, once more
+  after another 3 seconds. When the tool says how long to wait (`Retry-After` with a 429 or 503), Yaqiz waits that long,
+  but at most 30 seconds, and 40 seconds for one request in all. Refused credentials, an untrusted certificate and a
+  blocked address are not tried again. If the last try fails too, the record fails: its findings stay as they are, and
+  the next sync tries again. Some connectors keep pauses of their own for a busy tool, such as those for AWS, Google
+  Cloud, Microsoft Defender for Cloud, Invicti, Prisma Cloud Compute, Aqua and Veracode. The connectors for S3 buckets
+  and CI artifacts send each request once.
 * Connectors of tools that report a host's operating system set it on the asset *(new in 1.1.13)*: Tenable Nessus and
   Security Center, Qualys VMDR, Rapid7 InsightVM, Greenbone / OpenVAS, Microsoft Defender for Endpoint and CrowdStrike
   Falcon Spotlight, and report files of those formats

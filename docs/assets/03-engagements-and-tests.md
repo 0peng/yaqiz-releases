@@ -58,7 +58,9 @@ upgrade turns **Scheduled** into **Planned**, and **Blocked** and **Waiting for 
 
 ### The assessment page
 
-The page shows tiles, **Details** and the tabs **Scans** and **Findings**.
+The page shows tiles, **Details** and the tabs **Scans** and **Findings**. The tiles are **Scans**, **Total findings**
+(every finding, whatever its status) *(new in 2.1.0)*, **Open**, **Remediated** (closed as fixed) *(new in 2.1.0)*,
+**Critical**, **High** and **Ends**; click a number of findings to open them.
 
 * **Upload scan** uploads a report into this assessment.
 * **Finish** asks "Mark … as done?" and, with **Finish assessment**, sets the status to **Done** without changing its
@@ -81,6 +83,8 @@ rules** used for deduplication, and the tabs **Findings** and **Upload history**
 upload created, closed and reactivated ([Scan history](../import/06-import-history.md)).
 
 * **Update scan** loads a newer report of the same scan into this scan ([Update a scan](../import/05-reimport.md)).
+  *(New in 2.1.0)* Before you upload a report of up to 8 MB, **Preview changes** shows how many findings it would
+  create, close, reopen or leave untouched. Nothing is saved.
 * The **…** menu offers **Upload a new scan into the assessment** and **Delete scan**, which deletes its findings
   too. *(Changed in 1.1.30)* Like **Delete assessment**, it also removes the asset's locations that only those findings
   reported.

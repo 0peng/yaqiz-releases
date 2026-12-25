@@ -14,7 +14,7 @@ findings from a tool on a schedule, see [Introduction to connectors](../connecto
 | **Upload scan** | One report for one asset | [One asset or many](02-one-or-many-assets.md) |
 | **Many assets** | One report of many servers | [Many assets](02-one-or-many-assets.md#many-assets) |
 | **Generic findings file** | Pentests and audits in Excel, Word, CSV | [Spreadsheets](03-spreadsheets-and-word.md) |
-| **Custom formats** | An in-house CSV, JSON or XML format | [Custom formats](04-universal-parser.md) |
+| **Custom formats** | An in-house CSV, JSON, XML or Excel *(new in 2.2.0)* format | [Custom formats](04-universal-parser.md) |
 | **Update scan** | A newer report of the same scan, to close what was fixed | [Updating a scan](05-reimport.md) |
 | Connectors | Tool APIs and report files | [Scanner connectors](../connectors/02-scanner-connectors.md) |
 | CI/CD | Pipelines that send a report after each build | [CI/CD pipelines](../automation/02-ci-cd.md) |
@@ -51,10 +51,20 @@ match in any letter case: "web shop" finds the asset "Web Shop".
 Yaqiz reads the report as a report of the chosen scanner and then, for every finding:
 
 1. **Filters**: findings below the **Minimum severity** are skipped.
-2. **Creates the finding** with its locations (URLs, hosts, files, packages). New locations are added to the asset.
+2. **Creates the finding** with its locations (URLs, hosts, files, packages). New locations are added to the asset. A
+   finding that the report itself marks as fixed or as a false positive comes in closed; a spreadsheet says so in its
+   **Status** column *(new in 2.1.0)*, a custom format with its **Status values** *(new in 2.2.0)*.
 3. **Sets the SLA** due date from the asset's SLA configuration, and the **priority**, **risk** and **risk score**
    from its risk model and business context
    ([SLAs and prioritization](../administration/03-slas-and-prioritization.md)).
+   * *(new in 2.2.0)* The finding's **Reachability**, a factor of the risk model, is filled in from the report when the
+     scanner says whether the vulnerable code can be reached (Snyk, Semgrep Supply Chain, Black Duck, govulncheck), else
+     from a tag such as `reachable`, `unreachable` or `reachability:runtime`. A finding without either counts as
+     potentially reachable on an asset marked **Internet accessible**, and stays unknown on every other
+     ([Reachability](../administration/03-slas-and-prioritization.md#reachability)). Before 2.2.0 an upload left it
+     unknown. A scan update does not change it on the findings that are there already.
+   * *(new in 2.2.2)* When an approved control of the asset covers all vulnerabilities of the finding, the finding gets
+     the lower risk at once, before playbooks run and tickets are opened ([Controls](../findings/09-controls.md)).
 4. **Gives it an owner** by its category *(new in 1.1.24)*, as **Settings › Risk & matching › Vulnerability routing**
    says. By default, **Application** and **Web** findings go to the asset's **Application owner**, *(changed in
    1.1.28)* **Database** findings to its **Database owner** (while nobody can take them, to the team called **Database
@@ -97,7 +107,8 @@ After the upload, Yaqiz also:
   ([Issue trackers](../connectors/03-issue-trackers.md)).
 
 The result of an upload shows how many findings were **Created**, **Closed**, **Reopened** and **Untouched**, by
-severity, and how many were duplicates of existing findings.
+severity, and how many were duplicates of existing findings. *(new in 2.1.0)* **Preview changes** shows the same numbers
+before you upload, and saves nothing ([Preview changes](02-one-or-many-assets.md#preview-changes-new-in-210)).
 
 ## Permissions
 
@@ -122,6 +133,7 @@ until a valid license is installed, so nobody can upload scan reports."
   server, and **Many assets** checks their matches in the background *(new in 1.1.14)*. The administrator can change
   this limit with `YQ_SYNC_IMPORT_MB`
   ([Run in background and the 8 MB limit](02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
+  *(new in 2.1.0)* **Preview changes** works for reports up to this limit.
 
 ## Related
 

@@ -40,7 +40,8 @@ and triage](02-statuses.md).
    * **Classification**: **Vulnerability IDs (CVE, GHSA…)** (press Enter after each), **CWE** (a number such as `79`,
      or `CWE-79`), **CVSS v3 vector** (for example `CVSS:3.1/AV:N/AC:L/…`) and **Tags**.
    * **Location**: **File path** and **Line**, or **Library** and **Version**.
-   * **Ownership**: the **Assignee**.
+   * **Ownership**: the **Assignee**, who must be able to see the asset's findings and, *since 2.0.3*, be somebody you
+     may look up ([Assign](02-statuses.md#assign-assignee-and-owner-team)).
    * **Custom fields** *(new in 1.1.19)*: the finding fields your administrator added under **Settings › Lists &
      fields › Custom fields**. A required one must be filled in: until it is, **Create finding** stays disabled and
      says which field is missing.
@@ -51,7 +52,9 @@ and triage](02-statuses.md).
 * The finding starts **Open** and **Confirmed**, because a person recorded it. You are recorded as its **Reporter**,
   and its **Found by** is the scanner of its scan.
 * Yaqiz works out its category, priority, risk and SLA due date, as for an uploaded finding. CVEs get EPSS and KEV data
-  from the next enrichment.
+  from the next enrichment. Its **Reachability** is **Unknown** until you set it under **Edit**: Yaqiz fills it in only
+  for findings from uploads and connectors *(new in 2.2.0)*. When an approved control of the asset covers its
+  vulnerabilities, the risk is lower from the start ([Controls](09-controls.md), *new in 2.2.2*).
 * It is not compared with other findings. If it repeats a finding that already exists, mark it with **⋯ › Mark as
   duplicate of…** ([Duplicates and deduplication](03-duplicates.md)).
 * Keep manual findings out of the scans of scanners. An update of a scan closes the open findings of that scan that
