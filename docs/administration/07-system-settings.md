@@ -13,7 +13,9 @@ the server: see the [support guide](../support/README.md).
 
 **Settings › System settings** holds instance-wide behavior in sections; on a wide screen, **Filter sections** on the
 left finds one. Change values, then click **Save settings**, or **Discard**. Every section needs **Edit system
-settings** (`config.settings`); the **Notifications** section can also be changed with **Manage team alerts**.
+settings** (`config.settings`); the **Notifications** section can also be changed with **Manage team alerts**. *(Changed
+in 2.0.3)* The settings that protect sign-in can be made stricter by any of these administrators, but only a superuser
+can relax them ([Who can relax these settings](02-sign-in.md#who-can-relax-these-settings-changed-in-203)).
 
 | Section | Main settings |
 |---|---|
@@ -27,12 +29,13 @@ settings** (`config.settings`); the **Notifications** section can also be change
 | **Notifications** | **Email**, **Slack**, **Microsoft Teams** and **Webhooks**, with their addresses and URLs |
 | **Enrichment** | **EPSS scores** and **CISA KEV catalog**, with their feed URLs |
 | **Outbound connections** | **Allowed internal destinations** |
-| **Banners** | **Announcement** and its style, **Login banner**, **Report disclaimer** |
+| **Banners** | **Announcement** and its style, **Login banner**, **Report disclaimer**, **Report accent colour** and **Report logo** *(new in 2.2.0)* |
 | **Users** | Default group, passwords, sign-out after inactivity, two-step verification, password sign-in |
 
 *(Since 1.1.19)* The **Team name** is shown under the product name in the sidebar and in the footer of HTML and PDF
 reports. The **Landing page** is where users go after signing in, for example `/` (Home) or `/findings`; a link
-someone followed to the sign-in page still wins.
+someone followed to the sign-in page still wins. People who use a **Sign in with …** button (single sign-on) land on
+Home.
 
 * **Calendar** and **Bundles** (both on by default; **Bundles** was called **Finding groups** before 1.1.29) show or
   hide a part of Yaqiz for everyone *(changed in 1.1.26)*. While **Calendar** is off, **Workspace › Calendar** is not
@@ -51,15 +54,32 @@ someone followed to the sign-in page still wins.
   secrets: only their start is shown, and you replace them to change them. Email needs a mail server set up on the
   server; the section says so when it is missing.
 * **Announcement** is shown at the top of every page; tick **Users can dismiss it** to let people hide it.
+* **Report accent colour** and **Report logo** (section **Banners**, *new in 2.2.0*) give HTML and PDF reports your
+  look. Pick a color or type its code, such as `#0f766e`, and choose an image of up to 1 MB. **Reset** and **Remove** go
+  back to the default blue and to no logo ([Logo and accent
+  color](../reports/05-reports-and-schedules.md#logo-and-accent-color-new-in-220)).
+* Generated reports stay until somebody deletes them *(changed in 2.2.1)*. There is no setting for it on this page: to
+  have old reports deleted every day, the server administrator sets `YQ_REPORT_RETENTION_DAYS` or
+  `YQ_REPORT_RETENTION_MAX` in `.env` ([How long reports are
+  kept](../reports/05-reports-and-schedules.md#how-long-reports-are-kept-changed-in-221)).
 * **Block self-approval** (section **Accepted risks**, on by default) keeps the requester of an accepted risk from
   approving it. Since 1.1.14 it applies to superusers too. *(Changed in 2.0.0)* Every accepted risk now goes to an
   approver; while this is on, the requester's request page does not offer them **Approve** and says that another
-  approver approves it ([Accepted risks](../findings/04-risk-acceptances.md)).
+  approver approves it ([Accepted risks](../findings/04-risk-acceptances.md)). *(New in 2.2.2)* It holds for controls
+  too: while it is on, nobody can approve a control they asked for ([Controls](../findings/09-controls.md)).
+* *(New in 2.2.2)* **Notify before expiration** (section **Accepted risks**) also says how many days before its last day
+  Yaqiz warns that a control ends. **Default expiration** is for accepted risks only: for a control, 90 days are
+  suggested, and 180 days are the maximum.
 * Section **SLA & grading** grades each asset A, B, C, D or F from its open findings. Each asset gets a score from 0
   to 100; **Grade thresholds (minimum score)** set the lowest score for A, B, C and D (90, 80, 70 and 60 by default),
   and scores below the D threshold are graded F. With **Only confirmed findings count towards grades**, only
   confirmed findings lower the score. *(Changed in 1.1.30)* 1.1.29 called this section **SLA & health** and showed the
   score in colored bands instead of the grade.
+* **Notify on SLA breach** (section **SLA & grading**, off by default, *changed in 2.2.0*) sends an alert 14 days, 7
+  days and 1 day before the SLA date of an open finding, and once more when the date has passed. The members of the
+  finding's owner team get it directly; without an owner team, it goes to the people who chose the event under **My
+  alerts**. The channels chosen under **Team alerts** get it in both cases. Other days can be set only through the API
+  ([SLA alerts](03-slas-and-prioritization.md#sla-alerts)).
 * **Background uploads from the UI** (section **Uploads**) makes **Run in background** start switched on for uploads
   started on the **Upload scan** page; it can still be switched off for one upload. It takes effect since 1.1.14;
   before, the setting was saved but not used. **Background uploads from the API** runs in the background the API calls
@@ -69,10 +89,10 @@ someone followed to the sign-in page still wins.
   or many assets](../import/02-one-or-many-assets.md#run-in-background-and-the-8-mb-limit)).
 * **1.x API for scripts (/api/v2/)** (section **API**, *new in 2.0.0*) lets scripts written for Yaqiz 1.x keep
   calling `/api/v2/` with an API token. It is on for installations upgraded from 1.x and off for new installations.
-  While it is off, these calls and `POST /api/v2/api-token-auth/` are refused with `410 Gone` and the code
-  `legacy_api_off`; scripts use `/api/v3/` instead (its documentation is at `/api/v3/docs/`). The web app,
-  `/api/v2/health/` and incoming webhooks (`/api/v2/hooks/…`) are never affected. **Settings › System status** shows
-  how many script calls `/api/v2/` answered in the last 30 days and who called last
+  *(Changed in 2.0.3)* Only a superuser can turn it on. While it is off, these calls and `POST /api/v2/api-token-auth/`
+  are refused with `410 Gone` and the code `legacy_api_off`; scripts use `/api/v3/` instead (its documentation is at
+  `/api/v3/docs/`). The web app, `/api/v2/health/` and incoming webhooks (`/api/v2/hooks/…`) are never affected.
+  **Settings › System status** shows how many script calls `/api/v2/` answered in the last 30 days and who called last
   ([System status and audit log](06-system-status-and-audit.md#system-status)): move those scripts to `/api/v3/`, then
   turn the switch off.
 
@@ -82,6 +102,8 @@ switch). Assets are graded as before.
 
 ![System settings, Notifications section](../user-guide/images/07-system-settings.png)
 
+<img src="../images/settings-banners-report-logo.png" width="450" alt="The Banners section with the login banner, the report disclaimer, the report accent colour and the report logo">
+
 ## Optional features
 
 **Settings › Optional features** turns optional modules on or off for everyone at once. Only superusers can change
@@ -90,8 +112,8 @@ them; others see "Only superusers can change optional features."
 * **Footprint**, **Connected tools**, **Playbooks** and **Root cause correlation** (all on by default) show or hide
   **Scope › Footprint**, **Intake › Connected tools**, **Respond › Playbooks** and **Respond › Root causes**.
 
-The page also lists other modules, for example **Custom fields**, **Duplicate groups**, **Fix campaigns** and **AI
-assistant**.
+The page also lists the modules **Custom fields**, **Custom formats**, **Duplicate groups** and **Fix campaigns**.
+*(Changed in 2.2.0)* **AI assistant**, a switch that had no effect, is no longer listed.
 
 *(Changed in 2.0.0)* This page was called **Feature flags**. The features have the names the menu uses: **Triage
 Engine**, **Locations**, **Upstream Connectors**, **Remediation Center** and **Dedupe Pools** are now **Playbooks**,
@@ -111,7 +133,8 @@ connectors and advisory feeds reach a server on your internal network (such as 1
 2. Click **Save settings**. The change is recorded in the audit log.
 
 Loopback, link-local and cloud metadata addresses, and Yaqiz's own services, are always refused. A refused destination
-says how to allow it. Entries in `.env` (`YQ_OUTBOUND_ALLOW`) are shown under **From the server configuration**.
+says how to allow it. Entries in `.env` (`YQ_OUTBOUND_ALLOW`) are shown under **From the server configuration**. The
+servers people sign in with (LDAP, OpenID Connect and SAML) are set in `.env` and need no entry here.
 
 *(New in 1.1.23)* **Test connection** on a connected tool shows the same message before the tool is saved, so you can
 allow the address first ([Test connection](../connectors/02-scanner-connectors.md#test-connection-new-in-1123)).
@@ -123,8 +146,9 @@ allow the address first ([Test connection](../connectors/02-scanner-connectors.m
 **Settings › Risk & matching › Auto-enrichment** (called **Finding enrichment** before 2.0.0) shows **CVEs tracked**,
 **Known exploited (KEV)** and **Last enriched**. Under **Sources**, turn **EPSS lookup** and **CISA KEV lookup** on or
 off, and set an internal mirror in **EPSS feed URL** or **KEV feed URL** if the server has no internet access (an empty
-URL uses the public feed). Enrichment runs daily; superusers can click **Run enrichment now**. The data raises the
-priority of exploitable findings and can cap SLA due dates.
+URL uses the public feed). *(New in 2.0.3)* A feed of more than 64 MB, or more than 256 MB unpacked, is refused.
+Enrichment runs daily; superusers can click **Run enrichment now**. The data raises the priority of exploitable findings
+and can cap SLA due dates.
 
 ## Advisory feeds and the watchlist
 
@@ -196,13 +220,16 @@ adds the new regulations without renaming or deleting yours; see
    then Yaqiz is view only ([License](05-license.md)).
 3. **Settings › System settings**: set the **Team name**; under **Notifications**, set up email and the Slack or Teams
    URLs; under **Users**, choose the **Default group**, decide on two-step verification and **Sign out after
-   inactivity**; add a **Login banner** if your policy needs one. Click **Save settings**.
+   inactivity**; under **Banners**, add a **Login banner** if your policy needs one, and your **Report logo** *(new in
+   2.2.0)*. Click **Save settings**.
 4. **Settings › Roles** and **Settings › Groups**: create one group per team and decide its roles
    ([Users, groups and roles](01-users-groups-roles.md)). *(New in 1.1.28)* A team that is to own assets or
    vulnerabilities needs access to them itself, through its global role or a membership: its members' access does not
    count.
 5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in; create a
-   service user for each CI/CD pipeline ([API tokens](../automation/03-api-tokens.md)).
+   service user for each CI/CD pipeline ([API tokens](../automation/03-api-tokens.md)). *(New in 2.1.0)* With LDAP or
+   single sign-on, let the groups of your directory fill the groups of Yaqiz under **Settings › SSO group mappings**
+   ([Sign-in](02-sign-in.md#sso-group-mappings-new-in-210)).
 6. Grant access where people work: on each organization or asset, open the **Members** tab and add users or groups,
    or select assets on **Scope › Assets › All** and choose **Give access…** *(changed in 1.1.28)*. Access is not
    ownership: the owners of an asset are chosen apart ([Owners and members](../assets/04-owners-and-members.md)).

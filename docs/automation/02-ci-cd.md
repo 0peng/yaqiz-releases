@@ -4,18 +4,20 @@
 
 A pipeline can send its scan results to Yaqiz on every build: a dependency scan, a container scan, a static analysis. It
 uses the same upload as the **Upload scan** page, through the REST API with an API token. This page explains how to set
-a pipeline up, the upload calls and their fields, how names find the right asset, and what the answers mean. What an
-upload does with the findings is explained in [Introduction to uploading](../import/01-introduction.md) and [Updating a
-scan](../import/05-reimport.md). Tokens are covered in [API tokens](03-api-tokens.md). *(changed in 2.0.0)* The calls
-below use `/api/v3/`, whose paths and fields have the names of the pages, such as `upload/` and `assessment_name`.
-Pipelines written for 1.x, which call `/api/v2/import-scan/` with `scan_type` and `engagement_name`, keep working while
-the 1.x API for scripts is on ([The 1.x API for scripts](03-api-tokens.md#the-1x-api-for-scripts)).
+a pipeline up, the upload calls and their fields, how to preview an upload *(new in 2.1.0)*, how names find the right
+asset, and what the answers mean. What an upload does with the findings is explained in
+[Introduction to uploading](../import/01-introduction.md) and [Updating a scan](../import/05-reimport.md). Tokens are
+covered in [API tokens](03-api-tokens.md). *(changed in 2.0.0)* The calls below use `/api/v3/`, whose paths and fields
+have the names of the pages, such as `upload/` and `assessment_name`. Pipelines written for 1.x, which call
+`/api/v2/import-scan/` with `scan_type` and `engagement_name`, keep working while the 1.x API for scripts is on
+([The 1.x API for scripts](03-api-tokens.md#the-1x-api-for-scripts)).
 
 ## Set up a pipeline
 
 1. **Get a token.** Ask an administrator for a service user with the **Uploader** role (called **API_Importer** before
    2.0.0) on the organization the pipeline uploads into, and for its token ([API tokens](03-api-tokens.md)). For your
-   own scripts you can use your personal token.
+   own scripts you can use your personal token. *(changed in 2.0.3)* Changing your password ends that token: create a
+   new one and store it again.
 2. **Store it** in your CI system as a secret, for example `YAQIZ_API_TOKEN`. Never write it into the pipeline file.
 3. **Build the command.** Open **Intake › Upload scan** and choose the scanner (**Scan type**), the destination and the
    options as for an upload by hand. The **Automate from a pipeline** card on the right shows the matching `curl`
@@ -59,6 +61,31 @@ curl --fail -X POST "https://vm.example.com/api/v3/upload/update/" \
 shows it, such as `Trivy`. The earlier names, such as `Trivy Scan`, still work and land on the same scanner, so
 pipelines need no change.
 
+*(new in 2.1.0)* `upload/update/` follows a report that says itself what is fixed: a finding that the report marks as
+fixed, as a false positive or as not open is closed, whatever `close_missing` says ([When the report says what is
+fixed](../import/05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)).
+
+### Preview an upload *(new in 2.1.0)*
+
+Send `dry_run=true` with `upload/` or `upload/update/` to see what the call would do. Yaqiz runs the upload and takes
+all of it back: nothing is saved, and no notification, playbook or ticket follows. The answer is **200** with the
+`statistics` that the upload would have:
+
+```json
+{"dry_run": true, "asset_created": false,
+ "statistics": {"created": {"critical": 1, "high": 2, "medium": 0, "low": 0, "info": 0, "total": 3},
+                "closed": {"critical": 0, "high": 1, "medium": 4, "low": 0, "info": 0, "total": 5},
+                "reactivated": {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
+                "untouched": {"critical": 0, "high": 6, "medium": 11, "low": 2, "info": 0, "total": 19},
+                "duplicates": 1}}
+```
+
+* `asset_created` is `true` when the upload would create the asset. `warnings` is there when the upload would warn.
+* The call needs the permissions of the upload, and is refused as the upload would be.
+* A preview runs at once, whatever `background_upload` says, so a report larger than 8 MB (`YQ_SYNC_IMPORT_MB`) is
+  refused with **400**.
+* For many assets, `dry_run=true` with `upload/split/` checks the matches instead ([Tips](#tips)).
+
 ## Fields
 
 * **Where to**: `assessment` (the assessment's id), or `organization_name`, `asset_name` and `assessment_name` (the
@@ -71,7 +98,8 @@ pipelines need no change.
 * **Closing**: `close_missing`, `close_missing_asset_wide` (across the whole asset), `keep_closed`.
 * **Build details**: `version`, `branch` (**Branch**), `commit` (**Commit**), `build`, `environment`, `service`.
 * **Bundles and tags**: `bundle_by` (**Bundle findings by**), `tags`, `tag_findings`, `tag_locations`.
-* **Other**: `push_to_tracker` (open tickets for new findings), `background_upload`.
+* **Other**: `push_to_tracker` (open tickets for new findings), `background_upload`, `dry_run` *(new in 2.1.0)*
+  ([Preview an upload](#preview-an-upload-new-in-210)).
 
 On `/api/v2/` these fields keep their 1.x names, such as `engagement_name`, `test_title`, `auto_create_context`,
 `close_old_findings`, `commit_hash` and `group_by`; the
@@ -96,11 +124,13 @@ not enabled." (or "Organization …" or "Assessment …"; the message keeps the 
 
 | Status | Meaning |
 |---|---|
+| **200** | Nothing was uploaded: the preview of an upload (`dry_run=true`) *(new in 2.1.0)*, or a **Many assets** check |
 | **201** | Uploaded: the answer holds `scan` (the scan's id) and the `statistics` (created, closed, duplicates, …) |
 | **202** | Queued as a background upload; an alert tells the user when it is done. For a **Many assets** check (`dry_run=true`) of a large report: queued as a background check, with a `check_url` to poll *(new in 1.1.14)* |
-| **400** | A field is missing or wrong; the answer names the field |
+| **400** | A field is missing or wrong; the answer names the field. *(new in 2.1.0)* Also a preview of a report larger than 8 MB |
+| **401** | The token was replaced or revoked, or has expired; *(changed in 2.0.3)* a personal token also ends when its owner changes their own password ([When a call is refused](03-api-tokens.md#when-a-call-is-refused)) |
 | **403** | The token's user may not upload there, or may not create what is missing. *(Since 1.1.21)* Also every call while Yaqiz is view only, without a valid license: the answer has the code `license_read_only` ([API tokens](03-api-tokens.md)). *(Since 1.1.26)* So does a request for a token with a user name and password (`POST /api/v3/auth/token/`): keep the stored token |
-| **410** | *(new in 2.0.0)* A call to `/api/v2/` while the 1.x API for scripts is off: the answer has the code `legacy_api_off`; use `/api/v3/` ([API tokens](03-api-tokens.md#the-1x-api-for-scripts)) |
+| **410** | *(new in 2.0.0)* A call to `/api/v2/` while the 1.x API for scripts is off: the answer has the code `legacy_api_off`; use `/api/v3/` ([API tokens](03-api-tokens.md#the-1x-api-for-scripts)). *(changed in 2.0.3)* Only a superuser can turn it on again |
 | **404** | The assessment or scan was not found, or the user may not see it |
 
 A report larger than 8 MB always runs in the background, and so do all API uploads when **Background uploads from the

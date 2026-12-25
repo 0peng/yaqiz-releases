@@ -5,20 +5,36 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an upload works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how **Update scan** keeps a scan up to
-date and closes what was fixed, and where to see what each upload did. Written for Yaqiz 2.0.0, with the names its
-menu and screens use since 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)), and with the changes of
-1.1.28 and 1.1.27; what each release added is marked with its version, such as *(new in 1.1.24)*. To add or change
-endpoints themselves from a spreadsheet, see [Endpoint uploads](../assets/08-endpoints.md#scope--endpoints--uploads)
-*(new in 1.1.16)*.
+date and closes what was fixed, and where to see what each upload did. Written for Yaqiz 2.2.2, with the names its
+menu and screens use since 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)); what each release added is
+marked with its version, such as *(new in 1.1.24)*. To add or change endpoints themselves from a spreadsheet, see
+[Endpoint uploads](../assets/08-endpoints.md#scope--endpoints--uploads) *(new in 1.1.16)*.
 
 | Page | What it covers |
 |---|---|
-| [Introduction to uploading](01-introduction.md) | Ways findings get in, where they land, what happens to them, an owner by category *(new in 1.1.24)*, owners of new assets *(new in 1.1.28)*, permissions and size limits |
-| [One asset or many assets](02-one-or-many-assets.md) | One asset, **Many assets**, new hosts as servers or endpoints *(new in 1.1.15)* and their owners *(new in 1.1.28)*, applications on a server, checks, background uploads |
-| [Excel, Word and CSV findings](03-spreadsheets-and-word.md) | Templates, columns, host, Port and Asset columns |
-| [Custom formats](04-universal-parser.md) | Teach Yaqiz a CSV, JSON or XML format without code, and who may create and use custom formats |
-| [Updating a scan and closing fixed findings](05-reimport.md) | Matching, reopening and closing, and the safeguards |
+| [Introduction to uploading](01-introduction.md) | Ways findings get in, where they land, what happens to them, the controls that cover them *(new in 2.2.2)*, an owner by category *(new in 1.1.24)*, owners of new assets *(new in 1.1.28)*, permissions and size limits |
+| [One asset or many assets](02-one-or-many-assets.md) | One asset, **Preview changes** *(new in 2.1.0)*, **Many assets**, new hosts as servers or endpoints *(new in 1.1.15)* and their owners *(new in 1.1.28)*, applications on a server, checks, background uploads |
+| [Excel, Word and CSV findings](03-spreadsheets-and-word.md) | Templates, columns, the **Status** column *(new in 2.1.0)*, host, Port and Asset columns |
+| [Custom formats](04-universal-parser.md) | Teach Yaqiz a CSV, JSON, XML or Excel *(new in 2.2.0)* format without code, status values and changing a value while it is read *(new in 2.2.0)*, and who may create and use custom formats |
+| [Updating a scan and closing fixed findings](05-reimport.md) | Matching, reopening and closing, reports that say what is fixed *(new in 2.1.0)*, and the safeguards |
 | [Scan history](06-import-history.md) | The list of scans (**Scope › Scans**), the upload history of a scan, what each count opens |
+
+New in 2.2.2: when an approved control of the asset covers the vulnerabilities of a new finding, for example a web
+application firewall that blocks the attack, the finding comes in with the lower risk
+([What happens on upload](01-introduction.md#what-happens-on-upload)).
+
+New in 2.2.0: **Custom formats** read Excel (`.xlsx`) reports, turn the values of a report's status column into open,
+fixed or false positive, and can change a value while it is read, for example take "Critical" out of "P1-Critical"
+([Custom formats](04-universal-parser.md)). New findings get their **Reachability** from the reports of Snyk, Semgrep,
+Black Duck and govulncheck, or from a tag ([What happens on upload](01-introduction.md#what-happens-on-upload)). 2.2.1
+changes nothing in this section.
+
+New in 2.1.0: **Preview changes** on **Upload scan** shows what a report would create, close and reopen, and saves
+nothing ([Preview changes](02-one-or-many-assets.md#preview-changes-new-in-210)). **Update scan** closes a finding that
+the report itself marks as fixed, as a false positive or as not open, and reopens an **Inactive** finding that the
+report lists as open ([When the report says what is
+fixed](05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)). A spreadsheet or Word report can say so in a
+**Status** column ([The Status column](03-spreadsheets-and-word.md#the-status-column-new-in-210)).
 
 New in 2.0.0: the upload pages are in the **Intake** section of the menu: **Intake › Upload scan** and **Intake ›
 Custom formats**. Scan history is no longer in the menu: it was the same page as **Scope › Scans**, which **Scan

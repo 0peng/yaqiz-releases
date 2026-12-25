@@ -6,7 +6,9 @@ Accepting a risk means deciding, on purpose, not to fix a finding for now. *(Cha
 **Submit risk acceptance…**. A risk acceptance (an accepted risk) is a documented decision with an owner, an expiry
 date and the findings it covers. An approver approves it, and only then are its findings risk accepted. This page
 explains how to submit one, how approval and expiry work, and an example for servers covered by paid extended security
-updates. For the other statuses, see [Finding statuses and triage](02-statuses.md).
+updates. For the other statuses, see [Finding statuses and triage](02-statuses.md). *(New in 2.2.2)* When something
+blocks the attack, or makes it harder, until you fix the finding, use a control instead: the finding stays open with a
+lower risk ([Control or accepted risk?](09-controls.md#control-or-accepted-risk)).
 
 ## Where to submit
 
@@ -20,6 +22,7 @@ updates. For the other statuses, see [Finding statuses and triage](02-statuses.m
 A risk acceptance covers the open findings of one asset. From **Bulk actions**, the form takes the asset that most of
 the selected findings belong to. Findings of other assets, and findings that are not open (fixed, risk accepted, false
 positive or out of scope), are left out, and the form says so under **Asset**. Submit one risk acceptance per asset.
+Tick the findings for it: after **Select all … matching** *(new in 2.2.0)*, **Bulk actions** does not offer it.
 
 Submitting needs the permission to add accepted risks and the permission to edit findings; the Analyst, Maintainer and
 Owner roles have both. *(Since 1.1.21)* Without them, **Submit risk acceptance…** is not shown. Findings you may not
@@ -33,7 +36,9 @@ it is not allowed, the form says "Risk acceptance is turned off for this asset."
 2. Enter a **Name** and choose the **Asset**. A risk acceptance covers findings of one asset.
 3. Choose the **Recommendation** (what the security team advises) and the **Decision** (what was decided): **Accept**,
    **Avoid**, **Reduce** (called Mitigate until 1.1.28), **Fix** or **Transfer**. Explain them under **Recommendation
-   details** and **Decision details**: compensating controls, business justification, ticket references.
+   details** and **Decision details**: compensating controls, business justification, ticket references. With every
+   decision, also with **Reduce**, the findings become risk accepted and leave the open lists. *(New in 2.2.2)* To keep
+   them open with a lower risk, choose **Add control…** on the finding ([Controls](09-controls.md)).
 4. Enter **Accepted by**: the name or role of the person who accepts the risk, for example `CISO`. You become the
    **Owner** of the risk acceptance, as its requester.
 5. Check the **Expiration date**. It is proposed 90 days ahead; leave it empty for no expiry.
@@ -46,11 +51,13 @@ The risk acceptance is **Pending approval**. Its findings stay open until an app
 
 ![Submit risk acceptance dialog with findings selected](../user-guide/images/04-risk-acceptance-new.png)
 
-**Respond › Accepted risks** lists every risk acceptance with its **Asset**, **State**, **Decision**, number of
-**Findings**, **Accepted by**, **Owner** and **Expires** date; **Recommendation** is a column you can add. *(Changed in
-2.0.2)* By default the list shows the live states — **Pending approval**, **Active** and **Expired**; **Rejected** and
-**Revoked** requests are left out of the queue until you ask for them under **State**. Filter by **State** (**Pending
-approval**, **Active**, **Rejected**, **Expired**, **Revoked**), **Expiring within N days**, **Asset** or **Owner**.
+**Respond › Accepted risks** has two tabs *(new in 2.2.2)*: **Accepted risks**, described here, and **Controls**
+([Controls](09-controls.md#where-you-see-it)). The first lists every risk acceptance with its **Asset**, **State**,
+**Decision**, number of **Findings**, **Accepted by**, **Owner** and **Expires** date; **Recommendation** is a column
+you can add. *(Changed in 2.0.2)* By default the list shows the live states — **Pending approval**, **Active** and
+**Expired**; **Rejected** and **Revoked** requests are left out of the queue until you ask for them under **State**.
+Filter by **State** (**Pending approval**, **Active**, **Rejected**, **Expired**, **Revoked**), **Expiring within N
+days**, **Asset** or **Owner**.
 
 ## Approvals
 
@@ -67,9 +74,10 @@ findings are not risk accepted until it is approved.
 Approving needs the permission "Approve or reject accepted risks" (the Maintainer and Owner roles have it). With
 **Block self-approval** on (the default, under **Settings › System settings**, section **Accepted risks**), the
 requester cannot approve their own request; accepting a finding is an approval, so this covers accepting findings too.
-Since 1.1.14 this applies to superusers too. The requester's page offers no **Accept** and says "You requested it, so
-another approver approves it."; they can still **Reject** findings if they may approve. If the request changes after the
-approver opened it, approving is refused until they review it again.
+Since 1.1.14 this applies to superusers too, and *(since 2.2.2)* it holds for controls as well. The requester's page
+offers no **Accept** and says "You requested it, so another approver approves it."; they can still **Reject** findings
+if they may approve. If the request changes after the approver opened it, approving is refused until they review it
+again.
 
 ### Decide findings one by one
 
@@ -162,6 +170,7 @@ acceptance is deleted later, the step changes nothing and the run reports it. Se
 ## Related
 
 * [Finding statuses and triage](02-statuses.md)
+* [Controls](09-controls.md): keep a finding open with a lower risk *(new in 2.2.2)*
 * [Operating system and end of life](../assets/05-operating-system-and-end-of-life.md)
 * [End-of-support list](../administration/04-end-of-support-list.md)
 * [System settings](../administration/07-system-settings.md)

@@ -48,7 +48,8 @@ Without the upload permission, **Intake › Upload scan** is not in your menu, a
      assessment if they do not exist** checked to create what is missing; otherwise the upload fails when any of them
      is missing. An assessment created this way has the type Pipeline and the status In progress.
 5. Optionally enter a **Scan title** (it defaults to the scan type).
-6. Under **3. Options**, adjust what you need (see the table below), then click **Upload scan**.
+6. Under **3. Options**, adjust what you need (see the table below), then click **Upload scan**. *(new in 2.1.0)* To see
+   first what the report would do, click **Preview changes** (see **Preview first** below).
 
 For a report that covers many servers, choose **Many assets** under **2. Destination** instead; see
 [One upload for many assets](#one-upload-for-many-assets).
@@ -59,10 +60,16 @@ For a report that covers many servers, choose **Many assets** under **2. Destina
 |---|---|
 | **Scan date** | Discovery date of the new findings. Defaults to the date in the report, or today. |
 | **Minimum severity** | Findings below this severity are skipped. |
-| **Open**, **Confirmed** | **Not specified** keeps what the report says (by default new findings are open and not confirmed); **Yes** or **No** overrides it. |
+| **Open**, **Confirmed** | **Not specified** keeps what the report says (by default new findings are open and not confirmed); **Yes** or **No** overrides it. A finding that the report calls fixed or a false positive stays closed all the same. |
 | **Tags** | Tags for the scan. Tick **Also tag findings** or **Also tag locations / endpoints** to copy them. |
 | **Close old findings** | Closes findings from earlier uploads of the same scanner in this assessment that are not in this report. **Across the whole asset** looks in every assessment of the asset. |
 | **Build, bundles and environment** | Click to expand: **Bundle findings by** (creates [bundles](04-working-with-findings.md#bundles)), **Environment** (default Development), **Service** (when several applications share one asset; matching and closing then stay within that service), **Version**, **Branch**, **Commit**, **Build ID**. *(Changed in 1.1.26)* While **Bundles** is turned off under **Settings › System settings**, **Bundle findings by** is not offered and the section is called **Build and environment**. |
+
+**Preview first** *(new in 2.1.0)*. **Preview changes**, above the upload button, shows what a report would do, for a
+new scan and for a scan update. The card **Import preview** (**Update preview** for an update) counts the findings that
+would be **Created**, **Closed**, **Reopened** and left **Untouched**; nothing is saved. It takes reports up to 8 MB. No
+card appears when the report is larger, or when the upload itself would be refused, for example because the file is not
+a report of the chosen scanner ([Preview changes](../import/02-one-or-many-assets.md#preview-changes-new-in-210)).
 
 **The result.** An **Upload complete** card shows how many findings were **Created**, **Closed**, **Reopened** and
 **Untouched**, by severity, how many were duplicates of existing findings, and any warnings. Use **View scan**,
@@ -176,8 +183,9 @@ row; the other assets are uploaded all the same.
 
 **Monthly uploads.** Upload each new report into the same assessment with **Close old findings** on (it is off by
 default here). On each asset, Yaqiz then closes the findings of earlier uploads of this scanner in this assessment that
-the new report no longer lists. A server missing from the report keeps its findings: a vulnerability report lists only
-hosts with findings, so a missing server does not prove that its findings were fixed.
+the new report no longer lists. A finding that the report lists as fixed counts as listed, so the earlier one stays
+open: leave fixed findings out of the export. A server missing from the report keeps its findings: a vulnerability
+report lists only hosts with findings, so a missing server does not prove that its findings were fixed.
 
 **New assets for unmatched hosts.** With **Create an asset for each one in organization**, each host that matches no
 asset gets a new asset in that organization, named after its host name, or its IP address when it has none. Since
@@ -230,6 +238,13 @@ Fortify `.fpr` and Black Duck report `.zip` files are uploaded as they are. *(Ch
 once, under its product's name, for example **Tenable (Nessus, Tenable.io, Tenable.sc)**, **Trivy** or **SARIF (any
 tool)**. The names it had before 1.1.29 (for example "Nessus Scan" or "Tenable Scan") still work in uploads, pipelines
 and connectors. For a format that is not listed, use the Generic findings file or a custom format.
+
+*(New in 2.2.0)* The reports of Snyk, Semgrep (Supply Chain), Black Duck and govulncheck can also say whether the
+vulnerable code can be reached. Yaqiz then sets the **Reachability** of the new findings, which counts in their priority
+([chapter 4](04-working-with-findings.md#severity-risk-priority-and-sla)).
+
+*(New in 2.2.2)* When an approved control of the asset, such as a web application firewall, covers the vulnerabilities
+of a new finding, the finding comes in with the lower risk ([chapter 4](04-working-with-findings.md#controls)).
 
 New in Yaqiz 1.1.10: 45 formats, listed in the table above: GitLab's security reports (SAST, dependency scanning,
 container scanning, DAST, API fuzzing, secret detection), code linters and analyzers, secret scanners, dependency
@@ -303,8 +318,11 @@ an Asset column](#name-each-findings-asset-in-an-asset-column)), **ComponentName
 **Mitigated** (true, yes, y, 1 or x), **VulnerabilityIds**, **VulnIdFromTool** and **Service**. The column names did not
 change in 1.1.29: **Mitigation** fills the finding's **How to fix**, **UniqueIdFromTool** its **Tool's finding ID**,
 **VulnIdFromTool** its **Tool's vulnerability ID**, and **Active**, **Verified** and **Mitigated** make it **Open**,
-**Confirmed** or **Fixed**. Names are not case sensitive and spaces and punctuation are ignored ("Component Name"
-works). When a standard column is missing, these wordings are accepted:
+**Confirmed** or **Fixed**. *(new in 2.1.0)* A **Status** column says it in words: Closed, Fixed, Resolved or Passed
+make the finding **Fixed**, False positive makes it a **False positive**, and any other text leaves it **Open**
+([The Status column](../import/03-spreadsheets-and-word.md#the-status-column-new-in-210)). Names are not case sensitive
+and spaces and punctuation are ignored ("Component Name" works). When a standard column is missing, these wordings are
+accepted:
 
 | Standard column | Also accepted |
 |---|---|
@@ -339,22 +357,30 @@ values in the second. The Word template contains both layouts.
 its Title, CWE, Line, File path and Description. If you change those between versions, the finding counts as new and
 the old one is closed. The **Match rules** card on the scan page shows the rule in use; an administrator can change
 it under **Settings › Risk & matching › Match rules** ([chapter 7](07-administration.md#risk--matching)),
-for example to match on the tool's finding ID (the **UniqueIdFromTool** column).
+for example to match on the tool's finding ID (the **UniqueIdFromTool** column). *(new in 2.1.0)* A retest report closes
+the findings that its **Status** column calls fixed. When a finding has several rows, for example one for each host, the
+first of them decides: put the rows that are still open first. Switch **Close old findings** off when the report lists
+only some of the scan's findings: the others would be closed too.
 
 ## Custom formats
 
-A custom format teaches Yaqiz any other CSV, JSON or XML format without code: you map the fields of a sample report
-once, and the custom format becomes a scanner named "<label> (custom format)" (before 1.1.29: "Universal Parser -
-<label>"). Use it for an in-house or niche tool whose output you upload regularly and cannot change; if you can shape
-the file yourself, the Generic findings file is simpler. Creating and editing custom formats needs the permission
-"Manage custom formats".
+A custom format teaches Yaqiz any other CSV, JSON, XML or Excel *(new in 2.2.0)* format without code: you map the fields
+of a sample report once, and the custom format becomes a scanner named "*label* (custom format)" (before 1.1.29:
+"Universal Parser - *label*"). Use it for an in-house or niche tool whose output you upload regularly and cannot change;
+if you can shape the file yourself, the Generic findings file is simpler. Creating and editing custom formats needs the
+permission "Manage custom formats".
 
 1. Go to **Intake › Custom formats** and click **New custom format**.
 2. **Sample report**: enter a **Label**, upload a real report (at most 5 MB), check the **File type** and, for JSON
    or XML, the **Items path** or **Item element** that holds the findings. Click **Detect fields**.
 3. **Field mapping**: choose the source for each finding field; **Title**, **Severity** and **Description** are
-   required. Under **Severity values**, map the tool's values ("Automatic" recognizes words such as critical, high,
-   moderate or 1-5) and set a **Default severity**.
+   required. Under **Severity values**, map the tool's values ("Automatic" recognizes words such as critical, high or
+   moderate, and scores from 0 to 10) and set a **Default severity**. *(new in 2.2.0)* When the report says what is
+   fixed, map that field to **Status** and choose under **Status values** what comes in as **Open**, **Mitigated /
+   closed** or **False positive**; a value you do not map comes in open. **+ transform…** under a source changes a value
+   while it is read, for example "P1-Critical" to "Critical". Of an Excel sample, only the values of the first three
+   findings are listed ([Create a custom format](../import/04-universal-parser.md#create-a-custom-format) says how to
+   map them all).
 4. **Preview & save**: check the parsed findings, then click **Create custom format** and **Upload a report with it**.
 
 On the **Custom formats** list, **Active** shows or hides a custom format on the Upload page. Renaming a custom format
@@ -368,7 +394,8 @@ Update the existing scan with a newer report to keep one up-to-date picture inst
    **Update scan** under **2. Destination** and pick the **Scan**. The scan type is taken from the scan.
 2. Choose the file and options. **Close old findings** is on by default; **Do not reopen** keeps fixed findings closed
    even if the report lists them again.
-3. Click **Update scan**.
+3. *(new in 2.1.0)* Click **Preview changes** to see how many findings the update would create, close and reopen.
+4. Click **Update scan**.
 
 Yaqiz matches each finding in the report against the findings of the scan, using the scanner's rule for scan updates
 (shown on the scan page under **Match rules**):
@@ -376,7 +403,8 @@ Yaqiz matches each finding in the report against the findings of the scan, using
 | Finding in the new report… | Result |
 |---|---|
 | matches an open finding | Stays open (**Untouched**). Fix version, file path, line and library version are refreshed; new locations are added and locations no longer reported are marked fixed. |
-| matches a Fixed finding | Reopened (counted as **Reopened**) with the note "Reopened: the … scan reports it again." With **Do not reopen**, it stays closed and gets a note instead. |
+| matches an open finding, and the report itself says that it is fixed, a false positive or not open *(new in 2.1.0)* | Closed as **Fixed**, **False positive** or **Inactive** (counted as **Closed**), also while **Close old findings** is off ([When the report says what is fixed](../import/05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)). |
+| matches a Fixed or, *(changed in 2.1.0)*, an Inactive finding | Reopened (counted as **Reopened**) with the note "Reopened: the … scan reports it again." With **Do not reopen**, it stays closed and gets a note instead. *(new in 2.1.0)* When the report says that it is not open, it stays closed too (**Untouched**). |
 | matches a False positive, Out of scope, Risk accepted or Duplicate finding | Left as it is (**Untouched**): your triage decisions survive scan updates. |
 | has no match | Created as a new finding, then checked for duplicates on the asset. |
 | *(an open finding of the scan is missing from the report)* | Closed as Fixed with the note "Fixed: the … scan no longer reports it.", when **Close old findings** is on. |
@@ -394,8 +422,9 @@ and finding counts, newest first. Filter it by **Scanner**, **Scanner category**
 On the scan page, the **Upload history** tab shows every upload and scan update: who ran it, when, the file name, build
 details and the counts of **created**, **closed**, **reactivated** (reopened), **untouched** and **duplicates**. Each
 count links to exactly those findings, and **Upload options** shows the options used. A warning appears when a scan
-update closed every open finding and matched none, which usually means the wrong report was uploaded. The page header
-also offers **Update scan**, **Upload a new scan into the assessment** and **Delete scan**.
+update closed every open finding and matched none, which usually means the wrong report was uploaded; *(new in 2.1.0)*
+it appears too when a retest report calls every finding fixed, and then nothing is wrong. The page header also offers
+**Update scan**, **Upload a new scan into the assessment** and **Delete scan**.
 
 ![Scan page showing the upload history timeline](images/03-import-history.png)
 
@@ -480,7 +509,7 @@ group). Each card shows the file types of the format and whether the tool is con
 **Add a connector**
 
 1. On **Intake › Connected tools**, find the tool in the **Tool catalog** and click **Connect to the API**.
-2. Enter a unique **Name**. Synced findings land in the assessment "Connector - <name>" of each mapped asset.
+2. Enter a unique **Name**. Synced findings land in the assessment "Connector - *name*" of each mapped asset.
 3. Fill in the connection fields; many have a hint that says where to find the value in the tool. **Tenable
    Nessus**: **Server URL** (`https://<host>:8834`, or `https://cloud.tenable.com`), **API access key** and **API
    secret key** (in Nessus under Settings › My Account › API Keys), optionally **Only scans in folder** and **Only scans
@@ -507,7 +536,7 @@ The connector's page also has **Test connection**, which tests the saved setting
    record, in the organization you choose; *new in 1.1.23*, an existing asset of that name in any letter case is
    reused) or **Ignore** for each record. **Remap** points a mapped record at another
    asset; the findings it already brought in stay where they are. Filter the table with **All**, **New**, **Mapped**,
-   **Ignored** and **Missing** (no longer found upstream), or type in **Filter records**.
+   **Ignored** and **Missing** (no longer found in the tool), or type in **Filter records**.
 3. Click **Sync** at the top to sync every mapped record now, or **Sync** in a record's row for that record only.
 
 *(new in 1.1.23)* A discovery no longer creates duplicate assets. It looks for an existing asset by name in any letter
@@ -525,16 +554,16 @@ and log.
 
 **What a sync does**
 
-* Each sync brings a mapped record's findings into the assessment "Connector - <name>" of its asset. The record's
+* Each sync brings a mapped record's findings into the assessment "Connector - *name*" of its asset. The record's
   first sync creates its scan and closes nothing. Every later sync updates that scan: findings the tool no longer
   reports are closed, and returning ones reopen (see [Update a scan](#update-a-scan)).
 * Several records of one connector can be mapped to the same asset, for example the http and https addresses of one
   site. Each record has a scan of its own, so their syncs never close each other's findings. The first record keeps
-  the scan named after the connector; the others get scans named "<connector name> - <record name>", and when two of
-  them have the same name, the later one also gets its record number: "(record <number>)".
+  the scan named after the connector; the others get scans named "*connector name* - *record name*", and when two of
+  them have the same name, the later one also gets its record number: "(record *number*)".
 * Where the tool exports its own report (Rapid7, Tenable Security Center, Nessus, Harbor, Nuclei, ZAP, Invicti …), the
   connector reads that report with the same parser as a file upload, so a sync and an upload give the same findings.
-* A record that the tool no longer lists gets the state **Missing upstream** and is not synced; its findings stay as
+* A record that the tool no longer lists gets the state **Missing in the tool** and is not synced; its findings stay as
   they are. The CISO Assistant and ManageEngine connectors keep their records instead, so the next sync closes the
   findings of a CISO Assistant asset that was deleted, or of a computer whose vulnerabilities are all fixed.
 * *(new in 1.1.23)* The asset inventory connectors fill in the asset's details at every sync. ServiceDesk Plus brings
@@ -544,6 +573,9 @@ and log.
   ([Asset inventory connectors](../connectors/02-scanner-connectors.md#asset-inventory-connectors-new-in-1123)).
 * Enabled connectors with a schedule are checked every 30 minutes and run discovery and sync when due. Failing records
   raise a "Connector … had N failing records" alert, and the connector's state turns to **Warning**.
+* *(new in 2.2.0)* A short interruption no longer makes a record fail: when the tool does not answer or is busy for a
+  moment, most connectors send the request up to three times ([What a sync
+  does](../connectors/02-scanner-connectors.md#what-a-sync-does)).
 * Keep **Verify TLS certificate** on; your administrator can make an internal CA trusted (see the installation guide).
   Cloud connectors (Qualys, Wiz, Microsoft Defender, CrowdStrike, Checkmarx One, ProjectDiscovery, GitLab's cloud
   service) need the Yaqiz server to reach the vendor's API over HTTPS.
@@ -638,7 +670,7 @@ When a release removes a connector type, the upgrade switches existing connector
 brought in stay in Yaqiz with their history.
 
 * **Intake › Connected tools** still lists these connectors under their names, with the type marked
-  **(removed in <version>)**, the state **Disabled** and the reason.
+  **(removed in *version*)**, the state **Disabled** and the reason.
 * Such a connector cannot be switched on again. **Discover**, **Sync**, **Edit** and mapping its records are not
   available; **Ignore** still works.
 * Delete it when you no longer need it. Deleting removes the connector with its records and history; the assets and
@@ -652,15 +684,16 @@ Pipelines upload through the REST API with the same options as the **Upload scan
 API is at `/api/v3/`, with the names the web app uses (`upload`, `assessment`, `scan` …); the release notes of 2.0.0
 list every name that changed. Pipelines written for Yaqiz 1.x call `/api/v2/` (`import-scan`, `engagement`, `test` …):
 they keep working while the **1.x API for scripts** is on, as it is after an upgrade from 1.x, and get `410 Gone`
-(`legacy_api_off`) once an administrator turns it off; on a new installation it is off
-([chapter 7](07-administration.md#api)).
+(`legacy_api_off`) once an administrator turns it off; on a new installation it is off. *(Changed in 2.0.3)* Only a
+superuser can turn it on ([chapter 7](07-administration.md#api)).
 
 1. **Get a token.** For a pipeline, ask your administrator for a service user with the Uploader role: the
    administrator clicks **Create token** on that user's page and gives you the token. For your own scripts, choose
    **API token** in the user menu at the top right and click **Create token**
    ([chapter 1](01-first-steps.md#your-profile)); a script can also ask for one with `POST /api/v3/auth/token/`.
    A token is shown once, when it is created: Yaqiz keeps only a fingerprint and cannot show it again. A token carries
-   all of its user's permissions, so treat it like a password; **Replace token** stops the old one at once.
+   all of its user's permissions, so treat it like a password; **Replace token** stops the old one at once. *(Changed in
+   2.0.3)* Changing your own password stops your token too: create a new one.
 2. **Store it** in your CI system as a secret, for example `YAQIZ_API_TOKEN`.
 3. **Build the command.** On **Upload scan**, choose the scan type, destination and options; the **Automate from a
    pipeline** card shows the matching `curl` command to copy into your pipeline.
@@ -694,8 +727,10 @@ untouched counts; 202 means it was queued (reports over 8 MB, `background_upload
 such as `engagement_name` is refused with the v3 name to use), 403 (not allowed) or 404 (target not found). *(New in
 1.1.21)* While Yaqiz has no valid license, every request with an API token answers 403 (`license_read_only`):
 pipelines stop until a license is installed. *(Changed in 1.1.26)* So does a request for a token with a user name and
-password, and the pipeline's stored token is kept. The book icon in the top bar opens the full API reference
-(`/api/v3/docs/`).
+password, and the pipeline's stored token is kept. *(New in 2.1.0)* With `dry_run=true` both calls only preview: they
+return 200 with the counts, and nothing is saved
+([Preview an upload](../automation/02-ci-cd.md#preview-an-upload-new-in-210)). The book icon in the top bar opens the
+full API reference (`/api/v3/docs/`).
 
 For a report that covers many servers, `POST /api/v3/upload/split/` puts each server's findings on its own asset
 ([One upload for many assets](#one-upload-for-many-assets)). It returns 200 for a check (`dry_run=true`), 201 after
@@ -703,11 +738,12 @@ the upload and 202 when the upload was queued.
 
 ## Add a single finding by hand
 
-For a finding from a manual review, open any list under **Findings** and click **New Finding** (you need
-permission to add findings). Choose the **Scan** it belongs to, fill in **Title**, **Severity** and **Description
-(markdown)**, optionally the classification, location and **Assignee**, and click **Create finding**. Reusable texts
-are kept as [write-ups](04-working-with-findings.md#write-ups): *(new in 1.1.19)* choose one under **Start from a
-write-up** to fill the form from it. Required **Custom fields**, if your administrator added any,
-must be filled in too.
+For a finding from a manual review, open any list under **Findings** and click **New Finding** (you need permission to
+add findings). Choose the **Scan** it belongs to, fill in **Title**, **Severity** and **Description (markdown)**,
+optionally the classification, location and **Assignee**, and click **Create finding**. *(Changed in 2.0.3)* The
+assignee must be somebody you may look up, usually a person of the organizations you have access to
+([Assign](../findings/02-statuses.md#assign-assignee-and-owner-team)). Reusable texts are kept as
+[write-ups](04-working-with-findings.md#write-ups): *(new in 1.1.19)* choose one under **Start from a write-up** to fill
+the form from it. Required **Custom fields**, if your administrator added any, must be filled in too.
 
 Next: [4. Working with findings](04-working-with-findings.md)

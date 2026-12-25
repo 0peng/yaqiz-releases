@@ -3,10 +3,10 @@
 [Documentation](../README.md) › [Automation & API](README.md)
 
 Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, upload
-reports, change statuses, manage accepted risks, read dashboards. This page explains the basics every script needs:
-the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys, and what each
-release changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A ready-to-run call for
-every function is in [API queries](../support/03-api-queries.md), and every filter key in
+reports, change statuses, manage accepted risks and controls, read dashboards. This page explains the basics every
+script needs: the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys,
+and what each release up to 2.2.2 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
+ready-to-run call for every function is in [API queries](../support/03-api-queries.md), and every filter key in
 [Filter queries](../support/02-filter-queries.md). To get a token, see [API tokens](03-api-tokens.md).
 
 ## Base URL and reference
@@ -20,6 +20,9 @@ The API lives under `/api/v3/` of the address people use in the browser, for exa
   itself is at `/api/v3/schema/`.
 * `GET /api/v3/health/` answers without a token: use it to check that the server is reachable. `/api/v2/health/`
   answers too, also while the 1.x API for scripts is off.
+  *(new in 2.2.0)* Two more addresses answer without a token, for a container platform or a load balancer:
+  `/api/v3/liveness/` while the program runs, and `/api/v3/readiness/` while it can also reach the database and the job
+  queue (otherwise 503, with the check that failed); see [Health checks](../support/03-api-queries.md#health-checks).
 
 ## Authentication
 
@@ -39,6 +42,9 @@ a token need no cookie or CSRF token. Use the server's certificate check as for 
 * `PATCH` changes only the fields you send; prefer it to `PUT`.
 * Dates are `YYYY-MM-DD`, times ISO 8601 in UTC. Yes/no values are `true` or `false`.
 * Text search uses `q` and sorting uses `o`; a `-` in front sorts in descending order: `?q=payment&o=-created`.
+* *(new in 2.2.0)* Every answer has an `X-Request-ID` header. A script may send its own (at most 64 letters, digits,
+  `.`, `_` and `-`) and gets it back. The logs carry it when the server writes them as JSON (`YQ_LOG_FORMAT=json`), so
+  quote it when you ask why a call failed.
 
 ## Paging
 
@@ -49,10 +55,11 @@ Lists are paged with `limit` and `offset`: 25 rows by default, at most 1,000 per
 {"count": 96, "next": "https://vm.example.com/api/v3/findings/?limit=25&offset=25", "previous": null, "results": []}
 ```
 
-Follow `next` until it is `null`. A few short configuration lists (roles, SLA policies, optional features, …) answer
-a plain JSON list without paging, and the findings export (`GET /api/v3/findings/export/`) returns up to 50,000
-findings in one file. *(new in 1.1.28)* The default owner rules (`GET /api/v3/owner-rules/`) are not paged either:
-the answer is `{"results": […], "can_edit": …}`, every rule in its order.
+Follow `next` until it is `null`. A few short configuration lists (roles, SLA policies, optional features, *(new in
+2.1.0)* SSO group mappings, *(new in 2.2.0)* saved views, …) answer a plain JSON list without paging, and the findings
+export (`GET /api/v3/findings/export/`) returns up to 50,000 findings in one file. *(new in 1.1.28)* The default owner
+rules (`GET /api/v3/owner-rules/`) are not paged either: the answer is `{"results": […], "can_edit": …}`, every rule in
+its order.
 
 ## Errors
 
@@ -63,7 +70,8 @@ the answer is `{"results": […], "can_edit": …}`, every rule in its order.
 | 403 | Signed in, but not allowed; read-only mode answers 403 too, and without a valid license every request with an API token does *(1.1.21)*, as does `POST /api/v3/auth/token/` *(1.1.26)* |
 | 404 | Not found, **or** you may not see it |
 | 410 | *(new in 2.0.0)* A call to `/api/v2/` with an API token while the 1.x API for scripts is off (code `legacy_api_off`), or a call that 2.0.0 removed, such as `POST /api/v3/findings/{id}/accept-risk/` |
-| 429 | Too many requests; wait the seconds in the `Retry-After` header |
+| 429 | Too many requests; wait the seconds in the `Retry-After` header. *(new in 2.0.3)* Incoming webhooks answer it too |
+| 503 | *(new in 2.2.0)* `/api/v3/readiness/` only: the database or the job queue cannot be reached |
 
 The body of an error is JSON in one of two shapes:
 
@@ -107,6 +115,117 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 *(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`, and
 so does the list of bulk changes (`/change-plans/`) *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter
 keys of bulk changes."]}`.
+
+## New in 2.2.2
+
+Two changes can concern scripts that you have already: the order of `o=worklist`, and a finding's `risk`, which can be
+lower while a control is in place. The rest is new. Examples of the calls are in
+[API queries](../support/03-api-queries.md#controls-new-in-222).
+
+* **Fix first**: `o=worklist`, the order of **Findings › Fix first**, now puts the risk level first: Urgent, Needs
+  action, Medium and Low, and within a level the earliest SLA date. Up to 2.2.1 the SLA date came before the risk. If a
+  script needs the order by SLA date alone, use `o=sla_due_date` (on `/api/v2/`: `o=sla_expiration_date`).
+* **Controls**: `/api/v3/controls/` lists, adds, changes and deletes the protective measures of assets, such as a web
+  application firewall, and switches them off and on. `/api/v3/control-uses/` holds what they act against: `POST` asks
+  for the approval, `preview/` shows before what it would change, and `{id}/approve/`, `{id}/reject/`, `{id}/end/` and
+  `{id}/files/` do the rest ([Controls](../findings/09-controls.md#from-a-script)). Nothing changes until somebody asks
+  for a control and somebody else approves it.
+* **Findings**: `control_effect` (`blocks`, `reduces` or empty) says what the approved controls do to an attack. While
+  one acts, `risk`, `risk_score` and `priority` are the lower values, and `risk_without_control` is the level without it
+  (`null` when none acts). One finding also has `controls`, the list of them (`null` for an account that may not see
+  accepted risks). `has_control=true` or `false` filters by it.
+* **How a score was reached**: `explain/` and `score_factors` have `control`, with the values without it.
+* **Vulnerability ids**: a `PATCH` of `vulnerability_ids` that brings a finding under an approved control lowers its
+  risk. It needs `risk_acceptance.approve` and a person who did not ask for this control; otherwise it answers 400.
+* **Findings export**: two more columns at the end, `control_effect` and `risk_without_control`.
+* **Home** (`/api/v3/command-center/`): `outcomes` has `findings_with_control`, the open findings with a control in
+  place. `needs_attention`, here and as a filter, leaves out a finding whose attack is blocked and whose risk is medium
+  or low. **My tasks** (`/api/v3/my-work/`): items of the `kind` `control`.
+* **Webhooks** about controls use the events of accepted risks, with `control_use` and `workflow_state` in the payload
+  ([Notifications](../connectors/04-notifications.md#alerts-about-controls-new-in-222)).
+* **`/api/v2/`** has the same calls and fields.
+
+What the upgrade changes on the screens is in [Upgrading to 2.2.2](../upgrade-notes.md#upgrading-to-222).
+
+## New in 2.2.1
+
+The API itself does not change in 2.2.1, so scripts and integrations need no changes. The files of generated reports
+(`/api/v3/reports/`) stay until somebody deletes them, unless the server administrator sets a limit; 2.2.0 deleted them
+after 90 days ([Upgrading to 2.2.1](../upgrade-notes.md#upgrading-to-221)).
+
+## New in 2.2.0
+
+One change needs a script update: reports are made in the background. Look at scripts that change findings by
+`filters` too, because one call now reaches more findings. The rest is new. Examples of the calls are in
+[API queries](../support/03-api-queries.md).
+
+* **Reports are made in the background.** `POST /api/v3/reports/` answers 201 at once with `"status": "queued"` and no
+  `file`. **A script that downloads the report right after this call must now wait**: ask `GET /api/v3/reports/{id}/`
+  until its `status` is `done` (or `failed`), then download the file
+  ([Generate a report](../support/03-api-queries.md#generate-a-report-changes-data)).
+* **Bulk changes by filter**: `POST /api/v3/findings/bulk/` with `filters` changes up to 50,000 findings (the first
+  5,000 before). `ids` still takes at most 5,000.
+* **How a score was reached**: `GET /api/v3/findings/{id}/explain/` answers every factor of a finding's priority and
+  risk, and an SSVC decision (`Track`, `Track*`, `Attend` or `Act`). Each finding of the list has the same factors, as
+  they were when it was last scored, in `score_factors`. With `YQ_SSVC_MODE=true` on the server, `score_factors` holds
+  the SSVC decision too.
+* **Reachability**: `reachability` of a new finding is filled in at the upload, from the scanner's report, from a tag,
+  or as `potentially_reachable` on an internet accessible asset; before, it stayed `unknown`
+  ([Filter queries](../support/02-filter-queries.md#exploitability)).
+* **Saved views**: `/api/v3/saved-views/` lists, saves, changes and deletes the views of a list (its filters, sort,
+  columns and page size), yours and those shared with one of your teams; `POST /api/v3/saved-views/{id}/clone/` copies
+  one.
+* **Custom formats** (`/api/v3/custom-formats/`): `file_type` also takes `XLSX`; `status_mapping` turns the values of a
+  mapped `status` field into `open`, `mitigated` or `false_positive`; and a mapping can have a `transform`, which
+  changes a value while it is read ([Custom formats](../support/03-api-queries.md#custom-formats)).
+* **Settings** (`/api/v3/settings/`): `report_logo` and `report_accent_color` for reports, and `sla_escalation_days`,
+  the days before the SLA date on which an alert is sent (default 14, 7 and 1).
+* **Health checks** without a token: `/api/v3/liveness/` and `/api/v3/readiness/`. **Request ids**: the header
+  `X-Request-ID` (above).
+* **Optional features**: `ai_assistant` is gone from `/api/v3/feature-flags/`; it had no function.
+
+## New in 2.1.0
+
+* **Preview an upload**: `dry_run=true` with `POST /api/v3/upload/` and `/api/v3/upload/update/` answers 200 with the
+  `statistics` the upload would have, and changes nothing. The report may have at most 8 MB
+  ([Preview an upload](../support/03-api-queries.md#preview-an-upload-new-in-210)).
+* **A scan update follows the state in the report**: a finding that the report itself marks as fixed, a false positive
+  or not open is closed. Before, it stayed open or was reopened, so a pipeline can now report more findings under
+  `closed`. An `Inactive` finding that the report lists as open is reopened, as a fixed one is (`reactivated`), unless
+  `keep_closed=true`; before, it stayed inactive.
+* **Retests**: `POST …/findings/{id}/request-retest/`, `submit-retest/` and `cancel-retest/`, and
+  `GET …/findings/{id}/retests/`. Each finding has `retest_state` (`requested`, `passed`, `failed`, `cancelled` or
+  empty), and one finding the whole `retest`.
+* **Fix first**: `o=worklist` sorts the findings list by what to fix first: past the SLA date, then due within 14 days,
+  then the rest, each by risk. *(Changed in 2.2.2: the risk level comes first, [New in 2.2.2](#new-in-222).)*
+* **PDF**: the `file_format` of reports and report schedules, and the `default_format` of layouts, also take `pdf`.
+* **SSO group mappings**: `/api/v3/sso-group-mappings/` lists and changes which group of an identity provider or
+  directory gives which team and role; changes need `config.groups`.
+* **Counts**: organizations and assessments have `total_findings` and `remediated_findings` next to `open_findings`.
+* **Software**: the `owner_group` of a software item accepts only teams the account may look up, as findings do since
+  2.0.3. Another id answers 400, like an id that does not exist.
+* **Users**: `auth_source` can be `saml`. **Notifications**: the event `retest_requested` is new.
+
+## New in 2.0.4
+
+* **License**: the `state` of `GET /api/v3/license/` can be `unverifiable`: Yaqiz cannot check its license,
+  for example because the installation is damaged. As with every license that is not valid, requests with an API token
+  answer 403 with the code `license_read_only`. For superusers, the answer has
+  `installation_changed` (`from`, `to`) when the Installation ID is no longer the one recorded first.
+
+## New in 2.0.3
+
+2.0.3 is a security release. A script may notice:
+
+* **A changed password ends the token**: when people change their own password, their API token is revoked, and
+  requests with it answer 401 "Invalid token." ([API tokens](03-api-tokens.md#revoke-a-token)).
+* **People and teams**: `assignee`, `owner_group`, `reviewers`, `lead` and the contacts of an asset accept only the
+  people and teams the account may look up. Another id answers 400, like an id that does not exist.
+* **Settings**: only a superuser can turn `legacy_api` or `allow_local_login` on again, lower
+  `minimum_password_length`, or raise `session_idle_minutes` (or set it to `0`); another administrator gets 403.
+* **Token details**: `GET /api/v3/users/{id}/api-token/` answers 403 for an account with permissions you do not hold.
+* **Incoming webhooks** (`/api/v3/hooks/…`) take at most 120 calls a minute from one address (`YQ_WEBHOOK_RATE`), then
+  answer 429.
 
 ## New in 2.0.0
 
@@ -156,8 +275,8 @@ The sections below name the `/api/v2/` paths and fields of their release. On `/a
 
 ## New in 2.0.2
 
-The API itself does not change in 2.0.2, so scripts and integrations need no changes. What a script or an administrator
-may notice:
+The calls that scripts use do not change in 2.0.2, so scripts and integrations need no changes. What a script or an
+administrator may notice:
 
 * **The API documentation page is configurable.** A new server setting, `YQ_API_DOCS`, chooses what `/api/v3/docs/`
   serves: `swagger` (the default) — Swagger UI with *Try it out*, which calls the live API as you; `redoc` — a
@@ -165,8 +284,9 @@ may notice:
   changes only the documentation page; the API and the web app are unaffected, and the page stays limited to signed-in
   administrators in every case. The administrator sets it in `.env` (`YQ_API_DOCS`); see
   [Server commands](../support/01-server-commands.md).
-* **Accepted risks**: an approver can now accept or reject the findings of a pending risk acceptance one by one, and
-  the queue hides rejected and revoked requests by default. The API is unchanged and still returns every state of a
+* **Accepted risks**: an approver can now accept or reject the findings of a pending risk acceptance one by one, also
+  through the API: `POST /api/v3/risk-acceptances/{id}/accept-finding/` and `…/reject-finding/`. The queue hides
+  rejected and revoked requests by default; the API still returns every state of a
   risk acceptance ([Accepted risks](../findings/04-risk-acceptances.md)).
 
 ## New in 2.0.1
@@ -472,9 +592,11 @@ Examples of each call are in [API queries](../support/03-api-queries.md#software
 
 ## Limits
 
-An account may send 6,000 requests per minute by default; sign-in calls are limited to 20 per minute per address. A
-bulk change handles at most 5,000 findings, and an asset bulk change or owner preview at most 1,000 assets. The
-server administrator sets the rates in `.env` (`YQ_API_RATE`, `YQ_LOGIN_RATE`); see
+An account may send 6,000 requests per minute by default; sign-in calls are limited to 20 per minute per address, and
+*(new in 2.0.3)* calls to incoming webhooks to 120 per minute per address. A bulk change handles at most 5,000 findings
+by `ids` and *(changed in 2.2.0)* up to 50,000 by `filters`, and an asset bulk change or owner preview at most 1,000
+assets. The preview of an upload *(new in 2.1.0)* takes a report of at most 8 MB. The server administrator sets the
+rates in `.env` (`YQ_API_RATE`, `YQ_LOGIN_RATE`, `YQ_WEBHOOK_RATE`); see
 [Server commands](../support/01-server-commands.md).
 
 ## Related

@@ -5,9 +5,10 @@
 Filters narrow a findings list to the findings you need: the open criticals of one organization, the findings past
 their SLA, the end-of-life software a team owns. This page explains the filter bar of the findings lists, the filter
 groups, what yes/no filters do, how to filter by age and aged findings, by end-of-life software and end-of-life
-servers, by category and owner, and how the page address keeps
-a view so you can bookmark and share it. Every filter key, with ready-made queries for dashboards, reports and scripts,
-is listed in [Filter queries](../support/02-filter-queries.md). For the lists themselves, see
+servers, by category and owner, by the controls that are in place *(new in 2.2.2)*, how to save a view under a name and
+share it with a team *(new in 2.2.0)*, and how the page address keeps a view so you can bookmark it and send it to
+somebody. Every filter key, with ready-made queries for dashboards, reports and scripts, is listed in
+[Filter queries](../support/02-filter-queries.md). For the lists themselves, see
 [Introduction to Findings](01-introduction.md).
 
 ## The filter bar
@@ -25,18 +26,23 @@ is listed in [Filter queries](../support/02-filter-queries.md). For the lists th
    is view only; the file holds the findings of the assets you may export. *(Changed in 2.0.0)* The files use the v3
    column names, for example `asset_name`, `organization_name`, `assessment_name`, `upload_format`, `sla_due_date`,
    `sla_days_left` and `remediation` (before: `asset`, `organization`, `engagement`, `scan_type`,
-   `sla_expiration_date`, `sla_days_remaining` and `mitigation`).
+   `sla_expiration_date`, `sla_days_remaining` and `mitigation`). *(New in 2.2.2)* The last two columns,
+   `control_effect` (`blocks`, `reduces` or empty) and `risk_without_control`, say when a control lowers the risk
+   ([Controls](09-controls.md)).
+6. **Views** *(new in 2.2.0)*, left of the keyword search, keeps the filters, the sort order, the columns and the page
+   size under a name ([Saved views](#saved-views)).
 
-The same filter bar, with fewer filters, is on the [Vulnerability explorer](07-vulnerability-explorer.md) and on the
-findings tables of asset, assessment and scan pages.
+The same filter bar is on the findings tables of asset, assessment and scan pages and, with fewer filters and without
+**Views**, on the [Vulnerability explorer](07-vulnerability-explorer.md).
 
 ## The filter groups
 
 * **Triage**: **Severity**, **Risk**, **Status**, **Open (actionable)**, **Not closed**, **Confirmed**, **Fixed
   (closed)**, **False positive**, **Out of scope**, **Risk accepted**, **In review**, **In progress (in review or
-  ticketed)**, **Needs attention (open: past-SLA Critical/High or KEV)**, **Category**, **End-of-life software
-  (EOS/EOL)** (called **End of life (EOS/EOL)** before 1.1.14), **On end-of-life server (EOS/EOL)** *(new in 1.1.14)*
-  and **Duplicate**. **Not closed** was called Active until 1.1.28.
+  ticketed)**, **Needs attention (open: past-SLA Critical/High or KEV, attack not blocked)** *(changed in 2.2.2)*,
+  **Control in place** *(new in 2.2.2)*, **Category**, **End-of-life software (EOS/EOL)** (called **End of life
+  (EOS/EOL)** before 1.1.14), **On end-of-life server (EOS/EOL)** *(new in 1.1.14)* and **Duplicate**. **Not closed**
+  was called Active until 1.1.28.
 * **SLA**: **Outside of SLA**, **SLA days remaining ≤**, **Has an SLA date**, **Fixed within SLA**, **SLA date on or
   after**, **SLA date on or before**.
 * **Dates**: **Discovered in last N days**, **Created in last N days**, **Fixed in last N days**, **Discovered
@@ -53,7 +59,8 @@ findings tables of asset, assessment and scan pages.
   Mobile scanner.
 * **Exploitability**: **EPSS score ≥ (0-1)**, **EPSS percentile ≥ (0-1)**, **Known exploited (KEV)**, **Highly
   exploitable (EPSS ≥ 20% or KEV)**, **Used in ransomware**, **Priority ≥**, **Priority <**, **Reachability**, **Fix
-  available**.
+  available**. For **Reachability**, which uploads fill in *(new in 2.2.0)*, type `reachable_runtime`,
+  `reachable_static`, `potentially_reachable`, `unreachable` or `unknown`, or several of them separated by commas.
 * **Asset context**: **Asset type (endpoint, server …)** *(new in 1.1.15)*, **Asset internet accessible**, **Asset
   criticality**, **Asset operating system (Windows, Unix/Linux …)** *(new in 1.1.23)*: the operating system family of
   the finding's asset, **Windows**, **Unix/Linux**, **Other** or **Unknown**. **Asset category (Windows OS, Database
@@ -132,6 +139,20 @@ For example, **End-of-life software (EOS/EOL)** = **Yes** with **Category** = **
 The two filters answer different questions: **End-of-life software** is "which findings say that a product is out of
 support?", **On end-of-life server** is "what stays exposed on the servers that no longer get fixes?".
 
+## Controls *(new in 2.2.2)*
+
+**Control in place** (`has_control`) set to **Yes** keeps the findings on which a control acts now: it is approved and
+switched on, and its last day has not passed ([Controls](09-controls.md)). **No** keeps every other finding. A closed
+finding (fixed, false positive or out of scope) never counts as one with a control.
+
+* With **Open (actionable)** = **Yes**, it is the list that **Reduced with controls** on Home opens.
+* With **Known exploited (KEV)** = **Yes**, it lists the known exploited findings that depend on a control.
+* **Risk**, **Priority ≥** and the order of the lists go by the risk with the control. The shield next to the risk marks
+  these findings; point at it to read the risk without the control.
+
+*(Changed in 2.2.2)* **Needs attention** leaves out a finding when a control blocks the attack and the risk that is left
+is Medium or Low.
+
 ## Owners and people
 
 * **Assignee (id or 'me')**: `me` for your own findings, a user id, or `none` for unassigned findings.
@@ -161,26 +182,63 @@ support?", **On end-of-life server** is "what stays exposed on the servers that 
 User ids are the numbers in the address of a user's page (**Settings › Users**); group ids those of
 **Settings › Groups**. See [Owners and members](../assets/04-owners-and-members.md).
 
+## Saved views
+
+*(New in 2.2.0)* **Views**, above every findings table, keeps a list the way you arranged it: the filters with the
+keyword search, the sort order, the columns and the number of findings per page.
+
+**Save a view**
+
+1. Set the filters, the sort order, the columns and the page size.
+2. Choose **Views › Save current view…** and enter a **Name**, for example `Open criticals`. Two of your views in the
+   same table cannot have the same name.
+3. To offer the view to your colleagues, choose a team you belong to under **Share with a team**. With **Keep private**
+   only you see it.
+4. Tick **Open this view first** to mark it as your default view, and click **Save**.
+
+**Use a view.** Click **Views**, then the name of the view. Its filters, sort order, columns and page size replace those
+of the list. Next to the name are:
+
+| Button | What it does |
+|---|---|
+| Star (**Set as default**, **Unset default**) | Marks your default view with a yellow star and puts it first in the menu. For your own views only |
+| Two sheets (**Clone**) | Makes a copy that belongs to you, for example `Open criticals (copy)` |
+| Bin (**Delete**) | Deletes the view at once, for the team too. Shown on your own views only |
+
+* **Shared views** carry a people icon and are offered to the members of the team. They can open and clone the view, but
+  only you can delete it. A view holds no findings: everybody sees only what their own permissions allow.
+* **The default view** does not open by itself in 2.2.2: a list opens with the filters of its menu entry. Click the view
+  to use it.
+* **To change a view,** delete it and save the list again under the same name. Scripts can change it through the API
+  ([Saved views](../support/03-api-queries.md#saved-views-new-in-220)).
+* **Each table has its own views.** The lists under **Findings** share theirs. The findings tables on the pages of
+  organizations, assets, assessments, scans and locations each have others. On the **Findings** tab of an organization,
+  asset or assessment, opening a view in 2.2.2 goes back to the first tab of the page, without the filters. Save such a
+  view under **Findings › All** instead, with the filter **Organization ID**, **Asset ID** or **Assessment ID** (the
+  number in the address of its page).
+
 ## Saved views: the page address
 
-There is no separate list of saved views: the page address keeps the view. Filters, the keyword search, the sort order
-and the page are all in it, for example:
+The page address keeps a view too, without a name. Filters, the keyword search, the sort order and the page are all in
+it, for example:
 
 `https://vm.example.com/findings?is_open=true&severity=Critical,High&outside_of_sla=true`
 
 * **Bookmark** the page to keep a view, or **send the link** to a colleague. They see only the findings their own
   permissions allow.
 * The sidebar entries **Open**, **Fixed** and **Risk accepted** are such links (`is_open=true`, `status_any=Fixed`,
-  `status_any=Risk Accepted`). *(Since 1.1.29)* `status_any` takes the new words (Open, Confirmed, Fixed, In review …)
-  and still takes the earlier ones, such as `Mitigated`, so saved links keep working. A number on Home, Statistics or a
-  dashboard opens a link with the filters of what it counted, each shown as a chip.
+  `status_any=Risk Accepted`). So is **Fix first** *(new in 2.1.0)*: `is_open=true` with the sort key `o=worklist`.
+  *(Since 1.1.29)* `status_any` takes the new words (Open, Confirmed, Fixed, In review …) and still takes the earlier
+  ones, such as `Mitigated`, so saved links keep working. A number on Home, Statistics or a dashboard opens a link with
+  the filters of what it counted, each shown as a chip.
 * *(Changed in 2.0.0)* The address uses the v3 filter names, for example `scan`, `assessment`, `confirmed`,
   `is_fixed`, `false_positive`, `scan_upload` and `upload_action` (1.x: `test`, `engagement`, `verified`,
   `is_mitigated`, `false_p`, `import_id` and `import_action`). A link with 1.x names, such as
   `/findings?test=12&verified=true` in an older bookmark or e-mail, still opens the same list: the address is changed
   to `/findings?scan=12&confirmed=true` when it opens. Sort keys change the same way (`o=-numerical_severity` becomes
   `o=-severity_rank`). This holds for the other lists too, such as assessments and scans.
-* **Columns** are not in the address: your choice is remembered in your browser.
+* **Columns** are not in the address: your choice is remembered in your browser, and a [saved view](#saved-views) keeps
+  it under its name *(new in 2.2.0)*.
 
 **Unknown filters are refused** *(new in 1.1.13)*. When the address holds a filter key that the findings list does not
 know, for example the misspelling `severty`, the list shows the message
@@ -195,6 +253,7 @@ The same check applies to the API: see [API overview](../automation/04-api.md).
 
 * [Filter queries](../support/02-filter-queries.md): every key, with ready-made queries
 * [Introduction to Findings](01-introduction.md)
+* [Controls](09-controls.md)
 * [Statistics](../reports/02-insights.md)
 * [Dashboards](../reports/03-dashboards.md)
 * [Playbooks](../automation/01-triage-rules.md): playbook scopes use the same filters

@@ -165,7 +165,7 @@ fixed in 1.1.1a to 1.1.1u. A "v" right before a number is still left out (Jetty'
   use. Load them again only if you want them listed.
 * On a server that loads NVD feed files with the command, software whose product is in none of the loaded files is
   shown as checked with no known CVEs, as after an upload, instead of "no NVD data".
-* For scripts: each row of `GET /api/v2/software/nvd-files/` has `source`, `upload` or `command`; `created_by` is
+* For scripts: each row of `GET /api/v3/software/nvd-files/` has `source`, `upload` or `command`; `created_by` is
   empty for files loaded with the command.
 
 ## After upgrading to 1.1.15

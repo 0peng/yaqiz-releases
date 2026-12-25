@@ -26,6 +26,15 @@ The regulations to choose from are kept under **Settings › Lists & fields › 
 
 * Changing any of them rescores the asset's findings. For records held and revenue, the other assets of the
   organization are rescored too, because the shares change.
+* *(New in 2.2.0)* **Internet accessible** also counts for the **Reachability** of new findings: when neither the
+  scanner nor a tag says whether the vulnerable code can be reached, a finding that an upload or a connector creates on
+  such an asset starts as **Potentially reachable**, which raises its priority a little more. Switching it on later does
+  not change the reachability of existing findings
+  ([Reachability](../administration/03-slas-and-prioritization.md#reachability)).
+* *(New in 2.2.2)* Leave **Internet accessible** and **Used by customers** on when something protects the asset, for
+  example a web application firewall in front of it: they say who can reach the asset. The protection belongs in a
+  control. It lowers the risk of the findings whose attack it stops, and only of these, until an end date
+  ([Controls](../findings/09-controls.md)).
 * To set them for many assets at once, use **Bulk edit…** (criticality and exposure) or a bulk change (all of them)
   ([Structure and bulk changes](02-hierarchy-and-change-plans.md)).
 * The asset list filters by **Business criticality**, **Internet accessible**, **Used by customers** and **Missing
@@ -166,8 +175,8 @@ asset you can see that misses one of the three fields, with a **Missing** column
 *(New in 1.1.28)* **Scope › Assets › Data quality** counts these assets too, as **Priority data missing**, next to
 the other gaps of your inventory such as missing owners and possible duplicates ([Data quality](09-data-quality.md)).
 
-The **Needs attention** tile on Home is something else: it counts urgent findings
-([Home and the Posture Score](../reports/01-home-and-posture.md)).
+The **Needs attention** tile on Home is something else: it counts open findings that cannot wait, Critical and High past
+their SLA date and known exploited ones ([Home and the Posture Score](../reports/01-home-and-posture.md)).
 
 ## Priority drivers
 
@@ -197,7 +206,8 @@ coloured by its band; 1.1.30 shows the grade again, as before 1.1.29.
 
 * The score starts at 100. The most severe open finding caps it: Critical at 40, High at 60, Medium at 80, Low at 95.
   Every further open finding takes off a few points (Critical more than Low), less and less as the backlog grows.
-* Only open findings count: risk-accepted, false positive, out-of-scope, duplicate and closed findings do not.
+* Only open findings count: risk-accepted, false positive, out-of-scope, duplicate and closed findings do not. The
+  severity counts, not the risk: a control *(new in 2.2.2)* does not change the grade.
 * The letter follows the **Grade thresholds (minimum score)** under **Settings › System settings › SLA & grading**: by
   default **A** from 90, **B** from 80, **C** from 70, **D** from 60, and **F** below. An administrator can also switch
   on **Only confirmed findings count towards grades**.
@@ -213,6 +223,7 @@ The grade changes after an upload, when findings are triaged, and when the end-o
 
 * [SLAs and prioritization](../administration/03-slas-and-prioritization.md)
 * [Organizations and assets](01-introduction.md)
+* [Controls](../findings/09-controls.md)
 * [Data quality](09-data-quality.md)
 * [Operating system and end of life](05-operating-system-and-end-of-life.md)
 * [Statistics](../reports/02-insights.md): the **Risk** page shows where risk concentrates.

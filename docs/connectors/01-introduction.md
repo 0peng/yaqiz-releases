@@ -118,6 +118,9 @@ See [Users, groups and roles](../administration/01-users-groups-roles.md).
   settings › Outbound connections**. That applies to self-hosted scanners, trackers, web servers, S3 storage and
   webhooks on your network ([System settings](../administration/07-system-settings.md)).
 * Cloud tools need the Yaqiz server to reach their API over HTTPS.
+* *(new in 2.2.0)* A sync does not fail over a short interruption: when the tool does not answer or is busy for a
+  moment, most connectors send the request up to three times ([What a sync
+  does](02-scanner-connectors.md#what-a-sync-does)).
 * Keep **Verify TLS certificate** on. For a server with a certificate from an internal CA, the server administrator
   puts the CA certificate into `deploy/ca/` ([Certificates](../support/05-troubleshooting.md#certificates)).
 * Passwords, tokens and keys are stored encrypted and never shown again. When you edit a connector, leave a secret

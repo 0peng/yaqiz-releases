@@ -35,7 +35,7 @@ its top-level assets and their child assets, with **Grade**, **Open** and **Crit
 up all of its assets, and a parent row shows how many open findings its children have, for example **2 children · +32
 open below**. Type in **Find an asset** to filter the tree, and use **Expand all** and **Collapse all**.
 
-![Asset structure: Retail with Web shop and its child assets](../user-guide/images/02-asset-hierarchy.png)
+![Asset structure: Customer Apps with Web Portal and its child assets](../user-guide/images/02-asset-hierarchy.png)
 
 <a name="change-plans"></a>
 

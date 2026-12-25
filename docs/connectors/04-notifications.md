@@ -3,12 +3,13 @@
 [Documentation](../README.md) › [Connectors](README.md)
 
 Notifications tell people and other systems what happened in Yaqiz: a scan was uploaded, an SLA was breached, an
-accepted risk waits for approval, a connector failed, a connector or an upload added assets, a new exploited
-vulnerability was published. This page covers the channels (the alert bell, email, Slack, Microsoft Teams and outbound
-webhooks), **My alerts** and **Team alerts** (called personal and system notifications before 2.0.0), the **Asset
-added** notification *(new in 1.1.28)*, outbound webhooks with their **Payload format** *(new in 2.0.0)* and the
-advisory alerts. Messages that playbooks send are described in [Playbooks](../automation/01-triage-rules.md); tickets
-in [Issue trackers](03-issue-trackers.md).
+accepted risk or a control waits for approval, a connector failed, a connector or an upload added assets, a new
+exploited vulnerability was published. This page covers the channels (the alert bell, email, Slack, Microsoft Teams and
+outbound webhooks), **My alerts** and **Team alerts** (called personal and system notifications before 2.0.0), the SLA
+alerts *(changed in 2.2.0)*, the alerts about controls *(new in 2.2.2)*, the **Asset added** notification *(new in
+1.1.28)*, outbound webhooks with their **Payload format** *(new in 2.0.0)* and the advisory alerts. Messages that
+playbooks send are described in [Playbooks](../automation/01-triage-rules.md); tickets in
+[Issue trackers](03-issue-trackers.md).
 
 ## Channels
 
@@ -47,9 +48,14 @@ you want, then click **Save**. Users without the **Settings** menu open the page
 You only hear about what you may see: an event about an asset reaches you only when you have access to that asset and
 its findings. **Connector failure** and **Playbook run failed** reach only holders of the matching configuration
 permission. New users start with in-app alerts for **Scan uploaded**, **SLA breached**, **Accepted risk
-expiring/expired**, **Review requested**, **User mentioned**, **Accepted risk requested**, **Connector failure**,
-**Playbook run failed** and **Report generated**. *(new in 1.1.28)* **Asset added** is not among them: tick it yourself
-to hear about new assets ([Asset added](#asset-added-new-in-1128)).
+expiring/expired**, **Review requested**, **Retest requested** *(new in 2.1.0)*, **User mentioned**, **Accepted risk
+requested**, **Connector failure**, **Playbook run failed** and **Report generated**. *(new in 1.1.28)* **Asset added**
+is not among them: tick it yourself to hear about new assets ([Asset added](#asset-added-new-in-1128)).
+
+When you are asked for something, you hear about it in the alert bell whatever you ticked: **Review requested** when you
+are to review a finding, *(new in 2.1.0)* **Retest requested** when you are to check whether it is really fixed. *(New
+in 2.2.2)* It is the same when somebody decides about a control you asked for
+([Alerts about controls](#alerts-about-controls-new-in-222)). Tick **Email** to get it by email too.
 
 ## Team alerts
 
@@ -70,15 +76,77 @@ The events are grouped as on the page:
 * **Inventory & uploads**: Asset added (sent *(new in 1.1.28)*: see [below](#asset-added-new-in-1128)), Assessment
   added, Scan added, Scan uploaded, Scan uploaded with no findings, Assessment finished, Upcoming assessment.
 * **Findings & SLAs**: Finding added, Finding closed, Finding reopened, SLA breached, SLA breach approaching. SLA
-  notifications are sent only while **Notify on SLA breach** is on (**System settings**, section **SLA & grading**).
+  notifications are sent only while **Notify on SLA breach** is on (**System settings**, section **SLA & grading**), in
+  steps *(changed in 2.2.0)* ([below](#sla-alerts-changed-in-220)).
 * **Accepted risks & reviews**: Accepted risk requested, Accepted risk approved, Accepted risk expiring/expired,
-  Review requested, User mentioned.
+  Review requested, User mentioned. *(New in 2.2.2)* The three events about accepted risks also carry the alerts about
+  controls ([below](#alerts-about-controls-new-in-222)).
 * **Advisories**: New exploited vulnerability (CISA KEV), New advisory matching the watchlist, New advisory affecting
   your findings (see [Advisory alerts](#advisory-alerts)).
-* **Automation & reports**: Connector failure, Playbook run failed, Report generated, Other. A failed background upload
-  arrives as **Other**.
+* **Automation & reports**: Retest requested *(new in 2.1.0)*, Connector failure, Playbook run failed, Report generated,
+  Other. A failed background upload arrives as **Other**.
 
 An email's subject starts with `[Yaqiz]`; Slack and Teams messages carry an **Open in Yaqiz** link.
+
+## SLA alerts *(changed in 2.2.0)*
+
+While **Notify on SLA breach** is on (**Settings › System settings**, section **SLA & grading**), Yaqiz checks every
+hour how long each open finding has until its SLA date, and announces it in steps:
+
+* **SLA breach approaching**: 14 days, 7 days and 1 day before the date.
+* **SLA breached**: when the date has passed.
+
+Each step is announced once. When a check was missed, for example while the server was down, the next one catches up
+with the latest step. When the date of a finding is moved to later, its steps start again. One message covers the
+findings of one asset and one owner team: it names up to 20 of them, and its link opens the findings of the asset that
+are past their date, or due soon.
+
+Who receives it:
+
+* **The owner team.** When a finding has an **Owner team**, the members who may see it get an in-app alert, whatever
+  they ticked under **My alerts**; those who ticked **Email** get an email too. Nobody else gets it under **My alerts**.
+* **Those who ticked it.** For a finding without an owner team, or whose team has no active member, the alert goes to
+  everybody who ticked the event under **My alerts** and may see the finding.
+* **Team alerts** send it to the channels ticked there, in both cases.
+
+An asset with **Mute SLA breach alerts** sends neither of the two events. Before 2.2.0, the alerts came three days
+before the date and on the day after it. The first check after an upgrade from such a version announces every open
+finding that is past its date or due within 14 days, once. Other steps, at most ten, can be set through the API: the
+setting is `sla_escalation_days` ([SLA alerts](../administration/03-slas-and-prioritization.md#sla-alerts)).
+
+## Alerts about controls *(new in 2.2.2)*
+
+A control lowers the risk of findings until an end date, after a second person has approved it
+([Controls](../findings/09-controls.md)). The alerts about it use the events of accepted risks. Whoever ticked these
+events gets them after the upgrade, and nothing has to be ticked again:
+
+| Alert | When | Event | Who gets it |
+|---|---|---|---|
+| "Control requested: …" | Somebody asks for the approval of a control | **Accepted risk requested** | Those who ticked the event, and **Team alerts** |
+| "Control approved: …" | An approver approved it | **Accepted risk approved** | The person who asked, and **Team alerts** |
+| "Control rejected: …" | An approver refused it | **Accepted risk approved** | The person who asked |
+| "Control ends soon: …" | Some days before its last day: 10 by default (**Notify before expiration** in the system settings) | **Accepted risk expiring/expired** | Those who ticked the event, and **Team alerts** |
+| "Control ended: …" | Its last day has passed, or somebody ended it before | **Accepted risk expiring/expired** | Those who ticked the event, and **Team alerts** |
+| "Control switched off: …" | Somebody switched it off while it lowered a risk | **Accepted risk expiring/expired** | Those who ticked the event, and **Team alerts** |
+| "Control not approved: …" | A request reached its end date before anybody decided about it | **Accepted risk expiring/expired** | The person who asked |
+| "Control deleted: …" | Somebody deleted the control while a request for it waited for approval | **Accepted risk expiring/expired** | The person who asked |
+| "Check control: …" | A vulnerability it covers is now known to be exploited | **Accepted risk expiring/expired** | The people who asked for it and approved it, and **Team alerts** |
+
+* An alert goes only to people who may see the accepted risks of the asset.
+* The person who asked, or approved, gets the alerts addressed to them in the alert bell whatever they ticked.
+* An extension is a new request, so it sends "Control requested: …" again. Withdrawing a request sends no alert.
+
+Outbound webhooks get these alerts under the names of the events of accepted risks. Two more fields say that it is about
+a control: `control_use`, the id of the request in the API, and its `workflow_state` (`pending`, `active`, `expired` or
+`revoked`). For a control that was switched off, `control` is the id of the control instead of both. A receiver that
+works with the events of accepted risks should look for these fields:
+
+```json
+{"event": "risk_acceptance_requested", "title": "Control requested: WAF in front of Payment Gateway",
+ "description": "It blocks the attack: CVE-2021-44228. Until 2027-03-25.",
+ "url": "https://vm.example.com/risk-acceptances/controls/3", "asset": {"id": 2, "name": "Payment Gateway"},
+ "control_use": 3, "workflow_state": "pending"}
+```
 
 ## Asset added *(new in 1.1.28)*
 
@@ -148,9 +216,10 @@ Four events have new names in the 2.0 format, in the `X-Yaqiz-Event` header and 
 | `close_engagement` | `assessment_closed` |
 | `upcoming_engagement` | `assessment_upcoming` |
 
-The other events, such as `scan_added`, `asset_added` and the advisory events, have the same name in both formats.
-Change the receiver to read the 2.0 names, then switch the webhook to **2.0**. The **Generic webhook** issue tracker
-has its own **Payload format** ([Issue trackers](03-issue-trackers.md#supported-trackers)).
+The other events, such as `scan_added`, `asset_added`, `retest_requested` *(new in 2.1.0)* and the advisory events, have
+the same name in both formats. Change the receiver to read the 2.0 names, then switch the webhook to **2.0**. The
+**Generic webhook** issue tracker has its own **Payload format**
+([Issue trackers](03-issue-trackers.md#supported-trackers)).
 
 ## Advisory alerts
 
@@ -179,6 +248,7 @@ URL** use the URLs of the system settings. What a playbook sent is listed under 
 ## Related
 
 * [Issue trackers](03-issue-trackers.md)
+* [Controls](../findings/09-controls.md)
 * [Playbooks](../automation/01-triage-rules.md)
 * [System settings](../administration/07-system-settings.md)
 * [Troubleshooting email](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories)

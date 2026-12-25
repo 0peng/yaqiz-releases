@@ -4,7 +4,7 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 2.0.0**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
+Written for **Yaqiz 2.2.2**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
 Statistics, Playbooks, Accepted risks …; see [what was renamed](../upgrade-notes.md#upgrading-to-200)) and since 1.1.29
 (Assessments, Scans, Upload scan, Open, Fixed …). The walkthrough was first written for 1.1.12; the passages that later
 releases changed say so, marked *(new in …)* or *(changed in …)*. What changed since 1.1.12:
@@ -47,6 +47,20 @@ releases changed say so, marked *(new in …)* or *(changed in …)*. What chang
   changes** and **Optional features**; the roles **Viewer**, **Uploader** and **Analyst**; risk acceptance only through
   **Submit risk acceptance…**, approved by someone else; **Unlock** for locked accounts; and the `/api/v3/` API with a
   switch for the 1.x API.
+* **2.0.1** and **2.0.2**: people suggested when you type **@** in a note, and an approver who can accept or reject the
+  findings of a pending request one by one.
+* **2.0.3** and **2.0.4**: an API token that ends when you change your own password, sign-in settings that only a
+  superuser can relax, and clearer license messages.
+* **2.1.0**: **Findings › Fix first**, retests of a fix, **Preview changes** before an upload, a scan update that follows
+  the state the report gives a finding, reports as PDF, **SSO group mappings**, and **Total findings** and **Remediated**
+  on the pages of organizations and assessments.
+* **2.2.0**: saved **Views** of a findings list, **Select all … matching** for bulk actions, the **Reachability** of a new
+  finding filled in by the upload, SLA alerts 14, 7 and 1 days before the date, custom formats for Excel files and status
+  columns, and reports made in the background, with your logo and color.
+* **2.2.1**: generated reports stay until somebody deletes them, and SAML single sign-on works on a standard installation.
+* **2.2.2**: controls, such as a web application firewall, that lower the risk of a finding after a second person has
+  approved them; **Reduced with controls** on Home counts these findings; **Fix first** sorts by risk level first and by
+  SLA date within a level; and the menu highlights the list you opened.
 
 Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on, email, backups) is covered by
 the installation guide, `docs/on-prem-installation.md`, in the release package, and summarized in
@@ -74,8 +88,9 @@ dashboards and reports with ready-made queries, the API calls, read-only databas
    with exploit data (EPSS probability, CISA known exploited vulnerabilities).
 3. Each finding gets a **priority** from its severity, exploitability and the business context of its asset, and an
    **SLA due date**.
-4. Analysts **triage** the findings: confirm, assign, accept the risk or mark false positives. **Playbooks** do the
-   routine part automatically: assign owners, open tickets, notify people.
+4. Analysts **triage** the findings: confirm, assign, accept the risk, mark false positives, or *(new in 2.2.2)* add the
+   control that already stops the attack. **Playbooks** do the routine part automatically: assign owners, open tickets,
+   notify people.
 5. **Dashboards, statistics and scheduled reports** show the posture, the trends and who needs to act.
 6. **Advisory feeds** (CISA KEV, NVD, the GitHub Advisory Database and the RSS feeds you turn on or add) bring in new
    CVEs and zero-days. The **Advisories** page shows which of your open findings and assets each one affects and which
@@ -85,13 +100,13 @@ dashboards and reports with ready-made queries, the API calls, read-only databas
 
 | Chapter | What you learn | For |
 |---|---|---|
-| [1. First steps](01-first-steps.md) | Sign in, two-step verification, signing out after inactivity, the layout, Home and My tasks, why menus differ between users, the short menu and view only without a license *(new in 1.1.21)* | Everyone |
-| [2. Inventory](02-inventory.md) | Organizations, assets, the asset structure and bulk changes, assessments and scans, members and roles, giving access to many assets at once, the server owner and application owner *(new in 1.1.24)* | Everyone; asset owners |
-| [3. Bringing in findings](03-bringing-in-findings.md) | Uploading scanner reports, one upload for many assets (matched by host or by an Asset column), Excel / Word / CSV findings, custom formats, updating a scan, the 49 API connectors and the tool catalog, **Test connection** *(new in 1.1.23)*, collecting report files, CI/CD | Analysts, DevOps |
-| [4. Working with findings](04-working-with-findings.md) | Finding lists and filters (category, end of life, age, owner), what a number opens, the finding page, statuses, accepted risks and their approval, bundles and write-ups, the Vulnerability explorer, Advisories | Analysts, asset owners |
-| [5. Automation and integrations](05-automation.md) | Playbooks, run history and outbox, incoming webhooks, ticketing in Jira, ServiceDesk Plus and other issue trackers, Slack and Teams, advisory alerts | Analysts, team leads |
-| [6. Dashboards and reports](06-dashboards-and-reports.md) | Home and the posture score, the **Snapshot** *(new in 1.1.23)*, dashboards, statistics with their filters (owner, category, age), Statistics pages of your own *(new in 1.1.18)*, cards and charts that open the findings they count, reports, layouts and schedules, the calendar | Team leads, managers |
-| [7. Administration](07-administration.md) | Users, groups and roles, sign-in and sign-out after inactivity, unlocking accounts *(new in 2.0.0)*, resetting two-step verification, the landing page *(new in 1.1.19)*, the **Calendar** and **Bundles** switches *(changed in 1.1.26)*, SLAs and risk models, the end-of-support list, vulnerability routing *(new in 1.1.24)*, advisory feeds, notifications, the API and the 1.x API switch *(new in 2.0.0)*, optional features, license, System status, audit logs, command-line help | Administrators |
+| [1. First steps](01-first-steps.md) | Sign in, two-step verification, signing out after inactivity, changing your password *(changed in 2.0.3)*, the layout, Home and My tasks, why menus differ between users, the short menu and view only without a license *(new in 1.1.21)* | Everyone |
+| [2. Inventory](02-inventory.md) | Organizations, assets, the asset structure and bulk changes, assessments and scans, members and roles, giving access to many assets at once, the server owner and application owner *(new in 1.1.24)*, how many findings were fixed (**Remediated**, *new in 2.1.0*), the controls of an asset *(new in 2.2.2)* | Everyone; asset owners |
+| [3. Bringing in findings](03-bringing-in-findings.md) | Uploading scanner reports, **Preview changes** *(new in 2.1.0)*, one upload for many assets (matched by host or by an Asset column), Excel / Word / CSV findings, custom formats, also for Excel files *(new in 2.2.0)*, updating a scan, the 49 API connectors and the tool catalog, **Test connection** *(new in 1.1.23)*, collecting report files, CI/CD | Analysts, DevOps |
+| [4. Working with findings](04-working-with-findings.md) | Finding lists and filters (category, end of life, age, owner), **Fix first** *(new in 2.1.0)*, saved views *(new in 2.2.0)*, what a number opens, the finding page, statuses, retests *(new in 2.1.0)*, accepted risks and their approval, controls that lower a risk *(new in 2.2.2)*, bundles and write-ups, the Vulnerability explorer, Advisories | Analysts, asset owners |
+| [5. Automation and integrations](05-automation.md) | Playbooks, run history and outbox, incoming webhooks, playbooks and controls *(new in 2.2.2)*, ticketing in Jira, ServiceDesk Plus and other issue trackers, Slack and Teams, advisory alerts | Analysts, team leads |
+| [6. Dashboards and reports](06-dashboards-and-reports.md) | Home and the posture score, the **Snapshot** *(new in 1.1.23)*, **Reduced with controls** *(changed in 2.2.2)*, dashboards, statistics with their filters (owner, category, age), Statistics pages of your own *(new in 1.1.18)*, cards and charts that open the findings they count, reports (also PDF, *new in 2.1.0*, with your logo and color, *new in 2.2.0*), layouts and schedules, how long reports are kept *(changed in 2.2.1)*, the calendar | Team leads, managers |
+| [7. Administration](07-administration.md) | Users, groups and roles, who approves controls *(new in 2.2.2)*, sign-in and sign-out after inactivity, SAML and **SSO group mappings** *(new in 2.1.0)*, unlocking accounts *(new in 2.0.0)*, resetting two-step verification, the landing page *(new in 1.1.19)*, the **Calendar** and **Bundles** switches *(changed in 1.1.26)*, SLAs and risk models, the end-of-support list, vulnerability routing *(new in 1.1.24)*, advisory feeds, notifications, the API and the 1.x API switch *(new in 2.0.0)*, optional features, license, System status, audit logs, command-line help | Administrators |
 
 New to Yaqiz? Read chapters 1 to 4 in order: after them you can upload your first report and work through its
 findings. Administrators setting up a new installation start with [chapter 7](07-administration.md), section
@@ -107,5 +122,6 @@ findings. Administrators setting up a new installation start with [chapter 7](07
 * The screenshots were taken on a test installation filled with fictional sample data: the organizations, people,
   assets and findings in them are made up. Your own installation starts empty and shows only your organization's
   data (the **Advisories** page also lists public advisories from the feeds, once the server can reach them).
-* The screenshots show Yaqiz 2.0.0, with its menu and names (**Statistics**, **Playbooks**, **Accepted risks** …).
-  Numbers on your screen differ with your data.
+* Most screenshots show Yaqiz 2.0.0, with its menu and names (**Statistics**, **Playbooks**, **Accepted risks** …).
+  Menu entries and buttons added since, such as **Fix first**, **Views** and **Add control…**, are not on them. Numbers
+  on your screen differ with your data.

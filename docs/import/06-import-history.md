@@ -12,7 +12,8 @@ what each count opens. To change how findings are matched when a scan is updated
 
 **Scope › Scans** opens the **Scans** page. It lists every scan upload and manual scan, newest first. *(Changed in
 2.0.0)* **Scan history** is no longer in the menu: it was the same page. **Scan history** on **Upload scan** still opens
-it.
+it. *(new in 2.1.0)* **Preview changes** uploads nothing, so a preview leaves no entry here or on the scan page
+([Preview changes](02-one-or-many-assets.md#preview-changes-new-in-210)).
 
 | Column | What it shows |
 |---|---|
@@ -71,9 +72,9 @@ counts of created, closed, reactivated, untouched and duplicate findings](../use
 | Count | Opens the findings that this upload… |
 |---|---|
 | **created** | created. |
-| **closed** | closed because the report no longer listed them. |
+| **closed** | closed because the report no longer listed them or, *(new in 2.1.0)*, because it says that they are fixed, false positives or not open. |
 | **reactivated** | reopened because they were in the report again. |
-| **untouched** | matched and left as they were (still open, or triaged as false positive, risk accepted …). |
+| **untouched** | matched and left as they were (still open, closed already, or triaged as false positive, risk accepted …). |
 | **duplicates** | created and marked as duplicates of existing findings. |
 
 The counts keep their words of 1.1.28: **reactivated** counts the findings that the upload result calls
@@ -84,7 +85,9 @@ number on the link. The counts are those of the upload when it ran: a finding cl
 
 When an update closed every open finding of the scan and matched none, the entry shows a warning: "This update closed
 every previously open finding and matched none. Check that the right report (scan type, scope) was uploaded." To undo
-such an update, update the scan again with the right report: the findings it lists are reopened.
+such an update, update the scan again with the right report: the findings it lists are reopened. *(new in 2.1.0)* The
+warning also appears when a retest report calls every open finding fixed, although it did match them; then nothing is
+wrong ([When the report says what is fixed](05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)).
 
 ## Background uploads
 

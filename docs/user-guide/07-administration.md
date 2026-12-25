@@ -2,7 +2,7 @@
 
 This chapter is for administrators. It starts with what to set up in the first week, then describes each page under
 **Settings**, **Risk & matching**, **Lists & fields**, **Notifications** and **Audit logs**. Server tasks such as TLS,
-the mail server (SMTP), the LDAP server, backups and upgrades are covered in the installation guide
+the mail server (SMTP), LDAP and single sign-on, backups and upgrades are covered in the installation guide
 (`docs/on-prem-installation.md` in the release package); [Command-line help](#command-line-help) shows where to find the
 commands for operating the server.
 
@@ -37,10 +37,12 @@ permission. Users who may configure assets (`asset.configure`) but hold no confi
 3. **Settings › System settings**: set the **Team name** and, if people should not start on Home, the **Landing
    page**; under **Notifications** turn on **Email** and set the recipients and the Slack or Teams URLs; under
    **Users** choose the **Default group**, decide on **Require two-step verification** and set **Sign out after
-   inactivity** (30 minutes by default); add a **Login banner** if your policy needs one. Click **Save settings**.
+   inactivity** (30 minutes by default); under **Banners** add a **Login banner** if your policy needs one, and your
+   **Report logo** *(new in 2.2.0)*. Click **Save settings**.
 4. **Settings › Roles** and **Settings › Groups**: create one group per team and decide which roles they get.
 5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in. Create a
-   service user for each CI/CD pipeline.
+   service user for each CI/CD pipeline. *(New in 2.1.0)* With LDAP or single sign-on, let the groups of your directory
+   fill the groups of Yaqiz ([SSO group mappings](#sso-group-mappings)).
 6. Grant access where people work: on an organization or asset, open the **Members** tab and add users or groups.
 7. **Settings › Risk & matching**: choose the default configuration under **Service level agreements** and the
    default risk model under **Risk models**, and check that **Auto-enrichment** loads EPSS and KEV data. *(New in
@@ -68,7 +70,7 @@ A **role** is a set of permissions. You grant a role in three ways:
 | **Viewer** | View everything in scope. |
 | **Uploader** | View, plus upload and update scans (for CI/CD service users). |
 | **Analyst** | Viewer, plus upload scans, triage and edit findings, assessments and scans, generate reports and export asset data. |
-| **Maintainer** | Analyst, plus edit assets, delete objects and manage members. As a global role, also creates organizations. |
+| **Maintainer** | Analyst, plus edit assets, delete objects, manage members, and approve or reject accepted risks and controls *(new in 2.2.2)*. As a global role, also creates organizations. |
 | **Owner** | Full control of the asset, including deleting it and choosing its owners. Membership is access, not ownership. As a global role, also creates organizations. |
 
 *(Changed in 2.0.0)* **Viewer**, **Uploader** and **Analyst** were called **Reader**, **API_Importer** and **Writer**
@@ -79,7 +81,7 @@ superusers can grant them.
 
 | Permission | Code | Pages |
 |---|---|---|
-| Manage users, groups, roles | `config.users`, `config.groups`, `config.roles` | Settings › Users, Groups, Roles |
+| Manage users, groups, roles | `config.users`, `config.groups`, `config.roles` | Settings › Users, Groups, Roles; SSO group mappings (*new in 2.1.0*, `config.groups`) |
 | Edit system settings | `config.settings` | System settings, System status, End of support (EOS/EOL), Vulnerability aging, Vulnerability routing, Default owners, Software check, Match rules, Duplicate groups, Fix guidance, Auto-enrichment sources, Advisory feeds, Custom fields, Asset attributes, Regulations, Comment types |
 | Manage SLA configurations | `config.sla` | Service level agreements |
 | Manage risk models | `config.risk_models` | Risk models |
@@ -155,7 +157,8 @@ license has expired or read-only mode is on (since 1.1.21, without a valid licen
 Creating, replacing and revoking tokens is written to the audit log (with
 the token's first characters only). The pipeline sends it as `Authorization: Token <token>`. People create their own
 token in the user menu under **API token** ([chapter 1](01-first-steps.md#your-profile)); Yaqiz cannot show a token
-again after it was created.
+again after it was created. *(Changed in 2.0.3)* When people change their own password, their token ends too. If someone
+else may have used an account, set a new password and click **Revoke** on its **API token** card.
 
 **Who sees whom.** User pickers (assignee, reviewer, owner) and @mentions list the people who share an organization
 with you: members of your organizations and of their assets, the members of your groups, and the people who see every
@@ -164,15 +167,17 @@ are not members yet) still find everyone.
 
 ## Sign-in methods
 
-LDAP / Active Directory and single sign-on (OpenID Connect) are configured on the server; see section 4a of the
-installation guide. In the web interface you then see:
+LDAP / Active Directory and single sign-on (OpenID Connect and, *new in 2.1.0*, SAML 2.0) are configured on the server;
+see section 4a of the installation guide and [Sign-in](../administration/02-sign-in.md). For SAML, use 2.2.1 or later:
+on a standard installation of 2.1.0 or 2.2.0 a sign-in could not complete. In the web interface you then see:
 
 * With LDAP on, the sign-in page asks for the directory account. With single sign-on on, it shows a **Sign in with
-  …** button.
+  …** button for each identity provider.
 * Directory and single sign-on accounts are created at their first sign-in, without permissions. They join the
   **Default group** with its role, if you set one under **System settings** (section **Users**). Otherwise, grant
   roles by hand.
-* The user's page shows the **Sign-in** source: **Local password**, **Directory (LDAP)** or **Single sign-on**.
+* The user's page shows the **Sign-in** source: **Local password**, **Directory (LDAP)**, **Single sign-on** or
+  **Single sign-on (SAML)**.
 * **Require two-step verification** (section **Users**) makes local and LDAP users enroll an authenticator app at
   their next sign-in. Single sign-on users rely on the identity provider's MFA.
 * **Require two-step verification for administrators** (section **Users**) does the same for superusers and for users
@@ -180,7 +185,9 @@ installation guide. In the web interface you then see:
   off after an upgrade from 1.1.9: switch it on when your administrators are ready. **Settings › System status** warns
   while administrators sign in with a password alone.
 * Only a superuser can switch either two-step verification option **off**; any settings administrator can switch them
-  on.
+  on. *(Changed in 2.0.3)* The same rule holds for the other settings that protect sign-in: only a superuser can turn
+  **Allow password sign-in** on again, lower **Minimum password length**, lengthen or turn off **Sign out after
+  inactivity**, or turn on the **1.x API for scripts**.
 * **Sign-in protection** (section **Users**) shows the limits that protect accounts from password guessing: 10 failed
   attempts from one address lock that address out of the account for 15 minutes, 50 failed attempts from all addresses
   lock the account, and at most 20 sign-in requests per minute come from one address. They are set on the server
@@ -189,6 +196,20 @@ installation guide. In the web interface you then see:
   page ends the lock (see **Unlock an account** above).
 * Once everyone uses single sign-on or LDAP, turn off **Allow password sign-in**. Superusers can always sign in with a
   password as a break-glass path.
+
+### SSO group mappings
+
+*(New in 2.1.0)* **Settings › SSO group mappings** puts the members of a group of your directory or identity provider
+into a Yaqiz group, called a team on this page, at each sign-in, and takes them out when they are no longer in it.
+
+1. Click **New mapping** and choose the **Identity provider**: **OIDC**, **LDAP** or **SAML**.
+2. Enter the **Provider group** as the provider sends it; for LDAP, that is its full name (DN).
+3. Choose the **Yaqiz team** and a **Role in team**, or leave **Membership only (no role)**, and click **Create
+   mapping**.
+
+Groups without a mapping stay as they are, and nobody leaves the **Default group**. Changing the mappings needs **Manage
+groups** (`config.groups`). What each provider sends, and what to check when a sign-in takes someone out of a group, is
+in [SSO group mappings](../administration/02-sign-in.md#sso-group-mappings-new-in-210).
 
 ## System settings
 
@@ -200,14 +221,14 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 |---|---|
 | **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Calendar** and **Bundles** (*changed in 1.1.26*: now take effect, see below), **Read-only mode** (superusers only: blocks changes by everyone else) |
 | **Deduplication** | **Deduplicate findings**, **Prune old duplicates**, **Keep at most** |
-| **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Only confirmed findings count towards grades**, **Grade thresholds (minimum score)** (the lowest score of grades A to D; scores below the D threshold are graded F) |
-| **Accepted risks** | **Default expiration**, **Notify before expiration**, **Block self-approval** (on by default; superusers included since 1.1.14) |
+| **SLA & grading** | **Finding SLAs**, **Notify on SLA breach** (*changed in 2.2.0*: alerts 14, 7 and 1 days before the SLA date, and when it has passed), **Only confirmed findings count towards grades**, **Grade thresholds (minimum score)** (the lowest score of grades A to D; scores below the D threshold are graded F) |
+| **Accepted risks** | **Default expiration**, **Notify before expiration**, **Block self-approval** (on by default; superusers included since 1.1.14). *(New in 2.2.2)* The last two also apply to controls |
 | **Assessments** | **Auto-finish assessments** and its **Days after the end date** |
 | **Uploads** | **Background uploads from the UI** (since 1.1.14 it switches **Run in background** on for uploads on **Upload scan**), **Background uploads from the API**, **Background threshold** |
 | **API** | *(New in 2.0.0)* **1.x API for scripts (/api/v2/)**; see [API](#api) |
 | **Notifications** | **Email** and **Recipients for system emails**, **Slack** and its URL, **Microsoft Teams** and its URL, **Webhooks** and **Webhook timeout** |
 | **Enrichment** | **EPSS scores**, **CISA KEV catalog** and their feed URLs |
-| **Banners** | **Announcement** with style, **Login banner**, **Report disclaimer** |
+| **Banners** | **Announcement** with style, **Login banner**, **Report disclaimer**; *(new in 2.2.0)* **Report accent colour** and **Report logo** for HTML and PDF reports |
 | **Users** | **Default group**, **Role in the default group**, **Minimum password length**, **Sign out after inactivity**, **Require two-step verification**, **Require two-step verification for administrators**, **Allow password sign-in**, sign-in protection |
 | **Outbound connections** | **Allowed internal destinations** (superusers only); see [Outbound connections](#outbound-connections) |
 
@@ -226,8 +247,9 @@ everything back at once ([System settings](../administration/07-system-settings.
 People are signed out of the web interface after a time without activity: clicks, typing, scrolling or changes, in
 any Yaqiz tab of their browser. A page that only refreshes itself is not activity, so an unattended screen is signed
 out. Set the time in **Sign out after inactivity** (section **Users**) and click **Save settings**: 30 minutes by
-default, from 5 to 1440 minutes (24 hours); 0 turns it off. A minute before, the person sees **Still there?** with
-**Stay signed in**. API tokens (scripts, CI/CD) are not affected.
+default, from 5 to 1440 minutes (24 hours); 0 turns it off. *(Changed in 2.0.3)* Only a superuser can lengthen the time
+or turn it off. A minute before, the person sees **Still there?** with **Stay signed in**. API tokens (scripts, CI/CD)
+are not affected.
 
 ![The Users section of System settings with Sign out after inactivity set to 30 minutes](images/07-sign-out-inactivity.png)
 
@@ -245,9 +267,10 @@ ask for one with `POST /api/v3/auth/token/`. See [API overview](../automation/04
 
 **The 1.x API for scripts.** Scripts written for Yaqiz 1.x call `/api/v2/`. The switch **1.x API for scripts
 (/api/v2/)** under **Settings › System settings › API** decides whether they still work: it is on for installations
-upgraded from 1.x and off for new ones. While it is off, a request to `/api/v2/` with an API token, and
-`POST /api/v2/api-token-auth/`, are refused with `410 Gone` and the code `legacy_api_off`. The web app, the health
-check `/api/v2/health/` and incoming webhooks (`/api/v2/hooks/…`) are never affected.
+upgraded from 1.x and off for new ones; *(changed in 2.0.3)* only a superuser can turn it on. While it is off, a request
+to `/api/v2/` with an API token, and `POST /api/v2/api-token-auth/`, are refused with `410 Gone` and the code
+`legacy_api_off`. The web app, the health check `/api/v2/health/` and incoming webhooks (`/api/v2/hooks/…`) are never
+affected.
 
 1. Open **Settings › System status**. The **1.x API for scripts** check counts the script calls that `/api/v2/`
    answered in the last 30 days and names who called last.
@@ -290,11 +313,12 @@ user at once. Only superusers can change them. These features have a visible eff
   **Connected tools** also shows or hides the **Connected tools** numbers of the **Snapshot** on Home *(new in
   1.1.23)*.
 
-The page also lists other modules, for example **Custom formats**, **Fix campaigns**, **Duplicate groups**, **Custom
-fields** and **AI assistant**. *(Changed in 2.0.0)* The features have the names of the menu: Locations, Upstream
-Connectors, Triage Engine, Remediation Center and Dedupe Pools are now **Footprint**, **Connected tools**,
-**Playbooks**, **Fix campaigns** and **Duplicate groups**; a name you changed yourself stays. Risk Acceptance Approvals
-is no longer listed: every accepted risk is approved ([chapter 4](04-working-with-findings.md#accepted-risks)).
+The page also lists **Custom formats**, **Fix campaigns**, **Duplicate groups** and **Custom fields**. *(Changed in
+2.2.0)* **AI assistant**, a switch that had no effect, is no longer listed. *(Changed in 2.0.0)* The features have the
+names of the menu: Locations, Upstream Connectors, Triage Engine, Remediation Center and Dedupe Pools are now
+**Footprint**, **Connected tools**, **Playbooks**, **Fix campaigns** and **Duplicate groups**; a name you changed
+yourself stays. Risk Acceptance Approvals is no longer listed: every accepted risk is approved ([chapter
+4](04-working-with-findings.md#accepted-risks)).
 
 ## License
 
@@ -312,7 +336,8 @@ a valid license, and after expiry and the grace period (14 days unless the licen
 *(changed in 1.1.21)*: everyone can look at every page, change their own profile and install a license, but nothing can
 be changed, exported or reported, API tokens are refused, no new token is issued (*changed in 1.1.26*: also not to a
 script that asks for one with a user name and password) and scheduled jobs wait. Nothing is deleted. Limits only block
-creating more assets or users than licensed. See [License](../administration/05-license.md).
+creating more assets or users than licensed. *(New in 2.0.4)* The page also says when Yaqiz cannot verify any license
+(it is view only then too), and when the Installation ID has changed. See [License](../administration/05-license.md).
 
 ## System status
 
@@ -332,16 +357,18 @@ server; the installation guide explains them.
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted with a dedicated data key. |
 | **Email** | A mail server is configured, the sender address is real, and the last playbook email did not fail. Amber when email is not configured but notifications or playbooks use it. |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed. |
-| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation, or *(new in 1.1.25)* one that names no installation; a server clock behind the latest date seen. |
+| **License** | Valid, in trial, expiring, in grace or expired; a license for another installation, or *(new in 1.1.25)* one that names no installation; a server clock behind the latest date seen; *(new in 2.0.4)* a license that cannot be verified, or an Installation ID that has changed. |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded. Amber after 3 days without an update. |
 | **Owners and routing** *(new in 1.1.28)* | Amber when assets have waited more than an hour for their owners and vulnerability routing, usually because the background worker is stopped. The nightly ownership check takes them up ([System status](../administration/06-system-status-and-audit.md#system-status)). |
-| **Sign-in** | Which sign-in methods are active, and whether LDAP or single sign-on settings are incomplete. |
+| **Sign-in** | Which sign-in methods are active, and whether LDAP or single sign-on settings are incomplete; *(new in 2.2.1)* what is wrong with the SAML settings, for example metadata that could not be downloaded. |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address. |
 | **1.x API for scripts** *(new in 2.0.0)* | Whether the 1.x API (`/api/v2/`) is on, how many script calls it answered in the last 30 days and who called last; amber when it is off and script calls were refused. See [API](#api). |
 | **Time zone and clock** | The server time zone and time. |
 
 Backups are set up on the server: where they go, their encryption and the copy to another server are described in the
-installation guide, section 6.
+installation guide, section 6. *(New in 2.2.0)* A monitoring system can ask Yaqiz whether it runs, without signing in
+([Addresses for a monitoring
+system](../administration/06-system-status-and-audit.md#addresses-for-a-monitoring-system-new-in-220)).
 
 **Send a test email** sends a message to the address you enter (your own by default) and shows the mail server's
 answer: accepted, or the reason it was refused. The button is off while email is not configured. You can send up to
@@ -367,8 +394,10 @@ These pages are under **Settings › Risk & matching**.
   exposure and business context become a priority. Yaqiz ships **Default** and **Exploit-driven**; **New risk model**
   adds one. **Multipliers** run from 0 (ignored) through 1.0 (default) to 2. **Risk bands** set the score thresholds
   (0 to 100) between Low, Medium, Needs action and Urgent. **Actively exploited floor**, **Reachable floor** and
-  **Unreachable ceiling** bound the band. Use **Try it** to score a hypothetical finding, **Save**, then
-  **Recalculate** to rescore the findings of the risk model's assets.
+  **Unreachable ceiling** bound the band. *(New in 2.2.2)* An approved [control](04-working-with-findings.md#controls)
+  of an asset lowers the score of the findings it covers; there is nothing to set up for it
+  ([What a control changes](../administration/03-slas-and-prioritization.md#controls-new-in-222)). Use **Try it** to
+  score a hypothetical finding, **Save**, then **Recalculate** to rescore the findings of the risk model's assets.
 * **End of support (EOS/EOL)** (`config.settings`, new in 1.1.13): operating systems and the day their vendor stops
   supporting them. An asset whose operating system matches an enabled entry is end of life from that day on and gets
   one "Unsupported operating system" finding. Add entries for firmware and appliances, change a date or a severity, or
@@ -503,16 +532,18 @@ keep **1.x**: choose **2.0** once the receiver understands the new names. The ev
 and in the `X-Yaqiz-Event` header.
 
 Events include asset added, scan uploaded, finding added, closed or reopened, SLA breached or approaching, accepted
-risk requested, approved or expiring, review requested, user mentioned, connector failure, playbook run failed,
-report generated, and the advisory alerts **New exploited vulnerability (CISA KEV)**, **New advisory matching the
-watchlist** and **New advisory affecting your findings** (see [Advisory feeds](#advisory-feeds)).
+risk requested, approved or expiring (*since 2.2.2* also for controls), review requested, retest requested *(new in
+2.1.0)*, user mentioned, connector failure, playbook run failed, report generated, and the advisory alerts **New
+exploited vulnerability (CISA KEV)**, **New advisory matching the watchlist** and **New advisory affecting your
+findings** (see [Advisory feeds](#advisory-feeds)).
 
 ## Audit logs
 
 **Settings › Audit logs** records who changed what, and when; entries cannot be changed. The page needs **View audit
 logs** (`config.audit`). Search by object or actor, and filter by **Action** (**Create**, **Update**, **Delete**,
 **Login**, **Logout**, **Action**), **Type** and **Actor**. Click an entry to see its changes. Failed sign-ins are
-recorded too.
+recorded too. *(New in 2.2.2)* So are the controls of assets, and who asked for them, approved or ended them (types
+**control** and **control request**).
 
 ## Command-line help
 

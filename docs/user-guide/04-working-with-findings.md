@@ -1,9 +1,10 @@
 # 4. Working with findings
 
 This chapter shows how to find the findings that matter, read what Yaqiz knows about each one, and move them to a
-decision: fixed, false positive, out of scope or accepted risk. It also covers the views that group findings by
-vulnerability and by root cause, so you can fix one thing and close many findings, and the **Advisories** page, which
-tells you about new CVEs and exploited vulnerabilities and which of your findings they affect.
+decision: fixed, false positive, out of scope or accepted risk. *(New in 2.2.2)* It shows how a control lowers the risk
+of a finding until it is fixed. It also covers the views that group findings by vulnerability and by root cause, so you
+can fix one thing and close many findings, and the **Advisories** page, which tells you about new CVEs and exploited
+vulnerabilities and which of your findings they affect.
 
 In this chapter:
 
@@ -13,8 +14,10 @@ In this chapter:
 * [Categories and end-of-life software](#categories-and-end-of-life-software)
 * [Change a finding's status](#change-a-findings-status)
 * [Assign findings and request reviews](#assign-findings-and-request-reviews)
+* [Retest a fix](#retest-a-fix) *(new in 2.1.0)*
 * [Bulk actions](#bulk-actions)
 * [Accepted risks](#accepted-risks)
+* [Controls](#controls) *(new in 2.2.2)*
 * [Bundles](#bundles)
 * [Write-ups](#write-ups)
 * [Vulnerability explorer](#vulnerability-explorer)
@@ -23,21 +26,29 @@ In this chapter:
 
 ## Find the findings you need
 
-**Findings** offers four lists: **Open**, **Fixed**, **Risk accepted** and **All**. *Open* means
-actionable: open, and not fixed, a false positive, out of scope, risk accepted or a duplicate. The findings tables on
-asset, assessment and scan pages work the same way.
+**Findings** offers five lists: **Fix first** *(new in 2.1.0)*, **Open**, **Fixed**, **Risk accepted** and **All**.
+*Open* means actionable: open, and not fixed, a false positive, out of scope, risk accepted or a duplicate. The findings
+tables on asset, assessment and scan pages work the same way.
 
-1. Lists are sorted by priority, highest first. Click a column heading to sort by it instead.
+*(New in 2.1.0)* **Fix first** is the list to start with: it holds the open findings in the order to fix them. *(Changed
+in 2.2.2)* The risk decides first: **Urgent**, then **Needs action**, **Medium** and **Low**. Within each of these levels
+the finding with the earliest SLA due date is on top, so the longest overdue comes first. Work the list from top to
+bottom, and use filters as in the other lists.
+
+1. The other lists are sorted by priority, highest first. Click a column heading to sort by it instead.
 2. Click a severity button above the table (each shows its count) to show only that severity; click again to clear.
 3. Type in **Keyword search**, or click **Add filter** and pick a filter. Filters are grouped (Triage, SLA, Dates,
    Details, Source, Exploitability, Asset context, People, Context). Applied filters appear as chips: click one to
    change it, click its × to remove it, or click **Clear filters**.
 4. Use **Columns** to show or hide columns. Your choice is remembered in your browser.
-5. Click **Export** and choose **Export as CSV**, **Export as XLSX** or **Export as JSON** to download every finding
+5. *(New in 2.2.0)* Use **Views** to save the filters, the sort order, the columns and the page size under a name (see
+   **Saved views** below).
+6. Click **Export** and choose **Export as CSV**, **Export as XLSX** or **Export as JSON** to download every finding
    that matches the current filters.
 
 Useful filters: **Outside of SLA**, **SLA days remaining ≤**, **Known exploited (KEV)**, **EPSS score ≥ (0-1)**,
-**Risk**, **Fix available**, **Asset internet accessible**, **Assignee (id or 'me')** and **Duplicate**.
+**Risk**, **Fix available**, **Asset internet accessible**, **Assignee (id or 'me')**, **Duplicate** and *(new in
+2.2.2)* **Control in place**.
 
 To filter by what a finding is about, how old it is and who owns it:
 
@@ -78,10 +89,11 @@ To filter by what a finding is about, how old it is and who owns it:
   application-security scanners (SAST, SCA, DAST, API, secrets, IaC, container and mobile scanners).
 
 **Opened from a number.** A number or a chart element on Home, a dashboard, a Statistics page, an asset, location,
-library, vulnerability or advisory page, or a link in an SLA notification opens this list with exactly the findings it
-counted: the page's own filters (for example the organization chosen on Statistics) plus the condition of the number.
-Each of them shows as a chip, so you see what the list is filtered by, and removing a chip widens the list. Filters that
-such links set, and that you can also add yourself:
+library, vulnerability or advisory page opens this list with exactly the findings it counted: the page's own filters
+(for example the organization chosen on Statistics) plus the condition of the number. *(Changed in 2.2.0)* The link in
+an SLA alert opens the asset's open findings that are overdue, or due up to the last due date in the alert. Each filter
+shows as a chip, so you see what the list is filtered by, and removing a chip widens the list. Filters that such links
+set, and that you can also add yourself:
 
 * **Tags on finding or asset** (group Details): findings that carry one of the tags themselves or whose asset carries
   it, as Statistics counts them. **Tags (any)** looks at the finding's own tags only.
@@ -89,32 +101,42 @@ such links set, and that you can also add yourself:
   with, and that scanner's category (for example Infrastructure or SAST, chosen from a list), as Statistics, dashboards
   and Home count. **Found by scanner (any)** keeps the findings that a scanner reported at any time, also when it was
   another scanner's scan.
-* **Needs attention (open: past-SLA Critical/High or KEV)** and **In progress (in review or ticketed)** (group
-  Triage), **Fixed within SLA** (group SLA) and **Highly exploitable (EPSS ≥ 20% or KEV)** (group Exploitability): the
-  findings behind the Home and Statistics tiles of the same names.
+* **Needs attention (open: past-SLA Critical/High or KEV, attack not blocked)** *(changed in 2.2.2)*, **Control in
+  place** *(new in 2.2.2)* and **In progress (in review or ticketed)** (group Triage), **Fixed within SLA** (group SLA)
+  and **Highly exploitable (EPSS ≥ 20% or KEV)** (group Exploitability): the findings behind the Home and Statistics
+  tiles of the same names; for **Control in place**, that is the Home tile **Reduced with controls**.
 * **Status at the location** (group Context): the findings whose status at a location is, for example, **Open** or
   **Fixed**; together with **Location ID**, at that location only.
 * **Vulnerability ID (exact)**, **Library (exact)** and **Library version (exact)** (group Details): an exact match,
   so CVE-2021-1234 does not also find CVE-2021-12345, and the library "portal" does not find "portal-2".
 
-There is no separate "saved view": filters, sorting and paging are kept in the page address, so bookmark the page or
-send the link to a colleague (who sees only what their own permissions allow). **Workspace › My tasks** has ready-made
-shortcuts such as "My open findings" and "Urgent findings without an owner".
+**Saved views.** *(New in 2.2.0)* To keep a list, click **Views › Save current view…**, enter a **Name** and click
+**Save**. **Share with a team** offers the view to a team you belong to. Click **Views** and the name to open it. In the
+menu, the star marks your default view, which then comes first, the two sheets make a copy (**Clone**), and the bin
+deletes the view. A view that a colleague shared can be opened and cloned, not changed. A view holds no findings:
+everybody sees only what their own permissions allow
+([Filters and saved views](../findings/06-filters-and-views.md#saved-views)).
+
+Filters, sorting and paging are also kept in the page address, so you can bookmark the page or send the link to a
+colleague. **Workspace › My tasks** has ready-made shortcuts such as "My open findings" and "Urgent findings without an
+owner".
 
 The default columns are **Severity**, **Risk**, **Finding** (title plus library or file), **Vulnerability IDs**,
 **Asset**, **Status**, **Category** (with an **EOL** mark on end-of-life findings), **Age**, **SLA**, **EPSS**, **Found
-By** and **Tags**. You can add **Priority**, **Asset type** (since 1.1.15), **Organization**, **KEV**, **CWE**,
+by** and **Tags**. You can add **Priority**, **Asset type** (since 1.1.15), **Organization**, **KEV**, **CWE**,
 **Assignee**, **Assessment**, **Tool's finding ID**, **Discovered** and **Created**. The **Category** column came with
 Yaqiz 1.1.8: if you opened the findings list in this browser before the upgrade, the browser keeps your earlier columns,
-so tick **Category** under **Columns** to show it.
+so tick **Category** under **Columns** to show it. *(New in 2.2.2)* A small green shield next to the **Risk** says that
+a [control](#controls) lowers it.
 
 ![Open findings list with severity counts, the filters Open (actionable) and Outside of SLA, two selected rows and the Category column](images/04-findings-list.png)
 
 ## Read a finding
 
 Click a finding's title to open it. The breadcrumb shows where it lives (**Organization › Asset › Assessment ›
-Scan**), and the header shows its severity, status and badges such as **Confirmed** and **Known exploited**. A banner
-tells you when the finding is a duplicate (with a link to the original) or in review.
+Scan**), and the header shows its severity, status and badges such as **Confirmed**, **Known exploited** and *(new in
+2.2.2)* **Control in place**. A banner tells you when the finding is a duplicate (with a link to the original) or in
+review, and *(new in 2.1.0)* when it waits for a retest or failed the last one ([below](#retest-a-fix)).
 
 - **Tabs**: **Description**, **How to fix**, **Fix guidance** (your organization's standard guidance),
   **Impact**, **References**, **How to reproduce** (with **Why this severity**), **Notes**, **Files**, **History**, and
@@ -128,7 +150,10 @@ tells you when the finding is a duplicate (with a link to the original) or in re
 - **Custom fields** *(new in 1.1.19)*: the values of the custom fields your administrator added for findings, shown
   when one is set. **Edit** changes them; a required one must be filled in.
 - **Threat Intelligence**: the EPSS probability of exploitation in the next 30 days and its percentile, whether the
-  CVE is listed in CISA KEV (with the federal due date), exploit maturity and reachability.
+  CVE is listed in CISA KEV (with the federal due date), exploit maturity and
+  [reachability](#severity-risk-priority-and-sla).
+- **Controls** *(new in 2.2.2)*: what protects the asset from an attack on this finding, until when, who approved it,
+  and the risk without and with it ([below](#controls)).
 - **Footprint**: every affected URL, host, file or library with its status (for example Open or Fixed).
 - **Duplicate & Similar Findings**: **Duplicate cluster** lists the original and all its duplicates; **Similar
   findings** lists findings with the same title, a shared vulnerability ID, or the same CWE and file path.
@@ -139,7 +164,7 @@ tells you when the finding is a duplicate (with a link to the original) or in re
 - **Files**: attach evidence (up to 50 MB; common document, image, report and archive types) and click **Upload**.
   *(New in 1.1.19)* The bin next to a file deletes it.
 - **History**: **Status changes** (from, to, when, who, and the source, such as `import` for an upload, `reimport`
-  for a scan update or `bulk`), **Field changes** and **Uploads**.
+  for a scan update, `bulk` or, since 2.1.0, `retest`), **Field changes** and **Uploads**.
 
 ![Finding detail page with details, threat intelligence and footprint](images/04-finding-detail.png)
 
@@ -156,7 +181,16 @@ tells you when the finding is a duplicate (with a link to the original) or in re
 - **Risk** expresses the priority as a 0-100 risk score and puts it into one of four bands: **Urgent**, **Needs
   action**, **Medium** or **Low**. A risk model can raise actively exploited findings to at least a given band and cap
   unreachable ones.
+- **Reachability** *(new in 2.2.0)* says whether the vulnerable code can be reached. Yaqiz fills it in for each new
+  finding of an upload or a connector: from the report file (Snyk, Semgrep, Black Duck and govulncheck can say it) or
+  from a tag such as `reachable`. Otherwise a finding on an internet-accessible asset is **Potentially reachable**, and
+  any other **Unknown**. Reachable findings get a higher priority, unreachable ones a lower one. **Edit ›
+  Reachability** sets it by hand.
 - **Priority override** and **Risk override** (in **Edit**) replace the computed values for one finding.
+- **Controls** *(new in 2.2.2)* lower the risk until an end date, after a second person has approved them. The line
+  under **Risk** then says, for example, "Urgent without the control" ([below](#controls)).
+- **Why this priority?** *(new in 2.2.0)* The API says what each factor added:
+  [Why a finding has its priority](../administration/03-slas-and-prioritization.md#why-a-finding-has-its-priority).
 - **EPSS and KEV** data is attached to findings with CVE identifiers when they are uploaded, if Yaqiz already knows
   the CVE, and otherwise by the daily enrichment run. When CISA adds a CVE to its KEV catalog, the findings that carry
   it are marked as known exploited within the hour, without waiting for the daily run, when the **CISA KEV** advisory
@@ -167,9 +201,12 @@ tells you when the finding is a duplicate (with a link to the original) or in re
 days a finding may stay open, by severity or by risk band. The clock normally starts on the discovery date; a
 configuration can also cap the due date at the CISA KEV due date. Info findings have no SLA when the deadline depends
 on severity. The **SLA** column counts the days left: amber within 7 days, "Due today", and a negative number in red
-once the finding is overdue. Use the **Outside of SLA** filter to list overdue findings; if an administrator turned on
-SLA breach notifications, you are also alerted. When a finding is closed, **Within SLA** records whether it was closed
-in time. Configuring SLAs and risk models is covered in [chapter 7](07-administration.md#risk--matching).
+once the finding is overdue. Use the **Outside of SLA** filter to list overdue findings, or work through **Fix first**.
+*(Changed in 2.2.0)* If an administrator turned on SLA alerts, one goes out 14, 7 and 1 days before the due date and one
+when it has passed: to the members of the owner team or, when the finding has none, to the people who subscribed
+([SLA alerts](../administration/03-slas-and-prioritization.md#sla-alerts)). When a finding is closed, **Within SLA**
+records whether it was closed in time. Configuring SLAs and risk models is covered in
+[chapter 7](07-administration.md#risk--matching).
 
 ## Categories and end-of-life software
 
@@ -224,9 +261,11 @@ you may not use are not shown. Open the finding and use the header buttons or th
 | **False positive** | ⋯ menu | **False positive**. A note is required. |
 | **Out of scope** | ⋯ menu | **Out of scope**. A note is required. |
 | **Submit risk acceptance…** | ⋯ menu, open findings | Opens a risk acceptance for this finding. It is **Risk accepted** once someone else approves it ([below](#accepted-risks)). |
+| **Add control…** *(new in 2.2.2)* | ⋯ menu, open findings | Stays **Open**. Its risk goes down once someone else approves the control ([below](#controls)). |
 | **Unaccept risk** | ⋯ menu, risk-accepted findings | **Open** again; the finding leaves its accepted risk. |
 | **Mark as duplicate of…** | ⋯ menu | **Duplicate** of the **Original finding ID** you enter. |
 | **Reset duplicate status** / **Set as original** | ⋯ menu, duplicates | Makes the finding independent again, or makes it the original of its cluster. |
+| **Request retest** *(new in 2.1.0)* | ⋯ menu, open findings | Stays **Open**; the result **Pass** makes it **Fixed** ([below](#retest-a-fix)). |
 
 The ⋯ menu also offers **Request review**, **Push to issue tracker** (see [chapter 5](05-automation.md#ticketing)),
 **Copy finding** and **Delete**. Use **Edit** to change the finding's text, severity, CWE, CVSS v3 vector, library,
@@ -236,12 +275,14 @@ The ⋯ menu also offers **Request review**, **Push to issue tracker** (see [cha
 *(New in 1.1.19)* If your administrator made a comment type **Mandatory**, closing a finding, marking it a false
 positive or putting it out of scope needs a note of that type first: add it on the **Notes** tab, choosing the
 **Comment type**. Otherwise Yaqiz refuses with, for example, "Add a Remediation evidence note before closing this
-finding." Uploads, scan updates and connectors close findings without it.
+finding." The same holds for a retest that passed. Uploads, scan updates and connectors close findings without it.
 
 A finding shows one status at a time: **Open**, **Inactive**, **In review**, **Fixed**, **Risk accepted**, **Out of
 scope**, **False positive** or **Duplicate**. Duplicates cannot be reopened; reset the duplicate status first. Scan
 updates respect your decisions: they reopen fixed findings that reappear but never touch false positives,
 out-of-scope, risk-accepted or duplicate findings ([Update a scan](03-bringing-in-findings.md#update-a-scan)).
+*(Changed in 2.1.0)* They also reopen inactive findings that reappear, and they close an open finding that the report
+itself marks as fixed, a false positive or inactive.
 
 ## Assign findings and request reviews
 
@@ -250,11 +291,13 @@ out-of-scope, risk-accepted or duplicate findings ([Update a scan](03-bringing-i
    findings**): **Assignee** **Unchanged**, **Assign to…** or **Unassign**, and *(new in 1.1.24)* **Owner team**
    **Unchanged**, **Set team…** or **Remove team**.
 2. Only open findings can be assigned, and the assignee and the owner team must be able to see the finding. Findings
-   that fail are skipped with the reason, for example "the team Database team has no access to this finding". Accepting
-   the risk of a finding removes its assignee.
-3. Assignees find their work under **Workspace › My tasks**, together with reviews they were asked for and accepted
-   risks waiting for their decision. **My team's queue** there counts the open findings of your groups, and
-   *(new in 1.1.28)* **Unclaimed team work** lists those nobody has taken yet, with **Take it**
+   that fail are skipped with the reason, for example "the team Database team has no access to this finding". *(Since
+   2.0.3)* You can choose only people and teams you may look up, usually those of the organizations you have access to
+   ([Assign](../findings/02-statuses.md#assign-assignee-and-owner-team)); this holds for reviewers and testers too.
+   Accepting the risk of a finding removes its assignee.
+3. Assignees find their work under **Workspace › My tasks**, together with reviews they were asked for, and accepted
+   risks and controls *(new in 2.2.2)* waiting for their decision. **My team's queue** there counts the open findings of
+   your groups, and *(new in 1.1.28)* **Unclaimed team work** lists those nobody has taken yet, with **Take it**
    ([chapter 1](01-first-steps.md#my-tasks)).
 
 *(New in 1.1.24, changed in 1.1.28)* New findings get their owner by their category, from the server owner, database
@@ -270,10 +313,32 @@ write a **Note** and click **Request review**. The finding becomes **In review**
 reviewer then chooses **⋯ › Clear review**, picks the **Resulting status** (**Keep open**, **Confirmed**, **False
 positive**, **Out of scope** or **Fixed**), adds a **Note** and clicks **Clear review**.
 
+## Retest a fix
+
+*(New in 2.1.0)* Before a finding is closed as fixed, you can have somebody check the fix. The finding keeps who checked
+it, when, and with what result.
+
+1. On the open finding, choose **⋯ › Request retest**, pick the **Tester** (they must be able to see the finding), write
+   a **Note** if you like and click **Request retest**. The finding stays open, shows "Awaiting retest", and the tester
+   gets an alert. **My tasks** does not list retests.
+2. The tester checks the fix, chooses **⋯ › Record retest result** and picks the **Result**:
+   - **Pass — the fix is confirmed, close the finding**: the finding becomes **Fixed**. A **Note** is required. *(New in
+     2.2.2)* When a control is in place, test without it: a test that the control stopped does not show that the finding
+     is fixed.
+   - **Fail — the issue is still present**: the finding stays open and shows "Retest failed", with the tester and the
+     **Note**. Request another retest when the next fix is in place.
+3. Click **Record result**.
+
+**⋯ › Cancel retest** takes a request back. All of this needs the permission "Change finding status": a tester without
+it can check the fix, but somebody else has to record the result. The details are in
+[Retest a fix](../findings/02-statuses.md#retest-a-fix).
+
 ## Bulk actions
 
 1. In any findings list, tick the findings (the box in the header row selects the whole page). The toolbar shows how
-   many are selected; one bulk action handles at most 5,000 findings.
+   many are selected; one bulk action handles at most 5,000 ticked findings. *(New in 2.2.0)* When the whole page is
+   ticked and the filters find more, click **Select all 175 matching** (with your number) to take every finding they
+   find, up to 50,000. The list needs at least one filter for this.
 2. Click **Bulk actions** and choose:
    - **Change status…**: **Fixed (close)**, **False positive**, **Out of scope**, **Confirmed**, **Not confirmed**,
      **Open (reopen)**, **Inactive** or **Fix in review**, with an optional **Note** kept when closing.
@@ -282,13 +347,16 @@ positive**, **Out of scope** or **Fixed**), adds a **Note** and clicks **Clear r
      **No** or **Automatic**, **Planned fix date**, **Planned fix version**.
    - **Tags…**: **Add**, **Remove** or **Replace all** tags.
    - **Assign…**, **Request review…**, **Unaccept risk**, **Submit risk acceptance…** (opens one risk acceptance for
-     the selected findings of one asset; see [Accepted risks](#accepted-risks)), **Push to issue tracker** or
-     **Delete…**.
+     the selected findings of one asset, so it is not offered after **Select all … matching**; see
+     [Accepted risks](#accepted-risks)), **Add control…** *(new in 2.2.2; the same, for at most 500 findings; see
+     [Controls](#controls))*, **Push to issue tracker** or **Delete…**.
 3. Confirm the dialog (**Apply** for most actions). If some findings could not be changed, a dialog lists them with
    the reason, for example "closed findings cannot be assigned" or that you may not change that finding's asset.
+
 *(Changed in 1.1.21)* Check boxes appear only if you may edit or delete findings, and the menu shows only the actions
 you may use: **Change status…**, **Request review…** and **Unaccept risk** need "Change finding status" as well,
-**Submit risk acceptance…** the permission to add accepted risks, **Delete…** the permission to delete findings.
+**Submit risk acceptance…** and **Add control…** the permission to add accepted risks, **Delete…** the permission to
+delete findings.
 
 *(Changed in 1.1.30)* Deleting findings, with **Delete…** here or **Delete** in a finding's ⋯ menu, also removes from
 their asset the locations that no other finding of the asset reports; locations from a bulk change or added by hand
@@ -337,6 +405,43 @@ resumes (or starts again from that day, with **Restart SLA on expiry**). On the 
 one with a **New expiration date** and add findings to an active one.
 
 ![Submit risk acceptance dialog with findings selected](images/04-risk-acceptance-new.png)
+
+## Controls
+
+*(New in 2.2.2)* A control is something that protects an asset and stops an attack or makes it harder, for example a web
+application firewall, an IPS or network segmentation. It does not fix the finding. When you add it and a second person
+approves it, the finding stays **Open** with a lower risk until an end date, and **Fix first** and the other lists go by
+this risk. Use a control when something stands in the way of the attack until the fix is there. Use an
+[accepted risk](#accepted-risks) when you decide not to fix the finding for now.
+
+**Ask for a control**
+
+1. On the open finding, choose **⋯ › Add control…**. For several findings of one asset, tick them in a list and choose
+   **Bulk actions › Add control…**.
+2. Under **Control**, choose a control of the asset, or **New control…** and enter its name and **Type**.
+3. Under **Applies to**, choose whether it covers this CVE on this asset, later scans too, or only this finding.
+4. Choose what it does: **Blocks the attack** or **Makes the attack harder**. Log4Shell on an internet-accessible,
+   mission critical payment gateway is **Urgent** without a control, **Needs action** when the attack is harder, and
+   **Medium** when it is blocked.
+5. Under **Proof**, write how you know that it works, and add a log or a screenshot with **Add file**. Check the last
+   day under **Valid until** (90 days are suggested, 180 are the maximum).
+6. The dialog shows the risk after the approval. Click **Ask for approval**.
+
+**Approval.** People with the permission "Approve or reject accepted risks" find the request under **Workspace › My
+tasks** and under **Respond › Accepted risks**, tab **Controls**. They read the proof and click **Approve** or
+**Reject**. While **Block self-approval** is on, you cannot approve what you asked for. The risk goes down with the
+approval, not before, and a note on the finding says so.
+
+**End.** After the last day, the risk goes back up by itself; an alert comes before that. **Extend…** on the page of the
+control asks for a new approval, **End now** ends it at once, and **⋯ › Switch control off…** stops everything the
+control was approved for, for example while the firewall is in maintenance.
+
+**When the risk does not go down**, the card **Controls** on the finding says why, for example "CVE-2017-5638 is not
+covered.": a finding with several vulnerabilities keeps its risk until all of them are covered. A risk set by hand or by
+a playbook stays as it is.
+
+The severity, the status and the SLA date never change with a control. All rules, with examples, are in
+[Controls](../findings/09-controls.md).
 
 ## Bundles
 

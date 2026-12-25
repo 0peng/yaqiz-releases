@@ -82,8 +82,12 @@ The other nodes are grouped in the palette:
   *(Changed in 2.0.0)* **Add to Accepted Risk** (called **Accept Risk** before) adds the findings to the risk
   acceptance you enter under **Risk acceptance id**; they are risk accepted once an approver approves it
   ([chapter 4](04-working-with-findings.md#accepted-risks)). **Set Fix Guide** was called **Set Mitigation Policy**.
-  *(Changed in 1.1.24)* An owner that **Assign** or **Set Owner Team** gives counts as set by hand: vulnerability
-  routing by category never changes it. Playbooks run after the routing of an upload, so a playbook wins
+  *(Changed in 2.2.2)* **Change Priority** and **Set Risk** start from the values without a
+  [control](04-working-with-findings.md#controls), and what they set counts as set by hand: a control no longer lowers
+  the risk of that finding
+  ([Playbooks and controls](../automation/01-triage-rules.md#playbooks-and-controls-new-in-222)). *(Changed in 1.1.24)*
+  An owner that **Assign** or **Set Owner Team** gives counts as set by hand: vulnerability routing by category never
+  changes it. Playbooks run after the routing of an upload, so a playbook wins
   ([Vulnerability routing](../administration/10-vulnerability-routing.md#an-owner-set-by-hand-is-never-changed)).
 * **Assets** (the asset of each item): Set an Asset Field, Add Asset Tags, Set SLA Configuration, Set Risk Model.
 * **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,
@@ -266,6 +270,10 @@ counts payloads but runs nothing. The **Received** and **Last received** columns
 URL, choose **Endpoint & curl example** in the row menu, then **Generate new URL**. The old URL stops working
 immediately.
 
+*(New in 2.0.3)* One address can call incoming webhooks 120 times a minute; further calls are answered 429 until the
+minute has passed. If your system sends more, put several items into one call, or ask a server administrator to raise
+the limit (`YQ_WEBHOOK_RATE` in `.env`, `120/min` by default).
+
 ## Ticketing
 
 **Respond › Ticketing** sends findings to the issue trackers that your engineers use. The page has three tabs: **Issue
@@ -295,11 +303,13 @@ ticketing** (`config.connectors`) permission. *(Changed in 2.0.0)* The page was 
 | **One ticket per bundle** | The findings of a [bundle](04-working-with-findings.md#bundles) share one ticket, which closes when every finding of the bundle is closed. |
 
 A ticket contains the finding title, severity, risk, priority, asset, vulnerability IDs, CWE, location, description,
-how to fix and a link back to Yaqiz. Jira issues also get the label `yaqiz`. The ServiceNow and Linear types send the
-same JSON events as **Generic webhook** (`ticket.create`, `ticket.close`, `ticket.reopen`, `ticket.comment`) to the
-URL that you enter. *(New in 2.0.0)* A **Generic webhook** tracker has a **Payload format**: **2.0** sends a bundle's
-ticket with the key `bundle`, **1.x** with `finding_group`, as Yaqiz 1.x did. Choose **1.x** only for a receiver
-written for Yaqiz 1.x; trackers from before the upgrade keep **1.x**.
+how to fix and a link back to Yaqiz. *(New in 2.2.2)* While a control lowers the risk, a new ticket gives both levels,
+for example "Medium (Urgent without the control)". Jira issues also get the label `yaqiz`. The ServiceNow and Linear
+types send the same JSON events as **Generic webhook** (`ticket.create`, `ticket.close`, `ticket.reopen`,
+`ticket.comment`) to the URL that you enter. *(New in 2.0.0)* These three types have a **Payload format** (shown for
+ServiceNow and Linear since 2.0.1): **2.0** sends a bundle's ticket with the key `bundle`, **1.x** with `finding_group`,
+as Yaqiz 1.x did. Choose **1.x** only for a receiver written for Yaqiz 1.x; trackers from before the upgrade keep
+**1.x**.
 
 **What syncs back.** Yaqiz stores the ticket key and link. They appear in the finding's **Tickets** card and on the
 **Tickets** tab, with **Status**, **Last synced** and **Sync error**. Every 30 minutes Yaqiz reads each ticket's status
@@ -374,10 +384,14 @@ the fields mean:
   node. When that field is empty, they use **Slack incoming webhook URL** or **Teams webhook URL** from
   **Settings › System settings** (section **Notifications**). **Call a Webhook** posts JSON to any URL, with an
   optional **Bearer secret**.
-* **Platform events**, such as uploads, SLA breaches, accepted risks and new advisories
-  ([Advisory alerts](#advisory-alerts)), are routed to Slack, Teams, email and outbound webhooks under
-  **Settings › Notifications › Team alerts**. JSON receivers for those events are set up under **Settings ›
-  Notifications › Outbound webhooks**. See [chapter 7](07-administration.md#notifications).
+* **Platform events**, such as uploads, SLA breaches, accepted risks, controls *(new in 2.2.2)*, retest requests *(new
+  in 2.1.0)* and new advisories ([Advisory alerts](#advisory-alerts)), are routed to Slack, Teams, email and outbound
+  webhooks under **Settings › Notifications › Team alerts**. JSON receivers for those events are set up under **Settings
+  › Notifications › Outbound webhooks**. See [chapter 7](07-administration.md#notifications).
+* **SLA alerts** *(changed in 2.2.0)*, sent while **Notify on SLA breach** is on, come when 14, 7 and 1 days are left
+  and once the due date has passed (before: three days before it and on the day after). For a finding with an owner team
+  they go to the people of that team, subscribed or not, instead of to everyone who subscribed. The channels of **Team
+  alerts** get all of them ([SLA alerts](../administration/03-slas-and-prioritization.md#sla-alerts)).
 
 ## Advisory alerts
 

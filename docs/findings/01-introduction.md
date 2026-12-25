@@ -5,7 +5,8 @@
 A finding is one vulnerability, weakness or misconfiguration on one asset: a missing patch on srv01.example.com, a
 vulnerable library in a web shop, a weak TLS setting on a gateway. This page explains where findings come from, what a
 finding page shows and where the findings lists are. To mark findings as False positive or Risk accepted, see
-[Finding statuses and triage](02-statuses.md). To narrow a list, see [Filters and saved views](06-filters-and-views.md).
+[Finding statuses and triage](02-statuses.md). To lower the risk of a finding because something blocks the attack, see
+[Controls](09-controls.md) *(new in 2.2.2)*. To narrow a list, see [Filters and saved views](06-filters-and-views.md).
 To add a finding by hand, see [Creating findings by hand](05-creating-findings.md).
 
 ## Where findings come from
@@ -25,9 +26,10 @@ Every finding belongs to a scan, and every scan to an assessment of an asset:
    ([Duplicates and deduplication](03-duplicates.md));
 2. adds exploit data for its CVEs: the EPSS probability and whether CISA lists it as known exploited (KEV);
 3. works out its category, such as **Windows OS** or **Web (servers, CMS, web apps)** ([Categories](#categories)),
-   and whether it concerns software past its end of life;
-4. computes its priority and risk from the severity, the exploit data and the business context of the asset, and sets
-   its SLA due date;
+   whether it concerns software past its end of life, and *(new in 2.2.0)* whether its vulnerable code can be reached;
+4. computes its priority and risk from the severity, the exploit data, the reachability and the business context of the
+   asset, and sets its SLA due date. *(New in 2.2.2)* When an approved control of the asset covers its vulnerabilities,
+   the risk is lower from the start ([Controls](09-controls.md));
 5. *(new in 1.1.24)* gives it an owner by its category: the server owner or the application owner of its asset, or a
    team ([Vulnerability routing](../administration/10-vulnerability-routing.md)). Playbooks run after that and win.
 
@@ -38,26 +40,32 @@ Click a finding's title in any list to open it.
 ![A finding page with its header, tabs, Threat Intelligence, Footprint and Details](../images/finding-detail.png)
 
 **Header.** The breadcrumb shows where the finding lives (**Organization › Asset › Assessment › Scan › #id**). Next to
-the title are the severity, the status and badges such as **Confirmed** and **Known exploited**, the tags and when it
-was last reviewed. The buttons are **Close** (or **Reopen** on a closed finding), **Edit** and **⋯** (More actions).
-Buttons you may not use are not shown. A banner says when the finding is a duplicate, with a link to the original, or
-when it is in review.
+the title are the severity, the status and badges such as **Confirmed**, **Known exploited** and *(new in 2.2.2)*
+**Control in place**, the tags and when it was last reviewed. The buttons are **Close** (or **Reopen** on a closed
+finding), **Edit** and **⋯** (More actions). Buttons you may not use are not shown. A banner says when the finding is a
+duplicate, with a link to the original, or when it is in review. *(New in 2.1.0)* Another says when it is waiting for a
+retest, and from whom, or that the last retest failed ([Retest a fix](02-statuses.md#retest-a-fix)).
 
 **Severity, risk and priority.** The **Details** card on the right shows all three:
 
 | Field | What it is |
 |---|---|
 | **Severity** | Critical, High, Medium, Low or Info, as the tool reported it. Change it with **Edit**. |
-| **Risk** | A band, **Urgent**, **Needs action**, **Medium** or **Low**, with a bar for the 0-100 risk score. |
+| **Risk** | A band, **Urgent**, **Needs action**, **Medium** or **Low**, with a bar for the 0-100 risk score. *(New in 2.2.2)* While a control lowers it, the line below says so, for example "Urgent without the control". |
 | **Priority** | The number that lists are sorted by. It grows with exploit evidence, exposure and business context. |
 
-**Priority override** and **Risk override** under **Edit** replace the computed values for one finding. How the
-priority is computed is set by administrators: see
-[SLAs and prioritization](../administration/03-slas-and-prioritization.md).
+**Priority override** and **Risk override** under **Edit** replace the computed values for one finding. *(New in 2.2.2)*
+A control lowers the risk until an end date, after a second person has approved it ([below](#controls-new-in-222)). How
+the priority is computed is set by administrators: see
+[SLAs and prioritization](../administration/03-slas-and-prioritization.md). *(New in 2.2.0)* The API says what each
+factor added to the priority of a finding
+([Why a finding has its priority](../administration/03-slas-and-prioritization.md#why-a-finding-has-its-priority)).
 
 **SLA.** **SLA** counts the days left until the **SLA due date**: amber within 7 days, "Due today", then a negative
 number in red once the finding is overdue. After the finding is closed, **Within SLA** says whether it was closed in
-time.
+time. *(Changed in 2.2.0)* When your administrator has switched SLA alerts on, one goes out 14, 7 and 1 days before the
+due date and one when it has passed: to the owner team or, when the finding has none, to the people who subscribed
+([SLA alerts](../administration/03-slas-and-prioritization.md#sla-alerts)).
 
 **Status.** One of Open, In review, Fixed, False positive, Out of scope, Risk accepted, Duplicate or Inactive;
 see [Finding statuses and triage](02-statuses.md).
@@ -72,6 +80,24 @@ every finding of one CVE or one library, use the [Vulnerability explorer](07-vul
 **EPSS and KEV.** The **Threat Intelligence** card shows the **EPSS probability (30 days)** with its percentile, whether
 the CVE is **Listed** in **CISA KEV** (with the federal due date), the **Exploit maturity** and the **Reachability**.
 Before the first enrichment run it says "No enrichment data yet".
+
+**Reachability.** Whether the vulnerable code can be reached: **Reachable runtime**, **Reachable static**, **Potentially
+reachable**, **Unreachable** or **Unknown**. *(New in 2.2.0)* Yaqiz fills it in when an upload or a connector creates
+the finding: from the report file, when the scanner analyzes it (Snyk, Semgrep, Black Duck and govulncheck can), or from
+a tag such as `reachable` or `unreachable`. When neither says anything, a finding on an **Internet accessible** asset is
+**Potentially reachable**, and any other is **Unknown**. A reachable finding gets a higher priority, an unreachable one
+a lower priority ([Reachability](../administration/03-slas-and-prioritization.md#reachability)). **Edit › Reachability**
+sets it by hand, and later uploads keep it. The **Threat Intelligence** card shows it only next to exploit data: for a
+finding without any, look under **Edit**.
+
+<a name="controls-new-in-222"></a>
+
+**Controls.** *(New in 2.2.2)* Once somebody has asked for a control on the finding, the card **Controls** below the
+tabs lists what protects the asset from the attack, for example "WAF in front of Payment Gateway": what it does
+(**Blocks the attack** or **Makes the attack harder**), its proof, until when, who approved it, and why it has no effect
+when it has none. The line at the bottom compares the risk without and with the control. Requests that wait for approval
+are listed too, and controls that ended in the last 30 days. To ask for the first one, choose **⋯ › Add control…**. The
+finding stays open until it is fixed ([Controls](09-controls.md)).
 
 **Category and end of life.** **Category** says what the finding is about (marked **set by hand** when someone chose
 it). **End of life (EOS/EOL)** reads "Yes: end-of-life / end-of-support software" for findings about software past its
@@ -88,7 +114,9 @@ Server owner of srv01.example.com" when Yaqiz routed it by its category, or "Set
 this page, with **Bulk actions › Assign…** or by a playbook, is never changed by routing. The assignee and the owner
 team must be able to see the finding, and a closed finding cannot get a new one: otherwise **Save** is refused, for
 example with "The team Database team has no access to this finding. Give it access to the asset first."
-([Vulnerability routing](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its-owner)).
+([Vulnerability routing](../administration/10-vulnerability-routing.md#how-a-vulnerability-got-its-owner)). *(Since
+2.0.3)* They must also be among the people and teams you may look up
+([Assign](02-statuses.md#assign-assignee-and-owner-team)).
 
 ![The Details card of a finding: Assignee Not specified, Owner team Server team, Owner set Routed: Server owner of
 srv01.example.com](../images/finding-owner-set.png)
@@ -111,8 +139,8 @@ that type before the finding is closed, marked a false positive or put out of sc
 name may be up to 255 bytes long (in UTF-8, for example 140 Arabic letters); a longer one is refused with a message.
 *(New in 1.1.19)* The bin next to a file deletes it after asking (permission *finding.edit*).
 
-**History.** **Status changes** (from, to, when, who and the source, such as import, bulk or rule), **Field changes**
-and **Uploads**.
+**History.** **Status changes** (from, to, when, who and the source, such as import, bulk, rule or *(since 2.1.0)*
+retest), **Field changes** and **Uploads**.
 
 **Duplicates panel.** **Duplicate & Similar Findings** has two tabs: **Duplicate cluster** lists the original and its
 duplicates, **Similar findings** lists findings that look alike. See [Duplicates and deduplication](03-duplicates.md).
@@ -150,19 +178,33 @@ kept. The category decides who owns a new finding
 
 | Where | What it lists |
 |---|---|
+| **Findings › Fix first** *(new in 2.1.0)* | The open findings in the order to fix them: by risk level, from Urgent to Low, and within a level by SLA date *(changed in 2.2.2)* |
 | **Findings › Open** | Open (actionable) findings: not closed, accepted or duplicate |
 | **Findings › Fixed** | Findings closed as fixed |
 | **Findings › Risk accepted** | Findings whose risk was accepted |
 | **Findings › All** | Every finding you may see |
 | **Findings › Bundles** | Bundles: findings bundled for joint triage and tickets. *(Changed in 1.1.26)* Not shown while **Bundles** is turned off under **Settings › System settings** |
-| **Workspace › My tasks** | Your assigned findings, reviews and accepted risks waiting for you |
+| **Workspace › My tasks** | Your assigned findings, and the reviews, accepted risks and controls *(new in 2.2.2)* waiting for you |
 | An asset, assessment or scan page | The findings of that object, with the same filters |
 
-Lists are sorted by priority, highest first; a click on the **Age** heading sorts by age, as the aging methodology
-counts it *(new in 1.1.14)*. Above the table, one button per severity shows its count and filters the list. **Keyword
-search**, **Add filter**, **Columns** and **Export** (CSV, XLSX or JSON, up to 50,000 findings) work as described in
-[Filters and saved views](06-filters-and-views.md). **Columns** adds **Asset type** *(new in 1.1.15)*. **My tasks**
-also offers shortcuts such as **My open findings** and **Urgent findings without an owner**.
+Lists are sorted by priority, highest first, except **Fix first**; a click on the **Age** heading sorts by age, as the
+aging methodology counts it *(new in 1.1.14)*. Above the table, one button per severity shows its count and filters the
+list. **Views** *(new in 2.2.0)*, **Keyword search**, **Add filter**, **Columns** and **Export** (CSV, XLSX or JSON, up
+to 50,000 findings) work as described in [Filters and saved views](06-filters-and-views.md). **Columns** adds **Asset
+type** *(new in 1.1.15)*. *(New in 2.2.2)* A small green shield next to the **Risk** says that a control lowers it:
+point at the shield to read the risk without the control. **My tasks** also offers shortcuts such as **My open
+findings** and **Urgent findings without an owner**.
+
+*(New in 2.1.0)* **Fix first** opens the **Fix-first worklist**, a list to work from top to bottom. *(Changed in 2.2.2)*
+The risk level decides the order: **Urgent** findings come first, then **Needs action**, **Medium** and **Low**. The level
+comes from the severity, the exploitation, the exposure and how critical the asset is
+([SLAs and prioritization](../administration/03-slas-and-prioritization.md)). A finding with a control in place has the
+level that is left with the control ([Controls](09-controls.md)). Within a level the SLA due date decides, the earliest
+first, so the longest overdue finding is on top; on the same day the highest risk score. The columns **Risk** and
+**SLA** show both. Up to 2.2.1 every finding past its SLA due date came first, whatever its risk. Filters work as in
+every list, for example **Owned by group ID (or none)** for the work of your team. A click on a column heading sorts by
+that column instead: choose **Fix first** again to go back to the worklist. An **Export** holds the same findings, but
+sorted by priority; its column `sla_days_left` tells which are overdue.
 
 ![Open findings list with severity buttons, filter chips and selected rows](../user-guide/images/04-findings-list.png)
 
@@ -173,6 +215,8 @@ in the **Snapshot** card on Home, for example **Critical / High, no owner** (*ch
 
 ## Common ways to work with findings
 
+* **From top to bottom.** *(New in 2.1.0)* Open **Findings › Fix first** and start with the first row: the Urgent
+  findings, and of these the longest overdue.
 * **New urgent findings first.** Open **Findings › Open**: it is already sorted by priority. Add the
   filter **Risk** set to **Urgent**, assign the findings or open tickets for them.
 * **By deadline.** Filter by **Outside of SLA**, or **SLA days remaining ≤** `7`, to fix what is overdue or due soon.
@@ -182,12 +226,21 @@ in the **Snapshot** card on Home, for example **Critical / High, no owner** (*ch
 * **By vulnerability.** Start from the [Vulnerability explorer](07-vulnerability-explorer.md) or **Respond › Root
   causes**: one upgrade can close many findings.
 * **By new threats.** Check [Advisories](08-advisories.md) for new exploited vulnerabilities that affect you.
+* **With the lists you need every day.** *(New in 2.2.0)* Save the filters, the columns and the sort order under a name
+  with **Views › Save current view…**, for yourself or for your team
+  ([Saved views](06-filters-and-views.md#saved-views)).
+* **With a second look at the fix.** *(New in 2.1.0)* Before a finding is closed, have a colleague check the fix with
+  **⋯ › Request retest** ([Retest a fix](02-statuses.md#retest-a-fix)).
+* **With a control until the fix is there.** *(New in 2.2.2)* When something already blocks the attack, for example a
+  web application firewall, say so with **⋯ › Add control…**. After the approval, **Fix first** goes by its lower risk,
+  so the findings that nothing protects move up ([Controls](09-controls.md)).
 * **Let playbooks do the routine.** Assign owners, open tickets and send messages with
   [Playbooks](../automation/01-triage-rules.md).
 
 ## Related
 
 * [Finding statuses and triage](02-statuses.md)
+* [Controls](09-controls.md)
 * [Duplicates and deduplication](03-duplicates.md)
 * [Filters and saved views](06-filters-and-views.md)
 * [Organizations and assets](../assets/01-introduction.md)

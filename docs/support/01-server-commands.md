@@ -1,11 +1,13 @@
 # 1. Server commands
 
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
-support engineers. The same page ships in every release package as `docs/cli-reference.md` (`less
+support engineers. A version of this page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 2.0.0**; what each release added is marked with its version, such as *(1.1.25)*.
+one topic). Written for **Yaqiz 2.2.2**; what each release added is marked with its version, such as *(1.1.25)*.
 *(2.0.0)* **Unlock** on Settings › Users does what `unlock_account` does, the health check is also at
-`/api/v3/health/`, and `status.sh` lists only real errors.
+`/api/v3/health/`, and `status.sh` lists only real errors. *(2.2.0)* The log can be written as JSON or sent to a syslog
+server (section 4), and two more addresses say whether Yaqiz runs (section 7). The settings added since 2.0.2 are in
+section 9.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -56,6 +58,7 @@ installation: the volumes hold the database and the uploaded files.
 | Lost authenticator (MFA) | `docker compose exec api python manage.py reset_mfa <username>` |
 | Send a test email | `docker compose exec api python manage.py system_status --test-email you@example.com` |
 | Is the web address answering? | `curl -fsSk https://<host>/api/v3/health/` |
+| Does the application reach its database and its queue? *(new in 2.2.0)* | `curl -sk https://<host>/api/v3/readiness/` |
 | Upgrade with a release package | `./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.gz` |
 | Work out the end-of-life servers now (normally once a day) | `docker compose exec api python manage.py recompute_end_of_life` |
 | Check the software inventory against NVD now (normally once a day) *(new in 1.1.15)* | `docker compose exec api python manage.py check_software` |
@@ -240,15 +243,24 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
 
-**2.0.0** adds no management command; its migrations add three columns (below). **1.1.30** adds one management
-command, `prune_location_links` (above); its migrations add no table or column (below). **1.1.17 to 1.1.29** add no
-management command. *(1.1.21)* `install_license` gained `--installation-id` and `--reset-clock`, which
-`./deploy/license.sh --id` and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22, 1.1.25
-and 1.1.26 change nothing in the database, and 1.1.27 was not released on its own: its migrations come with 1.1.28.
-The database changes of the others are migrations that the `api` service applies when it starts after the upgrade;
+**2.0.0 to 2.2.2** add no management command. 2.0.1 to 2.0.4 and 2.2.1 change nothing in the database either; the
+migrations of 2.0.0, 2.1.0, 2.2.0 and 2.2.2 are listed below. **1.1.30** adds one management command,
+`prune_location_links` (above); its migrations add no table or column (below). **1.1.17 to 1.1.29** add no management
+command. *(1.1.21)* `install_license` gained `--installation-id` and `--reset-clock`, which `./deploy/license.sh --id`
+and `--reset-clock` run (section 2). 1.1.17, 1.1.20, 1.1.22, 1.1.25 and 1.1.26 change nothing in the database, and
+1.1.27 was not released on its own: its migrations come with 1.1.28. The database changes of the others are migrations
+that the `api` service applies when it starts after the upgrade;
 `docker compose exec api python manage.py showmigrations core findings ingest insights integrations inventory software`
 lists them:
 
+* **2.2.2**: `findings` 0021 (the [controls](../findings/09-controls.md) of assets, and what they do to the risk of a
+  finding). It changes no data that is there already, and it is quick in a large database too.
+* **2.2.0**: `core` 0024 to 0026 (the optional feature **AI assistant**, which had no effect, is removed; the **Report
+  logo** and the **Report accent colour**; the saved views of the findings list and the days of the SLA alerts);
+  `findings` 0019 and 0020 (the factors of a finding's score, and which SLA alert a finding already had); `ingest` 0007
+  (the values of a status column, and Excel files, in custom formats).
+* **2.1.0**: `core` 0022 and 0023 (the SSO group mappings, and accounts that sign in with SAML); `findings` 0017 and
+  0018 (the retests of findings); `integrations` 0008 (the event **Retest requested**).
 * **2.0.0**: `core` 0020_legacy_api (the switch **1.x API for scripts (/api/v2/)**, on for an installation upgraded
   from 1.x, off for a new one) and 0021_role_names_and_unused_settings (the built-in roles Reader, API_Importer and
   Writer become Viewer, Uploader and Analyst, a custom role that already has one of these names becomes
@@ -422,13 +434,33 @@ flagged, or why its finding did not close, is in [5. Troubleshooting](05-trouble
 | Disk space used by Docker | `docker system df` and `df -h /var/lib/docker` |
 | Image versions in use | `docker compose images` |
 | Open a shell in the application container | `docker compose exec api sh` |
+| Why a SAML sign-in did not complete *(new in 2.2.1)* | the second command below the table |
 
 ```bash
 docker compose logs --since 24h api worker beat | grep -E 'ERROR|CRITICAL|Traceback|(Error|Exception): '
 ```
 
+```bash
+docker compose logs --since 10m api | grep SAML
+```
+
 The application writes its logs to standard output: `docker compose logs` is the log. Set `YQ_LOG_LEVEL=DEBUG` in
 `.env` and run `docker compose up -d` for more detail; set it back to `INFO` afterwards.
+
+**Logs for a log platform** *(new in 2.2.0)*. Two settings in `.env`, applied with `docker compose up -d`, change how
+the `api` service writes its log. Without them, it stays plain text:
+
+| Setting | What it does |
+|---|---|
+| `YQ_LOG_FORMAT=json` | Writes one JSON object per line, with `timestamp` (UTC), `level`, `logger`, `message` and `request_id`, and with `exception` when there is one |
+| `YQ_LOG_SYSLOG=siem.example.com:514` | Also sends these lines to a syslog server, over UDP (port 514 when you name none): as JSON when `YQ_LOG_FORMAT=json` is set, otherwise as plain text. They are not encrypted on the way and can hold user names, so use it only inside a network you trust |
+
+* They cover what the application itself logs in the `api` service. The line for each web request in the same log, and
+  the logs of the other services, `worker` and `beat` included, keep their format and are not sent to the syslog server:
+  collect them from Docker, as before.
+* `request_id` is the same in every line of one request, and the answer to the request has it in the header
+  `X-Request-ID`. A script or a proxy that sends this header sets the id itself.
+* `./deploy/status.sh` and the first command above find the errors in both formats.
 
 ---
 
@@ -464,7 +496,8 @@ data with SQL: use Yaqiz, or ask the vendor.
 
 A growing `llen celery` with a live worker means the worker is busy (large uploads); with no answer to `inspect ping`,
 restart it: `docker compose restart worker`. Background scan uploads and connector syncs are listed in the application
-too: Scope › Scans and Intake › Connected tools.
+too: Scope › Scans and Intake › Connected tools. *(2.2.0)* The worker also generates the reports: Workspace › Reports ›
+Created shows whether one is queued, running, done or failed.
 
 *(1.1.14)* The worker also runs **Check matches** of **Many assets** reports larger than `YQ_SYNC_IMPORT_MB`: while it
 is busy, the page shows **Checking matches…** and, after a minute in the queue, points to **Settings › System status**.
@@ -481,11 +514,14 @@ docker compose logs --since 1h worker | grep -i "check of matches"
 | Task | Command |
 |---|---|
 | Does the web address answer? | `curl -fsSk https://<host>/api/v3/health/` |
+| Does the application reach its database and its queue? *(new in 2.2.0)* | `curl -sk https://<host>/api/v3/readiness/` (HTTP 200, or 503 with the check that failed) |
+| Does the application run, whatever its database does? *(new in 2.2.0)* | `curl -sk https://<host>/api/v3/liveness/` |
 | Certificate in use: names and validity | `openssl x509 -in deploy/certs/tls.crt -noout -subject -issuer -dates` |
 | Certificate the browser receives | the first command below the table |
 | Ports listening on the host | `ss -ltnp '( sport = :80 or sport = :443 )'` |
 | The address Yaqiz expects (sign-in and links) | `grep -e '^YQ_SITE_URL=' -e '^YQ_ALLOWED_HOSTS=' .env` |
 | Can the server reach a connector or ticketing tool? | `curl -sv https://<tool-host>/ -o /dev/null` on the host |
+| Can the server read the metadata of the SAML identity provider? *(new in 2.2.1)* | `curl -sS -o /dev/null -w '%{http_code}\n' "<YQ_SAML_IDP_METADATA_URL>"` on the host: it must print `200` (Yaqiz does not follow a redirect) |
 | Can the server reach NVD (software check lookups, 1.1.15)? | `curl -sv https://services.nvd.nist.gov/ -o /dev/null` on the host, then the last row of this table with `https://services.nvd.nist.gov/` |
 | Is the mail server's port open? | `timeout 5 bash -c '</dev/tcp/<smtp-host>/587' && echo open` on the host (587, 465 or 25, as in `YQ_EMAIL_PORT`) |
 | Does Yaqiz's mail reach the server? | `docker compose exec api python manage.py system_status --test-email you@example.com` (shows the mail server's answer) |
@@ -497,9 +533,9 @@ docker compose logs --since 1h worker | grep -i "check of matches"
 openssl s_client -connect <host>:443 -servername <host> </dev/null 2>/dev/null | openssl x509 -noout -subject -dates
 ```
 
-A certificate from an internal CA for a connector's server goes in `deploy/ca/` as a `.crt` file, then
-`docker compose restart api worker beat` (the containers read `deploy/ca/` when they start; `docker compose up -d` alone
-does not restart them).
+A certificate from an internal CA, for a connector's server or an identity provider, goes in `deploy/ca/` as a `.crt`
+file, then `docker compose restart api worker beat` (the containers read `deploy/ca/` when they start;
+`docker compose up -d` alone does not restart them).
 
 ---
 
@@ -526,6 +562,15 @@ Without systemd the schedule is in `/etc/cron.d/yaqiz-backup`.
 | Apply a changed setting | edit `.env`, then `docker compose up -d` (recreates the services whose settings changed) |
 | Size up to which **Check matches** and direct uploads work while the browser waits (default 8 MB) | `YQ_SYNC_IMPORT_MB`, see below |
 | What the interactive API documentation page serves *(new in 2.0.2)* | `YQ_API_DOCS`, see below |
+| SAML single sign-on *(from 2.2.1 on)* | `YQ_SAML_*` ([Sign-in](../administration/02-sign-in.md#single-sign-on-saml-20)) |
+| The OpenID Connect claim with a person's groups, for the SSO group mappings *(new in 2.1.0)* | `YQ_OIDC_GROUPS_CLAIM` (default `groups`; [SSO group mappings](../administration/02-sign-in.md#sso-group-mappings-new-in-210)) |
+| Delete old generated reports *(new in 2.2.0)* | `YQ_REPORT_RETENTION_DAYS`, `YQ_REPORT_RETENTION_MAX`, see below |
+| Logs as JSON, or to a syslog server *(new in 2.2.0)* | `YQ_LOG_FORMAT`, `YQ_LOG_SYSLOG`, section 4 |
+| Calls of incoming webhooks that one address may make *(new in 2.0.3)* | `YQ_WEBHOOK_RATE` (default `120/min`); further calls get HTTP 429 |
+| An SSVC decision with the score of each finding *(new in 2.2.0)* | `YQ_SSVC_MODE`, see below |
+
+An upgrade does not add new settings to your `.env`: add the lines you need. `.env.example` in the installation folder
+describes most of them.
 
 **`YQ_SYNC_IMPORT_MB`** is the size of a report, in MB, up to which **Check matches** (**Many assets**) checks it and a
 scan upload, in the browser or through the API, runs while the browser or the script waits (default `8`). A larger
@@ -556,6 +601,16 @@ changes only the documentation page; the API and the web app are unaffected, and
 administrators in every case. Add it to `.env` the same way as `YQ_SYNC_IMPORT_MB` above (for example
 `YQ_API_DOCS=redoc`) and run `docker compose up -d`.
 
+**`YQ_REPORT_RETENTION_DAYS`** and **`YQ_REPORT_RETENTION_MAX`** *(new in 2.2.0, changed in 2.2.1)* delete generated
+reports once a day: those older than so many days, and all but the newest so many of each user. `0`, the default of
+both, is no limit: reports stay until somebody deletes them. On 2.2.0 the default was 90 days. A deleted report does not
+come back; generate it again. For example, `YQ_REPORT_RETENTION_DAYS=365` keeps reports for a year.
+
+**`YQ_SSVC_MODE`** *(new in 2.2.0)*: with `true`, the score factors that Yaqiz keeps with a finding (`score_factors` in
+the API) also hold an SSVC decision, `Track`, `Track*`, `Attend` or `Act`, from the next time the finding is scored.
+`GET /api/v3/findings/{id}/explain/` answers the decision whatever is set. Priority, risk and the pages of the web app
+do not change ([SSVC decision](../administration/03-slas-and-prioritization.md#ssvc-decision)).
+
 `.env` holds the secret key, the database password and the data keys: never send it; the support bundle contains the
 safe settings. The settings are described in the installation guide (`docs/on-prem-installation.md` in the package),
 section 9.
@@ -571,8 +626,10 @@ section 9.
 | Sign-in loops or CSRF errors | `YQ_SITE_URL` must be exactly the address users type (scheme, host, port) |
 | "Too many failed sign-in attempts" | **Unlock** on Settings › Users › the user *(2.0.0)*, or `docker compose exec api python manage.py unlock_account <username>` |
 | Lost authenticator app | `docker compose exec api python manage.py reset_mfa <username>` |
-| A script or pipeline gets 401 "Invalid token." or "Token expired." | the token was replaced, revoked or has expired (tokens are shown once and cannot be displayed again): create a new one under Profile › API token or on the service user's page, or `docker compose exec api python manage.py drf_create_token -r <username>`, and store it in the CI system |
-| Scan uploads stay "queued" | section 6; `docker compose restart worker` |
+| A SAML sign-in does not complete *(2.2.1)* | `docker compose logs --since 10m api`: the line with `SAML` says why; `docker compose exec api python manage.py system_status` names a setting that is wrong ([5. Troubleshooting](05-troubleshooting.md#saml-sign-in-does-not-complete)) |
+| A script or pipeline gets 401 "Invalid token." or "Token expired." | the token was replaced, revoked or has expired, or *(2.0.3)* its owner changed their password (tokens are shown once and cannot be displayed again): create a new one under Profile › API token or on the service user's page, or `docker compose exec api python manage.py drf_create_token -r <username>`, and store it in the CI system |
+| Scan uploads, or reports *(2.2.0)*, stay "queued" | section 6; `docker compose restart worker` |
+| Generated reports older than 90 days are gone *(2.2.0)* | 2.2.0 deleted them: upgrade to 2.2.1 or later, or set `YQ_REPORT_RETENTION_DAYS=0` and run `docker compose up -d`; then generate the reports again |
 | **Check matches** stays on **Checking matches…** (1.1.14: reports over `YQ_SYNC_IMPORT_MB` are checked by the worker) | section 6: `docker compose exec worker celery -A yaqiz inspect ping`, `docker compose restart worker`; or raise `YQ_SYNC_IMPORT_MB` (section 9) to check larger reports while the browser waits |
 | **Check matches** says the report "is too large to check matches here" (1.1.13 and earlier) | **Import without checking**, or raise `YQ_SYNC_IMPORT_MB` (section 9); 1.1.14 checks such reports in the background |
 | A server's end-of-life badge looks wrong | `docker compose exec api python manage.py recompute_end_of_life --check "<operating system>"`, then `recompute_end_of_life --asset <id>` (section 3) |
@@ -585,6 +642,7 @@ section 9.
 | "View only" banner, or "No license is installed" / "license was not accepted" | `./deploy/license.sh` shows the status and the Installation ID; send the ID to your vendor and install the license with `./deploy/license.sh customer.lic` |
 | `upgrade.sh` stops with "The installed license names no installation" or "… is for installation …, and this installation is …" *(1.1.25)* | nothing was changed: `./deploy/license.sh --id` shows the ID to send to your vendor; install the license you receive with `./deploy/license.sh new.lic`, or run the upgrade again with `--license new.lic`; `--license-later` upgrades anyway (view only until the license is installed) (section 2) |
 | A service keeps restarting, and its log says "Yaqiz will not start: a protected file has been modified, so the license check cannot be trusted." *(1.1.22)* | `docker compose logs --since 10m api` lists the files; do not edit files inside the images: reinstall Yaqiz from your vendor's package (an upgrade over the same folder keeps the data). Contact your vendor if you did not change anything |
+| "License verification is unavailable: …" | Yaqiz is view only because it cannot check any license: reinstall it from your vendor's package (an upgrade over the same folder keeps the data), and contact your vendor if the message stays |
 | After any fix | `./deploy/status.sh` |
 
 More symptoms, with the checks and fixes step by step, are in [5. Troubleshooting](05-troubleshooting.md). When the

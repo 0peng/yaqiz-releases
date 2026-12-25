@@ -24,8 +24,9 @@ Yaqiz runs on a server inside your network. Your administrator gives you its add
 * **Use your Yaqiz account.** You have a local account: use the username and password your administrator gave you.
 * **Use your directory (Active Directory / LDAP) account.** Use your usual directory username and password.
 * A **Sign in with …** button, followed by the name of your identity provider, means single sign-on is set up. Click
-  it and sign in at your identity provider. Under the button the form is marked **or** when password sign-in is also
-  allowed, or **administrators** when the password form is kept for administrators only.
+  it and sign in at your identity provider. *(New in 2.2.0)* If there is more than one such button, your administrator
+  tells you which one is yours. Under the button the form is marked **or** when password sign-in is also allowed, or
+  **administrators** when the password form is kept for administrators only.
 
 ![Sign-in page with a heading and four highlights on the left, and the Yaqiz mark, an administrator message and
 the username and password form on the right](images/01-sign-in.png)
@@ -37,7 +38,8 @@ mark; on a narrow screen it is the whole page.
 1. Open the Yaqiz address in your browser. If you open a link to a page while signed out, Yaqiz takes you to the
    sign-in page first and back to that page afterwards. Otherwise you land on Home, or *(new in 1.1.19)* on the page
    your administrator chose as the **Landing page**.
-2. Click **Sign in with …**, or enter your **Username** and **Password** and click **Sign in**.
+2. Click **Sign in with …**, or enter your **Username** and **Password** and click **Sign in**. After **Sign in with
+   …** you land on Home: to open a page from a link, click the link again.
 3. If two-step verification is on for your account, enter the code from your authenticator app (see
    [Two-step verification](#two-step-verification)).
 
@@ -53,13 +55,15 @@ If sign-in fails, the message tells you why:
   a browser you used before, or ask your administrator to unlock the account.
 * **Password sign-in is disabled. Use your organization's single sign-on.** Use the **Sign in with …** button.
 * **Single sign-on did not complete …** Your identity provider account may not be allowed to use Yaqiz; contact your
-  administrator.
+  administrator, who finds the reason in the log of the server
+  ([Troubleshooting](../support/05-troubleshooting.md#the-site-and-signing-in)).
 * **Service users cannot log in interactively.** Service accounts are for scripts and CI/CD only.
 
 ## Sign out
 
 To sign out, click your initials in the top-right corner and choose **Sign out**. The sign-in page opens and every
-other Yaqiz tab of the same browser follows, so nothing stays on screen on a shared computer.
+other Yaqiz tab of the same browser follows, so nothing stays on screen on a shared computer. If you signed in with
+single sign-on, this signs you out of Yaqiz only: on a shared computer, sign out at your identity provider too.
 
 Yaqiz also signs you out on its own:
 
@@ -76,7 +80,7 @@ Scripts and CI/CD pipelines that use an API token are not affected.
 An open page notices within a minute, without a refresh, that your session has ended, also when an administrator has
 deactivated your account. It then shows the sign-in page with the reason, for example "You were signed out after 30
 minutes without activity. Sign in again to continue." or "Your session reached its maximum length. Sign in again to
-continue." After you sign in, Yaqiz takes you back to the page you had open.
+continue." After you sign in, Yaqiz takes you back to the page you had open, or to Home if you used **Sign in with …**.
 
 ## Change your password
 
@@ -91,6 +95,10 @@ a new password if you lose yours.
 
 The new password must have at least 9 characters (your administrator may require more), must differ from the
 current one, and is refused when it is too common, entirely numeric or too similar to your user name or email.
+
+*(Changed in 2.0.3)* A new password also ends your API token, if you have one. Create a new token (see [Your
+profile](#your-profile)) and store it in every script that used the old one. A wrong current password counts as a failed
+sign-in: after too many, your account is locked for a while.
 
 ## Two-step verification
 
@@ -119,8 +127,8 @@ codes, or if you wait more than five minutes, you start again with your password
 
 **Managing it later.** The card shows how many recovery codes are left. Click **New recovery codes** to replace them,
 or **Turn off** (not offered when your administrator requires two-step verification); both ask for a current code
-from your app. If you lost both your phone and your recovery codes, ask your administrator to reset your two-step
-verification.
+from your app. *(Changed in 2.0.3)* Wrong codes count as failed sign-ins here too. If you lost both your phone and your
+recovery codes, ask your administrator to reset your two-step verification.
 
 ## Your profile
 
@@ -137,9 +145,10 @@ Open **Profile** from the menu under your initials. Besides the password and two
   selects the token and says "The browser blocked copying. The text is selected: press Ctrl+C to copy it." (Cmd+C on a
   Mac). One click on the token also selects all of it. Yaqiz keeps only a fingerprint, so
   afterwards the card shows only the token's first characters and when it was created, last used and expires. If a
-  token is lost, click **Replace token** (the old one stops working at once); **Revoke** deletes it. Treat a token like
-  a password: it has all of your permissions. A token cannot create a new token or change two-step verification:
-  those need a sign-in in the web interface. The menu entry **API token** jumps straight to this card.
+  token is lost, click **Replace token** (the old one stops working at once); **Revoke** deletes it, and *(changed in
+  2.0.3)* so does changing your password. Treat a token like a password: it has all of your permissions. A token cannot
+  create a new token or change two-step verification: those need a sign-in in the web interface. The menu entry **API
+  token** jumps straight to this card.
 
   ![The API token card on the profile page: the token's first characters, when it was created, last used and expires, with Replace token and Revoke](images/01-api-token.png)
 * **Account**: your username, how you sign in, your **Global role**, your **Groups**, and your last login.
@@ -164,10 +173,12 @@ logo. *(new in 1.1.19)* Under the product name, the sidebar shows your **Team na
   **Calendar**. **Statistics** holds Leadership, Risk, Coverage, Fix progress and Sources, since 1.1.14 **Aging** and
   since 1.1.15 **Endpoints**. *(new in 1.1.18)* Superusers choose the Statistics pages for everyone, so your list can
   differ, and *(new in 1.1.21)* a page can be shown to chosen people only.
-* **Findings**: **Findings** (Open, Fixed, Risk accepted, All, Bundles, Write-ups).
+* **Findings**: **Findings** (Fix first, Open, Fixed, Risk accepted, All, Bundles, Write-ups). *(New in 2.1.0)* **Fix
+  first** lists the open findings in the order to work on them: by risk level, from Urgent to Low, and within a level by
+  SLA date *(changed in 2.2.2)* ([chapter 4](04-working-with-findings.md)).
 * **Respond**: **Playbooks** (Playbooks, Run history, Outbox, Incoming webhooks), **Vulnerability explorer**,
-  **Advisories** (new CVEs, exploited vulnerabilities and vendor advisories), **Root causes**, **Accepted risks** and
-  **Ticketing** (issue trackers).
+  **Advisories** (new CVEs, exploited vulnerabilities and vendor advisories), **Root causes**, **Accepted risks** (with
+  the tab **Controls**, *new in 2.2.2*) and **Ticketing** (issue trackers).
 * **Scope**: **Organizations**, **Assets** (All, Structure, Bulk changes, Missing context, Data quality),
   **Assessments**, **Scans**, **Endpoints** (All, Vulnerabilities, Uploads), **Software** (All, Vulnerabilities,
   Uploads), **Libraries** and **Footprint**.
@@ -197,11 +208,11 @@ do still follows your roles.
 * Your initials, username and role open the menu with **Profile**, **API token** and **Sign out**.
 
 **Choosing your notifications.** **Settings › Notifications › My alerts** (page **My alerts**) lets you tick,
-per event (for example **SLA breached** or **Review requested**), whether it reaches you as an **In-app alert** in
-the bell and by **Email**; click **Save**. The **Advisories** group holds the alerts about new advisories, for
-example **New exploited vulnerability (CISA KEV)**. Email needs an address in your profile and mail enabled by your
-administrator. If your sidebar has no Settings section, open the page at the address `/settings/notifications` (after
-the Yaqiz address, for example `https://vm.example.com/settings/notifications`).
+per event (for example **SLA breached**, **Review requested** or, *new in 2.1.0*, **Retest requested**), whether it
+reaches you as an **In-app alert** in the bell and by **Email**; click **Save**. The **Advisories** group holds the
+alerts about new advisories, for example **New exploited vulnerability (CISA KEV)**. Email needs an address in your
+profile and mail enabled by your administrator. If your sidebar has no Settings section, open the page at the address
+`/settings/notifications` (after the Yaqiz address, for example `https://vm.example.com/settings/notifications`).
 
 **Banners.** Colored bars above the top bar carry messages from your administrator (some have a **Dismiss** link). A
 red bar saying Yaqiz is in read-only mode means you can view and export, but not change anything for now. *(new in
@@ -210,8 +221,10 @@ administrator installs one under Settings › License.", means that no valid lic
 license](#what-you-can-see-permissions-and-optional-features)).
 
 **Lists.** Most pages are tables: click a row to open it, click a column header to sort, use **Add filter** and the
-search field to narrow the list, and **Columns** to choose visible columns (remembered in this browser). The footer
-shows the Yaqiz version, which is useful when you contact support.
+search field to narrow the list, and **Columns** to choose visible columns (remembered in this browser). *(New in
+2.2.0)* **Views** above a findings list keeps its filters, sorting, columns and page size under a name, for you or for
+your team ([Filters and saved views](../findings/06-filters-and-views.md)). The footer shows the Yaqiz version, which is
+useful when you contact support.
 
 ## Home: the Command Center
 
@@ -228,9 +241,10 @@ only the organizations and assets you may see, and every tile is a link to the m
    offers **Upload scan** and **Connect a scanner**, because nothing found is not the same as secure.
 3. Follow the **Flow** card: **Processed** findings in the window, **Unique after dedupe**, **Ready to work** (open
    findings rated Urgent or Needs action) and **Resolved**, plus **Top sources** and **Open by risk**.
-4. Use the tiles below to jump to work: **Needs attention** (past-SLA Critical/High or known exploited findings),
-   **Open findings**, **Vulnerable assets**, **In progress**, **Assets scanned**, **Accepted risk** and
-   **Reduced with controls**.
+4. Use the tiles below to jump to work: **Needs attention** (past-SLA Critical/High or known exploited findings; *since
+   2.2.2* without those whose attack a control blocks and whose risk is Medium or Low), **Open findings**, **Vulnerable
+   assets**, **In progress**, **Assets scanned**, **Accepted risk** and **Reduced with controls** *(changed in 2.2.2:
+   the open findings with a [control](04-working-with-findings.md#controls) in place)*.
 5. *(new in 1.1.23)* Look at the **Snapshot** card for the whole installation as it is now: your assets by type,
    end-of-life and never-scanned assets, open findings, software and its CVEs, fix progress, connected tools and
    advisories. Every number opens the list behind it
@@ -248,17 +262,24 @@ organizations or assets). Chapters 2 and 3 cover these steps.
 * findings whose review you were asked for (**Review requested**),
 * active accepted risks you own or approve that expire within 30 days (**Accepted risk expiring**),
 * pending accepted risks you may approve (**Approval requested**),
+* *(new in 2.2.2)* the controls that wait for your approval (**Approval requested**), and those you asked for or
+  approved that end within 30 days (**Control ends**; [chapter 4](04-working-with-findings.md#controls)),
 * *(new in 1.1.28)* the open findings your teams own that nobody has taken yet (**Unclaimed team work**).
+
+*(New in 2.1.0)* Retests are not listed here: when you are asked for one, the alert bell says "Retest requested:" and
+the title of the finding, and the alert opens the finding ([chapter 4](04-working-with-findings.md#retest-a-fix)).
 
 ![My tasks with the four counters and the Overdue section](images/01-my-work.png)
 
 1. Check the counters: **Overdue** (due today or earlier), **Due in 7 days**, **Reviews waiting** and **Waiting on
    others** (reviews you requested). Click a counter to jump to its items.
-2. Narrow the list with the tabs **All**, **Findings**, **Reviews** and **Accepted risks**. Items are grouped into
-   **Overdue**, **Due in 7 days**, **Later** and **No due date**; the due date is the finding's SLA date or the
-   accepted risk's expiration date. Switch between list and grid with the two icons at the top right.
-3. Click the button on an item (**Resolve finding**, **Complete review**, **Review accepted risk** or **Approve
-   accepted risk**) to open it, or **Start triage** to open all your open assigned findings in the findings list.
+2. Narrow the list with the tabs **All**, **Findings**, **Reviews**, **Accepted risks** and **Controls** *(new in
+   2.2.2)*. Items are grouped into **Overdue**, **Due in 7 days**, **Later** and **No due date**; the due date is the
+   finding's SLA date, the accepted risk's expiration date or the last day of a control. Switch between list and grid
+   with the two icons at the top right.
+3. Click the button on an item (**Resolve finding**, **Complete review**, **Review accepted risk**, **Approve accepted
+   risk** or, *new in 2.2.2*, **Decide on control** or **Extend control**) to open it, or **Start triage** to open all
+   your open assigned findings in the findings list.
 4. *(New in 1.1.28)* If you are a member of a team, **Unclaimed team work** lists the open findings whose **Owner
    team** is one of your teams and that nobody is assigned to, those due first at the top. Click **Take it** to assign
    a finding to yourself: your team stays its owner team, and the row reads "Assigned to you". If a colleague took it

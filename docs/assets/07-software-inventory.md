@@ -84,7 +84,9 @@ template with example rows.
    organization) and add **Notes**.
 6. Save. The software is matched at once with the NVD data at hand, then checked against NVD in the background.
 
-The same version of the same product in one organization is one software item: adding it again is refused.
+The same version of the same product in one organization is one software item: adding it again is refused. *(Changed in
+2.1.0)* An **Owner group** must be a group you may see, as an **Owner** must be a person you may see; another one is
+refused ([Who sees whom](../administration/01-users-groups-roles.md#who-sees-whom)).
 
 ## Upload a software list
 
@@ -141,9 +143,9 @@ deleted**, **Installations added**, **Installations removed** and **Errors**, an
 matched**, **Software added**, **Software changed** (each changed field with its old and new value, and the assets added
 and removed) and **Software deleted**. **Filter by software, asset or message** narrows the cards.
 
-![Review of the upload Endpoint software, December, to review: 2 software added (Mozilla Firefox 115.0 on
-laptop-055.example.com and laptop-063.example.com, Igor Pavlov 7-Zip 22.01 on desktop-108.example.com), 3 installations
-added, no errors, and laptop-099.example.com (3 rows) under Hosts not matched](../images/software-upload-review.png)
+![Review of the upload Software list, December: 3 rows, 1 software added (7-Zip 24.09 on laptop-063.example.com), 2
+changed (Google Chrome from 120.0.6099.109 to 120.0.6099.129, RARLAB WinRAR from 6.22 to 7.01 and removed from
+desktop-121.example.com), and laptop-099.example.com under Hosts not matched](../images/software-upload-review.png)
 
 * **Errors** name the row, the column and the value, for example an organization that does not exist or an asset of
   another organization. An upload with errors cannot be applied: fix the file and upload it again.

@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 2.0.0 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 2.2.2 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -15,9 +15,11 @@ were run on a 1.1.15 test database (PostgreSQL 16) with fictional data. 1.1.16 a
 changes were written from the 1.1.16 migrations and models. 1.1.17 to 1.1.28 add the tables and columns listed in
 section 1.4 (the Insights menu, short menus, the Installation ID, MAC addresses, vulnerability routing, the owner roles
 of assets, the `software` category, end of life set by hand, the asset category and the default owner rules); those
-changes, and section 3.9, were written from the migrations and models of those versions. Written for **Yaqiz 2.0.0**;
-what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL that PostgreSQL 14 to
-19 support.
+changes, and section 3.9, were written from the migrations and models of those versions. 2.1.0 and 2.2.0 add retests,
+SSO group mappings, saved views, the score breakdown and the steps of the SLA alerts (sections 1.3, 1.4, 3.13 to 3.15,
+5.7 and 5.8); those queries, and section 6.3, were run on a 2.2.1 database (PostgreSQL 16) with fictional data. Written
+for **Yaqiz 2.2.2**; what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL
+that PostgreSQL 14 to 19 support.
 
 *(1.1.29)* 1.1.29 gives the screens Yaqiz's own words (assessments, scans, scanners, **Open**, **Fixed** …) and keeps
 every table and column name. It rewrites a few stored values: the scanner names, the assessment statuses and the
@@ -30,6 +32,10 @@ link to an asset can now have the `source` `manual` ([Conventions](#conventions)
 **Accepted risks**, **Bulk changes** …) nor the names of `/api/v3/`; the text below uses them. It adds the columns of
 the 1.x API switch and of the webhooks' payload format, renames the built-in roles Reader, API_Importer and Writer to
 Viewer, Uploader and Analyst, and ends quick acceptance ([Conventions](#conventions), sections 1.4, 9.3 and 9.4).
+
+*(2.1.0 and 2.2.0)* Both add tables and columns and rename none, so every query for an earlier version still works
+(section 1.4). 2.0.1 to 2.0.4 and 2.2.1 change nothing in the database. *(2.2.2)* 2.2.2 adds tables and columns for the
+controls and renames none, so every query for an earlier version still works.
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -162,6 +168,16 @@ the steps of playbooks): they are as `/api/v2/` shows them. The upgrade rewrites
 After a return to 1.1.x without the backup of the upgrade, 1.x adds `Reader`, `API_Importer`, `Writer` and `General
 Mitigation Policy` again; the next start of 2.0.0 merges them into the 2.0 rows.
 
+**Stored values added in 2.1.0 and 2.2.0.** No stored value is rewritten; these are new:
+
+* *(2.1.0)* `auth_source` of `core_user`: `saml`, an account that signs in through SAML (section 5.1).
+* *(2.1.0)* `retest_state` of `findings_finding`: `requested`, `passed`, `failed`, `cancelled`, or empty for a finding
+  never sent for retest (section 3.13).
+* *(2.1.0)* `event` of `integrations_notificationrule`: `retest_requested`.
+* *(2.2.0)* `file_type` of `ingest_universalparserconfig` (the custom formats): `XLSX`.
+* *(2.2.0)* `reachability` of `findings_finding` is no longer `unknown` for every finding of an upload (section 3.14).
+* *(2.2.0)* The optional feature `ai_assistant` is no longer in `core_featureflag`.
+
 **Secrets.** No query below reads password hashes, token digests, two-step verification secrets or recovery codes,
 or the encrypted credentials of connectors, issue trackers, webhooks, playbooks and advisory feeds. Do not add those
 columns to a query, and do not paste query results that contain personal data into public places.
@@ -226,8 +242,11 @@ UNION ALL SELECT 'software items', count(*) FROM software_softwareitem
 UNION ALL SELECT 'software installations', count(*) FROM software_softwareinstallation
 UNION ALL SELECT 'software CVE matches', count(*) FROM software_softwarematch
 UNION ALL SELECT 'accepted risks', count(*) FROM findings_riskacceptance
+UNION ALL SELECT 'retests', count(*) FROM findings_findingretest
 UNION ALL SELECT 'users', count(*) FROM core_user
 UNION ALL SELECT 'groups', count(*) FROM core_usergroup
+UNION ALL SELECT 'SSO group mappings', count(*) FROM core_ssogroupmapping
+UNION ALL SELECT 'saved views', count(*) FROM core_savedview
 UNION ALL SELECT 'playbooks', count(*) FROM automation_rule
 UNION ALL SELECT 'connected tools', count(*) FROM ingest_connectorconfig
 UNION ALL SELECT 'issue trackers', count(*) FROM integrations_issuetrackerinstance
@@ -235,14 +254,17 @@ UNION ALL SELECT 'tracker tickets', count(*) FROM integrations_ticketlink
 UNION ALL SELECT 'advisories', count(*) FROM advisories_advisory
 UNION ALL SELECT 'CVEs with NVD version data', count(*) FROM advisories_nvdcve
 UNION ALL SELECT 'NVD affected-version criteria', count(*) FROM advisories_nvdcpematch
+UNION ALL SELECT 'generated reports', count(*) FROM insights_generatedreport
 UNION ALL SELECT 'in-app alerts', count(*) FROM core_alert
 UNION ALL SELECT 'audit log entries', count(*) FROM core_auditlog;
 ```
 
 Compare `assets` and active users with the license (`./deploy/license.sh`). The difference between all and open
-findings is the closed history, which Yaqiz keeps. *(1.1.15)* `CVEs with NVD version data` and `NVD affected-version
-criteria` are the first two counts of the card **Checks against NVD** (**Settings › Risk & matching › Software
-check**); both are `0` until the NVD feed has refreshed, a lookup has run or an NVD feed file is loaded.
+findings is the closed history, which Yaqiz keeps. *(1.1.15)* `CVEs with NVD version data` and
+`NVD affected-version criteria` are the first two counts of the card **Checks against NVD** (**Settings › Risk &
+matching › Software check**); both are `0` until the NVD feed has refreshed, a lookup has run or an NVD feed file is
+loaded. On a version before 2.2.0, leave out the line `saved views`, and before 2.1.0 also `retests` and
+`SSO group mappings`: those tables do not exist there.
 
 ### 1.4 Applied migrations (the schema version)
 
@@ -258,21 +280,46 @@ GROUP BY app
 ORDER BY app;
 ```
 
-On 2.0.0 the Yaqiz parts show these latest migrations:
+On 2.2.0 and 2.2.1 the Yaqiz parts show these latest migrations. On 2.2.2, `findings` shows the migration `0021`
+instead, and the others are the same:
 
 | `app` | `latest_migration` |
 |---|---|
 | `advisories` | `0004_nvd_file_import_source` |
 | `automation` | `0003_encrypt_rule_and_receiver_secrets` |
-| `core` | `0021_role_names_and_unused_settings` |
-| `findings` | `0016_needs_action_label` |
-| `ingest` | `0006_scanner_names` |
+| `core` | `0026_saved_view_and_sla_escalation` |
+| `findings` | `0020_finding_sla_notified_stage` |
+| `ingest` | `0007_universalparserconfig_status_mapping_and_more` |
 | `insights` | `0015_needs_action_title` |
-| `integrations` | `0007_payload_format` |
+| `integrations` | `0008_retest_requested_event` |
 | `inventory` | `0020_no_quick_acceptance` |
 | `software` | `0002_softwareitem_source_connector` |
 
-1.1.17, 1.1.20, 1.1.22, 1.1.25 and 1.1.26 add none: 1.1.25 and 1.1.26 show the same as 1.1.24.
+1.1.17, 1.1.20, 1.1.22, 1.1.25, 1.1.26, 2.0.1 to 2.0.4 and 2.2.1 add none: 1.1.25 and 1.1.26 show the same as 1.1.24,
+2.0.1 to 2.0.4 the same as 2.0.0, and 2.2.1 the same as 2.2.0.
+
+*(2.2.2)* 2.2.2 added one, `findings` `0021`: the controls of assets, their requests and approvals, and what they do to
+a finding ([Controls](../findings/09-controls.md)). It renames nothing and rewrites no row. To check controls, use
+**Respond › Accepted risks**, tab **Controls**, or the API ([3. API queries](03-api-queries.md#controls-new-in-222)).
+
+*(2.2.0)* 2.2.0 added six and renames no table or column. `core 0024_remove_ai_assistant_flag` (the optional feature
+**AI assistant**, which had no function, is removed from `core_featureflag`), `core 0025_report_branding` (the columns
+`report_logo` and `report_accent_color` of `core_systemsettings`), `core 0026_saved_view_and_sla_escalation` (the table
+`core_savedview`, section 5.8, and the column `sla_escalation_days` of `core_systemsettings`, section 3.15),
+`findings 0019_finding_score_factors` (the column `score_factors` of `findings_finding`: how the priority was reached,
+section 3.14), `findings 0020_finding_sla_notified_stage` (the column `sla_notified_stage` of `findings_finding`: the
+last SLA alert sent, section 3.15) and `ingest 0007_universalparserconfig_status_mapping_and_more` (the column
+`status_mapping` of `ingest_universalparserconfig`, and `XLSX` as its `file_type`). On 2.1.0 the latest were
+`core 0023_alter_user_auth_source`, `findings 0018_findingretest_one_active_retest_per_finding` and
+`ingest 0006_scanner_names`; the others as on 2.2.0.
+
+*(2.1.0)* 2.1.0 added five and renames no table or column. `core 0022_ssogroupmapping` (the table
+`core_ssogroupmapping`, section 5.7), `core 0023_alter_user_auth_source` (the value `saml` of the `auth_source` of
+`core_user`), `findings 0017_finding_retest` (the table `findings_findingretest` and the column `retest_state` of
+`findings_finding`, section 3.13), `findings 0018_findingretest_one_active_retest_per_finding` (a finding has at most
+one retest that waits for a result) and `integrations 0008_retest_requested_event` (the notification event **Retest
+requested**). On 2.0.0 to 2.0.4 the latest were `core 0021_role_names_and_unused_settings`,
+`findings 0016_needs_action_label` and `integrations 0007_payload_format`; the others as on 2.1.0.
 
 *(2.0.0)* 2.0.0 added seven and renames no table or column. `core 0020_legacy_api` (the column `legacy_api` of
 `core_systemsettings`: the switch **1.x API for scripts (/api/v2/)** under **Settings › System settings › API**, true
@@ -1553,6 +1600,116 @@ risk-accepted, false positive or out-of-scope finding is never changed by the ch
 no longer affected is closed at the asset's next check: **Check now** on the software page, or
 `manage.py check_software` ([1. Server commands](01-server-commands.md), section 3).
 
+### 3.13 Retests
+
+Purpose: *(new in 2.1.0)* the findings that wait for a retest, who should do it and since when (**Awaiting retest** on
+the finding page).
+
+```sql
+SELECT r.id,
+       a.name AS asset,
+       f.id AS finding,
+       left(f.title, 70) AS title,
+       f.severity,
+       tu.username AS tester,
+       ru.username AS requested_by,
+       r.requested_at,
+       current_date - r.requested_at::date AS days_waiting
+FROM findings_findingretest r
+JOIN findings_finding f ON f.id = r.finding_id
+JOIN inventory_asset a ON a.id = f.asset_id
+LEFT JOIN core_user tu ON tu.id = r.assigned_to_id
+LEFT JOIN core_user ru ON ru.id = r.requested_by_id
+WHERE r.state = 'requested'
+ORDER BY r.requested_at;
+```
+
+All retests, by outcome:
+
+```sql
+SELECT r.state,
+       count(*) AS retests,
+       count(DISTINCT r.finding_id) AS findings,
+       max(coalesce(r.completed_at, r.requested_at)) AS latest
+FROM findings_findingretest r
+GROUP BY r.state
+ORDER BY r.state;
+```
+
+`state` is `requested` (waiting), `passed`, `failed` or `cancelled`. A finding has at most one waiting retest: a new
+request cancels the one before. A passed retest closed the finding as fixed; a failed one left it open. An empty
+`tester` means that the person's account was deleted: request the retest again. `retest_state` of `findings_finding`
+holds the state of the finding's last retest.
+
+### 3.14 Reachability and the score breakdown
+
+Purpose: *(new in 2.2.0)* how many findings have a known reachability, which raises or lowers their priority, and how
+many have not been scored since the upgrade.
+
+```sql
+SELECT f.reachability,
+       count(*) FILTER (WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+                              AND NOT f.risk_accepted AND NOT f.is_mitigated) AS open_findings,
+       count(*) AS all_findings,
+       count(*) FILTER (WHERE f.score_factors = '{}') AS without_breakdown
+FROM findings_finding f
+GROUP BY f.reachability
+ORDER BY f.reachability;
+```
+
+How the priority of one finding was reached (here the finding 57):
+
+```sql
+SELECT f.id,
+       left(f.title, 70) AS title,
+       f.priority,
+       f.risk_score,
+       f.risk,
+       f.reachability,
+       jsonb_pretty(f.score_factors) AS score_factors
+FROM findings_finding f
+WHERE f.id = 57;
+```
+
+`reachability` is `reachable_runtime`, `reachable_static`, `potentially_reachable`, `unreachable` or `unknown`. Since
+2.2.0 the upload that creates a finding fills it in; before, uploads left `unknown`. `score_factors` is the breakdown of
+the last scoring, with the fields of `GET /api/v3/findings/{id}/explain/`
+([API queries](03-api-queries.md#how-a-findings-score-was-reached-new-in-220)). It is `{}` for a finding not scored
+since 2.2.0: **Recalculate** under **Settings › Risk & matching › Risk models** fills it. *(new in 2.2.2)* While a
+control is in place, `priority`, `risk_score` and `risk` are the lower values, and `control` in the breakdown holds the
+values without it ([Controls](../findings/09-controls.md)); otherwise it is `null`.
+
+### 3.15 SLA alerts
+
+Purpose: *(changed in 2.2.0)* whether SLA alerts are sent, on which days, and which step the open findings have reached.
+
+```sql
+SELECT enable_notify_sla_breach AS notify_on_sla_breach,
+       sla_escalation_days
+FROM core_systemsettings;
+```
+
+```sql
+SELECT f.sla_notified_stage,
+       count(*) AS open_findings,
+       count(*) FILTER (WHERE f.sla_expiration_date < current_date) AS past_sla,
+       min(f.sla_expiration_date) AS earliest_sla_date,
+       max(f.sla_expiration_date) AS latest_sla_date
+FROM findings_finding f
+WHERE f.active AND NOT f.duplicate AND NOT f.false_p AND NOT f.out_of_scope
+  AND NOT f.risk_accepted AND NOT f.is_mitigated
+  AND f.sla_expiration_date IS NOT NULL
+GROUP BY f.sla_notified_stage
+ORDER BY f.sla_notified_stage;
+```
+
+`notify_on_sla_breach` is **Notify on SLA breach** (**Settings › System settings › SLA & grading**). An empty
+`sla_escalation_days` means 14, 7 and 1 days before the SLA date. `sla_notified_stage` is the last alert sent for a
+finding: `0` none, then one number per step (with 14, 7 and 1: `1` is 14 days, `2` is 7 days, `3` is 1 day) and one
+more, here `4`, when the SLA date has passed. While the setting has never been on, every row is `0`. When it is on and
+findings past their SLA stay at `0`, the hourly check does not run: see **Settings › System status**, **Background
+jobs**.
+
 ---
 
 <a name="4-imports"></a>
@@ -1786,8 +1943,8 @@ ORDER BY u.is_active DESC, u.is_superuser DESC, u.username;
 ```
 
 `last_login` is the last successful sign-in to the web interface; API tokens do not change it (see 5.6). `sign_in` is
-`local` (password), `ldap` or `oidc` (single sign-on). Deactivated users (`active` false) cannot sign in, their tokens
-stop working, and they keep their history. The summary:
+`local` (password), `ldap`, or `oidc` or *(2.1.0)* `saml` (single sign-on). Deactivated users (`active` false) cannot
+sign in, their tokens stop working, and they keep their history. The summary:
 
 ```sql
 SELECT count(*) FILTER (WHERE is_active) AS active,
@@ -1826,7 +1983,7 @@ ORDER BY u.mfa_enabled, u.is_superuser DESC, u.username;
 ```
 
 The first query shows **Require two-step verification**, **Require two-step verification for administrators** and
-**Allow password sign-in** of **Settings › System settings**. Single sign-on users (`oidc`) use their identity
+**Allow password sign-in** of **Settings › System settings**. Single sign-on users (`oidc`, `saml`) use their identity
 provider's verification and service users need none. Administrators are superusers and users whose global role (their
 own or a group's) manages users, roles or system settings. Someone who lost the authenticator is helped with
 **Reset MFA** or `manage.py reset_mfa <username>`.
@@ -1940,7 +2097,8 @@ ORDER BY u.username;
 
 Each account has at most one token. `last_used_at` is updated at most once a minute and is empty for a token never
 used. A pipeline that gets "Invalid token." uses a token that was replaced or revoked; "Token expired." an expired one
-([1. Server commands](01-server-commands.md), section 10). Tokens of deactivated users do not work.
+([1. Server commands](01-server-commands.md), section 10). *(2.0.3)* People who change their own password lose their
+token too: it leaves this list until they create a new one. Tokens of deactivated users do not work.
 
 *(2.0.0)* Whether scripts may still use these tokens on the 1.x API (`/api/v2/`): the switch **1.x API for scripts
 (/api/v2/)** of **Settings › System settings › API**.
@@ -1959,6 +2117,56 @@ The old token table of Yaqiz before 1.1.10 must be empty after the upgrade; this
 ```sql
 SELECT count(*) AS old_tokens FROM authtoken_token;
 ```
+
+### 5.7 SSO group mappings
+
+Purpose: *(new in 2.1.0)* which group of an identity provider or directory gives which team and role (**Settings › SSO
+group mappings**), and how many accounts of that provider are in the team now.
+
+```sql
+SELECT m.source,
+       m.idp_group,
+       g.name AS team,
+       r.name AS role_in_team,
+       m.created,
+       (SELECT count(*) FROM core_usergroupmember gm
+        JOIN core_user u ON u.id = gm.user_id
+        WHERE gm.group_id = m.group_id AND u.auth_source = m.source) AS members_from_source
+FROM core_ssogroupmapping m
+JOIN core_usergroup g ON g.id = m.group_id
+LEFT JOIN core_role r ON r.id = m.role_id
+ORDER BY m.source, m.idp_group, g.name;
+```
+
+`source` is `oidc`, `ldap` or `saml`. An empty `role_in_team` is a membership without a role. The mappings are applied
+at each sign-in, so `members_from_source` counts only people who have signed in since the mapping was made (and those
+added by hand). It stays `0` after people have signed in when `idp_group` is not what the provider sends: letter case
+does not matter, everything else does, and for LDAP it is the full name (DN) of the group.
+
+### 5.8 Saved views
+
+Purpose: *(new in 2.2.0)* the views people saved for the findings list (**Views** above the list), and with whom they
+are shared.
+
+```sql
+SELECT u.username AS owner,
+       v."table" AS list,
+       v.name,
+       v.is_default,
+       g.name AS shared_with,
+       v.data->'filters' AS filters,
+       v.data->'sort' AS sort,
+       v.updated
+FROM core_savedview v
+JOIN core_user u ON u.id = v.user_id
+LEFT JOIN core_usergroup g ON g.id = v.shared_group_id
+ORDER BY u.username, v."table", v.name;
+```
+
+A view holds only the settings of the list, never findings. `list` is `findings` for the lists under **Findings**; the
+findings tables of other pages have their own, such as `asset-findings`. An empty `shared_with` means that only its
+owner sees it.
+`table` is a reserved word in SQL: write it in double quotes, as above.
 
 ---
 
@@ -2025,6 +2233,45 @@ ORDER BY x.started DESC;
 runs had no active owner. A run still `running` an hour after it started was interrupted, for example by a worker
 restart. A run with status `success` can also have text in `error`: those are the warnings that Yaqiz shows as
 **Finished with warnings**.
+
+### 6.3 Generated reports
+
+Purpose: the latest reports, with their state and the reason of a failure (**Workspace › Reports › Created**).
+
+```sql
+SELECT r.id,
+       left(r.title, 60) AS title,
+       r.file_format,
+       r.status,
+       u.username AS requested_by,
+       r.created,
+       r.finished,
+       left(r.error, 200) AS error
+FROM insights_generatedreport r
+LEFT JOIN core_user u ON u.id = r.requested_by_id
+ORDER BY r.created DESC
+LIMIT 20;
+```
+
+How many reports each person has, and how old the oldest is:
+
+```sql
+SELECT u.username AS requested_by,
+       count(*) AS reports,
+       count(*) FILTER (WHERE r.status IN ('queued', 'running')) AS waiting,
+       count(*) FILTER (WHERE r.status = 'failed') AS failed,
+       min(r.created)::date AS oldest
+FROM insights_generatedreport r
+LEFT JOIN core_user u ON u.id = r.requested_by_id
+GROUP BY u.username
+ORDER BY reports DESC;
+```
+
+*(Changed in 2.2.0)* Reports are made in the background: `queued`, then `running`, then `done` or `failed`. A report
+that stays `queued` waits for a background worker that does not run (**Settings › System status**, **Background jobs**).
+*(2.2.1)* Reports stay until somebody deletes them, unless a limit is set in `.env` (`YQ_REPORT_RETENTION_DAYS`,
+`YQ_REPORT_RETENTION_MAX`); the limits are not in the database. 2.2.0 deleted reports older than 90 days, their rows
+included.
 
 ---
 
@@ -2321,12 +2568,15 @@ WHERE ra.workflow_state = 'pending'
 ORDER BY ra.created;
 ```
 
-The findings of a pending request are not risk accepted yet. Approvers are the people with the permission **Approve
-or reject accepted risks** on the asset (for example a Maintainer). While **Block self-approval** is on (the default;
-`risk_acceptance_block_self_approval` of `core_systemsettings`), `requested_by` cannot approve the request, superusers
-included. Approving sets `approver_id` and `approved_at` and makes it `active`; rejecting makes it `rejected`. An
-`active` accepted risk with an empty `approver_id` was accepted before 2.0.0, while approval was optional (or its
-approver's account was deleted since).
+The findings of a pending request are not risk accepted yet, except those an approver has already accepted one by one
+*(new in 2.0.2)*; rejected ones have left the request, so `findings` counts the accepted ones and those still to decide.
+Approvers are the people with the permission **Approve or reject accepted risks** on the asset (for example a
+Maintainer). While **Block self-approval** is on (the default; `risk_acceptance_block_self_approval` of
+`core_systemsettings`), `requested_by` cannot approve the request, superusers included. Approving sets `approver_id` and
+`approved_at` and makes it `active`; rejecting makes it `rejected`. *(2.0.2)* The first finding accepted one by one sets
+them too, while the request is still `pending`; rejecting the rest then makes it `active`. An `active` accepted risk
+with an empty `approver_id` was accepted before 2.0.0, while approval was optional (or its approver's account was
+deleted since).
 
 ### 9.4 Findings accepted without a risk acceptance
 
@@ -2652,4 +2902,6 @@ for … (unlock_account)".
 | Who is signed in? | Sessions are not meant to be read; use the audit log's `login` and `logout` entries (11.1 with `l.action IN ('login', 'logout')`) |
 | License, backups, disk, TLS | `./deploy/status.sh`, `./deploy/license.sh`, **Settings › System status** |
 | Report files, attachments, uploaded reports | The `media` volume (`/app/media` in the `api` and `worker` containers); the database holds only their names |
+| *(2.2.1)* Are old generated reports deleted, and after how long? | `YQ_REPORT_RETENTION_DAYS` and `YQ_REPORT_RETENTION_MAX` in `.env`; without them (or with `0`) nothing is deleted. The reports there are: 6.3 |
+| *(2.1.0)* How is SAML, OpenID Connect or LDAP sign-in set up? | The `YQ_SAML_*`, `YQ_OIDC_*` and `YQ_LDAP_*` settings in `.env`; **Settings › System status**, **Sign-in**, says what is wrong with them. Only the group mappings are in the database (5.7) |
 | Which end-of-support entry would an operating system text match? | **Check an operating system** on **Settings › Risk & matching › End of support (EOS/EOL)**, or `manage.py recompute_end_of_life --check "<text>"`: the patterns are Python regular expressions, not PostgreSQL ones |

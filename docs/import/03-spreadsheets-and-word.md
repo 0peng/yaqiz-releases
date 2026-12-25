@@ -4,10 +4,10 @@
 
 The scanner **Generic findings file** (called Generic Findings Import until 1.1.28) reads findings that do not come
 from a supported scanner: penetration test reports, audit results, lists you keep yourself. It takes Excel (`.xlsx`),
-Word (`.docx`), CSV and JSON files. This page covers the templates, the columns Yaqiz reads, how rows name their host
-or asset, and the scanner exports that belong to another scanner. To upload the file, see
-[One asset or many assets](02-one-or-many-assets.md). For a recurring format of your own that you cannot change, see
-[Custom formats](04-universal-parser.md).
+Word (`.docx`), CSV and JSON files. This page covers the templates, the columns Yaqiz reads, the **Status** column that
+says what is fixed *(new in 2.1.0)*, how rows name their host or asset, and the scanner exports that belong to another
+scanner. To upload the file, see [One asset or many assets](02-one-or-many-assets.md). For a recurring format of your
+own that you cannot change, see [Custom formats](04-universal-parser.md).
 
 ## Start from a template
 
@@ -43,6 +43,7 @@ fills **Library**.
 | **UniqueIdFromTool** | Your own stable ID of the finding. Scan updates can match on it. |
 | **Tags** | Tags, comma separated. |
 | **Active**, **Verified**, **FalsePositive**, **Mitigated** | true, yes, y, 1 or x. A mitigated row comes in fixed. |
+| **Status** *(new in 2.1.0)* | The state in words, such as Open, Closed, Fixed or False positive ([below](#the-status-column-new-in-210)). |
 | **VulnerabilityIds**, **VulnIdFromTool**, **Service** | More vulnerability IDs, the tool's rule ID, the service. |
 
 Reports written by people use other words. When a standard column is missing, these are read in its place:
@@ -55,6 +56,34 @@ Reports written by people use other words. When a standard column is missing, th
 | Description | Details, Observation, Summary |
 | Url | Affected Host(s), Affected URL(s), Affected Systems, Location, Endpoint, Host |
 | CVE, CweId, References, CVSSV3 | CVEs; CWE; Reference; CVSS or CVSS Vector |
+
+## The Status column *(new in 2.1.0)*
+
+A retest report often lists the same findings again, with a column that says which of them are fixed. Yaqiz reads a
+**Status** column in Excel, Word and CSV files, in any letter case:
+
+| The cell says | The finding is |
+|---|---|
+| Closed, Fixed, Mitigated, Remediated, Resolved, Patched, Done, Pass, Passed, Not vulnerable or No longer present | **Fixed** |
+| False positive, FP, Not exploitable or Not an issue | **False positive** |
+| Open, Fail, Vulnerable, Present, New, Reopened, any other text, or nothing | **Open** |
+
+* **Add the column yourself**: the templates do not have it. In a Word report with one table per finding, add a row with
+  the label **Status**.
+* **Active**, **Mitigated** and **FalsePositive** come first: **Status** counts only in a row where these three are
+  empty or missing. A no or false under **Active** makes the finding **Inactive**.
+* **One finding in several rows**, for example one row for each host: an update takes rows with the same **Title**,
+  **CweId**, **Line**, **FilePath**, **Description** and **Service** for one finding, and the first of them decides. Put
+  the rows that are still open first; otherwise one fixed host closes the finding for all of them.
+* A report cannot accept a risk: submit a risk acceptance in Yaqiz ([Accepted
+  risks](../findings/04-risk-acceptances.md)).
+
+**To close findings with a retest report**, load it with **Update scan** into the scan that holds them, and look at
+**Preview changes** first. The findings that the report calls fixed are closed ([When the report says what is
+fixed](05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)). Switch **Close old findings** off when the report
+lists only the findings that were retested: while it is on, every open finding of the scan that the report does not list
+is closed too. With **New scan**, a fixed row only comes in as a closed finding of the new scan, and the open finding of
+the earlier scan stays open.
 
 ## Hosts and the Asset column
 
@@ -114,7 +143,8 @@ Use an object with a `findings` list. Each finding needs `title` and `severity`;
 
 Other keys follow the column names: `mitigation`, `impact`, `references`, `cwe`, `vulnerability_ids`, `cvssv3`,
 `file_path`, `line`, `component_name`, `component_version`, `vuln_id_from_tool`, `tags`, `active`, `verified`,
-`false_p`, `is_mitigated`, `date`. Like the column names, these keys did not change in 2.0.0.
+`false_p`, `is_mitigated`, `date`. Like the column names, these keys did not change in 2.0.0. There is no key for a
+status in words: `is_mitigated`, `false_p` and `active` say the state, and *(new in 2.1.0)* a scan update follows them.
 
 ## Scanner exports belong to their own scanner
 
@@ -138,7 +168,8 @@ and **Description**. If you change those between two versions of the report, the
 one is closed. To keep findings stable while you edit their text, give each one a **UniqueIdFromTool** and ask an
 administrator to match on it (**Tool's finding ID**) under **Settings › Risk & matching › Match rules**. The
 **Match rules** card on the scan page shows the rule in use
-([Updating a scan and closing fixed findings](05-reimport.md)).
+([Updating a scan and closing fixed findings](05-reimport.md)). *(new in 2.1.0)* The same holds for a retest report: a
+row whose text was changed closes nothing through its **Status**, because Yaqiz does not recognize the finding.
 
 ## Related
 

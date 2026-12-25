@@ -33,6 +33,9 @@ addresses stay the same.
 * Before 1.1.29 these pages were called **Executive**, **Priority**, **Program**, **Remediation** and **Tool**
   ([Built-in pages](#built-in-pages)); **Aging** and **Endpoints** keep their names.
 * **Aging** is described in [Vulnerability aging](07-vulnerability-aging.md#statistics--aging).
+* *(New in 2.2.2)* **Urgent**, **Needs action** and every chart by risk go by the risk with the controls that are in
+  place. The severity, the SLA dates and the numbers of open findings do not change with a control
+  ([Controls](../findings/09-controls.md)).
 
 ![Leadership statistics with the filter bar and the summary strip](../user-guide/images/06-insights-executive.png)
 

@@ -113,11 +113,17 @@ how to fix and a link back to Yaqiz. Jira and GitLab tickets get the label `yaqi
 issues get a `severity:` label such as `severity:high`. A ticket for a bundle lists the bundle's findings (up
 to 100), and its severity is the highest of the bundle. Automatic pushes skip duplicates and closed findings.
 
+*(New in 2.2.2)* While a control lowers the risk of a finding, a new ticket gives both levels, for example "Medium
+(Urgent without the control)" ([Controls](../findings/09-controls.md)). A bundle's ticket names no risk. The text of a
+ticket that exists already does not change when a control starts or ends. Controls do not decide which findings get a
+ticket: the **Minimum severity** of the mapping does, and a control does not change the severity.
+
 ## Closing and reopening tickets
 
 With **Close tickets when findings are fixed**, a finding that is closed, marked false positive or marked out of
-scope closes its ticket, and a reopened finding reopens it. This follows every change: the finding page, bulk actions,
-playbooks and scan updates. A bundle ticket closes when every finding of the bundle is closed.
+scope closes its ticket, and a reopened finding reopens it. This follows every change: the finding page, a retest that
+passed *(new in 2.1.0)*, bulk actions, playbooks and scan updates. The ticket of an **Inactive** finding stays open. A
+bundle ticket closes when every finding of the bundle is closed.
 
 Every 30 minutes Yaqiz reads the status of each ticket from its tracker and shows it under **Status**. This is for
 information only: a ticket closed in the tracker does not close the finding. Webhook-type trackers (ServiceNow,
@@ -158,4 +164,5 @@ credentials work.
 * [Introduction to connectors](01-introduction.md)
 * [Playbooks](../automation/01-triage-rules.md)
 * [Finding statuses and triage](../findings/02-statuses.md)
+* [Controls](../findings/09-controls.md)
 * [Troubleshooting tickets](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories)

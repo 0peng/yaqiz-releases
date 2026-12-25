@@ -256,7 +256,7 @@ After the upgrade no asset has an operating system yet, so nothing is flagged. T
 
 1. Check the end-of-support list: switch off entries you do not want and add your own
    ([End-of-support list](../administration/04-end-of-support-list.md)).
-2. Set the operating system of the servers you know with **Inventory › Assets › All** › **Bulk edit…**, or upload a
+2. Set the operating system of the servers you know with **Scope › Assets › All** › **Bulk edit…**, or upload a
    scan of your servers. Their end-of-life state and findings appear at once.
 3. Expect open finding counts to rise by one per end-of-life server, unless a scanner already reports it.
 

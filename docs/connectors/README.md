@@ -6,8 +6,24 @@ Connectors link Yaqiz with the tools around it. Connected tools pull findings fr
 report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; ticketing
 opens tickets for findings in Jira, ServiceDesk Plus and other trackers and keeps them in step; notifications reach
 people in the alert bell, by email, in Slack and Teams, and other systems through outbound webhooks. Written for Yaqiz
-2.0.0; 1.1.28 also contains the changes of 1.1.27. What each release added is marked with its version, such as *(new
-in 1.1.23)*. 1.1.27 changes nothing in this section.
+2.2.2; what each release added is marked with its version, such as *(new in 1.1.23)*. 1.1.27, 2.0.2 to 2.0.4 and 2.2.1
+change nothing in this section.
+
+New in 2.2.2: the events of accepted risks also carry the alerts about controls, for example "Control requested: …" and
+"Control ends soon: …", and a webhook can tell them apart
+([Alerts about controls](04-notifications.md#alerts-about-controls-new-in-222)). A new ticket of a finding with a
+control gives both risks, "Medium (Urgent without the control)"
+([What a ticket holds](03-issue-trackers.md#what-a-ticket-holds)).
+
+New in 2.2.0: most connectors send a request again when the tool does not answer or is busy for a moment, so a sync no
+longer fails over a short interruption ([What a sync does](02-scanner-connectors.md#what-a-sync-does)). The SLA
+notifications come in steps, 14 days, 7 days and 1 day before the SLA date and once it has passed, and go to the
+finding's owner team when it has one ([SLA alerts](04-notifications.md#sla-alerts-changed-in-220)).
+
+New in 2.1.0: the notification **Retest requested** tells people that they are asked to retest a finding
+([Events](04-notifications.md#events)). When a collected report says itself that a finding is fixed, a false positive or
+not open, the sync closes it ([Updating a
+scan](../import/05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)).
 
 New in 2.0.0: the upstream connectors are **Connected tools** (**Intake › Connected tools**), the downstream page is
 **Ticketing** (**Respond › Ticketing**), and **Settings › Notifications** has **My alerts**, **Team alerts** and
@@ -67,9 +83,9 @@ tracker forms say what each tracker uses, and GitHub issues that Yaqiz closes ge
 | Page | What it covers |
 |---|---|
 | [Introduction to connectors](01-introduction.md) | Connected tools and ticketing, how a sync works and finds existing assets *(new in 1.1.23)*, records, who can set them up, network |
-| [Scanner connectors](02-scanner-connectors.md) | **Intake › Connected tools**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, the business owner from Endpoint Central *(new in 1.1.28)*, report files, mapping records, the license's asset limit *(new in 1.1.23)*, schedules, what a sync does, run summaries |
-| [Issue trackers](03-issue-trackers.md) | **Respond › Ticketing**: trackers, mappings, push modes, tickets, the **Payload format** of a generic webhook *(new in 2.0.0)* |
-| [Notifications](04-notifications.md) | Slack, Teams, email, outbound webhooks and their **Payload format** *(new in 2.0.0)*, my alerts and team alerts, **Asset added** *(new in 1.1.28)*, advisory alerts |
+| [Scanner connectors](02-scanner-connectors.md) | **Intake › Connected tools**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, the business owner from Endpoint Central *(new in 1.1.28)*, report files, mapping records, the license's asset limit *(new in 1.1.23)*, schedules, what a sync does, short interruptions *(new in 2.2.0)*, run summaries |
+| [Issue trackers](03-issue-trackers.md) | **Respond › Ticketing**: trackers, mappings, push modes, tickets, the risk of a finding with a control *(new in 2.2.2)*, the **Payload format** of a generic webhook *(new in 2.0.0)* |
+| [Notifications](04-notifications.md) | Slack, Teams, email, outbound webhooks and their **Payload format** *(new in 2.0.0)*, my alerts and team alerts, SLA alerts in steps *(changed in 2.2.0)*, alerts about controls *(new in 2.2.2)*, **Asset added** *(new in 1.1.28)*, advisory alerts |
 
 ## Related sections
 

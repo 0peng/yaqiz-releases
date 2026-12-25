@@ -257,6 +257,12 @@ narrow them to the software installed on those assets.
 * **Category** groups findings by vulnerability category (Windows OS, Web, Application, …); **Scanner category** groups
   them by the category of the scanner (SAST, Infrastructure, …). Both since 1.1.12. *(New in 1.1.24)* Installed
   programs form the group **Software**, and **Application** keeps your own code and its libraries.
+* **Reachability** groups findings by whether the vulnerable code can be reached: `reachable_runtime`,
+  `reachable_static`, `potentially_reachable`, `unreachable` or `unknown`. *(Changed in 2.2.0)* It is filled in when a
+  scan creates a finding, from the reports of scanners that know it, such as Snyk, Semgrep, Black Duck and govulncheck.
+  When nothing says it, a new finding on an internet-accessible asset starts as `potentially_reachable`. Findings from
+  before the upgrade keep the value they had
+  ([Reachability](../administration/03-slas-and-prioritization.md#reachability)).
 * **Age range** *(new in 1.1.14)* groups findings by the age ranges of the aging methodology, in range order (by
   default 0–30 days to Over 365 days). It covers the findings the filters select, so add `{"is_open": "true"}` for the
   open backlog. As **Split series by** it stacks another grouping by age range
@@ -343,6 +349,9 @@ alternatives:
   ([Server owner and Application owner](../assets/04-owners-and-members.md#server-owner-and-application-owner-new-in-1124)).
   Finding widgets take `owner_source` (`routing`, `manual` or `none`: how the owner was set) and `{"category":
   "software"}` for installed programs.
+* *(new in 2.2.2)* Finding widgets take `{"has_control": "true"}` for the findings with a control in place and `"false"`
+  for those without one. **Risk**, **Risk score** and **Priority** count with the control
+  ([Controls](../findings/09-controls.md)).
 
 ### Examples and keys *(new in 1.1.23)*
 

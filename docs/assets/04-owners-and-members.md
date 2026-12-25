@@ -28,6 +28,11 @@ You see an organization, asset, assessment, scan or finding only when one of the
 A membership on an asset does not reach its child assets. Search results, Home, Statistics, dashboards and reports
 follow the same rule. Superusers see everything.
 
+*(New in 2.1.0)* Your groups can follow your identity provider (OpenID Connect, LDAP or SAML). An administrator maps the
+provider's groups to groups in Yaqiz (teams) under **Settings › SSO group mappings**. Each time you sign in, you join
+the mapped groups the provider reports for you, and leave those it no longer reports
+([SSO group mappings](../administration/02-sign-in.md#sso-group-mappings-new-in-210)).
+
 *(Changed in 1.1.28)* Seeing is not owning. A member of an asset or of its organization owns none of its
 vulnerabilities: a vulnerability is owned only by its owner team and its assignee
 ([Owner and group: whose work is it](#owner-and-group-whose-work-is-it)). The **Members** tab says so: "Members can see
@@ -65,7 +70,7 @@ ownership." Two permissions decide who gives access and who chooses owners; unde
 2. Click **Add member**, choose **User** or **Group**, select who, and pick a **Role**.
 3. Click **Add member**.
 
-![Members tab of Retail with the Add member dialog](../user-guide/images/02-organization-members.png)
+![Members tab of Customer Apps with the Add member dialog](../user-guide/images/02-organization-members.png)
 
 The **Members** tab of an organization reads "Members can see this organization and its assets; they are not owners.
 Organization roles are inherited by its assets." *(changed in 1.1.28)*. Managing members needs `member.manage` there
@@ -356,6 +361,11 @@ could not be handed over: you cannot edit them. They are handled as without a ha
 are described under [When someone loses
 access](../administration/01-users-groups-roles.md#when-someone-loses-access-new-in-1128).
 
+*(New in 2.1.0)* A person who signs in can also be taken out of a group by an [SSO group
+mapping](../administration/02-sign-in.md#sso-group-mappings-new-in-210). Nobody is asked about a handover then, and no
+vulnerability changes its owner at once: **Scope › Assets › Data quality** counts the vulnerabilities whose owner can no
+longer see them, and its **Check owners** removes these owners ([Fixes](09-data-quality.md#fixes)).
+
 When someone gets access, for example a new member or a reactivated person, Yaqiz runs the default owner rules for the
 assets they can now see, and routes the vulnerabilities of the assets where an owner role they hold becomes usable.
 This is not an **Apply** of routing: other vulnerabilities keep their owners ([When someone gains
@@ -484,10 +494,12 @@ These look alike but do different things:
 | **Server owner**, **Database owner** *(new in 1.1.28)*, **Application owner** | **Owners** in the asset form and on the asset page | Receive the asset's vulnerabilities by category. Give no access |
 | **Business owner** *(new in 1.1.28)* | **Owners** in the asset form and on the asset page | One person accountable for the asset's risk. Receives no vulnerabilities |
 | **Assignee** | A finding | The person who works on this finding and owns it; it appears in their **My tasks** |
-| **Owner team** | A finding | The group responsible for this finding, which owns it |
+| **Owner team** | A finding | The group responsible for this finding, which owns it. *(New in 2.2.0)* Its members get the alerts about the finding's SLA, when an administrator turned **Notify on SLA breach** on ([SLA alerts](../administration/03-slas-and-prioritization.md#sla-alerts)) |
 
-The contacts give no access and assign no finding. A service manager who should see the asset's findings also needs a
-membership. To hand findings to someone, assign them, by hand or with a playbook
+The contacts give no access and assign no finding. *(Changed in 2.0.3)* You can name the people you may see
+([Who sees whom](../administration/01-users-groups-roles.md#who-sees-whom)); through the API too, anyone else is refused
+like a user that does not exist. The same holds for the owner of an assessment. A service manager who should see the
+asset's findings also needs a membership. To hand findings to someone, assign them, by hand or with a playbook
 ([Playbooks](../automation/01-triage-rules.md)), or make them the server, database or application owner of the
 asset so that its vulnerabilities are routed to them. To make someone accountable for the asset without sending them
 its vulnerabilities, make them its business owner.

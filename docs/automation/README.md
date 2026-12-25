@@ -5,19 +5,51 @@
 Yaqiz can do the routine part of vulnerability management for you. Playbooks assign owners, set priorities, open
 tickets and send messages when findings arrive or change. CI/CD pipelines upload their scan results on every build. And
 everything you do in the web interface can also be scripted through the REST API with an API token. The pages of this
-section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 2.0.0. 2.0.0 calls triage
-rules playbooks and gives scripts an API with Yaqiz's own names under `/api/v3/`. 1.1.29 gave the pages Yaqiz's own
-words and kept the API's paths, field names and the values a script sends. In 1.1.28 only the owner team and the
-assignee own a vulnerability, so rule scopes and scripts that filter by owner or group match fewer vulnerabilities.
-1.1.28 also brings the changes of 1.1.27, which was not released on its own, such as the asset category. What each
-release added is marked with its version, such as *(new in 1.1.28)*.
+section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 2.2.2, which adds controls
+to the API. 2.2.0 makes reports in the background and adds saved views, the explanation of a score and health checks to
+the API, 2.1.0 the preview of an upload, retests and SSO group mappings; 2.0.3 ends your API token when you change your
+password. 2.0.0 calls triage rules playbooks and gives scripts an API with Yaqiz's own names under `/api/v3/`. 1.1.29
+gave the pages Yaqiz's own words and kept the API's paths, field names and the values a script sends. In 1.1.28 only the
+owner team and the assignee own a vulnerability, so rule scopes and scripts that filter by owner or group match fewer
+vulnerabilities. 1.1.28 also brings the changes of 1.1.27, which was not released on its own, such as the asset
+category. What each release added is marked with its version, such as *(new in 1.1.28)*.
 
 | Page | What it covers |
 |---|---|
-| [Playbooks](01-triage-rules.md) | Playbooks: triggers, conditions (a value is required, *1.1.19*), actions (**Add to Accepted Risk**, *changed in 2.0.0*), playbooks and owners (owners set by hand, *new in 1.1.24*; ownership, closed vulnerabilities and the warning on playbooks for vulnerabilities without an owner, *new in 1.1.28*), scopes (asset type, *new in 1.1.16*; examples and keys, *new in 1.1.23*; owners, *new in 1.1.24*; category, owner and data quality filters, *new in 1.1.28*), dry runs, export and import *(changed in 2.0.0)*, run history and outbox, playbooks while Yaqiz is view only *(1.1.21)* |
-| [CI/CD pipelines](02-ci-cd.md) | Uploads from pipelines, the upload API (`/api/v3/upload/`, *new in 2.0.0*), the **Automate from a pipeline** card, owners by category for uploaded findings *(new in 1.1.24)*, default owners for assets an upload creates and the category of code-scanner findings *(new in 1.1.28)*, refusals without a valid license *(1.1.21)* |
-| [API tokens](03-api-tokens.md) | Personal and service-user tokens, the 1.x API for scripts *(new in 2.0.0)*, copying a new token *(new in 1.1.23)*, expiry, rotation and revocation, **Deactivate** and **Reactivate** *(changed in 1.1.28)*, no tokens while Yaqiz is view only *(changed in 1.1.21, 1.1.25 and 1.1.26)* |
-| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)*, a license that names no installation *(new in 1.1.25)* and the **Bundles** switch *(new in 1.1.26)* to ownership, default owner rules, data quality, the asset category and dashboards *(new in 1.1.28)*, with the changes that need a script update, the new words of 1.1.29 and the values the API sends back in them, what a script may notice in 1.1.30, and the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)* |
+| [Playbooks](01-triage-rules.md) | Playbooks: triggers, conditions (a value is required, *1.1.19*), actions (**Add to Accepted Risk**, *changed in 2.0.0*), playbooks and owners (owners set by hand, *new in 1.1.24*; ownership, closed vulnerabilities and the warning on playbooks for vulnerabilities without an owner, *new in 1.1.28*), scopes (asset type, *new in 1.1.16*; examples and keys, *new in 1.1.23*; owners, *new in 1.1.24*; category, owner and data quality filters, *new in 1.1.28*), playbooks and controls *(new in 2.2.2)*, dry runs, export and import *(changed in 2.0.0)*, run history and outbox, incoming webhooks and their limit *(new in 2.0.3)*, playbooks while Yaqiz is view only *(1.1.21)* |
+| [CI/CD pipelines](02-ci-cd.md) | Uploads from pipelines, the upload API (`/api/v3/upload/`, *new in 2.0.0*), the **Automate from a pipeline** card, the preview of an upload (`dry_run`, *new in 2.1.0*), owners by category for uploaded findings *(new in 1.1.24)*, default owners for assets an upload creates and the category of code-scanner findings *(new in 1.1.28)*, refusals without a valid license *(1.1.21)* |
+| [API tokens](03-api-tokens.md) | Personal and service-user tokens, the 1.x API for scripts *(new in 2.0.0)*, copying a new token *(new in 1.1.23)*, expiry, rotation and revocation, also when you change your password *(changed in 2.0.3)*, **Deactivate** and **Reactivate** *(changed in 1.1.28)*, no tokens while Yaqiz is view only *(changed in 1.1.21, 1.1.25 and 1.1.26)* |
+| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)*, a license that names no installation *(new in 1.1.25)* and the **Bundles** switch *(new in 1.1.26)* to ownership, default owner rules, data quality, the asset category and dashboards *(new in 1.1.28)*, with the changes that need a script update, the new words of 1.1.29 and the values the API sends back in them, what a script may notice in 1.1.30, the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*, and the calls new in 2.1.0, 2.2.0 and 2.2.2 |
+
+New in 2.2.2: `/controls/` and `/control-uses/` add the controls of an asset, such as a web application firewall, and
+ask for and approve the lower risk of the findings they protect. A finding says whether a control is in place
+(`control_effect`, `risk_without_control`, the filter `has_control`). `o=worklist`, the order of **Fix first**, puts the
+risk level before the SLA date ([API overview](04-api.md#new-in-222)). In a playbook, **Change Priority** and **Set
+Risk** start from the values without the control ([Playbooks](01-triage-rules.md#playbooks-and-controls-new-in-222)).
+
+New in 2.2.1: the API does not change. Generated reports stay until somebody deletes them; 2.2.0 deleted them after 90
+days ([API overview](04-api.md#new-in-221)).
+
+New in 2.2.0: reports are made in the background, so **a script that downloads a report right after
+`POST /api/v3/reports/` must wait until its `status` is `done`**. A bulk change by `filters` changes up to 50,000
+findings. New calls explain how the score of a finding was reached (`/findings/{id}/explain/`), keep saved views
+(`/saved-views/`) and check the server's health (`/liveness/`, `/readiness/`); custom formats read Excel files and a
+status column ([API overview](04-api.md#new-in-220)). `finding.reachability`, which playbooks can test, is now filled in
+by the upload ([Playbooks](01-triage-rules.md)).
+
+New in 2.1.0: `dry_run=true` previews an upload or a scan update. A scan update closes the findings that the report
+itself marks as fixed, a false positive or not open, and reopens **Inactive** findings that the report lists as open.
+New calls ask for a retest and record its result, and map the groups of an identity provider or directory to teams
+(`/sso-group-mappings/`); `o=worklist` sorts findings by what to fix first, and reports can be PDF files
+([API overview](04-api.md#new-in-210)).
+
+New in 2.0.3: when people change their own password, their API token is revoked
+([API tokens](03-api-tokens.md#revoke-a-token)). Incoming webhooks answer at most 120 calls a minute from one address
+([Playbooks](01-triage-rules.md#incoming-webhooks)). In a script, the assignee, the owner team, the reviewers and the
+contacts of an asset can only be people and teams the account may look up ([API overview](04-api.md#new-in-203)).
+
+New in 2.0.2: an approver can accept or reject the findings of a pending risk acceptance one by one, also through the
+API ([API overview](04-api.md#new-in-202)).
 
 New in 2.0.0: the triage engine is **Playbooks** (**Respond › Playbooks**: **Playbooks**, **Run history**, **Outbox**,
 **Incoming webhooks**), and a rule is a playbook. The action **Accept Risk** is **Add to Accepted Risk**: it needs the
@@ -107,12 +139,16 @@ do and changes nothing.
 * What an upload does: [Introduction to uploading](../import/01-introduction.md)
 * Tickets in Jira and other trackers: [Issue trackers](../connectors/03-issue-trackers.md)
 * Slack, Teams, email and webhooks: [Notifications](../connectors/04-notifications.md)
-* The findings that playbooks act on: [Triage Findings](../findings/README.md)
+* The findings that playbooks act on: [Triage Findings](../findings/README.md), and the controls that lower their risk:
+  [Controls](../findings/09-controls.md)
 * Service users and roles: [Users, groups and roles](../administration/01-users-groups-roles.md)
 * Who owns a vulnerability: [Owners and members](../assets/04-owners-and-members.md),
   [Vulnerability routing](../administration/10-vulnerability-routing.md) and
   [Default owners](../administration/11-default-owners.md)
-* Upgrade steps: [Upgrading to 2.0.0](../upgrade-notes.md#upgrading-to-200),
+* Upgrade steps: [Upgrading to 2.2.2](../upgrade-notes.md#upgrading-to-222),
+  [Upgrading to 2.2.1](../upgrade-notes.md#upgrading-to-221),
+  [Upgrading to 2.2.0](../upgrade-notes.md#upgrading-to-220),
+  [Upgrading to 2.0.0](../upgrade-notes.md#upgrading-to-200),
   [Upgrading to 1.1.28](../upgrade-notes.md#upgrading-to-1128)
 * Every API call with an example: [API queries](../support/03-api-queries.md)
 * Every filter key: [Filter queries](../support/02-filter-queries.md)

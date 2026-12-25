@@ -42,7 +42,14 @@ To create an organization you need the global permission `organization.add` (glo
 The organization page shows its details, finding tiles and the tabs **Assets**, **Findings** and **Members**. **Add
 asset** creates an asset in it and **Edit** changes it. The trash icon deletes the organization with all of its
 assets, assessments, scans and findings. *(Changed in 1.1.21)* These three are shown only to people whose roles allow
-them. *(Changed in 1.1.28)* The **Assets** tab shows the **Server owner**, **Application owner** and **Business
+them.
+
+The tiles count **Assets**, **Open findings** and the open **Critical** and **High** findings. *(New in 2.1.0)* **Total
+findings** counts every finding, whatever its status, and **Remediated** the findings closed as fixed (not false
+positives or out-of-scope findings), so you see how much of what was found has been fixed. Click a tile to open what it
+counts.
+
+*(Changed in 1.1.28)* The **Assets** tab shows the **Server owner**, **Application owner** and **Business
 owner** of each asset; **Columns** adds the **Database owner** and the **Service manager**. The members of an
 organization can see it and its assets; they are not their owners ([Owners and members](04-owners-and-members.md)).
 
@@ -123,14 +130,14 @@ reported with the filter's name as you see it, not its key, for example "Scanned
 
 ## The asset page
 
-![Asset page of Web shop on the Overview tab](../user-guide/images/02-asset-detail.png)
+![Asset page of Web Portal on the Overview tab](../user-guide/images/02-asset-detail.png)
 
 The header shows the grade, the business criticality, the asset type, *(new in 1.1.28)* the asset category, the
 operating system and its end-of-life badge *(new in 1.1.13)*, the assigned user and the department of an endpoint
 *(new in 1.1.15)*, the exposure marks and the tags. The category opens the list of the assets of the same category.
 The red **End of life** badge opens all the open findings of the asset *(new in 1.1.14)*; an application whose server
 is end of life shows a **Server end of life** badge that opens the server. **Upload scan** uploads a report straight
-into this asset, and **Edit** opens the form. The **…** menu offers **New assessment**, **Submit risk acceptance**
+into this asset, and **Edit** opens the form. The **…** menu offers **New assessment**, **Submit risk acceptance…**
 *(changed in 2.0.0)*, **Add child asset**, **Copy asset ID** and **Delete asset**. *(Changed in 1.1.21)* Each of them
 except **Copy asset ID** is shown only to people whose roles allow it. *(Changed in 1.1.28)* **Edit** is shown to
 those who may edit the asset, change its SLA configuration and risk model, or choose its owners (`asset.edit`,
@@ -141,11 +148,16 @@ or MAC address, an amber note says "Possible duplicate of" that asset, with the 
 duplicates** opens the list of them ([Data quality](09-data-quality.md)).
 
 The tabs are **Overview**, **Findings**, **Assessments**, **Scans**, **Footprint**, **Libraries**, **Software**
-*(new in 1.1.15)*, **Members** and **Accepted risks** *(renamed in 2.0.0)*. **Submit risk acceptance**, on the tab and
-in the **…** menu, opens the form for findings of this asset; it goes to an approver
-([Accepted risks](../findings/04-risk-acceptances.md)). **Software** lists the software installed on the asset with
-its CVEs ([Software inventory and CVE matching](07-software-inventory.md#the-software-tab-of-an-asset)). **Members**
-lists who can see the asset; *(changed in 1.1.28)* members are not its owners. The **Overview** holds:
+*(new in 1.1.15)*, **Members**, **Accepted risks** *(renamed in 2.0.0)* and **Controls** *(new in 2.2.2)*. **Submit risk
+acceptance…**, on the tab and in the **…** menu, opens the form for findings of this asset; it goes to an approver
+([Accepted risks](../findings/04-risk-acceptances.md)). **Controls** lists what protects this asset from attacks, such
+as a web application firewall in front of it, with the switch **Switched on**, and below **What they act against**.
+**Add control** adds one, and **Use against findings…** in its **⋯** menu asks for the approval that lowers the risk of
+the findings it protects ([Controls](../findings/09-controls.md)). **Software** lists the software installed on the
+asset with its CVEs ([Software inventory and CVE matching](07-software-inventory.md#the-software-tab-of-an-asset)).
+**Members** lists who can see the asset; *(changed in 1.1.28)* members are not its owners. *(New in 2.2.0)* On the
+**Findings** tab, **Views** keeps the filters, the sort order, the columns and the page size under a name
+([Filters and saved views](../findings/06-filters-and-views.md)). The **Overview** holds:
 
 * tiles **Open**, **Past SLA**, **Known exploited**, **Fixed** (closed as fixed), **Assessments** and **Scans**,
   each opening what it counts;
@@ -292,7 +304,9 @@ The form has six cards, and a seventh for endpoints:
   read-only ([Owners and members](04-owners-and-members.md),
   [Default owners](../administration/11-default-owners.md)).
 * **Risk & SLA**: **SLA configuration** and **Risk model** (empty means the default; choosing another needs
-  `asset.configure`), and the switches **Allow risk acceptance** and **Mute SLA breach alerts**. *(Changed in 2.0.0)*
+  `asset.configure`), and the switches **Allow risk acceptance** and **Mute SLA breach alerts**, which *(changed in
+  2.2.0)* also silences the alerts that come before the due date ([SLA
+  alerts](../administration/03-slas-and-prioritization.md#sla-alerts)). *(Changed in 2.0.0)*
   **Allow risk acceptance** was **Allow acceptance with approval**, and **Allow quick acceptance** is gone: every
   accepted risk goes to an approver ([Accepted risks](../findings/04-risk-acceptances.md)).
 
@@ -383,6 +397,7 @@ license, nobody can export or change assets, and the buttons for it are not show
 * [Owners and members](04-owners-and-members.md)
 * [Operating system and end of life](05-operating-system-and-end-of-life.md)
 * [Business context](06-business-context.md)
+* [Controls](../findings/09-controls.md): what protects an asset, and the lower risk of its findings *(new in 2.2.2)*
 * [Software inventory and CVE matching](07-software-inventory.md) and [Endpoints](08-endpoints.md)
 * [Data quality](09-data-quality.md): missing owners, owners who cannot see their assets, possible duplicates.
 * [Default owners](../administration/11-default-owners.md) and

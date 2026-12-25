@@ -3,11 +3,11 @@
 [Documentation](../README.md) › [Upload Data](README.md)
 
 A report goes either to one asset, or, with **Many assets**, to many assets at once: each server's findings land on
-the asset of that server. This page explains both uploads on **Intake › Upload scan**, how **Many assets**
-matches hosts to assets, how findings reach the applications on a server *(new in 1.1.14)*, what **Check matches**
-shows, and when an upload runs in the background. For what happens to
-each finding during an upload, see [Introduction to uploading](01-introduction.md). To update an existing scan, see
-[Updating a scan and closing fixed findings](05-reimport.md).
+the asset of that server. This page explains both uploads on **Intake › Upload scan**, how **Preview changes** shows
+what an upload would do *(new in 2.1.0)*, how **Many assets** matches hosts to assets, how findings reach the
+applications on a server *(new in 1.1.14)*, what **Check matches** shows, and when an upload runs in the background. For
+what happens to each finding during an upload, see [Introduction to uploading](01-introduction.md). To update an
+existing scan, see [Updating a scan and closing fixed findings](05-reimport.md).
 
 ## Choose the destination
 
@@ -37,13 +37,14 @@ Update scan and Many assets, and the pipeline command](../user-guide/images/03-a
      asset and assessment if they do not exist** checked to create what is missing; otherwise the upload fails when
      one of them does not exist.
 5. Optionally enter a **Scan title**. It defaults to the scan type.
-6. Under **3. Options**, set what you need (see the table), then click **Upload scan**.
+6. Under **3. Options**, set what you need (see the table), then click **Upload scan**. *(new in 2.1.0)* To see first
+   what the upload would do, click **Preview changes** ([below](#preview-changes-new-in-210)).
 
 | Option | What it does |
 |---|---|
 | **Scan date** | Date found of the new findings. Defaults to the date in the report, or today. |
 | **Minimum severity** | Findings below this severity are skipped. |
-| **Open**, **Confirmed** | **Not specified** keeps what the report says; **Yes** or **No** overrides it. |
+| **Open**, **Confirmed** | **Not specified** keeps what the report says; **Yes** or **No** overrides it. A finding that the report calls fixed or a false positive stays closed all the same. |
 | **Tags** | Tags for the scan. **Also tag findings** and **Also tag locations / endpoints** copy them. |
 | **Close old findings** | Closes findings of earlier uploads of the same scanner in the assessment that the report lacks. |
 | **Across the whole asset** | With **Close old findings**: looks in every assessment of the asset. |
@@ -59,6 +60,31 @@ The **Upload complete** card shows the **Created**, **Closed**, **Reopened** and
 and the number of duplicates. **View scan**, **Created findings** and **Closed findings** open them. The **Automate
 from a pipeline** card next to the form shows the same upload as a `curl` command
 ([CI/CD pipelines](../automation/02-ci-cd.md)).
+
+### Preview changes *(new in 2.1.0)*
+
+**Preview changes**, above the upload button, shows what a report would do before you upload it, for a **New scan** and
+for an **Update scan**. Use it with a scanner you upload for the first time, and before an update that may close many
+findings.
+
+1. Choose the report, the destination and the options as for an upload.
+2. Click **Preview changes**. Yaqiz runs the upload and takes all of it back, so nothing is saved: no finding, scan or
+   asset, no entry in the scan history, no notification, playbook or ticket.
+3. Read the card **Import preview** (**Update preview** for an update). It says "Nothing was imported." and shows, by
+   severity, how many findings the upload would have **Created**, **Closed**, **Reopened** and left **Untouched**, how
+   many of the new ones are duplicates, and its warnings.
+4. Click **Upload scan** or **Update scan** to upload the report. If you change the file or an option instead, preview
+   again: the card does not follow by itself.
+
+* **The same permissions** as for the upload are needed, also for an organization, asset or assessment that the upload
+  would create.
+* **Reports up to 8 MB.** The preview runs while you wait, even with **Run in background** on, so it takes reports up to
+  the [8 MB limit](#run-in-background-and-the-8-mb-limit).
+* **No card appears** when the report is larger, or when the upload itself would be refused: the file is not a report of
+  the chosen scanner, for example, or you may not upload there. The card of an earlier preview then stays on the page,
+  so click **Dismiss** on it before you preview another file.
+* **Many assets** has a check of its own, **Check matches** ([below](#many-assets)). It shows which asset each host's
+  findings would go to, not how many of them are new.
 
 ## Many assets
 
@@ -229,7 +255,8 @@ asset its counts and **View scan**; **Download CSV** saves the result. If an ass
 
 **Monthly uploads.** Upload each new report into the same assessment with **Close old findings** on. On each asset,
 Yaqiz then closes the findings of earlier uploads of this scanner in this assessment that the new report no longer
-lists.
+lists. A finding that the report lists as fixed counts as listed, so the earlier one stays open: leave fixed findings
+out of the export ([When the report says what is fixed](05-reimport.md#when-the-report-says-what-is-fixed-new-in-210)).
 A server missing from the report keeps its findings: a missing server does not prove that its findings were fixed.
 
 ## Run in background and the 8 MB limit
@@ -268,10 +295,10 @@ the page offered **Import without checking** instead.
 
 One upload can go to at most 2,000 assets: for a larger report, choose only some organizations, or split the report.
 
-The 8 MB limit protects the web server: a check and a direct upload run while the browser waits. The server
-administrator can change it with `YQ_SYNC_IMPORT_MB` in the `.env` file of the installation (in MB), then run
-`docker compose up -d`. A larger value lets larger reports be checked while you wait, but each such request keeps a
-web worker busy for longer.
+The 8 MB limit protects the web server: a check, a preview *(new in 2.1.0)* and a direct upload run while the browser
+waits. The server administrator can change it with `YQ_SYNC_IMPORT_MB` in the `.env` file of the installation (in MB),
+then run `docker compose up -d`. A larger value lets larger reports be checked and previewed while you wait, but each
+such request keeps a web worker busy for longer.
 
 ## From a script
 
@@ -280,10 +307,12 @@ The same uploads work through the REST API: `POST /api/v3/upload/` for one asset
 larger than 8 MB, or one sent with `background_upload=true`, answers **202** with a `check_url`
 (`/api/v3/upload/split/checks/{id}/`) to ask until its `status` is `done` *(new in 1.1.14)*. With
 `unmatched=create`, `unmatched_asset_type=server` or `endpoint` gives the new assets their type *(new in 1.1.15)*;
-without it, assets created through the API have no type. *(Changed in 2.0.0)* Scripts written for 1.x call
-`/api/v2/import-scan/` and `/api/v2/import-scan/split/` with `background_import`; they keep working while the 1.x API
-is on. See [CI/CD pipelines](../automation/02-ci-cd.md) and the [API queries](../support/03-api-queries.md#5-uploads)
-of the support guide.
+without it, assets created through the API have no type. *(new in 2.1.0)* With `upload/` and `upload/update/`,
+`dry_run=true` answers what **Preview changes** shows
+([Preview an upload](../automation/02-ci-cd.md#preview-an-upload-new-in-210)). *(Changed in 2.0.0)* Scripts written for
+1.x call `/api/v2/import-scan/` and `/api/v2/import-scan/split/` with `background_import`; they keep working while the
+1.x API is on. See [CI/CD pipelines](../automation/02-ci-cd.md) and the
+[API queries](../support/03-api-queries.md#5-uploads) of the support guide.
 
 ## Related
 
