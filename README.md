@@ -554,8 +554,7 @@ Yaqiz is built to run inside sensitive networks:
 - Random secrets generated at installation in a root-only file.
 - Backups checked after writing and, if you choose, encrypted.
 
-To report a security issue, contact us.
-
+To report a security issue, follow security section 
 ## License
 
 Yaqiz is commercial software. Each installation runs with a license file that names your organization, the
