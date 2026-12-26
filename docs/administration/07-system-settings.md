@@ -15,14 +15,15 @@ the server: see the [support guide](../support/README.md).
 left finds one. Change values, then click **Save settings**, or **Discard**. Every section needs **Edit system
 settings** (`config.settings`); the **Notifications** section can also be changed with **Manage team alerts**. *(Changed
 in 2.0.3)* The settings that protect sign-in can be made stricter by any of these administrators, but only a superuser
-can relax them ([Who can relax these settings](02-sign-in.md#who-can-relax-these-settings-changed-in-203)).
+can relax them ([Who can relax these settings](02-sign-in.md#who-can-relax-these-settings-changed-in-203)). *(New in
+2.2.3)* The page saves only what you changed on it. What somebody else changed since you opened the page stays.
 
 | Section | Main settings |
 |---|---|
 | **General** | **Team name**, **Landing page**, **Calendar**, **Bundles**, **Read-only mode** |
 | **Deduplication** | **Deduplicate findings**, **Prune old duplicates**, **Keep at most** |
 | **SLA & grading** | **Finding SLAs**, **Notify on SLA breach**, **Only confirmed findings count towards grades**, **Grade thresholds (minimum score)** for the grades A to D |
-| **Accepted risks** | **Default expiration**, **Notify before expiration**, **Block self-approval** |
+| **Accepted risks** | **Default expiration**, **Notify before expiration**, **Block self-approval**, **The owner confirms controls first** and **Who approves controls** *(new in 2.2.3)* |
 | **Assessments** | **Auto-finish assessments** and its **Days after the end date** |
 | **Uploads** | **Background uploads from the UI**, **Background uploads from the API**, **Background threshold** |
 | **API** *(new in 2.0.0)* | **1.x API for scripts (/api/v2/)** |
@@ -66,7 +67,8 @@ Home.
   approving it. Since 1.1.14 it applies to superusers too. *(Changed in 2.0.0)* Every accepted risk now goes to an
   approver; while this is on, the requester's request page does not offer them **Approve** and says that another
   approver approves it ([Accepted risks](../findings/04-risk-acceptances.md)). *(New in 2.2.2)* It holds for controls
-  too: while it is on, nobody can approve a control they asked for ([Controls](../findings/09-controls.md)).
+  too: while it is on, nobody can approve a control they asked for ([Controls](../findings/09-controls.md)). *(Changed in
+  2.2.3)* Only a superuser can switch it off.
 * *(New in 2.2.2)* **Notify before expiration** (section **Accepted risks**) also says how many days before its last day
   Yaqiz warns that a control ends. **Default expiration** is for accepted risks only: for a control, 90 days are
   suggested, and 180 days are the maximum.
@@ -103,6 +105,43 @@ switch). Assets are graded as before.
 ![System settings, Notifications section](../user-guide/images/07-system-settings.png)
 
 <img src="../images/settings-banners-report-logo.png" width="450" alt="The Banners section with the login banner, the report disclaimer, the report accent colour and the report logo">
+
+### Who approves controls *(new in 2.2.3)*
+
+One person who may approve is enough for a [control](../findings/09-controls.md), as long as they did not ask for it. When
+you want more people to look at it, set it up in the section **Accepted risks**, as a superuser. (Everybody who may change
+the settings can switch the first point on, but only a superuser can switch it off again.)
+
+1. **The owner confirms controls first.** Before anybody approves a control, the owner of the finding confirms that it is
+   really there: the person the finding is assigned to, or a member of its owner team.
+2. **Who approves controls.** Click **Add approver**, enter a **Name** that the pages will show, such as **AppSec**, and
+   choose teams, people, or both. Add the next one, for example **VAPT lead** with one person. One person of each has to
+   approve. There can be up to five.
+3. Click **Save settings**.
+
+You can also use just one of the two, the confirmation or the approvers. Without both, one approval is enough, as before.
+
+* The approvers also need the right to approve on the asset, for example with the role Maintainer. When somebody does not
+  have it on any asset, a yellow box under the list names them after you save. When none of them has it on the asset
+  of a control, the dialog **Add control** and the page of the control say so, and a superuser approves instead.
+* A superuser can approve instead of one of the approvers, or of all of them. So a control does not wait for ever when
+  somebody is away.
+* Requests that wait already follow the new settings as soon as you save, and the people who can decide now get an alert.
+  Before you save, the page says how many requests there are. Controls that are approved already stay approved.
+* Whoever manages the teams you choose decides who can approve. Changes of the teams and of the owners are in the audit
+  log ([Audit log](06-system-status-and-audit.md#audit-log)).
+* When you delete or deactivate the last person of an approver, or delete its team, the dialog warns you that nobody
+  would be left for this approver. Then only a superuser can approve instead.
+* Before you switch on **The owner confirms controls first**, check that your findings have an owner ([Vulnerability
+  routing](10-vulnerability-routing.md)). When none of the findings of a request has one, a superuser confirms it. When
+  only some have none, nobody is asked for these; the page of the request shows **No owner** beside them.
+
+How a request then goes from person to person is described in [Approval in
+steps](../findings/09-controls.md#approval-in-steps-new-in-223).
+
+![The section Accepted risks of the system settings: The owner confirms controls first is on, and under Who approves
+controls there are two approvers, AppSec with a team and VAPT lead with one
+person](../images/settings-control-approvers.png)
 
 ## Optional features
 

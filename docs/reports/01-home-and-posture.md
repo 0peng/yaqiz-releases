@@ -143,17 +143,18 @@ you have a role on the organizations or assets ([Owners and members](../assets/0
 **Workspace › My tasks** (called **My work** before 2.0.0) is each person's to-do list: the findings assigned to them,
 the reviews they were asked for, and the accepted risks and controls *(new in 2.2.2)* that need their decision. For team
 leads, **Waiting on others** lists the reviews they requested, **My team's queue** counts the open findings owned by
-their groups (**Open team queue**), and **Shortcuts** include **Urgent findings without an owner**
-([Introduction to Findings](../findings/01-introduction.md)). *(Changed in 1.1.28)* The team queue counts what the
-**Group** filter counts: the findings whose owner team is one of the groups, and those assigned to their members while
-no team owns them. Being a member of an asset no longer makes a group its owner
-([Owner and group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(new in 1.1.28)* **Unclaimed
-team work** lists the open findings your teams own that nobody has taken yet; **Take it** assigns one to you, and the
-team stays its owner team ([My tasks](../user-guide/01-first-steps.md#my-tasks)). *(new in 2.1.0)* Retests are not
-listed here: when you are asked for one, the alert bell says "Retest requested:" and the title of the finding, and the
-alert opens the finding ([Retest a fix](../findings/02-statuses.md#retest-a-fix)). *(New in 2.2.2)* The tab **Controls**
-lists the controls that wait for your approval (**Decide on control**), and those you asked for or approved that end
-within 30 days (**Extend control**).
+their groups (**Open team queue**), and **Shortcuts** include **Urgent findings without an owner** ([Introduction to
+Findings](../findings/01-introduction.md)). *(Changed in 1.1.28)* The team queue counts what the **Group** filter
+counts: the findings whose owner team is one of the groups, and those assigned to their members while no team owns them.
+Being a member of an asset no longer makes a group its owner ([Owner and
+group](../assets/04-owners-and-members.md#owner-and-group-whose-work-is-it)). *(new in 1.1.28)* **Unclaimed team work**
+lists the open findings your teams own that nobody has taken yet; **Take it** assigns one to you, and the team stays its
+owner team ([My tasks](../user-guide/01-first-steps.md#my-tasks)). *(new in 2.1.0)* Retests are not listed here: when
+you are asked for one, the alert bell says "Retest requested:" and the title of the finding, and the alert opens the
+finding ([Retest a fix](../findings/02-statuses.md#retest-a-fix)). *(New in 2.2.2)* The tab **Controls** lists the
+controls that wait for your approval (**Decide on control**) or, *new in 2.2.3*, for you to confirm as the owner of the
+finding (**Confirm control**). It also lists those that end within 30 days (**Extend control**): you asked for them, or
+you confirmed or approved them and may ask for them again.
 
 ## Related
 

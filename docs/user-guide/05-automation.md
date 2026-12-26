@@ -200,8 +200,9 @@ If a playbook changed nothing, check these points in order:
 1. Is the playbook enabled and in **Live** mode?
 2. Is **Items considered** zero? Then the trigger's scope matched nothing, or the matching findings are outside the owner's
    permissions.
-3. In **Node statistics**, which node's **Out** drops to zero? Usually it is an **If / Filter** whose conditions do
-   not match.
+3. Which nodes are missing in **Node statistics**? A node that got no items is not listed. The node before it is
+   usually an **If / Filter** whose conditions do not match. Its **Out** does not show this, because it counts both
+   outputs, `true` and `false`.
 4. Read the warnings box on the run.
 
 ![Run details with flow, changes and outbox](images/05-run-details.png)

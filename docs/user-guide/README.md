@@ -4,7 +4,7 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 2.2.2**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
+Written for **Yaqiz 2.2.3**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
 Statistics, Playbooks, Accepted risks …; see [what was renamed](../upgrade-notes.md#upgrading-to-200)) and since 1.1.29
 (Assessments, Scans, Upload scan, Open, Fixed …). The walkthrough was first written for 1.1.12; the passages that later
 releases changed say so, marked *(new in …)* or *(changed in …)*. What changed since 1.1.12:
@@ -61,6 +61,8 @@ releases changed say so, marked *(new in …)* or *(changed in …)*. What chang
 * **2.2.2**: controls, such as a web application firewall, that lower the risk of a finding after a second person has
   approved them; **Reduced with controls** on Home counts these findings; **Fix first** sorts by risk level first and by
   SLA date within a level; and the menu highlights the list you opened.
+* **2.2.3**: controls can be approved in steps, first by the owner of the finding and then for example by AppSec and the
+  VAPT lead; the dialog **Add control** says who decides; and **My tasks** starts with **Waiting for your decision**.
 
 Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on, email, backups) is covered by
 the installation guide, `docs/on-prem-installation.md`, in the release package, and summarized in
@@ -122,6 +124,5 @@ findings. Administrators setting up a new installation start with [chapter 7](07
 * The screenshots were taken on a test installation filled with fictional sample data: the organizations, people,
   assets and findings in them are made up. Your own installation starts empty and shows only your organization's
   data (the **Advisories** page also lists public advisories from the feeds, once the server can reach them).
-* Most screenshots show Yaqiz 2.0.0, with its menu and names (**Statistics**, **Playbooks**, **Accepted risks** …).
-  Menu entries and buttons added since, such as **Fix first**, **Views** and **Add control…**, are not on them. Numbers
-  on your screen differ with your data.
+* Most screenshots show Yaqiz 2.2.2. A few are older: a menu entry or a button added since can be missing on them.
+  Numbers on your screen differ with your data.

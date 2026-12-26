@@ -202,7 +202,7 @@ The built-in pages keep a name that a superuser gave them; only the names left a
 
 ![Leadership statistics with the filter bar, the summary strip and the first charts](images/06-insights-executive.png)
 
-![Fix progress statistics filtered by the organization Payments Platform: the cards Total Open Findings 67, Critical & High Open Findings 33, Fixed 116 closed in the timeframe, Fixed Within SLA 66.38% (77 of 116), Highly Exploitable Findings 6 and Open Past SLA 25, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
+![Fix progress statistics filtered by the organization Payments Platform: the cards Total Open Findings 69, Critical & High Open Findings 35, Fixed 114 closed in the timeframe, Fixed Within SLA 67.26% (76 of 113), Highly Exploitable Findings 6 and Open Past SLA 26, above the charts Open findings over time and Velocity](images/06-insights-remediation.png)
 
 Two charts of the **Leadership** page show where the open findings are and how old they are:
 

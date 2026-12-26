@@ -71,7 +71,7 @@ findings are not risk accepted until it is approved.
    each finding on its own — **Accept** or **Reject** it — or use **Approve remaining** and **Reject remaining** in the
    header to decide everything still under review at once.
 
-Approving needs the permission "Approve or reject accepted risks" (the Maintainer and Owner roles have it). With
+Approving needs the permission "Approve or reject accepted risks and controls" (the Maintainer and Owner roles have it). With
 **Block self-approval** on (the default, under **Settings › System settings**, section **Accepted risks**), the
 requester cannot approve their own request; accepting a finding is an approval, so this covers accepting findings too.
 Since 1.1.14 this applies to superusers too, and *(since 2.2.2)* it holds for controls as well. The requester's page

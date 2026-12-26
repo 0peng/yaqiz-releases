@@ -32,7 +32,7 @@ the servers srv01.example.com and srv02.example.com under **HR System**.
 
 **Scope › Assets › Structure** *(was **Hierarchy** before 2.0.0)*, titled **Asset structure**, shows each organization,
 its top-level assets and their child assets, with **Grade**, **Open** and **Critical** per row. An organization row adds
-up all of its assets, and a parent row shows how many open findings its children have, for example **2 children · +32
+up all of its assets, and a parent row shows how many open findings its children have, for example **2 children · +31
 open below**. Type in **Find an asset** to filter the tree, and use **Expand all** and **Collapse all**.
 
 ![Asset structure: Customer Apps with Web Portal and its child assets](../user-guide/images/02-asset-hierarchy.png)

@@ -5,7 +5,7 @@
 Findings come into Yaqiz from the reports of your scanners, from penetration test and audit spreadsheets, from formats
 you teach Yaqiz yourself, from CI/CD pipelines and from connectors. This section explains how an upload works, how one
 report reaches one asset or many, how to bring in spreadsheets and Word reports, how **Update scan** keeps a scan up to
-date and closes what was fixed, and where to see what each upload did. Written for Yaqiz 2.2.2, with the names its
+date and closes what was fixed, and where to see what each upload did. Written for Yaqiz 2.2.3, with the names its
 menu and screens use since 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)); what each release added is
 marked with its version, such as *(new in 1.1.24)*. To add or change endpoints themselves from a spreadsheet, see
 [Endpoint uploads](../assets/08-endpoints.md#scope--endpoints--uploads) *(new in 1.1.16)*.

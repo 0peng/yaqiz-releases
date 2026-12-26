@@ -123,17 +123,26 @@ events gets them after the upgrade, and nothing has to be ticked again:
 | Alert | When | Event | Who gets it |
 |---|---|---|---|
 | "Control requested: …" | Somebody asks for the approval of a control | **Accepted risk requested** | Those who ticked the event, and **Team alerts** |
-| "Control approved: …" | An approver approved it | **Accepted risk approved** | The person who asked, and **Team alerts** |
-| "Control rejected: …" | An approver refused it | **Accepted risk approved** | The person who asked |
+| "Confirm control: …" *(new in 2.2.3)* | Approval in steps: the owner of the finding has to confirm it | **Accepted risk requested** | The owners who can confirm it. When none of them can, or after three days: the administrators (superusers) |
+| "Approve control: …" *(new in 2.2.3)* | Approval in steps: it is up to the approvers now | **Accepted risk requested** | The people who can approve it. When nobody else is left for one of the approvers: the administrators |
+| "Request changed: …" *(new in 2.2.3)* | Approval in steps: a request that you confirmed or approved has changed, so you decide again when it is your turn | **Accepted risk requested** | The people whose decision does not count any more |
+| "Control approved: …" | An approver approved it. In steps: the last approval | **Accepted risk approved** | The person who asked, and **Team alerts** |
+| "Control rejected: …" | An approver refused it, or the owner of the finding *(new in 2.2.3)* | **Accepted risk approved** | The person who asked |
 | "Control ends soon: …" | Some days before its last day: 10 by default (**Notify before expiration** in the system settings) | **Accepted risk expiring/expired** | Those who ticked the event, and **Team alerts** |
 | "Control ended: …" | Its last day has passed, or somebody ended it before | **Accepted risk expiring/expired** | Those who ticked the event, and **Team alerts** |
 | "Control switched off: …" | Somebody switched it off while it lowered a risk | **Accepted risk expiring/expired** | Those who ticked the event, and **Team alerts** |
-| "Control not approved: …" | A request reached its end date before anybody decided about it | **Accepted risk expiring/expired** | The person who asked |
+| "Control not approved: …" | A request reached its end date before everybody had approved it | **Accepted risk expiring/expired** | The person who asked |
 | "Control deleted: …" | Somebody deleted the control while a request for it waited for approval | **Accepted risk expiring/expired** | The person who asked |
-| "Check control: …" | A vulnerability it covers is now known to be exploited | **Accepted risk expiring/expired** | The people who asked for it and approved it, and **Team alerts** |
+| "Check control: …" | A vulnerability it covers is now known to be exploited | **Accepted risk expiring/expired** | The people who asked for it, confirmed and approved it, and **Team alerts** |
 
 * An alert goes only to people who may see the accepted risks of the asset.
 * The person who asked, or approved, gets the alerts addressed to them in the alert bell whatever they ticked.
+* *(New in 2.2.3)* "Confirm control: …", "Approve control: …" and "Request changed: …" come only when the system
+  settings ask for an [approval in steps](../findings/09-controls.md#approval-in-steps-new-in-223). They go to the alert
+  bell of these people, and to them by email if they ticked it, not to **Team alerts** or webhooks. Everybody gets it
+  once for a request, and again when the request has changed. A new owner of the finding gets it within an hour. When
+  more than three requests come to one person at once, for example after a change of the settings, they get one alert
+  for all: "4 controls wait for your decision".
 * An extension is a new request, so it sends "Control requested: …" again. Withdrawing a request sends no alert.
 
 Outbound webhooks get these alerts under the names of the events of accepted risks. Two more fields say that it is about

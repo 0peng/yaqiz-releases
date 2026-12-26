@@ -135,6 +135,11 @@ complete is in the log of the `api` service ([Single sign-on (SAML 2.0)](02-sign
 who approved, rejected or ended it, and when it expired (type `control request`; the entry opens its page). A change of
 the **Vulnerability IDs** of a finding is recorded with the finding ([Controls](../findings/09-controls.md)).
 
+*(New in 2.2.3)* When a control is approved in steps, each confirmation and approval has an entry of its own, which says
+for whom it counts. A change of the approvers is recorded with the system settings, for example "AppSec: AppSec Team". The
+log also shows who was added to a group or removed from it, changes of the **SSO group mappings**, and when somebody set
+the password of another person.
+
 Owners changed on an asset's page, with **Bulk edit** or a bulk change are recorded as changes of the asset. For
 long-term retention or reporting, read the log through the API ([API queries](../support/03-api-queries.md)). The
 technical log of the application is another one: *(new in 2.2.0)* it can be written as JSON and sent to a syslog server

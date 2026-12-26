@@ -12,7 +12,7 @@ and the business owner *(new in 1.1.28)*, then business context, the operating s
 end-of-life state *(new in 1.1.13)*, the software inventory with its CVEs, asset types and endpoints *(new in 1.1.15)*,
 with their own uploads and vulnerabilities *(new in 1.1.16)*, also brought in from your asset inventory without
 duplicate assets *(new in 1.1.23)*, and the data quality checks of the inventory and its owners *(new in 1.1.28)*.
-Written for Yaqiz 2.2.2, with the names its menu and screens use since 2.0.0 ([what was
+Written for Yaqiz 2.2.3, with the names its menu and screens use since 2.0.0 ([what was
 renamed](../upgrade-notes.md#upgrading-to-200)); 1.1.28 also brings the changes of 1.1.27. What each release added is
 marked with its version, such as *(new in 2.1.0)*. Buttons and bulk actions follow your permissions, and without a
 valid license Yaqiz is view only *(changed in 1.1.21)*.

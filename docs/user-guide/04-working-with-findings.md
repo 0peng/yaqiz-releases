@@ -387,7 +387,7 @@ under **State**.
 6. Under **Accepted findings**, tick the open findings of the asset this decision covers (at most 5,000), then click
    **Submit for approval**. The request is **Pending approval**; its findings stay open until it is approved.
 
-**Approval.** An approver, someone with the permission "Approve or reject accepted risks" (the Maintainer and Owner
+**Approval.** An approver, someone with the permission "Approve or reject accepted risks and controls" (the Maintainer and Owner
 roles have it), opens the request, for example from **Workspace › My tasks**. *(Changed in 2.0.2)* They decide each
 finding on its own — **Accept** it (it becomes **Risk accepted** straight away) or **Reject** it (it goes back to open,
 with an optional reason) — or use **Approve remaining** and **Reject remaining** to decide the rest at once. The
@@ -425,12 +425,21 @@ this risk. Use a control when something stands in the way of the attack until th
    **Medium** when it is blocked.
 5. Under **Proof**, write how you know that it works, and add a log or a screenshot with **Add file**. Check the last
    day under **Valid until** (90 days are suggested, 180 are the maximum).
-6. The dialog shows the risk after the approval. Click **Ask for approval**.
+6. The dialog shows who decides about your request *(new in 2.2.3)* and the risk after the approval. You do not choose
+   anybody. Click **Ask for approval**.
 
-**Approval.** People with the permission "Approve or reject accepted risks" find the request under **Workspace › My
-tasks** and under **Respond › Accepted risks**, tab **Controls**. They read the proof and click **Approve** or
-**Reject**. While **Block self-approval** is on, you cannot approve what you asked for. The risk goes down with the
-approval, not before, and a note on the finding says so.
+   ![The dialog Add control: CVE-2021-44228 on Payment Gateway, filled in, with the line Risk after approval: Urgent (88.6) becomes Medium (27.0)](../images/controls-dialog.png)
+
+**Approval.** People with the permission **Approve or reject accepted risks and controls** find the request under
+**Workspace › My tasks** and under **Respond › Accepted risks**, tab **Controls**. They read the proof and click
+**Approve** or **Reject**. While **Block self-approval** is on, you cannot approve what you asked for. The risk goes down
+with the approval, not before, and a note on the finding says so.
+
+**Approval in steps** *(new in 2.2.3)*. Your administrator can ask for more than one person. First the owner of the finding
+opens the request and clicks **Confirm**: the control is really there. Then one person of each approver clicks
+**Approve**, for example one of AppSec and the VAPT lead. The card **Approval** on the page of the request shows who has
+decided and who is asked now. The risk goes down with the last approval ([Approval in
+steps](../findings/09-controls.md#approval-in-steps-new-in-223)).
 
 **End.** After the last day, the risk goes back up by itself; an alert comes before that. **Extend…** on the page of the
 control asks for a new approval, **End now** ends it at once, and **⋯ › Switch control off…** stops everything the

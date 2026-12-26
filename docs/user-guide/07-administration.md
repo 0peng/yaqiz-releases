@@ -99,10 +99,10 @@ The codes did not change in 1.1.29. *(Changed in 2.0.0)* The web app shows the 2
 
 **Custom roles.** Built-in roles are read-only. On **Settings › Roles**, select a role and click **Clone**, or click
 **New custom role** and choose **Start from**. In **Object permissions**, click a cell to toggle view, add, edit or
-delete for an object; click a row or column header to toggle all of it. Add **Special permissions** such as **Approve
-or reject accepted risks** or **Generate reports**, then click **Save**. **Owner access role** marks roles that only
-holders of **Give and remove owner access roles** may give or remove as a membership; only superusers can set it. Such a
-role gives access, not ownership. A role that is still assigned cannot be deleted.
+delete for an object; click a row or column header to toggle all of it. Add **Special permissions** such as **Approve or
+reject accepted risks and controls** or **Generate reports**, then click **Save**. **Owner access role** marks roles
+that only holders of **Give and remove owner access roles** may give or remove as a membership; only superusers can set
+it. Such a role gives access, not ownership. A role that is still assigned cannot be deleted.
 
 ![Roles page with a custom role selected](images/07-roles.png)
 
@@ -222,7 +222,7 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 | **General** | **Team name** (*changed in 1.1.19*: shown under the product name in the sidebar and in the footer of HTML and PDF reports), **Landing page** (*changed in 1.1.19*: now takes effect; where people land after signing in, `/` (Home) by default), **Calendar** and **Bundles** (*changed in 1.1.26*: now take effect, see below), **Read-only mode** (superusers only: blocks changes by everyone else) |
 | **Deduplication** | **Deduplicate findings**, **Prune old duplicates**, **Keep at most** |
 | **SLA & grading** | **Finding SLAs**, **Notify on SLA breach** (*changed in 2.2.0*: alerts 14, 7 and 1 days before the SLA date, and when it has passed), **Only confirmed findings count towards grades**, **Grade thresholds (minimum score)** (the lowest score of grades A to D; scores below the D threshold are graded F) |
-| **Accepted risks** | **Default expiration**, **Notify before expiration**, **Block self-approval** (on by default; superusers included since 1.1.14). *(New in 2.2.2)* The last two also apply to controls |
+| **Accepted risks** | **Default expiration**, **Notify before expiration**, **Block self-approval** (on by default; superusers included since 1.1.14). *(New in 2.2.2)* The last two also apply to controls. *(New in 2.2.3)* **The owner confirms controls first** and **Who approves controls** ([Who approves controls](../administration/07-system-settings.md#who-approves-controls-new-in-223)) |
 | **Assessments** | **Auto-finish assessments** and its **Days after the end date** |
 | **Uploads** | **Background uploads from the UI** (since 1.1.14 it switches **Run in background** on for uploads on **Upload scan**), **Background uploads from the API**, **Background threshold** |
 | **API** | *(New in 2.0.0)* **1.x API for scripts (/api/v2/)**; see [API](#api) |
@@ -543,7 +543,7 @@ findings** (see [Advisory feeds](#advisory-feeds)).
 logs** (`config.audit`). Search by object or actor, and filter by **Action** (**Create**, **Update**, **Delete**,
 **Login**, **Logout**, **Action**), **Type** and **Actor**. Click an entry to see its changes. Failed sign-ins are
 recorded too. *(New in 2.2.2)* So are the controls of assets, and who asked for them, approved or ended them (types
-**control** and **control request**).
+**control** and **control request**), and *(new in 2.2.3)* who was added to a group or removed from it.
 
 ## Command-line help
 

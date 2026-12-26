@@ -5,8 +5,8 @@
 Yaqiz can do the routine part of vulnerability management for you. Playbooks assign owners, set priorities, open
 tickets and send messages when findings arrive or change. CI/CD pipelines upload their scan results on every build. And
 everything you do in the web interface can also be scripted through the REST API with an API token. The pages of this
-section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 2.2.2, which adds controls
-to the API. 2.2.0 makes reports in the background and adds saved views, the explanation of a score and health checks to
+section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 2.2.3, which adds the
+approval of controls in steps to the API; 2.2.2 added the controls. 2.2.0 makes reports in the background and adds saved views, the explanation of a score and health checks to
 the API, 2.1.0 the preview of an upload, retests and SSO group mappings; 2.0.3 ends your API token when you change your
 password. 2.0.0 calls triage rules playbooks and gives scripts an API with Yaqiz's own names under `/api/v3/`. 1.1.29
 gave the pages Yaqiz's own words and kept the API's paths, field names and the values a script sends. In 1.1.28 only the
@@ -19,7 +19,12 @@ category. What each release added is marked with its version, such as *(new in 1
 | [Playbooks](01-triage-rules.md) | Playbooks: triggers, conditions (a value is required, *1.1.19*), actions (**Add to Accepted Risk**, *changed in 2.0.0*), playbooks and owners (owners set by hand, *new in 1.1.24*; ownership, closed vulnerabilities and the warning on playbooks for vulnerabilities without an owner, *new in 1.1.28*), scopes (asset type, *new in 1.1.16*; examples and keys, *new in 1.1.23*; owners, *new in 1.1.24*; category, owner and data quality filters, *new in 1.1.28*), playbooks and controls *(new in 2.2.2)*, dry runs, export and import *(changed in 2.0.0)*, run history and outbox, incoming webhooks and their limit *(new in 2.0.3)*, playbooks while Yaqiz is view only *(1.1.21)* |
 | [CI/CD pipelines](02-ci-cd.md) | Uploads from pipelines, the upload API (`/api/v3/upload/`, *new in 2.0.0*), the **Automate from a pipeline** card, the preview of an upload (`dry_run`, *new in 2.1.0*), owners by category for uploaded findings *(new in 1.1.24)*, default owners for assets an upload creates and the category of code-scanner findings *(new in 1.1.28)*, refusals without a valid license *(1.1.21)* |
 | [API tokens](03-api-tokens.md) | Personal and service-user tokens, the 1.x API for scripts *(new in 2.0.0)*, copying a new token *(new in 1.1.23)*, expiry, rotation and revocation, also when you change your password *(changed in 2.0.3)*, **Deactivate** and **Reactivate** *(changed in 1.1.28)*, no tokens while Yaqiz is view only *(changed in 1.1.21, 1.1.25 and 1.1.26)* |
-| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)*, a license that names no installation *(new in 1.1.25)* and the **Bundles** switch *(new in 1.1.26)* to ownership, default owner rules, data quality, the asset category and dashboards *(new in 1.1.28)*, with the changes that need a script update, the new words of 1.1.29 and the values the API sends back in them, what a script may notice in 1.1.30, the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*, and the calls new in 2.1.0, 2.2.0 and 2.2.2 |
+| [API overview](04-api.md) | Base URL, authentication, paging, errors, refused filter keys, and what each release changed in the API, from vulnerability routing and asset owners *(new in 1.1.24)*, a license that names no installation *(new in 1.1.25)* and the **Bundles** switch *(new in 1.1.26)* to ownership, default owner rules, data quality, the asset category and dashboards *(new in 1.1.28)*, with the changes that need a script update, the new words of 1.1.29 and the values the API sends back in them, what a script may notice in 1.1.30, the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*, and the calls new in 2.1.0, 2.2.0, 2.2.2 and 2.2.3 |
+
+New in 2.2.3: a control can be approved in steps. Scripts see it in the new fields `stage` and `waits_for` of a request,
+and `POST /control-uses/{id}/confirm/` confirms one ([API overview](04-api.md#new-in-223)). Without the new settings,
+scripts that ask for controls or approve them work as before. A script that reads **My tasks** finds what waits for a
+decision in the new section `decide`.
 
 New in 2.2.2: `/controls/` and `/control-uses/` add the controls of an asset, such as a web application firewall, and
 ask for and approve the lower risk of the findings they protect. A finding says whether a control is in place

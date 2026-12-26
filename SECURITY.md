@@ -22,7 +22,7 @@ reporters who wish to be named once a fix has shipped.
 ## Supported versions
 
 Security fixes are delivered in new release packages. We recommend every installation
-run the latest release. The current latest release is **2.2.2**.
+run the latest release. The current latest release is **2.2.3**.
 
 | Version | Supported |
 | ------- | --------- |
@@ -51,7 +51,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.g
   software accept only teams that the person may look up, as 2.0.3 did for people and
   teams on findings.
 
-Every later release contains these fixes: an installation on **2.2.2** has them all.
+Every later release contains these fixes: an installation on **2.2.3** has them all.
 
 ## Our practice
 

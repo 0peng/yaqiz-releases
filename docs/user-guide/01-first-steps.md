@@ -262,24 +262,27 @@ organizations or assets). Chapters 2 and 3 cover these steps.
 * findings whose review you were asked for (**Review requested**),
 * active accepted risks you own or approve that expire within 30 days (**Accepted risk expiring**),
 * pending accepted risks you may approve (**Approval requested**),
-* *(new in 2.2.2)* the controls that wait for your approval (**Approval requested**), and those you asked for or
-  approved that end within 30 days (**Control ends**; [chapter 4](04-working-with-findings.md#controls)),
+* *(new in 2.2.2)* the controls that wait for your approval (**Approval requested**),
+* *(new in 2.2.3)* the controls that you have to confirm as the owner of the finding (**Confirmation requested**),
+* *(new in 2.2.2)* the controls that end within 30 days (**Control ends**): those you asked for, and those you confirmed or
+  approved, when you may ask for them again ([chapter 4](04-working-with-findings.md#controls)),
 * *(new in 1.1.28)* the open findings your teams own that nobody has taken yet (**Unclaimed team work**).
 
 *(New in 2.1.0)* Retests are not listed here: when you are asked for one, the alert bell says "Retest requested:" and
 the title of the finding, and the alert opens the finding ([chapter 4](04-working-with-findings.md#retest-a-fix)).
 
-![My tasks with the four counters and the Overdue section](images/01-my-work.png)
+![My tasks with the four counters and the section Waiting for your decision](images/01-my-work.png)
 
 1. Check the counters: **Overdue** (due today or earlier), **Due in 7 days**, **Reviews waiting** and **Waiting on
    others** (reviews you requested). Click a counter to jump to its items.
 2. Narrow the list with the tabs **All**, **Findings**, **Reviews**, **Accepted risks** and **Controls** *(new in
-   2.2.2)*. Items are grouped into **Overdue**, **Due in 7 days**, **Later** and **No due date**; the due date is the
-   finding's SLA date, the accepted risk's expiration date or the last day of a control. Switch between list and grid
-   with the two icons at the top right.
+   2.2.2)*. **Waiting for your decision** comes first *(new in 2.2.3)*: the accepted risks and controls that somebody
+   else waits for. The other items are grouped into **Overdue**, **Due in 7 days**, **Later** and **No due date**; the due
+   date is the finding's SLA date, the accepted risk's expiration date or the last day of a control. Switch between list
+   and grid with the two icons at the top right.
 3. Click the button on an item (**Resolve finding**, **Complete review**, **Review accepted risk**, **Approve accepted
-   risk** or, *new in 2.2.2*, **Decide on control** or **Extend control**) to open it, or **Start triage** to open all
-   your open assigned findings in the findings list.
+   risk** or, *new in 2.2.2*, **Decide on control**, **Confirm control** *(new in 2.2.3)* or **Extend control**) to open
+   it, or **Start triage** to open all your open assigned findings in the findings list.
 4. *(New in 1.1.28)* If you are a member of a team, **Unclaimed team work** lists the open findings whose **Owner
    team** is one of your teams and that nobody is assigned to, those due first at the top. Click **Take it** to assign
    a finding to yourself: your team stays its owner team, and the row reads "Assigned to you". If a colleague took it

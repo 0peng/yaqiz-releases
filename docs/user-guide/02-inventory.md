@@ -184,7 +184,7 @@ their SLA date and known exploited ones.)
 
 **Scope › Assets › Structure** (called **Hierarchy** before 2.0.0) shows a tree: each organization, its top-level
 assets and their child assets, with **Grade**, **Open** and **Critical** per row. An organization row adds up all of
-its assets, and a parent row shows how many open findings its children have (for example **2 children · +32 open
+its assets, and a parent row shows how many open findings its children have (for example **2 children · +31 open
 below**). Type in **Find an asset** to filter the tree, and use **Expand all** and **Collapse all**.
 
 ![Asset structure tree with four organizations expanded, Customer Apps showing Web Portal with its child assets Web Portal - BFF and Web Portal - Frontend, and a Grade column](images/02-asset-hierarchy.png)

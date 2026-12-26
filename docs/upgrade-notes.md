@@ -18,9 +18,10 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [2.2.3](#upgrading-to-223) | Nothing to do; a drop-in upgrade from 2.2.2, and its database changes run by themselves. A superuser can ask for more than one approval of controls: first the owner of the finding, then for example AppSec and the VAPT lead. Until you set this up, one approval is enough, as before. Only a superuser can switch off **Block self-approval** now. Before you go back, read [Going back](#going-back-from-223) |
 | [2.2.2](#upgrading-to-222) | Nothing to do; a drop-in upgrade from 2.2.1, 2.2.0 and 2.1.x, and its database change runs by itself. A **control**, for example a web application firewall, can lower the risk of a finding after a second person has approved it; no risk changes before that. The Home tile **Reduced with controls** counts these findings now. **Findings › Fix first** has a new order: the risk level comes first, and the SLA date sorts within a level. Scripts that use `o=worklist` get the new order too, and webhooks for accepted risks get the messages about controls. Before you go back to 2.2.1, read [Going back](#going-back-from-222) |
 | [2.2.1](#upgrading-to-221) | Nothing to do; a drop-in upgrade from 2.2.0 and 2.1.x. Generated reports are kept: 2.2.0 deleted those older than 90 days, from 2.2.1 on nothing is deleted until you set `YQ_REPORT_RETENTION_DAYS` or `YQ_REPORT_RETENTION_MAX`. SAML sign-in works on a standard installation; if you set `YQ_SAML_*` before, check the points in the section |
-| [2.2.0](#upgrading-to-220) | Install 2.2.2 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
+| [2.2.0](#upgrading-to-220) | Install 2.2.3 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
 | [2.1.0](#upgrading-to-210) | Nothing to do; the database changes run by themselves. A scan update now closes a finding that the report itself marks as fixed, a false positive or not open, and reopens a finding you set to **Inactive** when the report lists it as open. For SAML sign-in, install 2.2.1 or later |
 | [2.0.4](#upgrading-to-204) | Nothing to do. The messages about the license are clearer |
 | [2.0.3](#upgrading-to-203) | Nothing to do; a security release, recommended for every installation. Changing your own password now ends your API token: give scripts that use it a new one. Only a superuser can relax the 1.x API, password sign-in, password length and inactivity settings |
@@ -62,6 +63,57 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System status** and fix anything it lists.
+
+## Upgrading to 2.2.3
+
+2.2.3 lets you say who decides about controls. It is a drop-in upgrade from 2.2.2, 2.2.1, 2.2.0 and 2.1.x. Your data,
+license and settings are kept. The upgrade makes two changes to the database by itself, which are quick. Run the upgrade as
+usual ([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.2.3-images.tar.gz
+```
+
+**What you will see after the upgrade**
+
+* **Who decides.** The dialog **Add control** names the people who can approve the request. When nobody else can, it says
+  so before you send the request.
+* **Approval in steps, when you want it.** Under **Settings › System settings**, section **Accepted risks**, a superuser
+  can ask the owner of the finding to confirm a control first, and choose who has to approve it, for example AppSec and
+  the VAPT lead. Until then, one approval is enough, as before ([Who approves
+  controls](administration/07-system-settings.md#who-approves-controls-new-in-223)).
+* **My tasks** starts with **Waiting for your decision**: controls to confirm or to approve, and accepted risks to
+  approve. Before, they stood at the end, under **No due date**. A request for a control that is switched off, or whose
+  findings are all closed, is not listed any more, and neither is your own request for an accepted risk that somebody
+  else has to approve.
+* **Block self-approval** can be switched off only by a superuser. Before, everybody who may change the system settings
+  could do it.
+* The page **System settings** saves only what you changed on it. Before, it saved the whole page, so it could undo what
+  somebody else had changed since you opened it.
+* The permission **Approve or reject accepted risks** is called **Approve or reject accepted risks and controls**. The roles do not change.
+* For the approval of a control, two accounts with the same e-mail address count as one person. Somebody with two such accounts can no longer change the address in the profile. An administrator can.
+* The audit log also shows who was added to a group or removed from it, changes of the **SSO group mappings**, and when
+  somebody set the password of another person.
+
+**For scripts**
+
+* In the answer of `/api/v3/my-work/`, everything that waits for a decision is in the section `decide`, no longer in
+  `no_due_date`.
+* The answers about controls have new fields, and there is one new call, `confirm/`. A script that approves controls works
+  as before until you set up the steps. All changes are in the [API overview](automation/04-api.md#new-in-223).
+
+### Going back from 2.2.3
+
+How to go back is described in the installation guide in the package (`docs/on-prem-installation.md`, section 7).
+
+* **Restore the backup** that the upgrade to 2.2.3 took. Everything is then as it was before the upgrade.
+* **Keep the newer data**, when you go back to 2.2.2. It does not know the new settings: one approval is enough again,
+  also for requests that wait. It cannot delete a control, an asset, its organization or a user with a confirmation or an
+  approval from 2.2.3: it answers with a server error. Switch the control off or deactivate the user instead.
+
+To go back further, also read [Going back from 2.2.2](#going-back-from-222).
+
+[2.2.3 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.3)
 
 ## Upgrading to 2.2.2
 
@@ -171,7 +223,7 @@ package (`docs/on-prem-installation.md`, section 4a).
 
 ## Upgrading to 2.2.0
 
-**Install 2.2.2 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
+**Install 2.2.3 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
 after 90 days ([Upgrading to 2.2.1](#upgrading-to-221)). On a server that still runs 2.2.0, set
 `YQ_REPORT_RETENTION_DAYS=0` in `.env` and run `docker compose up -d`.
 

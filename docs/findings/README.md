@@ -5,7 +5,7 @@
 A finding is one vulnerability or weakness on one of your assets. The pages of this section explain how to read a
 finding, how to move it to a decision (fixed, false positive, out of scope or accepted risk), how a control lowers its
 risk until it is fixed *(new in 2.2.2)*, how Yaqiz handles duplicates, and how to find the findings that matter with
-filters, the Vulnerability explorer and advisories. They are for analysts and asset owners. Written for Yaqiz 2.2.2,
+filters, the Vulnerability explorer and advisories. They are for analysts and asset owners. Written for Yaqiz 2.2.3,
 with the names its menu and screens use since 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)); what
 each release added is marked with its version, such as *(new in 1.1.24)*.
 
@@ -15,7 +15,7 @@ each release added is marked with its version, such as *(new in 1.1.24)*.
 | [Finding statuses and triage](02-statuses.md) | Each status and how it is set, mandatory comment types *(new in 1.1.19)*, reviews, retests of a fix *(new in 2.1.0)*, bulk actions and the findings they skip *(1.1.19)*, all matching findings at once *(new in 2.2.0)*, **Add control…** *(new in 2.2.2)*, end of life in **Bulk edit** and the owner team in **Assign** *(new in 1.1.24)*, whom you can choose *(changed in 2.0.3)*, deleting and the locations it removes *(changed in 1.1.30)*, reopening and what scan updates change *(changed in 2.1.0)* |
 | [Duplicates and deduplication](03-duplicates.md) | How duplicates are found, one asset per host from connectors *(new in 1.1.23)*, clusters, correcting duplicates |
 | [Accepted risks](04-risk-acceptances.md) | **Submit risk acceptance…** and where it is offered, approvals for every risk acceptance and the end of quick acceptance *(changed in 2.0.0)*, expiry (**Expire now** on active ones only, *1.1.19*), **Reinstate**, playbooks that add findings to a risk acceptance |
-| [Controls](09-controls.md) | *(New in 2.2.2)* A firewall, an IPS or another protective measure that blocks an attack or makes it harder: what it changes in the risk, how to ask for it, approve, extend, end and switch it off, the rules with examples, why it sometimes has no effect, and the calls for scripts |
+| [Controls](09-controls.md) | *(New in 2.2.2)* A firewall, an IPS or another protective measure that blocks an attack or makes it harder: what it changes in the risk, how to ask for it, who decides and the approval in steps *(new in 2.2.3)*, how to extend, end and switch it off, the rules with examples, why it sometimes has no effect, and the calls for scripts |
 | [Creating findings by hand](05-creating-findings.md) | The **New finding** form, its fields (**Start from a write-up** and custom fields, *new in 1.1.19*; a required description, *1.1.19*), write-ups |
 | [Filters and saved views](06-filters-and-views.md) | Filter groups, asset type *(new in 1.1.15)*, **Application security** and **Asset operating system** *(new in 1.1.23)*, yes/no filters, age and aged findings, end-of-life servers, the **Software** category and **Owner set** *(new in 1.1.24)*, owners, **Export** *(1.1.21)* and its column names *(changed in 2.0.0)*, **Control in place** *(new in 2.2.2)*, **Views** to save a list and share it with a team *(new in 2.2.0)*, addresses with the v3 names *(changed in 2.0.0)* |
 | [Vulnerability explorer](07-vulnerability-explorer.md) | Findings grouped by vulnerability, root cause and library; counts that open their findings and the endpoint vulnerabilities *(new in 1.1.16)*; what **Sync KEV/EPSS** reports *(1.1.19)* |
@@ -23,6 +23,10 @@ each release added is marked with its version, such as *(new in 1.1.24)*.
 
 New to triage? Read the introduction, then [Finding statuses and triage](02-statuses.md) and
 [Filters and saved views](06-filters-and-views.md).
+
+New in 2.2.3: a control can need more than one person. The owner of the finding confirms it, then the people your
+administrator chose approve it, for example AppSec and the VAPT lead ([Approval in
+steps](09-controls.md#approval-in-steps-new-in-223)). The dialog **Add control** says who decides.
 
 New in 2.2.2: a finding can get a **control**, for example a web application firewall in front of its asset that blocks
 the attack or makes it harder. When a second person has approved it, the finding stays open with a lower risk until an
