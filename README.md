@@ -112,7 +112,7 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <h3>🏛️ Regional compliance built in</h3>
+      <h3>🏛️ Regional regulations built in</h3>
       40 built-in regulations, among them the cybersecurity and data protection rules of the UAE, Saudi Arabia and
       Egypt: NCA ECC, SAMA, PDPL, ADHICS, DESC and more, assigned to the assets they govern.
     </td>
