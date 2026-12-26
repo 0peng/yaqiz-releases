@@ -73,14 +73,13 @@ problem privately and show its impact.
 
 ### Rules for testing
 
-Test only on your own installation, or on one whose owner has given you written
-permission. Use test data. If you see data of other people, stop, do not copy or change
+Test only on your own installation. Use test data. If you see data of other people, stop, do not copy or change
 it, and tell us in your report.
 
 ## Supported versions
 
 Security fixes are delivered in new release packages. We recommend every installation
-run the latest release. The current latest release is **2.2.3**.
+run the latest release.
 
 | Version | Supported |
 | ------- | --------- |
