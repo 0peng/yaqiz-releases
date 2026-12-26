@@ -387,7 +387,7 @@ flowchart TB
     AUTH["Authentication<br/>session, API token, TOTP MFA, LDAP, OIDC, SAML"]
     RBAC["Authorization (authz)<br/>roles on organizations / assets, config permissions"]
     subgraph apps["Django apps"]
-      CORE["core<br/>users, roles, groups, settings,<br/>audit log, demo data"]
+      CORE["core<br/>users, roles, groups, settings,<br/>audit log"]
       INV["inventory<br/>orgs, assets, assessments, scans,<br/>SLA, risk models, locations"]
       FIND["findings<br/>findings, vulnerabilities, accepted risks,<br/>controls, status, SLA, scoring, enrichment"]
       ING["ingest<br/>parsers, upload / update scan,<br/>dedupe, custom formats, connectors"]
@@ -408,7 +408,7 @@ flowchart TB
 ```
 | App | Responsibility |
 |---|---|
-| `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC/SAML backends, account lockout, system settings, optional features, audit log, alerts, demo data seeding (development and beta builds only) and removal, outbound HTTP guard |
+| `core` | Users, groups, roles and permission catalog, authorization helpers, MFA, LDAP/OIDC/SAML backends, account lockout, system settings, optional features, audit log, alerts, outbound HTTP guard |
 | `inventory` | Organizations, assets, memberships, assessments, scans, scanners, environments, upload history, service level agreements, risk models, regulations, custom fields, duplicate groups, locations |
 | `findings` | Findings, vulnerabilities (CVE/GHSA with EPSS/KEV), notes, files, bundles, accepted risks, controls, write-ups, fix guides; status, SLA, scoring, grading and enrichment services |
 | `ingest` | Parser framework and 143 parsers, upload and update-scan engine, matching and deduplication, custom formats, connected tools |

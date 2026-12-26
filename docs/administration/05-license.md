@@ -175,10 +175,8 @@ The license check is part of the program, and from 1.1.22 the program is harder 
 A normal upgrade replaces the whole program, so it never trips this check. The check never looks at your data,
 settings, certificates, backups, uploads or the files you are meant to edit (`.env`, `deploy/`).
 
-This raises the effort needed to get around licensing. It is a strong deterrent, not an absolute guarantee: whoever
-runs the server ultimately controls it. If Yaqiz reports a protected file as changed and you changed nothing, reinstall
-from your vendor's package (an upgrade over the same folder keeps your data) and contact your vendor
-([Troubleshooting](../support/05-troubleshooting.md)).
+If Yaqiz reports a protected file as changed and you changed nothing, reinstall from your vendor's package (an upgrade
+over the same folder keeps your data) and contact your vendor ([Troubleshooting](../support/05-troubleshooting.md)).
 
 ## Remove a license
 
