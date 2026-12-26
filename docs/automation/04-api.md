@@ -5,7 +5,7 @@
 Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, upload
 reports, change statuses, manage accepted risks and controls, read dashboards. This page explains the basics every
 script needs: the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys,
-and what each release up to 2.2.2 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
+and what each release up to 2.2.3 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
 ready-to-run call for every function is in [API queries](../support/03-api-queries.md), and every filter key in
 [Filter queries](../support/02-filter-queries.md). To get a token, see [API tokens](03-api-tokens.md).
 
@@ -115,6 +115,34 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 *(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`, and
 so does the list of bulk changes (`/change-plans/`) *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter
 keys of bulk changes."]}`.
+
+## New in 2.2.3
+
+Most of this matters only after a superuser has asked for more than one approval of controls ([Who approves
+controls](../administration/07-system-settings.md#who-approves-controls-new-in-223)). Three changes are for everybody:
+the section `decide` of **My tasks**, `needs_another_approver` of an approved request, and that only superusers can
+switch off `risk_acceptance_block_self_approval`. Examples of the calls are in [API
+queries](../support/03-api-queries.md#approve-in-steps-new-in-223).
+
+* **Confirm**: `POST /api/v3/control-uses/{id}/confirm/` confirms a control as the owner of a finding it covers.
+* **Approve**: `POST /api/v3/control-uses/{id}/approve/` takes `step`, the approver you approve for. The answer keeps the
+  `workflow_state` `pending` while other approvals are missing. A script that takes the first approval for the last one
+  has to look at `workflow_state`.
+* **Requests**: the new fields `stage` (`confirm`, `approve` or empty), `waits_for` (the names of the steps that are
+  next, not of people) and `approved_by`. A single request also has `steps`, `confirm_as`, `approve_as`, `can_reject`
+  and `why_not`, and its findings have `owner`. The preview has `steps`. `needs_another_approver` of an approved request
+  now says whether another person has to switch the control on again.
+* **Settings**: `control_owner_confirms` and `control_approvers`, a list of `{"name", "groups", "users"}`, with
+  `control_approvers_problems` to read. Only superusers can change the approvers, and only they can switch off
+  `control_owner_confirms` and `risk_acceptance_block_self_approval` (403 for others).
+* **My tasks** (`/api/v3/my-work/`): controls and accepted risks that wait for your decision are in the new section `decide`,
+  first in the list, and no longer in `no_due_date`. This is also true without the new settings. The new `next_step` is
+  `confirm_control`.
+* **Service users** cannot ask for, confirm or approve a control while the settings say who decides (400).
+* **Webhooks** get the request and the last approval, but not the steps between them.
+* **`/api/v2/`** has the same calls and fields.
+
+What the upgrade changes on the screens is in [Upgrading to 2.2.3](../upgrade-notes.md#upgrading-to-223).
 
 ## New in 2.2.2
 

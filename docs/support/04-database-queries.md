@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 2.2.2 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 2.2.3 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -18,7 +18,7 @@ of assets, the `software` category, end of life set by hand, the asset category 
 changes, and section 3.9, were written from the migrations and models of those versions. 2.1.0 and 2.2.0 add retests,
 SSO group mappings, saved views, the score breakdown and the steps of the SLA alerts (sections 1.3, 1.4, 3.13 to 3.15,
 5.7 and 5.8); those queries, and section 6.3, were run on a 2.2.1 database (PostgreSQL 16) with fictional data. Written
-for **Yaqiz 2.2.2**; what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL
+for **Yaqiz 2.2.3**; what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL
 that PostgreSQL 14 to 19 support.
 
 *(1.1.29)* 1.1.29 gives the screens Yaqiz's own words (assessments, scans, scanners, **Open**, **Fixed** …) and keeps
@@ -35,7 +35,8 @@ Viewer, Uploader and Analyst, and ends quick acceptance ([Conventions](#conventi
 
 *(2.1.0 and 2.2.0)* Both add tables and columns and rename none, so every query for an earlier version still works
 (section 1.4). 2.0.1 to 2.0.4 and 2.2.1 change nothing in the database. *(2.2.2)* 2.2.2 adds tables and columns for the
-controls and renames none, so every query for an earlier version still works.
+controls and renames none, so every query for an earlier version still works. *(2.2.3)* 2.2.3 adds a table and columns
+for the approval in steps and renames none, so the same is true for it.
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -281,7 +282,7 @@ ORDER BY app;
 ```
 
 On 2.2.0 and 2.2.1 the Yaqiz parts show these latest migrations. On 2.2.2, `findings` shows the migration `0021`
-instead, and the others are the same:
+instead, on 2.2.3 `core` shows `0027_control_approvers` and `findings` `0022_control_decisions`, and the others are the same:
 
 | `app` | `latest_migration` |
 |---|---|
@@ -2570,7 +2571,7 @@ ORDER BY ra.created;
 
 The findings of a pending request are not risk accepted yet, except those an approver has already accepted one by one
 *(new in 2.0.2)*; rejected ones have left the request, so `findings` counts the accepted ones and those still to decide.
-Approvers are the people with the permission **Approve or reject accepted risks** on the asset (for example a
+Approvers are the people with the permission **Approve or reject accepted risks and controls** on the asset (for example a
 Maintainer). While **Block self-approval** is on (the default; `risk_acceptance_block_self_approval` of
 `core_systemsettings`), `requested_by` cannot approve the request, superusers included. Approving sets `approver_id` and
 `approved_at` and makes it `active`; rejecting makes it `rejected`. *(2.0.2)* The first finding accepted one by one sets

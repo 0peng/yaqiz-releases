@@ -279,7 +279,9 @@ started the run, such as `upload.completed` after an upload (`import.completed` 
 | **Running** | Still in progress |
 
 If a playbook changed nothing: check that it is enabled and **Live**; if **Considered** is zero, the scope matched
-nothing the owner may see; otherwise look in **Node statistics** for the node whose **Out** drops to zero. *(changed in
+nothing the owner may see; otherwise look in **Node statistics**: a node that got no
+items is not listed, and the node before it is usually an **If / Filter** whose conditions do not match. Its **Out**
+counts both outputs, `true` and `false`. *(changed in
 1.1.28)* A scope with **Owned by user ID** or **Owned by group ID** matches fewer findings than before: only those the
 person or team owns ([Playbooks and owners](#playbooks-and-owners)). When the box of a **Success** run says "skipped for
 items they cannot see", the user or team it names needs access to those assets.

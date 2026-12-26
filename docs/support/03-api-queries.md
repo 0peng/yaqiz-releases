@@ -1,7 +1,7 @@
 # 3. API queries
 
 The REST API calls behind every function of Yaqiz, for administrators who script against Yaqiz and for the vendor's
-support engineers. Written for **Yaqiz 2.2.2** and its API `/api/v3/`; what each release added or changed is marked
+support engineers. Written for **Yaqiz 2.2.3** and its API `/api/v3/`; what each release added or changed is marked
 with its version, such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the
 permission it needs, its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run
 against a 1.1.11 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in
@@ -30,9 +30,9 @@ scanner names, messages and addresses), checked against the 1.1.29 code. What 1.
 asset grade A to F, the locations that deleting findings removes, the messages that name settings pages) was checked
 against the 1.1.30 code. *(2.0.0)* Every call on this page was moved to `/api/v3/`, with its names, and checked against
 the 2.0.0 code; the 1.x names that changed are listed in [Upgrading to 2.0.0](../upgrade-notes.md#upgrading-to-200).
-What 2.0.2 to 2.2.2 added or changed (marked with its version, for example *(new in 2.2.0)*) was checked against the
-code of 2.2.1 and 2.2.2; the new calls that only read were also run against a 2.2.1 installation filled with fictional
-data.
+What 2.0.2 to 2.2.3 added or changed (marked with its version, for example *(new in 2.2.0)*) was checked against the
+code of 2.2.1, 2.2.2 and 2.2.3; the new calls that only read were also run against a 2.2.1 installation filled with
+fictional data.
 
 **Words in 2.0.0.** *(2.0.0)* `/api/v3/` uses the words of the screens: its paths, field names, parameters and values
 say assessment, scan, scanner, upload, bundle, write-up, custom format, risk model, confirmed and fixed. (From 1.1.29
@@ -419,7 +419,7 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/auth/me/"
   "feature_flags": {"connectors": true, "risk_acceptances_v2": true, "rules_engine": true},
   "any_permissions": {"finding.edit": true, "finding.triage": true, "upload.scan": true, "member.manage": true},
   "license": null,
-  "version": "2.2.2"
+  "version": "2.2.3"
 }
 ```
 
@@ -3678,7 +3678,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 ### Controls *(new in 2.2.2)*
 
 A control is a protective measure of an asset, such as a web application firewall (`/controls/`). What it acts against
-is asked for and approved under `/control-uses/`. While an approved one acts, the findings it covers stay open with a
+is asked for and approved under `/control-uses/`, by one person or in steps *(new in 2.2.3)*. While an approved one acts, the findings it covers stay open with a
 lower risk ([Controls](../findings/09-controls.md)). The permissions are those of accepted risks. In the examples, alice
 asks and bob approves.
 
@@ -3710,9 +3710,9 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/controls/?asset=2
 ```
 
 `active_uses` counts what it is approved for, `pending_uses` the requests that wait, and `decided_uses` everything
-somebody approved or rejected: with any, it cannot be deleted. `user_permissions` says what you may do with controls of
-this asset. `needs_another_approver` is `true` when you asked for one of its approvals: then another person has to switch
-it on again.
+somebody confirmed, approved or rejected: with any, it cannot be deleted. `user_permissions` says what you may do with controls of
+this asset. `needs_another_approver` is `true` when another person has to switch it on again: you asked for one of its
+approvals or, *new in 2.2.3*, you are none of the approvers that the system settings name.
 
 Switch it off, for example while the firewall is in maintenance:
 
@@ -3726,8 +3726,10 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 
 When the control has approvals that still run, switching it on again and changing its name or type need
 `risk_acceptance.approve` and a person who did not ask for one of them: 403 "You asked for the approval of this control,
-so another approver has to make this change." `DELETE` works while nothing was decided about the control; after that the
-answer is 400 "This control has been decided on, and its approvals stay as a record. Switch it off instead."
+so another approver has to make this change." *(New in 2.2.3)* When the system settings name the approvers, it has to be
+one of them, or a superuser: 403 "The system settings name the people who approve controls, and one of them has to do
+this." `DELETE` works while nothing was decided about the control; after that the answer is 400 "This control has been
+decided on, and its approvals stay as a record. Switch it off instead."
 
 #### What a control would change
 
@@ -3763,6 +3765,7 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 | `vulnerability_ids` | the ids to choose from |
 | `covered` | the open findings with these vulnerabilities (at most 100; `covered_count` counts all), each with its risk without the control, with one that makes the attack harder and with one that blocks it. `chosen` is `true` for the findings you named. `no_effect_because` says why the risk would not change. `others_count`: how many findings that you did not name it would cover as well |
 | `replaces` | the approvals of the same `control` that the new one would replace |
+| `steps` | *(new in 2.2.3)* who will have to decide about the request, as in the `steps` of a request ([Approve in steps](#approve-in-steps-new-in-223)) |
 
 #### Ask for the approval (**changes data**)
 
@@ -3841,6 +3844,71 @@ The risk of the findings changes at once, also for `GET /findings/57/`. With **B
 System settings › Accepted risks**, on by default), the person who asked gets 400 "You cannot approve a control you
 asked for.", superusers too. When the request changed in the meantime: 400 "This request changed after you opened it.
 Review it again before you approve it."
+
+<a name="approve-in-steps-new-in-223"></a>
+
+#### Approve in steps *(new in 2.2.3)* (**changes data**)
+
+The system settings can ask for more than one person ([Who approves
+controls](../administration/07-system-settings.md#who-approves-controls-new-in-223)): first the owner of a finding that the
+request covers, then one person of each approver. In the examples, carol owns the finding, bob is in AppSec, and omar is
+the VAPT lead.
+
+Fields marked *not in the list* come only when you read one request with `GET /control-uses/{id}/`.
+
+| Field of a request | Meaning |
+|---|---|
+| `stage` | what it waits for: `confirm` (the owner), `approve`, or empty |
+| `waits_for` | the names of the steps that are next, not of people: `Owner of the finding`, or the approvers as the system settings call them. Empty when one approval by anybody who may approve is enough |
+| `approved_by` | the people who have approved it already |
+| `steps` | *not in the list*: who confirmed and approved it (`person`, `decided_at`; `instead`: an administrator, in place of them), and who can do it now (`people` and `teams`, together at most three names, `more`: how many others; `nobody`: only an administrator can; `stuck`: nobody can) |
+| `confirm_as` | *not in the list*: how you can confirm it now: `owner`, `all` (an administrator, instead of the owner) or empty |
+| `approve_as` | *not in the list*: the steps you can approve now |
+| `can_reject` | *not in the list*: whether you can reject it. The person who asked cannot: they withdraw it with `end/` |
+| `why_not` | *not in the list*: why you cannot decide now, although you approve controls |
+| `owner` | in `findings`, *not in the list*: who owns the finding: the person it is assigned to and its owner team; empty when nobody does |
+
+The owner confirms it with `POST /control-uses/{id}/confirm/` (optional `updated`, as for an approval) ·
+`risk_acceptance.view` on the asset, for an owner of a finding it covers. The owner who is asked can also refuse it with
+`reject/`:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/control-uses/3/confirm/"
+```
+
+```json
+{"id": 3, "workflow_state": "pending", "stage": "approve", "waits_for": ["AppSec", "VAPT lead"], "approved_by": []}
+```
+
+An approval before that answers 400 "The owner of the finding has to confirm this control first." After it, bob approves
+for AppSec, and the request still waits:
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/control-uses/3/approve/" -d '{}'
+```
+
+```json
+{"id": 3, "workflow_state": "pending", "stage": "approve", "waits_for": ["VAPT lead"],
+ "approved_by": [{"id": 2, "username": "bob"}]}
+```
+
+With the approval of omar, `workflow_state` becomes `active`. Without `step`, an approval counts for the approver you
+belong to. An administrator (superuser) who belongs to none approves instead of all of them; to approve instead of one,
+send its `step` from `approve_as`. An administrator who has approved for their own part has to send `step` to approve
+instead of others too, so that a repeated call does not do that:
+
+```json
+{"approve_as": [{"step": "a1f0c2d4e5b6", "name": "AppSec", "instead": true},
+                {"step": "7b9d3e1c0a24", "name": "VAPT lead", "instead": true}, {"step": "all", "name": "", "instead": true}]}
+```
+
+The two settings, for a superuser: `groups` and `users` are ids. Send all rows, because the list is replaced. Approvals
+belong to the `id` of their row. Send the `id` back with the row, or leave it out: then the row with the same name keeps
+its `id`. A row with a new name and no `id` is a new approver, and earlier approvals do not count for it.
+
+```bash
+curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/settings/" -d '{"control_owner_confirms": true, "control_approvers": [{"name": "AppSec", "groups": [2], "users": []}, {"name": "VAPT lead", "groups": [], "users": [6]}]}'
+```
 
 #### End a control, or withdraw a request (**changes data**)
 
@@ -4416,13 +4484,16 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/my-work/"
 ```
 
 *(new in 2.2.2)* An item of the `kind` `control` is a control that waits for your approval (`reason` "Approval
-requested", `next_step` `approve_control`), or one you asked for or approved that ends within 30 days ("Control ends",
-`renew_control`). Its `url` is the page of the request:
+requested", `next_step` `approve_control`) or, *new in 2.2.3*, for your confirmation as the owner of the finding
+("Confirmation requested", `confirm_control`), or one that ends within 30 days ("Control ends", `renew_control`): you
+asked for it, or you confirmed or approved it and may ask for it again. *(changed in 2.2.3)* What waits for your
+decision, accepted risks too, has the
+`section` `decide`; before, it was `no_due_date`. Its `url` is the page of the request:
 
 ```json
 {"kind": "control", "id": 3, "title": "WAF in front of Payment Gateway: CVE-2021-44228", "severity": null,
  "asset": "Payment Gateway", "url": "/risk-acceptances/controls/3", "reason": "Approval requested", "due": null,
- "next_step": "approve_control", "section": "no_due_date"}
+ "next_step": "approve_control", "section": "decide"}
 ```
 
 ### Search and the calendar
@@ -5390,7 +5461,9 @@ findings**, `assessment_closed` **Assessment finished** and `assessment_upcoming
 *(new in 2.2.2)* Controls have no events of their own. Their alerts come as `risk_acceptance_requested` ("Control
 requested: …"), `risk_acceptance_approved` ("Control approved: …") and `risk_acceptance_expiration`
 ("Control ends soon: …", "Control ended: …", "Control switched off: …", "Check control: …"). "Control rejected: …" is a
-`risk_acceptance_approved` alert too, but only the person who asked gets it, never a webhook. In the payload of an
+`risk_acceptance_approved` alert too, but only the person who asked gets it, never a webhook. *(New in 2.2.3)* "Confirm
+control: …" and "Approve control: …" are `risk_acceptance_requested` alerts for the people who can decide now, never a
+webhook either. In the payload of an
 outbound webhook, `control_use` (the id of the request) and `workflow_state` tell them from accepted risks; for a control
 that was switched off, `control` is there instead
 ([Alerts about controls](../connectors/04-notifications.md#alerts-about-controls-new-in-222)).

@@ -34,7 +34,7 @@ and the names it had until 1.1.28. To upload a report, see
   findings, which counts in their priority ([What happens on
   upload](../import/01-introduction.md#what-happens-on-upload)).
 
-This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 2.2.2, with the scanner names of
+This list is generated from the parser registry of Yaqiz 1.1.13, unchanged up to 2.2.3, with the scanner names of
 1.1.29. The same 143 scanners are the tools of the **Tool catalog** on **Intake › Connected tools**, which groups them
 a little differently (see [Catalog groups](#catalog-groups)).
 

@@ -105,8 +105,8 @@ requires … permission". Users who may configure assets but hold no configurati
 2. Enter a **Name** and a **Description**.
 3. Under **Object permissions**, click a cell to switch view, add, edit or delete for an object; click a row or column
    heading to switch all of it.
-4. Add **Special permissions** such as **Approve or reject accepted risks**, **Generate reports** or **Upload scans
-   and update scans**, and, as a superuser, **Configuration permissions**.
+4. Add **Special permissions** such as **Approve or reject accepted risks and controls**, **Generate reports** or
+   **Upload scans and update scans**, and, as a superuser, **Configuration permissions**.
 5. Click **Save**.
 
 **Owner access role** *(called **Owner role** before 1.1.28)* marks roles that only holders of **Give and remove owner
@@ -114,9 +114,12 @@ access roles** (`member.manage_owner`) may give or take away as a membership. Su
 held globally, it also shows every bulk change and endpoint upload. Only superusers can switch it. A role that is still
 assigned, as a global role, in a membership or in the default group, cannot be deleted.
 
-*(New in 2.2.2)* The permissions of **Accepted risks** (view, add, edit, delete) and **Approve or reject accepted
-risks** also decide who sees, adds, ends and approves the controls that lower the risk of a finding. No role has to
-change after the upgrade ([Who may do what](../findings/09-controls.md#who-may-do-what)).
+*(New in 2.2.2)* The permissions of **Accepted risks** (view, add, edit, delete) and **Approve or reject accepted risks
+and controls** (called **Approve or reject accepted risks** before 2.2.3) also decide who sees, adds, ends and approves
+the controls that lower the risk of a finding. No role has to change after the upgrade ([Who may do
+what](../findings/09-controls.md#who-may-do-what)). *(New in 2.2.3)* The system settings can name the teams and people who
+have to approve a control. They need this permission too ([Who approves
+controls](07-system-settings.md#who-approves-controls-new-in-223)).
 
 ### Removing view permissions *(new in 1.1.28)*
 

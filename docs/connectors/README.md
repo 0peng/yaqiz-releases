@@ -6,8 +6,11 @@ Connectors link Yaqiz with the tools around it. Connected tools pull findings fr
 report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; ticketing
 opens tickets for findings in Jira, ServiceDesk Plus and other trackers and keeps them in step; notifications reach
 people in the alert bell, by email, in Slack and Teams, and other systems through outbound webhooks. Written for Yaqiz
-2.2.2; what each release added is marked with its version, such as *(new in 1.1.23)*. 1.1.27, 2.0.2 to 2.0.4 and 2.2.1
+2.2.3; what each release added is marked with its version, such as *(new in 1.1.23)*. 1.1.27, 2.0.2 to 2.0.4 and 2.2.1
 change nothing in this section.
+
+New in 2.2.3: when a control is approved in steps, the people who have to decide get an alert in the bell: "Confirm
+control: …" or "Approve control: …" ([Alerts about controls](04-notifications.md#alerts-about-controls-new-in-222)).
 
 New in 2.2.2: the events of accepted risks also carry the alerts about controls, for example "Control requested: …" and
 "Control ends soon: …", and a webhook can tell them apart

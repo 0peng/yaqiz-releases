@@ -207,15 +207,15 @@ of the list. Next to the name are:
 
 * **Shared views** carry a people icon and are offered to the members of the team. They can open and clone the view, but
   only you can delete it. A view holds no findings: everybody sees only what their own permissions allow.
-* **The default view** does not open by itself in 2.2.2: a list opens with the filters of its menu entry. Click the view
-  to use it.
+* **The default view** does not open by itself: a list opens with the filters of its menu entry. Click the view to use
+  it.
 * **To change a view,** delete it and save the list again under the same name. Scripts can change it through the API
   ([Saved views](../support/03-api-queries.md#saved-views-new-in-220)).
 * **Each table has its own views.** The lists under **Findings** share theirs. The findings tables on the pages of
   organizations, assets, assessments, scans and locations each have others. On the **Findings** tab of an organization,
-  asset or assessment, opening a view in 2.2.2 goes back to the first tab of the page, without the filters. Save such a
-  view under **Findings › All** instead, with the filter **Organization ID**, **Asset ID** or **Assessment ID** (the
-  number in the address of its page).
+  asset or assessment, opening a view goes back to the first tab of the page, without the filters. Save such a view
+  under **Findings › All** instead, with the filter **Organization ID**, **Asset ID** or **Assessment ID** (the number
+  in the address of its page).
 
 ## Saved views: the page address
 

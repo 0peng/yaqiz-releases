@@ -4,11 +4,13 @@
 
 *(New in 2.2.2)* A control is a protective measure of an asset, for example a web application firewall in front of a web
 shop. It does not fix a vulnerability, but it blocks an attack on it or makes the attack harder. When somebody adds a
-control to a finding and a second person approves it, the finding stays open with a lower risk until an end date. This
-page explains what a control changes, how to ask for one, how to approve, extend, end and switch it off, the rules with
-small examples, why a control sometimes has no effect, and what it does not change. The calls for scripts are at the
-end. To decide that a finding is not fixed for now, see [Accepted risks](04-risk-acceptances.md). How Yaqiz works out
-the risk is described in [SLAs and prioritization](../administration/03-slas-and-prioritization.md).
+control to a finding and another person approves it, the finding stays open with a lower risk until an end date. *(New
+in 2.2.3)* Your administrator can ask for more than one person: first the owner of the finding, then for example AppSec
+(the application security team) and the VAPT lead (who leads vulnerability assessment and penetration testing). This
+page explains what a control changes, how to ask for one, who decides, how to approve, extend, end and switch it off,
+the rules with small examples, why a control sometimes has no effect, and what it does not change. The calls for scripts
+are at the end. To decide that a finding is not fixed for now, see [Accepted risks](04-risk-acceptances.md). How Yaqiz
+works out the risk is described in [SLAs and prioritization](../administration/03-slas-and-prioritization.md).
 
 ## What a control does
 
@@ -42,7 +44,7 @@ A risk score says how bad an attack would be and how easy it is. A control chang
 | The SLA date | Does not change, and the alerts still come | Does not count while the risk is accepted |
 | The end date | Required, at most 180 days ahead | Optional |
 | What it covers | The vulnerability on the asset, in later scans too, or only the findings you chose | Only the findings you ticked |
-| Approval by a second person | Yes | Yes |
+| Approval | By another person, or in several steps *(new in 2.2.3)* | By another person |
 
 A risk acceptance with the decision **Reduce** also takes its findings out of the open lists. To keep them open with a
 lower risk, use a control. A control also works on an asset that does not allow risk acceptance.
@@ -57,10 +59,10 @@ lower risk, use a control. A control also works on an asset that does not allow 
 
 | State | What it means |
 |---|---|
-| **Pending approval** | Somebody asked for it, and nobody has decided yet. The risk does not change |
+| **Pending approval** | Somebody asked for it, and it still needs an approval. The risk does not change. When it is approved in steps, the lists say what it waits for, for example "waits for VAPT lead" *(new in 2.2.3)* |
 | **Active** | Approved. It lowers the risk through its last day |
 | **Switched off** | Approved, but the control is switched off, so it does not count |
-| **Rejected** | An approver refused it |
+| **Rejected** | An approver refused it, or the owner of the finding *(new in 2.2.3)* |
 | **Expired** | Its last day has passed |
 | **Revoked** | Somebody ended or withdrew it, or a later approval replaced it |
 
@@ -68,6 +70,9 @@ lower risk, use a control. A control also works on an asset that does not allow 
 
 1. Open the finding and choose **⋯ › Add control…**. The dialog says what it is about, for example "Add control:
    CVE-2021-44228 on Payment Gateway".
+
+   ![The top of a finding page: the menu of the ⋯ button, to the right of Close and Edit, is open, with the entry Add
+   control… below Submit risk acceptance…](../images/controls-add-menu.png)
 2. Under **Control**, choose a control of the asset, or **New control…** and enter its name and its **Type**. When the
    asset has no control yet, the dialog asks for the name and the type at once.
 3. Under **Applies to**, choose what the control covers:
@@ -83,11 +88,17 @@ lower risk, use a control. A control also works on an asset that does not allow 
    mode, and a test request was refused on 20 December." With **Add file** you can add a log or a screenshot (the file
    types and the size are those of [finding attachments](01-introduction.md#the-parts-of-a-finding-page)).
 7. Check **Valid until**. 90 days are suggested, and 180 days are the maximum.
-8. The bottom of the dialog shows the risk after the approval: "Risk after approval: **Urgent** (88.6) becomes
+8. **Who decides** *(new in 2.2.3)* names the people who can approve your request, or the steps it takes. You do not
+   choose anybody. When nobody can decide about your request, the dialog says so, and what you can do about it.
+9. The bottom of the dialog shows the risk after the approval: "Risk after approval: **Urgent** (88.6) becomes
    **Medium** (27.0)". Click **Ask for approval**.
 
-The request is now **Pending approval**, and the risk stays as it is until somebody else approves it. You do not choose
-this person: everybody who may approve on the asset finds the request under **My tasks**.
+   ![The dialog Add control: CVE-2021-44228 on Payment Gateway, filled in: the control WAF in front of Payment Gateway
+   with its type, what it applies to, Blocks the attack, the proof and the last day, and at the bottom Risk after
+   approval: Urgent (88.6) becomes Medium (27.0)](../images/controls-dialog.png)
+
+The request is now **Pending approval**, and the risk stays as it is until it is approved. The people who can decide
+about it find it under **My tasks**.
 
 **For several findings of one asset:**
 
@@ -101,30 +112,110 @@ this person: everybody who may approve on the asset finds the request under **My
 date, **Add file** adds a file, and **Withdraw** takes the request back. An approver who opened the request before a
 change has to look at it again before they can approve it. This is also the case when a file was deleted, the control
 got another name, or somebody gave a further finding the same vulnerability, by editing its **Vulnerability IDs** or by
-merging findings. A finding that a new scan adds is no such change: the approval covers it too.
+merging findings. A finding that a new scan adds is no such change: the approval covers it too. When the request is
+approved in steps, such a change can make it start again ([below](#when-the-request-changes)).
 
 You can also add a control before there is a finding for it: **Add control** on the tab **Controls** of the asset. Such
 a control lowers no risk by itself. It is there to be chosen later.
 
+![The tab Controls of the asset Payment Gateway: the button Add control, the control WAF in front of Payment Gateway
+with its switch in the column Switched on, and below it the list What they act against: CVE-2021-44228, Blocks the
+attack, Active, until Mar 26, 2027](../images/controls-asset-tab.png)
+
 ## Approve or reject a request
 
-1. Open the request. **Workspace › My tasks**, tab **Controls**, lists it as **Approval requested** with the button
-   **Decide on control**; **Respond › Accepted risks**, tab **Controls**, lists it too. People who chose the event
-   **Accepted risk requested** get the alert "Control requested: …".
+1. Open the request. **Workspace › My tasks** has it at the top, under **Waiting for your decision** *(new in 2.2.3)*,
+   as **Approval requested** with the button **Decide on control**. **Respond › Accepted risks**, tab **Controls**,
+   lists it too. People who chose the event **Accepted risk requested** get the alert "Control requested: …".
 2. Read the **Proof** and open its files. **Findings it would cover** shows the risk of each open finding without and
    with the control. **Other decisions** lists what else was decided about the same vulnerabilities, rejections included.
 3. Click **Approve**, or click **Reject** and give a **Reason**, which the person who asked sees.
+
+   ![The page of a request that waits for approval, as an approver sees it: the buttons Approve and Reject, the Proof,
+   the Details, and under Findings it would cover the risk Urgent (88.6) without the control and Medium (27.0)
+   with it](../images/controls-request.png)
 
 After **Approve**, the risk of the findings changes at once. Each finding gets a note, for example "A control blocks the
 attack on this finding now. The risk goes from Urgent to Medium." The person who asked gets an alert, also after
 **Reject**.
 
-* You need the permission "Approve or reject accepted risks" on the asset. The Maintainer and Owner roles have it.
+* You need the permission **Approve or reject accepted risks and controls** on the asset. The Maintainer and Owner roles
+  have it.
 * While **Block self-approval** is on (**Settings › System settings**, section **Accepted risks**, on by default),
   nobody can approve what they asked for, superusers included.
 * After the approval, nothing about it can be changed. To extend or change it, ask again ([below](#extend)).
 * A request whose control is switched off, or whose end date has passed, cannot be approved. Switch the control on
   first, on the tab **Controls** of the asset.
+* When your administrator has set up steps, one approval is not enough: see the next section.
+
+## Approval in steps *(new in 2.2.3)*
+
+A superuser can say who decides about controls, under **Settings › System settings**, section **Accepted risks** ([Who
+approves controls](../administration/07-system-settings.md#who-approves-controls-new-in-223)). A request then goes this
+way:
+
+1. **The owner of the finding confirms it.** The owner is the person the finding is assigned to, or a member of its owner
+   team. They know the asset and can say whether the control is really there. They click **Confirm**, or **Reject**.
+2. **The approvers approve it**: one person of each, for example one of **AppSec** and the **VAPT lead**. They can do it
+   in any order.
+3. **The risk changes** with the last approval.
+
+Your administrator can also ask for only one of the two: the confirmation by the owner, or the approvers.
+
+![The page of a request that waits for the last approval, as an administrator sees it: the button Approve instead of VAPT
+lead, and the card Approval: the owner of the finding confirmed it, AppSec approved it, and one person of VAPT lead still has to
+approve it](../images/controls-steps.png)
+
+Everybody sees on the page of the request, in the card **Approval**, who has confirmed and approved it and when, and who
+is asked now. When the owner has to confirm it, the list of the findings shows who owns each of them. The people who are
+asked have the request under **My tasks**, and they get an alert in the bell: "Confirm control: …" or "Approve control: …".
+When you would expect a button and there is none, the yellow line at the top says why. Nobody is asked while the control is
+switched off or covers no open finding.
+
+### Who can decide
+
+| Person | What they can do |
+|---|---|
+| The person who asked | Nothing: they cannot confirm, approve or reject it, not even as an administrator. They can change or withdraw the request |
+| An owner of the finding | Confirms, or rejects. When the control covers findings of several owners, each of them confirms it. A finding whose CVE you left out of the request does not count |
+| An approver | Approves for their own part, once the owner has confirmed. Can reject at any time |
+| Who added the control to the asset | Cannot approve it |
+| An administrator (superuser) | Approves instead of one of the approvers, or of all of them at once. The page shows it. Confirms instead of the owner only when no owner can do it, or when none has done it for three days |
+
+* **An owner who asks** has confirmed the control by asking: a member of the owner team or, when no team owns the finding,
+  the person it is assigned to.
+* **You cannot take a finding to confirm a control.** When you made yourself, or your team, the owner of a finding, by
+  hand or with a category that takes it from another owner to you, or when you took its owner team away, your own
+  request does not count as the confirmation. Yaqiz is careful here: when no team owns the finding, and you wrote it
+  yourself, or gave it a category that belongs to another owner, before somebody assigned it to you, somebody else has
+  to confirm it, too. Somebody who takes the finding after the request cannot confirm it either: another owner does, or
+  an administrator.
+* **One person approves only once.** Somebody who belongs to two approvers, for example to AppSec and to the VAPT lead,
+  approves for one of them, and somebody else approves for the other. An owner who has confirmed the control can still
+  approve it when they are an approver too.
+* **The right to approve** on the asset is still needed, for example with the role Maintainer.
+* **Two accounts with the same e-mail address** count as one person.
+* **A service user** can neither ask for a control nor decide about one, because nobody could tell who uses its token.
+
+<a name="when-the-request-changes"></a>
+
+### When the request changes
+
+What people confirmed or approved counts only as long as the request says the same. It has to be confirmed and approved
+again when
+
+* the person who asked changes the effect or the proof, chooses a later end date or deletes a file;
+* the control gets another name or type;
+* another finding comes under the request, by an edit of its **Vulnerability IDs** or by a merge.
+
+A further file or an earlier end date changes nothing. The people who have to decide again get an alert. Before you change
+a request or delete a file, the dialog says who has decided already.
+
+The confirmation always goes by the findings that the request covers now, and by their owners. When a covered finding
+gets another owner, or a closed one is opened again, its owner is asked, too. When the person who asked gives another
+finding to an owner who has confirmed already, that owner is asked again. When the finding of an owner is closed, the
+request does not wait for this owner any more. When an administrator has confirmed instead of the owner, this counts for
+the findings that the request covered at that time, also when one of them gets another owner later.
 
 ## Where you see it
 
@@ -135,8 +226,12 @@ attack on this finding now. The risk goes from Urgent to Medium." The person who
 | **Respond › Accepted risks**, tab **Controls** | All requests and approvals, with **Covers**, **Effect**, **State**, **Until**, **Asked for by** and **Approved by**. **Rejected** and **Revoked** ones are listed when you choose them under **State** |
 | The page of a request | Click a control in one of these lists. The proof with its files, the findings it covers, who asked and who approved, what else was decided, and the buttons to approve, extend and end it |
 | The asset page, tab **Controls** | The controls of the asset with the switch **Switched on**, and below **What they act against** |
-| **Workspace › My tasks** | The requests that wait for your decision, and from 30 days ahead the controls you asked for or approved that end soon |
+| **Workspace › My tasks** | At the top the requests that wait for your decision, and from 30 days ahead the controls that end soon: those you asked for, and those you confirmed or approved when you may ask for them again |
 | **Workspace › Home** | **Reduced with controls** counts the open findings with a control in place and opens them |
+
+![A finding after the approval: the badge Control in place, the card Controls with what the control does, its proof, its
+last day and who approved it, and in the Details the risk Medium with the line Urgent without the
+control](../images/controls-finding.png)
 
 People who may not see accepted risks see the lower risk and that a control is in place. They do not see its name or its
 proof.
@@ -167,13 +262,15 @@ findings have their risk without it again.
 
 **Switch on again.** **Switch control on** brings back the approvals whose last day has not passed. It lowers risks
 again, so it needs a person who may approve and, while **Block self-approval** is on, who did not ask for one of these
-approvals.
+approvals. *(New in 2.2.3)* When your administrator has named the approvers, it needs one of them, or an administrator.
+With an approval in steps, whoever asked can never do it.
 
 **Change or delete a control.** On the tab **Controls** of the asset, **⋯ › Edit…** changes the name, the type and the
 description. When the control has approvals, another name or type needs a person who may approve and did not ask for
-them. **⋯ › Delete** is there while nothing has been decided about the control. Requests that wait for approval are
-deleted with it, and the people who asked get an alert. After a decision, its approvals stay as a record: switch it off
-instead.
+them. *(New in 2.2.3)* When your administrator has named the approvers, this person has to be one of them, or an
+administrator. **⋯ › Delete** is there while nothing has been decided about the control. Requests that wait for approval
+are deleted with it, and the people who asked get an alert. After a decision, its approvals stay as a record: switch it
+off instead.
 
 ## The rules, with examples
 
@@ -206,7 +303,7 @@ instead.
 A control that worked in a test may not stop an attack that is used today. When a covered vulnerability is added to the
 list of known exploited vulnerabilities (CISA KEV), the control stays, but Yaqiz asks you to check it. The finding gets
 the note "This vulnerability is known to be exploited now. Check that the control still stops the attack.", and the
-people who asked for and approved the control get the alert "Check control: …".
+people who asked for, confirmed and approved the control get the alert "Check control: …".
 
 ## Why a control has no effect
 
@@ -214,7 +311,7 @@ The card **Controls** of the finding and the page of the control say why:
 
 | What you read | What it means | What to do |
 |---|---|---|
-| **Pending approval** | Nobody has approved it yet | Wait, or ask somebody who may approve |
+| **Pending approval** | An approval is still missing | Open the request: it says who can decide now |
 | "CVE-2017-5638 is not covered." | The finding has a vulnerability that no control covers | Ask for a control for this one too, when it really acts against it |
 | "The control is switched off." | Somebody switched the control off | A person who may approve switches it on when it works again |
 | "The risk of this finding is set by hand." | **Risk override** or **Priority override** is set under **Edit**. The playbook steps **Set Risk** and **Change Priority** set them too | Empty the field when the risk should be worked out again |
@@ -266,15 +363,17 @@ Controls use the permissions of accepted risks, so no role has to change after t
 | See controls, their proof and who approved them | **Accepted risks**, view (`risk_acceptance.view`) | All |
 | Add a control to an asset | **Accepted risks**, add (`risk_acceptance.add`) | Analyst, Maintainer, Owner |
 | Ask for the approval of a control | **Accepted risks**, add, and **Findings**, edit (`finding.edit`) | Analyst, Maintainer, Owner |
-| Approve or reject a request | **Approve or reject accepted risks** (`risk_acceptance.approve`) | Maintainer, Owner |
+| Confirm a request as the owner of the finding *(new in 2.2.3)* | **Accepted risks**, view, and to be an owner of a finding it covers | All |
+| Approve or reject a request | **Approve or reject accepted risks and controls** (`risk_acceptance.approve`), and to be one of the approvers when your administrator has named them *(new in 2.2.3)* | Maintainer, Owner |
 | End now, switch off, edit | **Accepted risks**, edit (`risk_acceptance.edit`) | Analyst, Maintainer, Owner |
-| Switch on a control that has approvals, or give it another name or type | **Approve or reject accepted risks**, and not the person who asked for one of them | Maintainer, Owner |
+| Switch on a control that has approvals, or give it another name or type | As for an approval, and not the person who asked for one of them | Maintainer, Owner |
 | Delete a control | **Accepted risks**, delete (`risk_acceptance.delete`) | Maintainer, Owner |
 
 The **Vulnerability IDs** of a finding decide which control covers it. An edit that brings a finding under an approved
-control lowers its risk, so it needs a person who may approve and did not ask for this control. The same is true when
-findings are merged, and the control did not cover all of them before. The audit log records these changes, the controls
-and every decision about them ([Audit log](../administration/06-system-status-and-audit.md#audit-log)).
+control lowers its risk, so it needs a person who may approve and did not ask for this control. *(New in 2.2.3)* When
+your administrator has named the approvers, this person has to be one of them, or an administrator. The same is true
+when findings are merged, and the control did not cover all of them before. The audit log records these changes, the
+controls and every decision about them ([Audit log](../administration/06-system-status-and-audit.md#audit-log)).
 
 ## From a script
 
@@ -321,6 +420,19 @@ curl -s -X POST -H "Authorization: Token $APPROVER_API_TOKEN" -H "Content-Type: 
 `workflow_state` is now `active`. An approver who asked for the control gets `400` instead: "You cannot approve a control
 you asked for." An account that may not approve, for example an Analyst, gets `403`.
 To refuse the request, send `{"reason": "…"}` to `/control-uses/3/reject/`.
+
+**In steps** *(new in 2.2.3)*. While other approvals are missing, `workflow_state` stays `pending`, `stage` says what is
+next (`confirm` or `approve`), and `waits_for` names the steps that are next, for example `AppSec`. An owner of the
+finding confirms the request with `POST /control-uses/3/confirm/`. For an approval, `approve_as` in the answer of
+`GET /control-uses/3/` lists the steps that the owner of the token can take. Send one of them as `step`. An administrator
+can send `all`, to approve instead of all approvers:
+
+```bash
+curl -s -X POST -H "Authorization: Token $APPROVER_API_TOKEN" -H "Content-Type: application/json" \
+  -d '{"step": "all"}' "https://yaqiz.example.com/api/v3/control-uses/3/approve/"
+```
+
+A service user cannot ask for a control, confirm or approve it while the system settings say who decides.
 
 ## Related
 

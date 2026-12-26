@@ -38,7 +38,7 @@ Plus** and **ManageEngine Endpoint Central**. Searching for Desktop Central or U
 * *(new in 2.2.0)* Most connectors send a request again when the tool does not answer or is busy for a moment ([What a
   sync does](../connectors/02-scanner-connectors.md#what-a-sync-does) says how, and names the exceptions).
 
-This list is generated from the connector registry of Yaqiz 1.1.13. Up to 2.2.2, only 1.1.23 adds connectors: *(new
+This list is generated from the connector registry of Yaqiz 1.1.13. Up to 2.2.3, only 1.1.23 adds connectors: *(new
 in 1.1.23)* the group **Asset inventory** is added, and every connector has **Test connection** in its form
 ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)). *(new in 1.1.28)* ManageEngine
 Endpoint Central has the option **Owner from Endpoint Central** ([below](#manageengine-endpoint-central)).

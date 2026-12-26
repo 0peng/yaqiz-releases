@@ -8,7 +8,7 @@ the software inventory is checked against NVD, who owns a new vulnerability *(ne
 by default *(new in 1.1.28)*, the license, the health of the installation and the system-wide settings. Most pages are
 under **Settings** in the sidebar, which appears only for superusers and for users who hold at least one configuration
 permission. Server tasks such as TLS, the mail server, backups and upgrades are done on the server: see the [support
-guide](../support/README.md) for the server commands. Written for Yaqiz 2.2.2; what each release added is marked with
+guide](../support/README.md) for the server commands. Written for Yaqiz 2.2.3; what each release added is marked with
 its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |
@@ -18,14 +18,19 @@ its version, such as *(new in 1.1.24)*.
 | [SLAs and prioritization](03-slas-and-prioritization.md) | SLA configurations, SLA alerts *(changed in 2.2.0)*, risk models (called prioritization engines before 1.1.29), reachability and why a finding has its priority *(new in 2.2.0)*, what a control changes in the score *(new in 2.2.2)*, fix guidance (called mitigation policies before 2.0.0) |
 | [End-of-support list](04-end-of-support-list.md) | *(New in 1.1.13)* Operating systems and their support dates, who owns an end-of-life finding *(1.1.24)* |
 | [License](05-license.md) | The Installation ID and one license per installation *(new in 1.1.21)*, a license must name this installation *(changed in 1.1.25)*, installing and renewing the license, view only without a valid license *(changed in 1.1.21)*, also no token for a script *(changed in 1.1.26)*, messages about the installation *(new in 2.0.4)*, the server clock *(new in 1.1.21)*, limits, tamper resistance *(new in 1.1.22)*, usage |
-| [System status and audit log](06-system-status-and-audit.md) | Health checks (the license check also covers the server clock, *1.1.21*, and a license that names no installation, *1.1.25*; the sign-in check the SAML settings, *2.2.1*), test email, addresses for a monitoring system *(new in 2.2.0)*, audit log (also changes to the Statistics menu, *1.1.18*, and to vulnerability routing, *1.1.24*, and controls, *2.2.2*), admin alerts, the 1.x API for scripts *(new in 2.0.0)* |
-| [System settings](07-system-settings.md) | Settings (the **Team name** in the sidebar and in reports, and the **Landing page** after sign-in, *1.1.19*; **Calendar** and **Bundles** that take effect, *changed in 1.1.26*; the **API** section, *new in 2.0.0*; your logo and color on reports, *new in 2.2.0*; SLA alerts in steps, *changed in 2.2.0*; **Block self-approval** also for controls, *new in 2.2.2*), optional features, connections (**Test connection** of connected tools, *1.1.23*), feeds (**Clear the stored key**, *new in 1.1.19*), webhooks (**Payload format**, *new in 2.0.0*), comment types (*1.1.19*), regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week (also vulnerability routing, *1.1.24*) |
+| [System status and audit log](06-system-status-and-audit.md) | Health checks (the license check also covers the server clock, *1.1.21*, and a license that names no installation, *1.1.25*; the sign-in check the SAML settings, *2.2.1*), test email, addresses for a monitoring system *(new in 2.2.0)*, audit log (also changes to the Statistics menu, *1.1.18*, and to vulnerability routing, *1.1.24*, controls, *2.2.2*, and the members of groups, *2.2.3*), admin alerts, the 1.x API for scripts *(new in 2.0.0)* |
+| [System settings](07-system-settings.md) | Settings (the **Team name** in the sidebar and in reports, and the **Landing page** after sign-in, *1.1.19*; **Calendar** and **Bundles** that take effect, *changed in 1.1.26*; the **API** section, *new in 2.0.0*; your logo and color on reports, *new in 2.2.0*; SLA alerts in steps, *changed in 2.2.0*; **Block self-approval** also for controls, *new in 2.2.2*; who confirms and approves controls, *new in 2.2.3*), optional features, connections (**Test connection** of connected tools, *1.1.23*), feeds (**Clear the stored key**, *new in 1.1.19*), webhooks (**Payload format**, *new in 2.0.0*), comment types (*1.1.19*), regulations of the UAE, Saudi Arabia and Egypt *(new in 1.1.16)*, your first week (also vulnerability routing, *1.1.24*) |
 | [Vulnerability aging methodology](08-vulnerability-aging.md) | *(New in 1.1.14)* Where age starts, risk-accepted findings, age ranges, aged after |
 | [Software check](09-software-check.md) | *(New in 1.1.15)* Findings from software, NVD lookups, NVD feed files for servers without internet access, also those loaded with the command *(new in 1.1.16)* |
 | [Vulnerability routing](10-vulnerability-routing.md) | *(New in 1.1.24)* Who owns a new vulnerability by its category: the server, database or application owner, or a team, with an **If nobody can take it** team; Apply, owners set by hand, how a vulnerability got its owner |
 | [Default owners](11-default-owners.md) | *(New in 1.1.28)* Rules that give assets their server, database, application and business owners by organization, asset type, category, operating system and tags; what they never change, when they run, assets a rule could not serve |
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
+
+New in 2.2.3: you can say who decides about controls: the owner of the finding confirms a control first, then one person of
+each approver you choose approves it, for example AppSec and the VAPT lead ([Who approves
+controls](07-system-settings.md#who-approves-controls-new-in-223)). Only a superuser can choose the approvers, or switch off the
+confirmation or **Block self-approval**, and the audit log also shows who joined or left a group.
 
 New in 2.2.2: a control, such as a web application firewall in front of an asset, lowers the risk score of the findings
 it protects until an end date, after a second person has approved it

@@ -59,7 +59,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=2.2.2
+VERSION=2.2.3
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -254,7 +254,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=2.2.2
+   VERSION=2.2.3
    ```
 
    ```bash
@@ -288,19 +288,20 @@ the server setting `YQ_API_DOCS` for the interactive API documentation page (see
 [Server commands](support/01-server-commands.md)) and ships an optional Kubernetes install (see [Kubernetes](#kubernetes)):
 read [Upgrading to 2.0.1](upgrade-notes.md#upgrading-to-201) and [Upgrading to 2.0.2](upgrade-notes.md#upgrading-to-202).
 
-*(New in 2.2.2)* 2.0.3 to 2.2.2 are drop-in upgrades too: their database changes run by themselves, and you need not
-change any setting. Upgrade straight to 2.2.2, not to 2.2.0, which deletes generated reports older than 90 days. Coming
+*(New in 2.2.3)* 2.0.3 to 2.2.3 are drop-in upgrades too: their database changes run by themselves, and you need not
+change any setting. Upgrade straight to 2.2.3, not to 2.2.0, which deletes generated reports older than 90 days. Coming
 from 2.1.0 or earlier, expect SLA alerts soon after the upgrade if **Notify on SLA breach** is on. Coming from 2.0.2 or
 earlier, also tell your users that changing their own password now ends their API token: see [Upgrading to
-2.2.2](upgrade-notes.md#upgrading-to-222) and the sections below it. The upgrade does not add new settings to your
+2.2.3](upgrade-notes.md#upgrading-to-223) and the sections below it. The upgrade does not add new settings to your
 `.env`: to use one, such as SAML single sign-on, copy its lines from the new `.env.example`.
 
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see
 [Upgrading to 1.1.8](upgrade-notes.md#upgrading-to-118)). Going back to the previous version is described in
-`docs/on-prem-installation.md`, section 7, in the package. *(New in 2.2.2)* Before you go back from 2.2.2, read
-[Going back from 2.2.2](upgrade-notes.md#going-back-from-222): older versions do not know controls.
+`docs/on-prem-installation.md`, section 7, in the package. Before you go back from 2.2.3 or
+2.2.2, read [Going back from 2.2.3](upgrade-notes.md#going-back-from-223) *(new in 2.2.3)*: older versions do not know
+everything that these two store.
 
 ## Operations
 
