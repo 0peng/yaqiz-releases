@@ -546,7 +546,7 @@ installation and the upgrade stops before changing anything
 
 ## Security
 
-Yaqiz is built to run inside sensitive networks:
+Yaqiz is built to run inside sensitive networks
 
 - TLS with HSTS and a strict Content Security Policy.
 - Two-step verification, account lockout, sign-out after inactivity and single sign-on.
