@@ -5,7 +5,7 @@
 A finding is one vulnerability or weakness on one of your assets. The pages of this section explain how to read a
 finding, how to move it to a decision (fixed, false positive, out of scope or accepted risk), how a control lowers its
 risk until it is fixed *(new in 2.2.2)*, how Yaqiz handles duplicates, and how to find the findings that matter with
-filters, the Vulnerability explorer and advisories. They are for analysts and asset owners. Written for Yaqiz 2.2.3,
+filters, the Vulnerability explorer and advisories. They are for analysts and asset owners. Written for Yaqiz 2.2.4,
 with the names its menu and screens use since 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)); what
 each release added is marked with its version, such as *(new in 1.1.24)*.
 

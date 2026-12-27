@@ -8,7 +8,7 @@ the software inventory is checked against NVD, who owns a new vulnerability *(ne
 by default *(new in 1.1.28)*, the license, the health of the installation and the system-wide settings. Most pages are
 under **Settings** in the sidebar, which appears only for superusers and for users who hold at least one configuration
 permission. Server tasks such as TLS, the mail server, backups and upgrades are done on the server: see the [support
-guide](../support/README.md) for the server commands. Written for Yaqiz 2.2.3; what each release added is marked with
+guide](../support/README.md) for the server commands. Written for Yaqiz 2.2.4; what each release added is marked with
 its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |
@@ -26,6 +26,10 @@ its version, such as *(new in 1.1.24)*.
 | [Default owners](11-default-owners.md) | *(New in 1.1.28)* Rules that give assets their server, database, application and business owners by organization, asset type, category, operating system and tags; what they never change, when they run, assets a rule could not serve |
 
 Setting up a new installation? Start with [Your first week](07-system-settings.md#your-first-week).
+
+New in 2.2.4: people who may see only some of the organizations find only the teams of these organizations, and **System
+status** says whether the connection to your own database server is encrypted ([Upgrading to
+2.2.4](../upgrade-notes.md#upgrading-to-224)).
 
 New in 2.2.3: you can say who decides about controls: the owner of the finding confirms a control first, then one person of
 each approver you choose approves it, for example AppSec and the VAPT lead ([Who approves

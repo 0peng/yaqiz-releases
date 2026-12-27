@@ -21,7 +21,7 @@ fix.
 | Check | What it tells you |
 |---|---|
 | **Background jobs** | The worker and scheduler run; without them background uploads, reports *(2.2.0)*, playbooks, emails and syncs stop |
-| **Database** | The database is reachable, its version and size |
+| **Database** | The database is reachable, its version and size. *(New in 2.2.4)* With your own database server also what the connection really does: a warning when it is not encrypted, a hint when the server's certificate is not checked |
 | **Disk space** | Free space on the data disk: amber below 15% or 10 GB, red below 5% or 2 GB |
 | **Backups** | The last backup, its encryption and location, and the copy to another server |
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted and readable |

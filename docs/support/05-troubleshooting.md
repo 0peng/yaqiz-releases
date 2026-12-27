@@ -3,7 +3,7 @@
 Symptoms that administrators and support meet most often, each with the check that finds the cause and the fix. The
 examples use the address `vm.example.com` and the IP address `192.0.2.10`: put in your own. Commands run on the server in
 the installation folder (`cd /opt/yaqiz`), with `sudo` when you are not `root`; they are explained in
-[1. Server commands](01-server-commands.md). Written for **Yaqiz 2.2.3**; what each release added is marked with its
+[1. Server commands](01-server-commands.md). Written for **Yaqiz 2.2.4**; what each release added is marked with its
 version, such as *(1.1.24)*. *(2.0.0)* The menu paths are those of 2.0.0 (**Workspace**, **Findings**, **Respond**,
 **Scope**, **Intake**, **Settings**), and the rows marked *(2.0.0)* cover locked accounts, the 1.x API, accepted risks
 that wait for approval and the webhook payload format. Those marked *(2.0.3)* to *(2.2.3)* cover SAML and the teams of

@@ -4,7 +4,7 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 2.2.3**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
+Written for **Yaqiz 2.2.4**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
 Statistics, Playbooks, Accepted risks …; see [what was renamed](../upgrade-notes.md#upgrading-to-200)) and since 1.1.29
 (Assessments, Scans, Upload scan, Open, Fixed …). The walkthrough was first written for 1.1.12; the passages that later
 releases changed say so, marked *(new in …)* or *(changed in …)*. What changed since 1.1.12:

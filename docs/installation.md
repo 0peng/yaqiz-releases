@@ -59,7 +59,7 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=2.2.3
+VERSION=2.2.4
 ```
 
 **Server with internet access** — download both files directly on the server:
@@ -124,15 +124,22 @@ minutes.
 | `--admin-email ADDRESS` | Email address of the initial administrator |
 | `--smtp-host NAME` with `--smtp-from`, `--smtp-user`, `--smtp-port`, `--smtp-security` | Your mail server, for notifications and the playbooks' emails |
 | `--smtp-test ADDRESS` | Send a test email; the installation fails if your mail server refuses it |
-| `--db-host NAME` with `--db-name`, `--db-user`, `--db-sslmode` | Your own PostgreSQL 14–19 server instead of the bundled database (see [below](#your-own-postgresql-server)) |
+| `--db-host NAME` with `--db-name`, `--db-user`, `--db-ca`, `--db-sslmode` | Your own PostgreSQL 14–19 server instead of the bundled database (see [below](#your-own-postgresql-server)) |
 | `--time-zone NAME`, `--backup-time HH:MM`, `--backup-keep N` | Time zone (default: the server's), the time of the nightly backup (02:30) and how many backups to keep (14) |
 | `--backup-dir PATH` with `--backup-target share`, `--backup-encrypt-to KEY`, `--backup-offsite USER@HOST:PATH` with `--backup-offsite-key FILE` | Write the backups to a mounted share, encrypt them, copy them to another server (see [Operations](#operations)) |
 
 #### Your own PostgreSQL server
 
 Create an empty database and a user that owns it on your PostgreSQL 14 to 19 server, then install with `--db-host`,
-`--db-name`, `--db-user` and `--db-sslmode`; the installer asks for the password and connects before it starts
-anything. *(New in 1.1.28)* Yaqiz turns PostgreSQL's JIT compilation off for its own connections: on PostgreSQL 14 to
+`--db-name` and `--db-user`; the installer asks for the password and connects before it starts anything.
+
+*(Changed in 2.2.4)* A new database server must offer an encrypted connection. If it does not, the installer stops and
+names the two ways out: switch TLS on at the server, or accept clear text on purpose with `--db-sslmode disable`. With
+`--db-ca deploy/ca/db-ca.pem`, the certificate of the authority that signed the server's certificate, Yaqiz also checks
+that it talks to your server. An existing installation keeps how it connects; **Settings › System status** shows what its
+connection really does.
+
+*(New in 1.1.28)* Yaqiz turns PostgreSQL's JIT compilation off for its own connections: on PostgreSQL 14 to
 18, where JIT is on by default, compiling the ownership queries took far longer than running them. Nothing to do,
 unless a connection pooler between Yaqiz and your server refuses startup options. Then set `YQ_DATABASE_JIT_OFF=false`
 in `/opt/yaqiz/.env`, run `sudo docker compose up -d` in `/opt/yaqiz`, and turn JIT off for the Yaqiz database user on
@@ -203,16 +210,17 @@ application; the single-server install stays fully supported.
 
 The chart deploys the API, worker, scheduler and web as cluster workloads, with the bundled PostgreSQL and Valkey as
 StatefulSets (or your own managed datastores), a one-off migrate/bootstrap job, Services, an Ingress (TLS terminated
-there), a media volume, and optional autoscaling, pod disruption budgets and a network policy. Two example value files
-are included:
+there), a media volume, a network policy that protects the database and the job queue, and optional autoscaling, pod
+disruption budgets and a network policy for all pods. Two example value files are included:
 
 - `deploy/kubernetes/yaqiz/values-saas.yaml` — managed PostgreSQL and Redis/Valkey, autoscaling and shared (RWX) media
   storage, for a multi-node or SaaS-style deployment.
 - `deploy/kubernetes/yaqiz/values-airgapped.yaml` — in-cluster datastores and an internal image registry, for a
   cluster with no internet access.
 
-First push the `yaqiz/api` and `yaqiz/web` images (loaded from the package's images tarball) to a registry your
-cluster can reach. Then, in the extracted package (`/opt/yaqiz`):
+First push the four images `yaqiz/api`, `yaqiz/web`, `yaqiz/postgres` and `yaqiz/valkey` (loaded from the package's
+images tarball) to a registry your cluster can reach. *(Changed in 2.2.4: before, only the first two.)* Then, in the
+extracted package (`/opt/yaqiz`):
 
 ```bash
 helm install yaqiz deploy/kubernetes/yaqiz \
@@ -223,12 +231,18 @@ helm install yaqiz deploy/kubernetes/yaqiz \
   --set ingress.className=nginx
 ```
 
-Secrets (`YQ_SECRET_KEY`, `YQ_DATA_KEYS`, the database and admin passwords) are generated on the first install and
-reused on every upgrade — they are never rotated. Read the generated administrator password with:
+Secrets (`YQ_SECRET_KEY`, `YQ_DATA_KEYS`, and the passwords of the database, the job queue and the administrator) are
+generated on the first install and reused on every upgrade — they are never rotated. Read the generated administrator password with:
 
 ```bash
 kubectl -n yaqiz get secret yaqiz -o jsonpath='{.data.YQ_ADMIN_PASSWORD}' | base64 -d; echo
 ```
+
+Keep a copy of `YQ_DATA_KEYS` in your password vault: no backup of the database contains it.
+
+*(New in 2.2.4)* If you keep your own Secret, add `YQ_QUEUE_PASSWORD` to it. If another program connects to the bundled
+database, add it to `networkPolicy.dataStores.extraFrom`. Charts before 2.2.4 need a data key made by hand in
+`secret.YQ_DATA_KEYS`.
 
 Point the ingress host's DNS at your ingress controller and open `https://vm.example.com`. Licensing is the same as on
 a single server: open **Settings › License**, copy the **Installation ID**, send it to your vendor and install the
@@ -254,7 +268,7 @@ the upgrade takes a backup first.
 3. **Extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=2.2.3
+   VERSION=2.2.4
    ```
 
    ```bash
@@ -288,20 +302,21 @@ the server setting `YQ_API_DOCS` for the interactive API documentation page (see
 [Server commands](support/01-server-commands.md)) and ships an optional Kubernetes install (see [Kubernetes](#kubernetes)):
 read [Upgrading to 2.0.1](upgrade-notes.md#upgrading-to-201) and [Upgrading to 2.0.2](upgrade-notes.md#upgrading-to-202).
 
-*(New in 2.2.3)* 2.0.3 to 2.2.3 are drop-in upgrades too: their database changes run by themselves, and you need not
-change any setting. Upgrade straight to 2.2.3, not to 2.2.0, which deletes generated reports older than 90 days. Coming
+*(New in 2.2.4)* 2.0.3 to 2.2.4 are drop-in upgrades too: their database changes run by themselves, and you need not
+change any setting. Upgrade straight to 2.2.4, not to 2.2.0, which deletes generated reports older than 90 days. If you
+use your own image registry, push all images of the package. Coming
 from 2.1.0 or earlier, expect SLA alerts soon after the upgrade if **Notify on SLA breach** is on. Coming from 2.0.2 or
 earlier, also tell your users that changing their own password now ends their API token: see [Upgrading to
-2.2.3](upgrade-notes.md#upgrading-to-223) and the sections below it. The upgrade does not add new settings to your
+2.2.4](upgrade-notes.md#upgrading-to-224) and the sections below it. The upgrade does not add new settings to your
 `.env`: to use one, such as SAML single sign-on, copy its lines from the new `.env.example`.
 
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see
 [Upgrading to 1.1.8](upgrade-notes.md#upgrading-to-118)). Going back to the previous version is described in
-`docs/on-prem-installation.md`, section 7, in the package. Before you go back from 2.2.3 or
-2.2.2, read [Going back from 2.2.3](upgrade-notes.md#going-back-from-223) *(new in 2.2.3)*: older versions do not know
-everything that these two store.
+`docs/on-prem-installation.md`, section 7, in the package. Before you go back from 2.2.4, 2.2.3 or
+2.2.2, read [Going back from 2.2.4](upgrade-notes.md#going-back-from-224) *(new in 2.2.4)*: versions before 2.2.3 do not
+know everything that these store.
 
 ## Operations
 

@@ -18,10 +18,11 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [2.2.4](#upgrading-to-224) | A security release, recommended for every installation. On a single server there is nothing to do; a drop-in upgrade from 2.2.3 without a database change. People who may see only some of the organizations now find only the teams of these organizations. **Kubernetes**: before the upgrade, push four images, and add programs of yours that connect to the database of the chart to `networkPolicy.dataStores.extraFrom`. **Your own image registry**: push all images of the package. **A virtual machine built from an older package**: the upgrade tells you at its end what to change on it |
 | [2.2.3](#upgrading-to-223) | Nothing to do; a drop-in upgrade from 2.2.2, and its database changes run by themselves. A superuser can ask for more than one approval of controls: first the owner of the finding, then for example AppSec and the VAPT lead. Until you set this up, one approval is enough, as before. Only a superuser can switch off **Block self-approval** now. Before you go back, read [Going back](#going-back-from-223) |
 | [2.2.2](#upgrading-to-222) | Nothing to do; a drop-in upgrade from 2.2.1, 2.2.0 and 2.1.x, and its database change runs by itself. A **control**, for example a web application firewall, can lower the risk of a finding after a second person has approved it; no risk changes before that. The Home tile **Reduced with controls** counts these findings now. **Findings › Fix first** has a new order: the risk level comes first, and the SLA date sorts within a level. Scripts that use `o=worklist` get the new order too, and webhooks for accepted risks get the messages about controls. Before you go back to 2.2.1, read [Going back](#going-back-from-222) |
 | [2.2.1](#upgrading-to-221) | Nothing to do; a drop-in upgrade from 2.2.0 and 2.1.x. Generated reports are kept: 2.2.0 deleted those older than 90 days, from 2.2.1 on nothing is deleted until you set `YQ_REPORT_RETENTION_DAYS` or `YQ_REPORT_RETENTION_MAX`. SAML sign-in works on a standard installation; if you set `YQ_SAML_*` before, check the points in the section |
-| [2.2.0](#upgrading-to-220) | Install 2.2.3 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
+| [2.2.0](#upgrading-to-220) | Install 2.2.4 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
 | [2.1.0](#upgrading-to-210) | Nothing to do; the database changes run by themselves. A scan update now closes a finding that the report itself marks as fixed, a false positive or not open, and reopens a finding you set to **Inactive** when the report lists it as open. For SAML sign-in, install 2.2.1 or later |
 | [2.0.4](#upgrading-to-204) | Nothing to do. The messages about the license are clearer |
 | [2.0.3](#upgrading-to-203) | Nothing to do; a security release, recommended for every installation. Changing your own password now ends your API token: give scripts that use it a new one. Only a superuser can relax the 1.x API, password sign-in, password length and inactivity settings |
@@ -63,6 +64,67 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System status** and fix anything it lists.
+
+## Upgrading to 2.2.4
+
+2.2.4 is a security release. We checked the product and the way we build it, and corrected the weak points of Yaqiz that
+we found. We recommend it for every installation. It is a drop-in upgrade from 2.2.3, 2.2.2, 2.2.1, 2.2.0 and 2.1.x: your
+data, license and settings are kept, and 2.2.4 changes nothing in the database by itself. Coming from an older version, the
+database changes of the versions between run by themselves. Run the upgrade as usual ([installation
+guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.2.4-images.tar.gz
+```
+
+**Before the upgrade**
+
+* **Single server**: nothing to do. The files of the package now belong to root when root unpacks it, as the command in the
+  installation guide does.
+* **Your own image registry**: push all images of the package, `api`, `web`, `postgres` and `valkey` (and `postgres16` only
+  when you come from a version before 1.1.8).
+* **Kubernetes**: push the four images. If another program of yours connects to the database of the chart, for example a
+  backup job, add it to `networkPolicy.dataStores.extraFrom`. If you keep your own Secret, add `YQ_QUEUE_PASSWORD` to it;
+  the notes that Helm shows contain the command. With Argo CD or another tool that renders the chart itself, one more step
+  is needed: see `deploy/kubernetes/README.md` in the package.
+
+**What you will see after the upgrade**
+
+* **Names of other organizations stay private.** People who may see only some of the organizations find only the teams of
+  these organizations, their own teams, and the teams that see every organization. People who manage groups, users, settings
+  or members, and people who see every asset, still find all teams. The API no longer shows people the names of organizations
+  that they may not see, of their assets, assessments, scans and users, or the titles of their findings. A shared dashboard,
+  view, report layout or playbook shows who made it only to people who may look that person up.
+* **Your own database server**: the upgrade does not change how Yaqiz connects. **Settings › System status** now warns when
+  this connection is not encrypted. A new installation with its own database server needs an encrypted connection, unless you
+  accept one without encryption on purpose ([Your own PostgreSQL
+  server](installation.md#your-own-postgresql-server)).
+* **PDF reports**: wide tables get a smaller font or a landscape page and are no longer cut off, and every page of a table
+  begins with the names of its columns. Many reports have fewer pages.
+* **Controls**: an owner who asks for a control is no longer held up because they once wrote the finding or corrected its
+  category.
+* **OpenID Connect**: service users can no longer sign in to the web interface this way, and sign-ins are in the audit log.
+* **On a phone**, the menu starts as a narrow bar with icons and opens over the page.
+* **A virtual machine that you built from an older package**: the upgrade tells you at its end what to change on it, with the
+  exact commands. It changes nothing on the operating system by itself.
+
+**For scripts**
+
+* A group that you may not look up gives 404, and a list filter with the ID of a record that does not exist gives an empty
+  list instead of error 400. All changes are in the [API overview](automation/04-api.md#new-in-224).
+
+### Going back from 2.2.4
+
+How to go back is described in the installation guide in the package (`docs/on-prem-installation.md`, section 7). To go back
+to 2.2.3, your data needs no other step. Unpack the older package with `--no-same-owner`, so that its files belong to root:
+
+```bash
+sudo tar xzf yaqiz-2.2.3-onprem.tar.gz --no-same-owner --strip-components=1 -C /opt/yaqiz
+```
+
+To go back further, also read [Going back from 2.2.3](#going-back-from-223).
+
+[2.2.4 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.4)
 
 ## Upgrading to 2.2.3
 
@@ -223,7 +285,7 @@ package (`docs/on-prem-installation.md`, section 4a).
 
 ## Upgrading to 2.2.0
 
-**Install 2.2.3 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
+**Install 2.2.4 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
 after 90 days ([Upgrading to 2.2.1](#upgrading-to-221)). On a server that still runs 2.2.0, set
 `YQ_REPORT_RETENTION_DAYS=0` in `.env` and run `docker compose up -d`.
 
@@ -369,7 +431,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.0.2-images.tar.gz
   **State**. The API is unchanged and still returns every state.
 * **A configurable API documentation page.** The server setting `YQ_API_DOCS` chooses what `/api/v3/docs/` serves:
   `swagger` (the default, with *Try it out*), `redoc` (a read-only reference) or `off` (no documentation or schema
-  page). It changes only the documentation page and stays limited to signed-in administrators
+  page). It changes only the documentation page, which only people who are signed in can open
   ([REST API](automation/04-api.md#new-in-202)).
 * **A clearer API token page.** The token page explains that the characters it shows are only a fingerprint: the full
   token is shown once, with a copy button, when it is created or replaced, and cannot be retrieved afterwards. How
@@ -393,7 +455,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.0.1-images.tar.gz
 
 * **The API documentation page opens again.** In 2.0.0 the built-in reference at **Settings › API** (`/api/v3/docs/`)
   showed a blank page, because the page's content security policy blocked the script it loaded; it now loads that
-  script from the server and opens under the same policy. It is still for signed-in administrators only.
+  script from the server and opens under the same policy. Only people who are signed in can open it.
 * **@-mentions in finding notes.** Typing **@** in a note suggests the people you can mention and inserts the one you
   pick, so the mention reaches a real user, who is notified. Service accounts, such as scanners that only file
   findings, are not suggested ([Triage findings](findings/01-introduction.md)).

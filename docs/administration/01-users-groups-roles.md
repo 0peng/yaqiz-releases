@@ -361,6 +361,12 @@ User pickers (assignee, reviewer, owner) and @mentions list the people who share
 your organizations and of their assets, the members of your groups, and the people who see every organization. User
 administrators, and people who manage members of an organization or asset, still find everyone.
 
+*(New in 2.2.4)* The same holds for teams, everywhere: in lists, fields, filters, uploads and the API, you find your own
+teams, the teams with a role on your organizations or their assets, and the teams that see every organization. People who
+manage groups, users, settings or members, and people who see every asset, still find all teams. A shared dashboard, view,
+report layout or playbook names its maker only to people who can look that person up. A vulnerability or an asset that you
+may see still shows its owner, also when that person or team belongs to another organization.
+
 *(Changed in 2.0.3 and 2.1.0)* You can also save only people and teams you find this way; for teams, these are your own
 and those with a role on your organizations or their assets. This holds for the assignee, the reviewers and the owner
 team of a vulnerability, the **Technical contact**, **Team lead** and **Service manager** of an asset, the owner of an

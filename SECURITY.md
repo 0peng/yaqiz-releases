@@ -88,7 +88,10 @@ run the latest release.
 | 1.1.x | ⚠️ Upgrade recommended |
 | < 1.1 | ❌ No |
 
-Upgrades are drop-in and preserve your data, license and settings:
+Upgrades keep your data, license and settings. Coming from 1.1.24 or older, the upgrade
+stops before it changes anything when your license names no installation: install a
+license for your Installation ID first
+([Upgrading to 1.1.25](docs/upgrade-notes.md#upgrading-to-1125)).
 
 ```bash
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.gz
@@ -107,11 +110,15 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.g
 - **2.1.0** — feature release with one hardening: the owner team fields of assets and
   software accept only teams that the person may look up, as 2.0.3 did for people and
   teams on findings.
+- **2.2.4** — security release after a check of the product and of the way we build it.
+  Names of other organizations stay private everywhere, the files of the package belong
+  to root, the open-source parts are up to date, and every package is checked for known
+  weaknesses before it is published. Recommended for every installation.
 
-Every later release contains these fixes: an installation on **2.2.3** has them all.
+Every later release contains these fixes: an installation on **2.2.4** has them all.
 
 ## Our practice
 
 Yaqiz is reviewed through a combination of independent penetration testing and ongoing
-internal security review, and ships automated security regression tests with each
-release so that fixed issues stay fixed.
+internal security review. Automated security regression tests run before each release,
+so that fixed issues stay fixed.

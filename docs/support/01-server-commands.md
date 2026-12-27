@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. A version of this page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 2.2.3**; what each release added is marked with its version, such as *(1.1.25)*.
+one topic). Written for **Yaqiz 2.2.4**; what each release added is marked with its version, such as *(1.1.25)*.
 *(2.0.0)* **Unlock** on Settings › Users does what `unlock_account` does, the health check is also at
 `/api/v3/health/`, and `status.sh` lists only real errors. *(2.2.0)* The log can be written as JSON or sent to a syslog
 server (section 4), and two more addresses say whether Yaqiz runs (section 7). The settings added since 2.0.2 are in
@@ -94,7 +94,7 @@ archive). `--no-build` still uses images already loaded or pulled from `YQ_IMAGE
 | Option group | Options |
 |---|---|
 | Email (SMTP) | `--smtp-host`, `--smtp-port 587`, `--smtp-security starttls`, `ssl` or `none`, `--smtp-user`, `--smtp-password-file FILE`, `--smtp-from`, `--smtp-test you@example.com` (sends a test email at the end; the install fails if it is refused) |
-| External PostgreSQL (14-19) | `--db-host`, `--db-port 5432`, `--db-name yaqiz`, `--db-user yaqiz`, `--db-password-file FILE`, `--db-sslmode require`, `verify-ca`, `verify-full` or `prefer`, `--db-move` (confirms moving an existing installation to another database server) |
+| External PostgreSQL (14-19) | `--db-host`, `--db-port 5432`, `--db-name yaqiz`, `--db-user yaqiz`, `--db-password-file FILE`, `--db-ca deploy/ca/db-ca.pem` *(2.2.4: the certificate of the authority that signed the server's; checks the server, `verify-full`)*, `--db-sslmode require` *(2.2.4: the default for a new server)*, `verify-ca`, `verify-full` or `disable`, `--db-move` (confirms moving an existing installation to another database server) |
 | Nightly backups | `--backup-time 02:30`, `--backup-keep 14`, `--no-backup-schedule`, `--backup-dir /mnt/backup/yaqiz [--backup-target share]`, `--backup-encrypt-to age1…`, `--backup-offsite user@host:/path [--backup-offsite-key FILE]`; `none` removes a setting (`--backup-offsite none`) |
 | After going back a version | `--use-database previous` or `--use-database current` (only when the script asks for it) |
 
@@ -597,10 +597,10 @@ value the `api` service uses. A larger value keeps a web worker busy for longer 
 small steps. Reports up to `YQ_MAX_UPLOAD_MB` (200 MB by default) are accepted either way.
 
 **`YQ_API_DOCS`** *(new in 2.0.2)* chooses what the interactive API documentation at `/api/v3/docs/` serves: `swagger`
-(the default) — Swagger UI with *Try it out*, which calls the live API as the signed-in administrator; `redoc` — a
+(the default) — Swagger UI with *Try it out*, which calls the live API as the person who is signed in; `redoc` — a
 read-only reference with no *Execute* button; or `off` — no documentation or schema page, just a short notice. It
-changes only the documentation page; the API and the web app are unaffected, and the page stays limited to signed-in
-administrators in every case. Add it to `.env` the same way as `YQ_SYNC_IMPORT_MB` above (for example
+changes only the documentation page; the API and the web app are unaffected, and only people who are signed in can open
+the page, in every case. Add it to `.env` the same way as `YQ_SYNC_IMPORT_MB` above (for example
 `YQ_API_DOCS=redoc`) and run `docker compose up -d`.
 
 **`YQ_REPORT_RETENTION_DAYS`** and **`YQ_REPORT_RETENTION_MAX`** *(new in 2.2.0, changed in 2.2.1)* delete generated

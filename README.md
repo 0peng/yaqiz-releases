@@ -123,7 +123,7 @@ https://github.com/user-attachments/assets/41cd804f-3ccf-4b45-ba17-bddca1dea6b4
     </td>
     <td width="33%" valign="top">
       <h3>🛡️ On your servers, nowhere else</h3>
-      One Linux server, air-gapped if you need it. TLS with HSTS, encrypted secrets, unprivileged containers, and
+      One Linux server, air-gapped if you need it. TLS with HSTS, encrypted secrets, containers with few rights, and
       nightly backups that are verified and can be encrypted and copied off the server.
     </td>
   </tr>
@@ -427,7 +427,7 @@ You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 1
 and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=2.2.3
+VERSION=2.2.4
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -481,7 +481,7 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=2.2.3
+VERSION=2.2.4
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
@@ -489,9 +489,12 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
 
-Upgrading to 2.2.3? There is nothing to do: the versions since 2.0.2 are drop-in upgrades, and their database changes run
-by themselves. 2.2.3 lets you say who decides about a control: first the owner of the finding, then for example AppSec and
-the VAPT lead ([Upgrading to 2.2.3](docs/upgrade-notes.md#upgrading-to-223), [release
+Upgrading to 2.2.4? On a single server there is nothing to do: the versions since 2.0.2 are drop-in upgrades, and their
+database changes run by themselves. 2.2.4 is a security release that we recommend for every installation; with Kubernetes
+or a virtual machine built from the package, read [Upgrading to 2.2.4](docs/upgrade-notes.md#upgrading-to-224) first
+([release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.4)). 2.2.3 lets you say who decides about a
+control: first the owner of the finding, then for example AppSec and the VAPT lead ([Upgrading to
+2.2.3](docs/upgrade-notes.md#upgrading-to-223), [release
 notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.3)). 2.2.2 adds [controls](docs/findings/09-controls.md), which lower the risk of a finding while a firewall
 or another measure stops the attack, and puts the findings with the highest risk on top of **Fix first**
 ([Upgrading to 2.2.2](docs/upgrade-notes.md#upgrading-to-222),
@@ -550,7 +553,7 @@ Yaqiz is built to run inside sensitive networks:
 - Every query filtered by the user's roles.
 - Secrets never shown again after saving, encrypted at rest and masked in the audit log.
 - Outbound requests checked against internal and cloud-metadata addresses.
-- Unprivileged containers, with the database and the queue never published.
+- Containers with few rights, with the database and the queue never published.
 - Random secrets generated at installation in a root-only file.
 - Backups checked after writing and, if you choose, encrypted.
 

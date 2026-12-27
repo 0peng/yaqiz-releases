@@ -5,7 +5,7 @@
 Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, upload
 reports, change statuses, manage accepted risks and controls, read dashboards. This page explains the basics every
 script needs: the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys,
-and what each release up to 2.2.3 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
+and what each release up to 2.2.4 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
 ready-to-run call for every function is in [API queries](../support/03-api-queries.md), and every filter key in
 [Filter queries](../support/02-filter-queries.md). To get a token, see [API tokens](03-api-tokens.md).
 
@@ -115,6 +115,28 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 *(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`, and
 so does the list of bulk changes (`/change-plans/`) *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter
 keys of bulk changes."]}`.
+
+## New in 2.2.4
+
+Most scripts work as before. These answers change:
+
+* **Groups**: `GET /api/v3/groups/` lists the groups that you can look up: your own, those that share an organization with
+  you, and those that see every organization. Who manages groups, users, settings or members, or sees every asset, gets all of
+  them. Another group gives 404, like one that does not exist.
+* **Who made it**: `owner` and `owner_name` of a shared dashboard, view, report layout or playbook are `null` when you cannot
+  look that person up. Lists of shared records can be sorted by the name of their maker only by people who may look everybody
+  up.
+* **Runs of playbooks**: `GET /api/v3/rule-runs/{id}/` of a playbook that belongs to somebody else has only the changes of
+  findings and assets that you may see.
+* **List filters** with the ID of a record that does not exist give an empty list. Before, they gave error 400.
+* **Merging findings**: `POST /api/v3/findings/merge/` refuses names that it does not know, and a finding to keep that is
+  closed or that you cannot see. Before, it kept another finding without saying so. If you use this call, check that the
+  name is `keeper`.
+* **JSON only**: the API answers with JSON, and with the file for a download. A script that accepts only `text/html` gets
+  error 406. The [reference](#base-url-and-reference) at `/api/v3/docs/` stays.
+* **`/api/v2/`** changes in the same way.
+
+What the upgrade changes on the screens is in [Upgrading to 2.2.4](../upgrade-notes.md#upgrading-to-224).
 
 ## New in 2.2.3
 
@@ -309,8 +331,8 @@ administrator may notice:
 * **The API documentation page is configurable.** A new server setting, `YQ_API_DOCS`, chooses what `/api/v3/docs/`
   serves: `swagger` (the default) — Swagger UI with *Try it out*, which calls the live API as you; `redoc` — a
   read-only reference with no *Execute* button; or `off` — no documentation or schema page, just a short notice. It
-  changes only the documentation page; the API and the web app are unaffected, and the page stays limited to signed-in
-  administrators in every case. The administrator sets it in `.env` (`YQ_API_DOCS`); see
+  changes only the documentation page; the API and the web app are unaffected, and only people who are signed in can open
+  the page, in every case. The administrator sets it in `.env` (`YQ_API_DOCS`); see
   [Server commands](../support/01-server-commands.md).
 * **Accepted risks**: an approver can now accept or reject the findings of a pending risk acceptance one by one, also
   through the API: `POST /api/v3/risk-acceptances/{id}/accept-finding/` and `…/reject-finding/`. The queue hides
@@ -324,7 +346,7 @@ clearer:
 
 * **The documentation page opens again.** In 2.0.0 the built-in reference at `/api/v3/docs/` showed a blank page,
   because the page's content security policy blocked the script it loaded; it now loads that script from the server and
-  opens under the same policy. It is still for signed-in administrators only.
+  opens under the same policy. Only people who are signed in can open it.
 * **A clearer reference.** Each operation has a short summary (for example *Upload a scan report*, *Get the signed-in
   user*); operations that need explaining have a description that names the real request fields and the permission they
   need; and they are grouped under the same menu names the web app uses (Findings, Scope, Respond, …), each with a

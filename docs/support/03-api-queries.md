@@ -1,7 +1,7 @@
 # 3. API queries
 
 The REST API calls behind every function of Yaqiz, for administrators who script against Yaqiz and for the vendor's
-support engineers. Written for **Yaqiz 2.2.3** and its API `/api/v3/`; what each release added or changed is marked
+support engineers. Written for **Yaqiz 2.2.4** and its API `/api/v3/`; what each release added or changed is marked
 with its version, such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the
 permission it needs, its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run
 against a 1.1.11 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in
@@ -3429,7 +3429,9 @@ findings cannot be given an owner team".
 
 A filter key that does not exist is refused (`{"filters": {"sevrity": ["Unknown filter."]}}`), so a typo never selects
 every finding. `POST /findings/merge/` with `{"ids": [...], "keeper": <id>}` merges active findings of one asset into
-one (`finding.edit` and `finding.triage`, plus `finding.delete` with `"merged_action": "delete"`). *(changed in 2.2.2)*
+one (`finding.edit` and `finding.triage`, plus `finding.delete` with `"merged_action": "delete"`). *(changed in 2.2.4)*
+Other names than `ids`, `keeper`, `merged_action` and `append_description` are refused, and so is a `keeper` that is closed
+or that you cannot see. *(changed in 2.2.2)*
 When it brings findings under an approved control that did not cover all of them before, it also needs
 `risk_acceptance.approve` and a person who did not ask for this control, otherwise 400.
 
@@ -4537,7 +4539,8 @@ the new ones (`/assessments/…`, `/scans/…`), in the search answer too.
 
 Your dashboards, the shared ones and the starter dashboards (**Workspace › Dashboards**), with their widgets.
 
-`GET /dashboards/` · any signed-in user · not paged; `GET /dashboards/{id}/` returns one
+`GET /dashboards/` · any signed-in user · not paged; `GET /dashboards/{id}/` returns one. *(changed in 2.2.4)* `owner` and
+`owner_name` are `null` when you cannot look that person up
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/dashboards/"
@@ -4784,7 +4787,8 @@ Report layouts (templates in the API) define the blocks of a report (**Workspace
 shared with every user.
 
 `GET /report-templates/` · any signed-in user; creating, changing and deleting layouts needs `config.templates` ·
-`GET /report-templates/block-types/` lists the blocks, finding columns and formats
+`GET /report-templates/block-types/` lists the blocks, finding columns and formats. *(changed in 2.2.4)* `owner` and
+`owner_name` are `null` when you cannot look that person up
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/report-templates/"
@@ -5010,7 +5014,8 @@ after an upload, `import.completed` on `/api/v2/`), counts, per-node counts, eve
 error of a failed run.
 
 `GET /rule-runs/` · `config.rules` (runs of the rules you can see) · filters `rule`, `status` (`running`, `success`,
-`error`, `skipped`), `dry_run`; `GET /rule-runs/{id}/` returns one with all its `changes`
+`error`, `skipped`), `dry_run`; `GET /rule-runs/{id}/` returns one with all its `changes`; *(changed in 2.2.4)* of a
+playbook that somebody else owns, only the changes of findings and assets you may see
 
 ```bash
 curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/rule-runs/?rule=2&dry_run=true"
@@ -5700,8 +5705,10 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/users/2/u
 
 Groups give their members roles on organizations and assets, or a global role (**Settings › Groups**).
 
-`GET /groups/` · any signed-in user (the global role for `config.groups` only); `POST /groups/`, `PATCH` and
-`DELETE /groups/{id}/` · `config.groups` (Manage groups)
+`GET /groups/` · any signed-in user: *(changed in 2.2.4)* the groups you can look up (your own, those that share an
+organization with you, and those that see every organization); whoever manages groups, users, settings or members, or sees
+every asset, gets all of them. The global role is shown for `config.groups` only. `GET /groups/{id}/` answers 404 for a group
+you cannot look up; `POST /groups/`, `PATCH` and `DELETE /groups/{id}/` · `config.groups` (Manage groups)
 
 ```bash
 curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/groups/" -d '{"name": "Retail developers", "description": "Developers of the Retail web shop"}'
@@ -5741,7 +5748,8 @@ the provider no longer reports. Teams that no mapping of this provider names sta
 **Default group**
 ([SSO group mappings](../administration/02-sign-in.md#sso-group-mappings-new-in-210)).
 
-`GET /sso-group-mappings/` (filter `source`; not paged) · any signed-in user; `POST /sso-group-mappings/`, `PATCH` and
+`GET /sso-group-mappings/` (filter `source`; not paged) · any signed-in user *(changed in 2.2.4: the mappings of the groups
+you can look up)*; `POST /sso-group-mappings/`, `PATCH` and
 `DELETE /sso-group-mappings/{id}/` (**changes data**) · `config.groups` (Manage groups)
 
 | Field | Meaning |
