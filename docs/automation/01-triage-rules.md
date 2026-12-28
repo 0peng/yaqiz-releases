@@ -67,7 +67,10 @@ The other nodes, by palette group:
   new tag, the default owner rules run again for that asset, as they do after an edit by hand
   ([Default owners](../administration/11-default-owners.md)). A dry run does not.
 * **Egress**: Create a Ticket, Send a Slack Message, Send a Microsoft Teams Message, Send an Email, Call a Webhook,
-  Raise an In-App Alert.
+  Raise an In-App Alert. *(changed in 2.2.5)* The Teams step needs an address that Workflows in Teams makes. Old addresses,
+  which contain `webhook.office.com`, do not work any more: enter a new one ([Microsoft
+  Teams](../connectors/04-notifications.md#microsoft-teams-changed-in-225)). Write its **Message** as plain text: Teams shows
+  stars and links in Markdown as you typed them.
 
 A condition compares a field, such as `finding.severity`, `finding.known_exploited`, `finding.epss_score`,
 `asset.internet_accessible` or, in a playbook over assets, `asset.grade` (the grade, A to F), with a value, using
@@ -295,6 +298,8 @@ Email, Webhook, In-app alert, Ticket), with the status **Sent**, **Failed** or *
 **Payload** and **Result**: the HTTP status, the mail server's reply code, or why the message was not delivered. What
 the receiver sends back is not stored. Common reasons for **Failed** are an email server that is not configured, a
 wrong webhook URL (the result shows the HTTP status), and a finding whose asset has no issue tracker mapping.
+*(changed in 2.2.5)* A message that was answered with a redirect is **Failed** too, because it never arrived. Up to 2.2.4 it
+was **Sent**. **Settings › System status** says when the last message to Slack or Teams was refused.
 
 ## Incoming webhooks
 

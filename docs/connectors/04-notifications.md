@@ -5,11 +5,11 @@
 Notifications tell people and other systems what happened in Yaqiz: a scan was uploaded, an SLA was breached, an
 accepted risk or a control waits for approval, a connector failed, a connector or an upload added assets, a new
 exploited vulnerability was published. This page covers the channels (the alert bell, email, Slack, Microsoft Teams and
-outbound webhooks), **My alerts** and **Team alerts** (called personal and system notifications before 2.0.0), the SLA
-alerts *(changed in 2.2.0)*, the alerts about controls *(new in 2.2.2)*, the **Asset added** notification *(new in
-1.1.28)*, outbound webhooks with their **Payload format** *(new in 2.0.0)* and the advisory alerts. Messages that
-playbooks send are described in [Playbooks](../automation/01-triage-rules.md); tickets in
-[Issue trackers](03-issue-trackers.md).
+outbound webhooks), the address that Microsoft Teams needs *(changed in 2.2.5)*, the test message *(new in 2.2.5)*, **My
+alerts** and **Team alerts** (called personal and system notifications before 2.0.0), the SLA alerts *(changed in
+2.2.0)*, the alerts about controls *(new in 2.2.2)*, the **Asset added** notification *(new in 1.1.28)*, outbound
+webhooks with their **Payload format** *(new in 2.0.0)* and the advisory alerts. Messages that playbooks send are
+described in [Playbooks](../automation/01-triage-rules.md); tickets in [Issue trackers](03-issue-trackers.md).
 
 ## Channels
 
@@ -19,7 +19,7 @@ playbooks send are described in [Playbooks](../automation/01-triage-rules.md); t
 | **Email** | A user, at the address in their profile | **Settings › Notifications › My alerts** |
 | **Email** (system) | The recipients for system emails | **Settings › System settings**, **Notifications** |
 | **Slack** | One Slack channel, by its incoming webhook | **Settings › System settings**, **Notifications** |
-| **Teams** | One Microsoft Teams channel, by its webhook | **Settings › System settings**, **Notifications** |
+| **Teams** | One Microsoft Teams channel, by the address that Workflows in Teams makes for it *(changed in 2.2.5)* | **Settings › System settings**, **Notifications** |
 | **Webhooks** | Your own systems, as JSON | **Settings › Notifications › Outbound webhooks** |
 
 Which event goes to which system channel is chosen under **Settings › Notifications › Team alerts**.
@@ -31,13 +31,60 @@ Which event goes to which system channel is chosen under **Settings › Notifica
    the mail server of the installation; send a test email under **Settings › System status**
    ([System status and audit log](../administration/06-system-status-and-audit.md)).
 3. Turn on **Slack** and paste the **Slack incoming webhook URL**, and turn on **Microsoft Teams** and paste the
-   **Teams webhook URL**. The URLs are secrets: only their start is shown after saving.
+   **Teams webhook URL** ([where it comes from](#microsoft-teams-changed-in-225)). The URLs are secrets: only their start
+   is shown after saving.
 4. Turn on **Webhooks** to deliver events to outbound webhooks, and set the **Webhook timeout** (seconds).
 5. Click **Save settings**, then route the events under **Settings › Notifications › Team alerts**.
+6. *(New in 2.2.5)* Send a [test message](#send-a-test-message-new-in-225) to Slack or Teams.
 
 This section can be changed by holders of "Manage team alerts" (`config.notifications`) even without the
 other system settings. Slack, Teams and webhook servers on your internal network must be allowed under **Outbound
 connections** ([System settings](../administration/07-system-settings.md)).
+
+### Microsoft Teams *(changed in 2.2.5)*
+
+Microsoft switched the old addresses for Teams (`….webhook.office.com`) off in May 2026. If Yaqiz still has such an
+address, its messages do not arrive. **Settings › System settings** says so below the field **Teams webhook URL**, and
+**Settings › System status** warns when messages go to such an address. To make a new address:
+
+1. In Teams, open the menu of the channel, choose **Workflows** and then **Send webhook alerts to a channel**. Copy the
+   address that Teams shows.
+2. Paste it into **Teams webhook URL** and click **Save settings**. A playbook that has an old address of its own needs a
+   new one as well ([Messages from playbooks](#messages-from-playbooks)).
+3. Send a [test message](#send-a-test-message-new-in-225).
+
+Good to know:
+
+* Addresses with `logic.azure.com` that somebody made with Workflows in Teams ended as well, on 30 November 2025. Copy
+  the new one from the flow. Addresses of Azure Logic Apps are not concerned. System status cannot tell the two apart,
+  so send a test message.
+* If your firewall or proxy allows only named servers, allow the one in the new address: it ends with
+  `.api.powerplatform.com` (HTTPS).
+* A message is a card with the text and the button **Open in Yaqiz**. If you built a flow of your own in Power Automate
+  that reads `title` and `text` of the old form, it finds no text any more: change it to the new form, an Adaptive Card
+  under `attachments`.
+* Teams shows the text exactly as it is. Stars and links in Markdown are shown as you typed them, and empty lines and
+  spaces at the start of a line are left out.
+
+### Send a test message *(new in 2.2.5)*
+
+**Settings › System status** has the card **Send a test message**, with a button for each stored address: **Send to
+Slack** and **Send to Microsoft Teams**. Superusers and holders of **Edit system settings** can use it, up to 10 times
+per hour together with the test emails. While Yaqiz is view only, the card is not shown.
+
+![The card Send a test message with the buttons Send to Slack and Send to Microsoft Teams, and below them the answer:
+Accepted: the receiver answered HTTP 202 Accepted. It passes the message on by itself, so look there whether it
+arrived.](../images/system-status-test-message.png)
+
+| The card says | What it means |
+|---|---|
+| Delivered: the receiver answered HTTP 200 OK. | The message has arrived, for example in Slack |
+| Accepted: the receiver answered HTTP 202 Accepted. It passes the message on by itself, so look there whether it arrived. | Teams has taken the message. When the channel stays empty, the flow in Teams failed after that: look into its history in Power Automate |
+| Not delivered: the receiver answered HTTP 404 Not Found; check the URL. | The address is wrong, or it has ended. The number and the hint differ with the reason |
+| Connection timed out (*host*) | The server of Yaqiz does not reach the address: check the firewall and the proxy |
+
+The check **Slack and Microsoft Teams** on the same page shows when the last message was refused, and when a channel is
+switched on but nothing is sent ([System status](../administration/06-system-status-and-audit.md#system-status)).
 
 ## My alerts
 
@@ -86,7 +133,8 @@ The events are grouped as on the page:
 * **Automation & reports**: Retest requested *(new in 2.1.0)*, Connector failure, Playbook run failed, Report generated,
   Other. A failed background upload arrives as **Other**.
 
-An email's subject starts with `[Yaqiz]`; Slack and Teams messages carry an **Open in Yaqiz** link.
+An email's subject starts with `[Yaqiz]`. A Slack message has the link **Open in Yaqiz**, and a Teams message the button
+**Open in Yaqiz** *(changed in 2.2.5)*.
 
 ## SLA alerts *(changed in 2.2.0)*
 
@@ -251,8 +299,9 @@ triggers: no playbook starts on a new advisory.
 
 Playbooks send their own messages with the nodes **Send a Slack Message**, **Send a Microsoft Teams Message**,
 **Send an Email**, **Call a Webhook** and **Raise an In-App Alert**. Slack and Teams nodes with an empty **Webhook
-URL** use the URLs of the system settings. What a playbook sent is listed under **Respond › Playbooks › Outbox**
-([Playbooks](../automation/01-triage-rules.md#outbox)).
+URL** use the URLs of the system settings. *(Changed in 2.2.5)* When a Teams node has an old address of its own, it needs
+a new one too ([Microsoft Teams](#microsoft-teams-changed-in-225)). Write its **Message** as plain text. What a playbook
+sent is listed under **Respond › Playbooks › Outbox** ([Playbooks](../automation/01-triage-rules.md#outbox)).
 
 ## Related
 
@@ -260,4 +309,5 @@ URL** use the URLs of the system settings. What a playbook sent is listed under 
 * [Controls](../findings/09-controls.md)
 * [Playbooks](../automation/01-triage-rules.md)
 * [System settings](../administration/07-system-settings.md)
-* [Troubleshooting email](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories)
+* [System status](../administration/06-system-status-and-audit.md)
+* [Troubleshooting messages and email](../support/05-troubleshooting.md#connectors-tickets-email-and-advisories)

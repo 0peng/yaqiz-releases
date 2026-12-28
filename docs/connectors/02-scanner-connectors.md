@@ -82,11 +82,13 @@ fs02.example.local.](../images/connector-test-connection.png)
 |---|---|
 | Signed in. 12 records found. First 5: … | The connector works and would discover these records |
 | Signed in to *host*: the API answered. | The sign-in worked; this connector does not count its records in a test |
+| Signed in to *host*. Host list 6.0 and KnowledgeBase 4.0 answered. *(new in 2.2.5)* | A Qualys connector: the sign-in worked, and these versions answered. The box is amber when Qualys has named an end for the version that you chose |
 | Could not connect to *host*: check the server URL and port, that the server is running, and that no firewall or proxy stops Yaqiz from reaching it. | Nothing answered at that address |
 | *host* did not answer within 60 seconds: check the server URL and port, and that Yaqiz can reach it. | The server is too slow, or a firewall drops the traffic. *(changed in 2.2.0)* Most connectors try three times first, so this answer can take about three minutes |
 | The TLS certificate of *host* is not trusted. Put the CA certificate into deploy/ca/ (recommended), or turn off certificate verification for this connector. | The server's certificate is signed by a CA that Yaqiz does not know ([Certificates](../support/05-troubleshooting.md#certificates)) |
 | Sign-in refused: *host* answered HTTP 401 Unauthorized. Check the credentials and that the account may use the API. | Wrong credentials (401), or the account may not use the API (403 Forbidden) |
 | *host* answered 404 Not Found for *path*: check the server URL, and that it is the product this connector is for (another product, or an older version, has no such API). | The address points to another product, or to a version without this API |
+| *host* does not offer version 6.0 of the Qualys host list (HTTP 404 Not Found). Choose another version in this connector, or check the API server URL. *(new in 2.2.5)* | Your Qualys platform is older than this version, or Qualys has ended it ([Qualys VMDR](../tools/02-api-connectors.md#qualys-vmdr)) |
 | Yaqiz did not connect: Requests to 192.0.2.15 are not allowed: it is an internal address. A superuser can allow it under Settings › System settings › Outbound connections. | The outbound rules block the address ([Outbound connections](../administration/07-system-settings.md#outbound-connections)) |
 
 More causes and fixes are in

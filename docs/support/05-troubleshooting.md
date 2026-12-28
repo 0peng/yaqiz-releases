@@ -3,12 +3,13 @@
 Symptoms that administrators and support meet most often, each with the check that finds the cause and the fix. The
 examples use the address `vm.example.com` and the IP address `192.0.2.10`: put in your own. Commands run on the server in
 the installation folder (`cd /opt/yaqiz`), with `sudo` when you are not `root`; they are explained in
-[1. Server commands](01-server-commands.md). Written for **Yaqiz 2.2.4**; what each release added is marked with its
+[1. Server commands](01-server-commands.md). Written for **Yaqiz 2.2.5**; what each release added is marked with its
 version, such as *(1.1.24)*. *(2.0.0)* The menu paths are those of 2.0.0 (**Workspace**, **Findings**, **Respond**,
 **Scope**, **Intake**, **Settings**), and the rows marked *(2.0.0)* cover locked accounts, the 1.x API, accepted risks
-that wait for approval and the webhook payload format. Those marked *(2.0.3)* to *(2.2.3)* cover SAML and the teams of
+that wait for approval and the webhook payload format. Those marked *(2.0.3)* to *(2.2.5)* cover SAML and the teams of
 single sign-on users, refused changes of sign-in settings, API tokens after a password change, reports in the
-background, SLA alerts and controls.
+background, SLA alerts, controls, messages to Slack and Teams, the versions of Qualys, certificates of your own
+authorities, the signature of a package, and scans of Yaqiz itself.
 
 **Start here, whatever the problem:**
 
@@ -37,6 +38,8 @@ Contents:
 * [Scripts and the API](#scripts-and-the-api)
 * [Upgrades](#upgrades)
 * [Server resources and license](#server-resources-and-license)
+* [A scanner names weaknesses in the images of
+  Yaqiz](#a-scanner-names-weaknesses-in-the-images-of-yaqiz-new-in-225) *(new in 2.2.5)*
 
 ---
 
@@ -113,7 +116,8 @@ are in the installation guide in the package (`docs/on-prem-installation.md`, se
 | The browser warns **NET::ERR_CERT_COMMON_NAME_INVALID** or "not secure" for a name | The names in the certificate, below | Browsers read the names from the **Subject Alternative Name**, not from the common name: ask for a certificate whose Subject Alternative Name lists every name and IP people use |
 | **NET::ERR_CERT_AUTHORITY_INVALID** | `openssl x509 -in deploy/certs/tls.crt -noout -issuer` | A self-signed certificate, or a missing intermediate: put the full chain (server certificate first, then the intermediates) in `tls.crt` |
 | `web` does not start after a certificate change | `sudo docker compose logs --since 10m web` | Usually a key that does not belong to the certificate: compare them as below |
-| A connector or ticketing tool with an internal CA fails with a certificate error | `curl -sv https://<tool-host>/ -o /dev/null` on the host | Put the CA certificate in `deploy/ca/` as a `.crt` file, then `sudo docker compose restart api worker beat` |
+| A connector or ticketing tool with an internal CA fails with a certificate error | `curl -sv https://<tool-host>/ -o /dev/null` on the host | Put the CA certificate in `deploy/ca/` as a `.crt` file, then `sudo docker compose restart api worker beat` ([below](#certificates-of-your-own-authorities-new-in-225)) |
+| **System status** warns under **Your own certificate authorities** *(2.2.5)* | The check names the certificate, its file or connector, and the reason | Renew it, or take it out when nothing needs it any more. Then restart as above ([below](#certificates-of-your-own-authorities-new-in-225)) |
 
 **The names in the certificate in use, and the one the browser receives:**
 
@@ -185,6 +189,56 @@ echo | openssl s_client -connect 192.0.2.10:443 -servername vm.example.com 2>/de
    and restart `web`.
 
 Upgrades keep `deploy/certs`: release packages contain no certificate files.
+
+### Certificates of your own authorities *(new in 2.2.5)*
+
+Yaqiz trusts the certificates in `deploy/ca/` when it connects to your servers: LDAP, the mail server, connected tools,
+ticketing, webhooks, or a proxy that inspects TLS.
+
+1. Copy the certificate of the authority that signed the certificate of the server into `deploy/ca/`. The file must be
+   readable for everybody, and its name must end with `.crt`: rename a `.cer` file. *(Changed in 2.2.5)* PEM and the
+   binary format of Windows (DER) both work.
+2. Restart, because Yaqiz reads the folder only when it starts:
+
+   ```bash
+   sudo docker compose restart api worker beat
+   ```
+
+   With Kubernetes, the certificates are in the Secret that `extraCASecret` names. After a change there:
+
+   ```bash
+   kubectl -n yaqiz rollout restart deployment yaqiz-api yaqiz-worker yaqiz-beat
+   ```
+
+3. Open **Settings › System status**. **Your own certificate authorities** names a file that Yaqiz cannot read, and one
+   that is not in use yet. A file that cannot be read no longer stops the start of Yaqiz or its other connections: it is
+   left out.
+
+**What these certificates need from spring 2027 on.** Yaqiz then moves to a newer version of Python, which checks
+certificates more strictly. Some authorities that companies made themselves do not pass this check. Then the sign-in
+with LDAP, mail or a connected tool would stop working. Until then, everything works as before: you have time to renew
+them.
+
+* **The certificate of an authority** needs Basic Constraints (marked as critical), Key Usage and a Subject Key
+  Identifier. System status already looks at them, also at those of your connectors, and names the ones that will be
+  refused.
+* **The certificate of each server** that this authority signed needs an Authority Key Identifier. System status does
+  not look at them: only you can. A certificate that a server signed for itself, with its own name in it, is fine as it
+  is.
+* The connection to your own PostgreSQL server does not use this check.
+
+To look at the certificate of a server:
+
+```bash
+openssl s_client -connect ldap.example.com:636 </dev/null 2>/dev/null | openssl x509 -noout -subject -ext authorityKeyIdentifier
+```
+
+The answer must hold the line `X509v3 Authority Key Identifier`. For LDAP with StartTLS (port 389), add `-starttls ldap`
+after the address, and for a mail server on port 587 `-starttls smtp`:
+
+```bash
+openssl s_client -connect mail.example.com:587 -starttls smtp </dev/null 2>/dev/null | openssl x509 -noout -subject -ext authorityKeyIdentifier
+```
 
 ---
 
@@ -298,6 +352,7 @@ Each such check keeps a web worker busy for longer: raise the value in small ste
 | The **End of life** filter or badge disagrees with the finding's title | The finding's **End of life (EOS/EOL)** row: **set by hand** | Since 1.1.24 someone can set it to **Yes** or **No** by hand, and it stays on later uploads. **Edit › End of life (EOS/EOL)** › **Automatic** works it out again |
 | A dashboard widget or a report block shows "Unknown filter: …" instead of numbers; a scheduled report fails with it | The widget's or block's **Filters (JSON)**, the schedule's **Runtime filters (JSON)** | Saved before 1.1.12 with a misspelt key, or a key of another data model; earlier versions did not check it and counted too much. Correct or remove the key ([2. Filter queries](02-filter-queries.md), section 8) |
 | After the upgrade to 2.0.0 the **Filters (JSON)** of a widget, block or schedule show other keys, for example `scanner` instead of `test_type`, or a key typed as before is refused with "Unknown filter: test_type. …" *(2.0.0)* | The keys of the box | Expected: the boxes use the v3 names. Filters saved before keep working and are shown with the v3 names; a 1.x key typed now is unknown. Type the v3 name ([2. Filter queries](02-filter-queries.md#v3-names-of-the-filter-keys-200)) |
+| A dashboard says "This page could not be displayed" *(1.1.0 to 2.2.4)* | `cat VERSION`; the names of the tags on this dashboard | In these versions, the name of a tag could take a whole dashboard away. Upgrade to 2.2.5 or later. If a chart then says "This chart could not be displayed", the rest of the page still works: tell your vendor which chart it is |
 | Counts changed after the upgrade to 1.1.12 | The filters of the widget, block or saved address | `"is_open": "false"` and other "No" answers now select the opposite of "Yes"; **Needs attention** counts open findings only; **Outside of SLA** leaves out accepted, false positive and out-of-scope findings; runtime report filters narrow every block. See [2. Filter queries](02-filter-queries.md), section 8 |
 | A chart grouped by **Category** shows Windows OS, Web, … instead of SAST, Container, … | The widget's **Group by** | Since 1.1.12 **Category** is the vulnerability category. For the category of the scanner, choose **Scanner category** (**Tool category** before 1.1.30) |
 | An asset shows **Not graded** (—) instead of a grade | Its **Last scanned** | Nothing has been scanned on it yet: upload a scan. *(1.1.30)* 1.1.29 showed it as **No health score**; versions before 1.1.12 showed such an asset as A |
@@ -437,6 +492,7 @@ settings and the NVD data: [Software check](../administration/09-software-check.
 | **Test connection** says "Sign-in refused: … answered HTTP 401 Unauthorized." (or 403 Forbidden) | The credentials in the form; the account in the tool | 401: wrong or expired credentials, enter them again. 403: the account signs in but may not use the API, or may not see what the connector reads; give it that permission in the tool |
 | **Test connection** says "… answered 404 Not Found for …: check the server URL, and that it is the product this connector is for" | The **Server URL**: no extra path, the right port | The address points to another product, or to a version that has no such API. Use the address of the tool's own server |
 | **Test connection** says "Yaqiz did not connect: Requests to … are not allowed: it is an internal address." | **Settings › System settings › Outbound connections** | A superuser allows the host or its network there, then test again |
+| A Qualys connector says "… does not offer version … of the Qualys …" *(2.2.5)* | The **API version** of the connector, for Qualys Web Application Scanning the **KnowledgeBase version** | Your Qualys platform is older than this version, or Qualys has ended it. Choose another version and press **Test connection**. 6.0 is the newest; Qualys ends 5.0 in August 2027, and parts of 2.0 in December 2026. The findings stay as they are until a sync works again ([Qualys VMDR](../tools/02-api-connectors.md#qualys-vmdr)) |
 | A ManageEngine connector *(1.1.23)* says "The server answered, but not like ServiceDesk Plus with an asset list" (or "… Endpoint Central with a computer list") | The **Server URL**: on premises the server with its port, such as `https://sdp.example.com:8080`; in the cloud the portal URL | Correct the address, then test again |
 | ServiceDesk Plus says "ServiceDesk Plus refused the asset list (status …): check that the technician or OAuth scope may view assets." | The technician's role in ServiceDesk Plus; in the cloud, the scope of the refresh token | Give the technician permission to view assets, or generate the refresh token with the scope `SDPOnDemand.assets.READ` |
 | ServiceDesk Plus says "No asset would be brought in: check Bring in and the skipped states." | **Bring in**, **Also bring in these product types**, **Skip assets in these states** | Tick **Computers** or **Servers and virtual machines**, name the product types you use, or remove a state you skip by mistake |
@@ -448,6 +504,8 @@ settings and the NVD data: [Software check](../administration/09-software-check.
 | Tickets are not created | The mapping's mode on **Respond › Ticketing**; the finding's ticket shows **Sync error** | **Manual** mappings push only on request; a sync error names the tracker's answer (permission, missing field, workflow) |
 | A webhook receiver does not recognise the events after the upgrade to 2.0.0, or one set up since gets `assessment_added` and `scan_created` instead of `engagement_added` and `test_added` *(2.0.0)* | The **Payload format** of the webhook (**Settings › Notifications › Outbound webhooks**) or of the generic webhook tracker (**Respond › Ticketing**); the `event` of the payload and the `X-Yaqiz-Event` header | **2.0** sends the new event names (`assessment_added`, `scan_created`, `assessment_closed`, `assessment_upcoming`) and names a ticket's bundle `bundle`; **1.x** sends the old ones (`engagement_added`, `test_added`, `close_engagement`, `upcoming_engagement`, `finding_group`). Webhooks and trackers that existed before the upgrade keep 1.x, new ones start with 2.0. Choose **1.x** for a receiver written for Yaqiz 1.x, or update the receiver and choose **2.0** |
 | Emails do not arrive | `sudo docker compose exec api python manage.py system_status --test-email you@example.com` | The command shows the mail server's answer; fix the SMTP settings with `./deploy/install.sh --smtp-…` |
+| Messages to Slack or Teams do not arrive *(2.2.5)* | **Settings › System status**: the check **Slack and Microsoft Teams**, then **Send a test message**. For playbooks: **Respond › Playbooks › Outbox** | The check and the test say why. Microsoft switched the addresses with `webhook.office.com` off in May 2026: make a new one ([Microsoft Teams](../connectors/04-notifications.md#microsoft-teams-changed-in-225)). When Teams has taken the message and the channel stays empty, look into the history of the flow in Power Automate |
+| Slack or Teams is switched on, but no message comes *(2.2.5)* | **Settings › Notifications › Team alerts**: is an event ticked for the channel? | Tick the events and click **Save**. After an installation, none is chosen |
 | **Advisories** stays empty | **Settings › Risk & matching › Advisory feeds**: each feed's last error | The server needs HTTPS to `www.cisa.gov`, `services.nvd.nist.gov`, `api.github.com` and the RSS feeds you use |
 
 ---
@@ -498,6 +556,7 @@ What changes in each version, and what to do before or after the upgrade, is in 
 | Symptom | Check | Fix |
 |---|---|---|
 | The downloaded package is tiny, `tar` fails, or `sha256sum -c` does not print `OK` | `ls -l yaqiz-*-onprem.tar.gz*` (the package has several hundred MB) | The file name or version was empty or wrong (for example an unset `$VERSION`), and the download saved an error page. Delete the files and download again with the version written out |
+| The check of the signature fails: `openssl` does not answer `Verified OK`, or `check-package.sh` says `NOT GOOD` *(2.2.5)* | Are the package and its `.sig` file of the same version, and complete? | Do not unpack the package. Download both files again. If the message comes again, tell your vendor. "The signature is missing" means that the `.sig` file is not beside the package; versions up to 2.2.4 have none ([Verify and extract](../installation.md#3-verify-and-extract)) |
 | The upgrade stops | Its last lines; `sudo ./deploy/status.sh` | The message says why. Nothing changed before the switch-over; after it, the backup the upgrade took is in `backups/` |
 | Pages look old or broken after an upgrade | | Reload the browser tabs that were open during the upgrade |
 | After going back from 2.2.2 to 2.2.1, findings keep the lower risk of a control, or an asset, finding or user cannot be deleted *(2.2.2)* | Whether the controls were switched off before going back | Versions before 2.2.2 do not know controls. **Recalculate** under **Settings › Risk & matching › Risk models** works out the risks without the controls. The older version cannot delete what a control refers to: upgrade to 2.2.2 again, or restore the backup the upgrade took ([Going back](../upgrade-notes.md#going-back-from-222)) |
@@ -538,6 +597,38 @@ What changes in each version, and what to do before or after the upgrade, is in 
 | The license status says "License verification is unavailable: …" and Yaqiz is view only | `sudo ./deploy/license.sh`; **Settings › License** | Yaqiz cannot check any license, for example because the installation is damaged; your license file is not the cause. Reinstall from your vendor's package (an [upgrade](../installation.md#upgrade) over the same folder keeps your data), and contact your vendor if the message stays |
 | The license status warns "this installation's ID has changed from … to …" *(2.0.4)* | `sudo ./deploy/license.sh --id` | The Installation ID is not the one recorded first, so a license issued for the earlier ID is refused. Contact your vendor before you ask for another license |
 | The license status says the server clock is behind the latest date seen *(1.1.21)* | `date` on the server; **Settings › System status** | If the clock is wrong now, set it right. If it is right now and was set too far ahead before, run `sudo ./deploy/license.sh --reset-clock`, send the request to your vendor and apply their reset code with `sudo ./deploy/license.sh --reset-clock reset.txt` |
+
+---
+
+## A scanner names weaknesses in the images of Yaqiz *(new in 2.2.5)*
+
+A scanner such as Trivy or Grype compares only the version of each part. It cannot see that Yaqiz does not use, or does
+not contain, the function with the weakness. So it can name weaknesses that do not affect Yaqiz.
+
+The package has a file for scanners, `sbom/yaqiz.openvex.json` (VEX). It says for each of these weaknesses why Yaqiz is
+not affected, and the scanner leaves them out. In 2.2.5, it names Pillow (CVE-2026-137940) and all Critical and High
+ones in the programs and libraries of Debian: 28 on 27 December 2026. We looked at each of them, and Debian has no
+correction yet. The lists on the release page (`yaqiz-<version>-sbom.zip`) hold the same file.
+
+In the installation folder, with Trivy, or with Grype from version 0.108 on:
+
+```bash
+trivy sbom sbom/api.cdx.json --vex sbom/yaqiz.openvex.json
+```
+
+```bash
+grype sbom:sbom/api.cdx.json --vex sbom/yaqiz.openvex.json
+```
+
+* The file works for the images as well: `trivy image --vex sbom/yaqiz.openvex.json …`.
+* A scanner still shows the Medium and Low ones of Debian, and those that nobody has rated.
+* Use the file only for Yaqiz: in another program, the same part can have the weakness.
+* Every version of Yaqiz brings the corrections that Debian has on the day of the build, so install the newest version.
+  Do not change anything inside the containers: what you change there is gone when the container is made again, at the
+  latest with the next upgrade.
+* `sbom/README.txt` in the package says what each list holds.
+
+---
 
 When none of this explains the problem, send the support bundle to the vendor with a short description: what you did,
 what you expected, what happened, and when.

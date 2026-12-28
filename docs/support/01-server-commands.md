@@ -3,11 +3,11 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. A version of this page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 2.2.4**; what each release added is marked with its version, such as *(1.1.25)*.
+one topic). Written for **Yaqiz 2.2.5**; what each release added is marked with its version, such as *(1.1.25)*.
 *(2.0.0)* **Unlock** on Settings › Users does what `unlock_account` does, the health check is also at
 `/api/v3/health/`, and `status.sh` lists only real errors. *(2.2.0)* The log can be written as JSON or sent to a syslog
-server (section 4), and two more addresses say whether Yaqiz runs (section 7). The settings added since 2.0.2 are in
-section 9.
+server (section 4), and two more addresses say whether Yaqiz runs (section 7). *(2.2.5)* `check-package.sh` checks the
+signature of a downloaded package (section 2). The settings added since 2.0.2 are in section 9.
 
 **First, go to the installation folder.** Every command below assumes it:
 
@@ -44,6 +44,7 @@ installation: the volumes hold the database and the uploaded files.
 |---|---|
 | Everything at a glance: services, health, configuration checks, recent errors | `./deploy/status.sh` |
 | The same checks as Settings › System status, as text or JSON | `docker compose exec api python manage.py system_status [--json]` |
+| Check a downloaded package before you unpack it *(new in 2.2.5)* | `./deploy/check-package.sh /path/to/yaqiz-<version>-onprem.tar.gz` |
 | Collect a support bundle for the vendor (secrets removed) | `./deploy/support-bundle.sh` |
 | Which version runs | `cat VERSION` and `docker compose images` |
 | Service list and health | `docker compose ps` |
@@ -94,7 +95,7 @@ archive). `--no-build` still uses images already loaded or pulled from `YQ_IMAGE
 | Option group | Options |
 |---|---|
 | Email (SMTP) | `--smtp-host`, `--smtp-port 587`, `--smtp-security starttls`, `ssl` or `none`, `--smtp-user`, `--smtp-password-file FILE`, `--smtp-from`, `--smtp-test you@example.com` (sends a test email at the end; the install fails if it is refused) |
-| External PostgreSQL (14-19) | `--db-host`, `--db-port 5432`, `--db-name yaqiz`, `--db-user yaqiz`, `--db-password-file FILE`, `--db-ca deploy/ca/db-ca.pem` *(2.2.4: the certificate of the authority that signed the server's; checks the server, `verify-full`)*, `--db-sslmode require` *(2.2.4: the default for a new server)*, `verify-ca`, `verify-full` or `disable`, `--db-move` (confirms moving an existing installation to another database server) |
+| External PostgreSQL (16-19; 14 and 15 for now, *2.2.5*) | `--db-host`, `--db-port 5432`, `--db-name yaqiz`, `--db-user yaqiz`, `--db-password-file FILE`, `--db-ca deploy/ca/db-ca.pem` *(2.2.4: the certificate of the authority that signed the server's; checks the server, `verify-full`)*, `--db-sslmode require` *(2.2.4: the default for a new server)*, `verify-ca`, `verify-full` or `disable`, `--db-move` (confirms moving an existing installation to another database server) |
 | Nightly backups | `--backup-time 02:30`, `--backup-keep 14`, `--no-backup-schedule`, `--backup-dir /mnt/backup/yaqiz [--backup-target share]`, `--backup-encrypt-to age1…`, `--backup-offsite user@host:/path [--backup-offsite-key FILE]`; `none` removes a setting (`--backup-offsite none`) |
 | After going back a version | `--use-database previous` or `--use-database current` (only when the script asks for it) |
 
@@ -131,6 +132,19 @@ Settings › System status, whether a nightly backup is scheduled, and the error
 *(2.0.0)* Under "Errors in the last 30 minutes" it lists only real errors: lines logged at the ERROR or CRITICAL level,
 Python tracebacks and the exception that ends them, or "none". Migration names such as `add_error_messages` no longer
 show there. The web address is checked at `/api/v3/health/`.
+
+### `check-package.sh`: who made this package?
+
+```
+./deploy/check-package.sh /path/to/yaqiz-<version>-onprem.tar.gz
+```
+
+*(New in 2.2.5)* Checks the signature of a package with the public key of the installed version,
+`deploy/yaqiz-release.pub`. Download the package and the file with the same name and `.sig` from the same page, put them
+into one folder, and run this before you unpack the package. It changes nothing, and it needs `openssl`. It answers
+`GOOD: …` when your vendor made the package and nobody changed it, otherwise `NOT GOOD: …` with the reason: do not
+unpack the package then. To check 2.2.5 itself, or a first installation, see [Verify and
+extract](../installation.md#3-verify-and-extract). Versions up to 2.2.4 have no signature.
 
 ### `support-bundle.sh`: diagnostics for the vendor
 
@@ -222,7 +236,7 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 | Command | What it does | Changes data |
 |---|---|---|
-| `system_status [--json] [--strict] [--test-email ADDRESS] [--wait-background SECONDS]` | The checks of Settings › System status: configuration, database, queue, background jobs, email, backups, license, disk. `--strict`: exit 1 when a check reports an error. `--test-email`: also send a test email (exit 2 if the mail server refuses it). | no |
+| `system_status [--json] [--strict] [--test-email ADDRESS] [--wait-background SECONDS]` | The checks of Settings › System status: configuration, database, queue, background jobs, email, backups, license, disk, *(2.2.5)* Slack and Teams, certificates of your own authorities. It only counts the playbooks and connectors with a problem; the page names them. `--strict`: exit 1 when a check reports an error. `--test-email`: also send a test email (exit 2 if the mail server refuses it). | no |
 | `install_license [<file> or -] [--status] [--installation-id] [--reset-clock [CODE]]` | Install a license file (`-` reads standard input), show the status, show this installation's ID *(1.1.21)*, or *(1.1.21)* (after a clock set too far ahead) make a clock reset request / apply the vendor's reset code (a file, the code, or `-`). `./deploy/license.sh` wraps it. | license and clock reset |
 | `unlock_account <username>` | Lift every sign-in lock on an account after failed attempts, for all addresses at once. *(2.0.0)* **Unlock** on Settings › Users › the user does the same. Recorded in the audit log. | yes (locks) |
 | `reset_mfa <username>` | Remove an account's two-step verification (authenticator and recovery codes), e.g. for the only administrator after losing the phone. Confirm the person's identity first. Recorded in the audit log. Other users: Settings › Users › the user › **Reset MFA**. | yes |
@@ -243,7 +257,7 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
 
-**2.0.0 to 2.2.3** add no management command. 2.0.1 to 2.0.4 and 2.2.1 change nothing in the database either; the
+**2.0.0 to 2.2.5** add no management command. 2.0.1 to 2.0.4, 2.2.1, 2.2.4 and 2.2.5 bring no migration either; the
 migrations of 2.0.0, 2.1.0, 2.2.0, 2.2.2 and 2.2.3 are listed below. **1.1.30** adds one management command,
 `prune_location_links` (above); its migrations add no table or column (below). **1.1.17 to 1.1.29** add no management
 command. *(1.1.21)* `install_license` gained `--installation-id` and `--reset-clock`, which `./deploy/license.sh --id`
@@ -537,7 +551,10 @@ openssl s_client -connect <host>:443 -servername <host> </dev/null 2>/dev/null |
 
 A certificate from an internal CA, for a connector's server or an identity provider, goes in `deploy/ca/` as a `.crt`
 file, then `docker compose restart api worker beat` (the containers read `deploy/ca/` when they start;
-`docker compose up -d` alone does not restart them).
+`docker compose up -d` alone does not restart them). *(2.2.5)* The file can be PEM or the binary format of Windows (DER).
+Settings › System status names a file that Yaqiz cannot read, one that is not in use yet, and a certificate that a later
+version will refuse ([Certificates of your own
+authorities](05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225)).
 
 ---
 
@@ -640,6 +657,7 @@ section 9.
 | An NVD feed file is too large to upload in Settings › Risk & matching › Software check *(1.1.15)* | copy it into `deploy/feeds/` and run `docker compose exec api python manage.py import_nvd_files /app/feeds/<file>` (section 3) |
 | Scheduled syncs or feeds do not run | `docker compose ps beat`; `docker compose logs --since 2h beat` |
 | Emails do not arrive | `docker compose exec api python manage.py system_status --test-email you@example.com` |
+| Messages to Slack or Teams do not arrive *(2.2.5)* | Settings › System status: the check **Slack and Microsoft Teams**, then **Send a test message** ([5. Troubleshooting](05-troubleshooting.md#connectors-tickets-email-and-advisories)) |
 | Disk full | `df -h`; `docker system df`; `du -sh backups/`; lower the retention: `./deploy/schedule-backups.sh --keep 7` |
 | "View only" banner, or "No license is installed" / "license was not accepted" | `./deploy/license.sh` shows the status and the Installation ID; send the ID to your vendor and install the license with `./deploy/license.sh customer.lic` |
 | `upgrade.sh` stops with "The installed license names no installation" or "… is for installation …, and this installation is …" *(1.1.25)* | nothing was changed: `./deploy/license.sh --id` shows the ID to send to your vendor; install the license you receive with `./deploy/license.sh new.lic`, or run the upgrade again with `--license new.lic`; `--license-later` upgrades anyway (view only until the license is installed) (section 2) |
@@ -657,6 +675,7 @@ cause is not clear, send `./deploy/support-bundle.sh`'s file to the vendor.
 | Command | 0 | 1 | Other |
 |---|---|---|---|
 | `backup.sh` | backup written (and copied) | failed, nothing written | 3: written, off-site copy failed |
+| `check-package.sh` *(2.2.5)* | the package is good | it is not, or it cannot be checked; the message says why | |
 | `system_status --strict` | no errors | a check reports an error | 2: the test email was refused (`--test-email`) |
 | `check_software`, `import_nvd_files` *(1.1.15)* | done | a software item could not be checked, a check was already running, or a file could not be loaded (the last line says which) | |
 | `install.sh`, `upgrade.sh`, `restore.sh` | done | stopped; the message says why. Options, settings and the backup to restore are checked before anything changes. A failure after an upgrade switched over leaves the new version in place (go back as in the installation guide, Upgrades, or restore the backup taken before it); a failed restore leaves the safety backup in `<backup folder>/pre-restore-<time>`. Then `./deploy/status.sh` and `docker compose logs` | |

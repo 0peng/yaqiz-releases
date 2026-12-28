@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 2.2.4 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 2.2.5 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -18,7 +18,7 @@ of assets, the `software` category, end of life set by hand, the asset category 
 changes, and section 3.9, were written from the migrations and models of those versions. 2.1.0 and 2.2.0 add retests,
 SSO group mappings, saved views, the score breakdown and the steps of the SLA alerts (sections 1.3, 1.4, 3.13 to 3.15,
 5.7 and 5.8); those queries, and section 6.3, were run on a 2.2.1 database (PostgreSQL 16) with fictional data. Written
-for **Yaqiz 2.2.4**; what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL
+for **Yaqiz 2.2.5**; what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL
 that PostgreSQL 14 to 19 support.
 
 *(1.1.29)* 1.1.29 gives the screens Yaqiz's own words (assessments, scans, scanners, **Open**, **Fixed** …) and keeps
@@ -36,7 +36,8 @@ Viewer, Uploader and Analyst, and ends quick acceptance ([Conventions](#conventi
 *(2.1.0 and 2.2.0)* Both add tables and columns and rename none, so every query for an earlier version still works
 (section 1.4). 2.0.1 to 2.0.4 and 2.2.1 change nothing in the database. *(2.2.2)* 2.2.2 adds tables and columns for the
 controls and renames none, so every query for an earlier version still works. *(2.2.3)* 2.2.3 adds a table and columns
-for the approval in steps and renames none, so the same is true for it.
+for the approval in steps and renames none, so the same is true for it. 2.2.4 and 2.2.5 change no table and no column;
+2.2.5 adds three rows to the end-of-support list (section 2.8).
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
 ([1. Server commands](01-server-commands.md), section 3), never with `UPDATE`, `DELETE`, `INSERT` or any other SQL
@@ -197,7 +198,8 @@ SELECT version() AS postgresql,
        pg_size_pretty(pg_database_size(current_database())) AS size;
 ```
 
-The bundled database is PostgreSQL 19. An external server must run PostgreSQL 14 to 19.
+The bundled database is PostgreSQL 19. An external server runs PostgreSQL 16 to 19. *(2.2.5)* Versions 14 and 15 still
+work, but a version of Yaqiz planned for autumn 2027 needs PostgreSQL 16 or newer.
 
 ### 1.2 Largest tables
 
@@ -282,7 +284,8 @@ ORDER BY app;
 ```
 
 On 2.2.0 and 2.2.1 the Yaqiz parts show these latest migrations. On 2.2.2, `findings` shows the migration `0021`
-instead, on 2.2.3 and 2.2.4 `core` shows `0027_control_approvers` and `findings` `0022_control_decisions`, and the others are the same:
+instead, on 2.2.3 to 2.2.5 `core` shows `0027_control_approvers` and `findings` `0022_control_decisions`, and the others
+are the same:
 
 | `app` | `latest_migration` |
 |---|---|
@@ -296,8 +299,8 @@ instead, on 2.2.3 and 2.2.4 `core` shows `0027_control_approvers` and `findings`
 | `inventory` | `0020_no_quick_acceptance` |
 | `software` | `0002_softwareitem_source_connector` |
 
-1.1.17, 1.1.20, 1.1.22, 1.1.25, 1.1.26, 2.0.1 to 2.0.4 and 2.2.1 add none: 1.1.25 and 1.1.26 show the same as 1.1.24,
-2.0.1 to 2.0.4 the same as 2.0.0, and 2.2.1 the same as 2.2.0.
+1.1.17, 1.1.20, 1.1.22, 1.1.25, 1.1.26, 2.0.1 to 2.0.4, 2.2.1, 2.2.4 and 2.2.5 add none: 1.1.25 and 1.1.26 show the same
+as 1.1.24, 2.0.1 to 2.0.4 the same as 2.0.0, 2.2.1 the same as 2.2.0, and 2.2.4 and 2.2.5 the same as 2.2.3.
 
 *(2.2.2)* 2.2.2 added one, `findings` `0021`: the controls of assets, their requests and approvals, and what they do to
 a finding ([Controls](../findings/09-controls.md)). It renames nothing and rewrites no row. To check controls, use
@@ -694,8 +697,8 @@ ORDER BY e.builtin, e.name;
 The table `inventory_endofsupportentry` holds one row per entry: `name`, `pattern` (a regular expression, searched in
 the operating system in any letter case), `end_of_support`, the finding `severity`, `enabled`, `builtin`, and for
 built-in entries `builtin_key` and `builtin_end_of_support` (the date as shipped; `shipped_date` shows it when someone
-changed the date). Fresh after the upgrade there are 28 built-in rows and no asset is matched. Unlike the page, the
-counts here cover every asset, not only those you may view.
+changed the date). There are 31 built-in rows *(28 before 2.2.5)*, and on a new installation no asset is matched. Unlike
+the page, the counts here cover every asset, not only those you may view.
 
 The asset stores the result of the matching (migration `inventory 0005`): `operating_system` (empty: none),
 `operating_system_source` (`scan`, `manual` or empty), `operating_system_scan_type`, `operating_system_updated`,
@@ -2405,7 +2408,8 @@ connections** and section 7 of [1. Server commands](01-server-commands.md).
 
 Email notifications (**My alerts** and **Team alerts**) are handed to the mail server and are not stored, and neither
 are Slack and Teams messages of notifications. What is stored: the messages that playbooks send (**Outbox**), the
-state of notification webhooks, and in-app alerts.
+state of notification webhooks, and in-app alerts. *(2.2.5)* How the last message to Slack and to Teams ended is kept in
+the cache for 30 days, for the check **Slack and Microsoft Teams** of **Settings › System status**.
 
 ### 8.1 Pending or failed playbook messages
 
@@ -2898,6 +2902,7 @@ for … (unlock_account)".
 | Is a background upload queued or running? | `docker compose exec worker celery -A yaqiz inspect active`, `docker compose exec redis valkey-cli llen celery` ([1. Server commands](01-server-commands.md), section 6) |
 | Why did a scan upload, or an upload through the API, fail? | The error shown to the user or returned by the API; `docker compose logs --since 1h api worker \| grep -i -e error -e traceback` |
 | Was a notification email sent? | `docker compose logs --since 1h worker api`; with `YQ_EMAIL_BACKEND` set to the console backend, emails are only printed there. Test with `manage.py system_status --test-email you@example.com` |
+| *(2.2.5)* Did the last team alert to Slack or Teams arrive? | Not stored: how it ended is in the cache for 30 days. **Settings › System status**, **Slack and Microsoft Teams**, says when the last message was refused |
 | Is an account locked right now? | Not stored: the counters are in the cache. **Settings › Users** marks it **Locked**; **Unlock** on the user's page, or `manage.py unlock_account <username>`, lifts the locks |
 | Do scripts still use the 1.x API (`/api/v2/`)? | Not stored: the calls are counted in the cache. **Settings › System status**, **1.x API for scripts**: the script calls `/api/v2/` answered or refused in the last 30 days and the last caller. The switch itself is `legacy_api` of `core_systemsettings` (5.6) |
 | Who is signed in? | Sessions are not meant to be read; use the audit log's `login` and `logout` entries (11.1 with `l.action IN ('login', 'logout')`) |

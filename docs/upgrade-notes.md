@@ -18,11 +18,12 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [2.2.5](#upgrading-to-225) | On a single server there is nothing to do before the upgrade, unless a flow of your own, for example in Power Automate, reads the messages to Teams; a drop-in upgrade from 2.2.4 without a database migration. **Kubernetes or your own image registry**: push the images of 2.2.5 first. After the upgrade, open **Settings › System status**: it names an old address of Microsoft Teams, certificates of your own authorities that a later version refuses, and your own database server when it runs PostgreSQL 14 or 15. **Microsoft Teams**: messages to addresses with `webhook.office.com` do not arrive any more, so make a new address in Teams. **Qualys**: a connector with version 2.0 needs another version now, one with 5.0 before August 2027. Servers with Debian 11, Amazon Linux 2 or Oracle Linux 7 get an end-of-life finding within a day. From this version on, every package has a signature. Before you go back, read [Going back](#going-back-from-225) |
 | [2.2.4](#upgrading-to-224) | A security release, recommended for every installation. On a single server there is nothing to do; a drop-in upgrade from 2.2.3 without a database change. People who may see only some of the organizations now find only the teams of these organizations. **Kubernetes**: before the upgrade, push four images, and add programs of yours that connect to the database of the chart to `networkPolicy.dataStores.extraFrom`. **Your own image registry**: push all images of the package. **A virtual machine built from an older package**: the upgrade tells you at its end what to change on it |
 | [2.2.3](#upgrading-to-223) | Nothing to do; a drop-in upgrade from 2.2.2, and its database changes run by themselves. A superuser can ask for more than one approval of controls: first the owner of the finding, then for example AppSec and the VAPT lead. Until you set this up, one approval is enough, as before. Only a superuser can switch off **Block self-approval** now. Before you go back, read [Going back](#going-back-from-223) |
 | [2.2.2](#upgrading-to-222) | Nothing to do; a drop-in upgrade from 2.2.1, 2.2.0 and 2.1.x, and its database change runs by itself. A **control**, for example a web application firewall, can lower the risk of a finding after a second person has approved it; no risk changes before that. The Home tile **Reduced with controls** counts these findings now. **Findings › Fix first** has a new order: the risk level comes first, and the SLA date sorts within a level. Scripts that use `o=worklist` get the new order too, and webhooks for accepted risks get the messages about controls. Before you go back to 2.2.1, read [Going back](#going-back-from-222) |
 | [2.2.1](#upgrading-to-221) | Nothing to do; a drop-in upgrade from 2.2.0 and 2.1.x. Generated reports are kept: 2.2.0 deleted those older than 90 days, from 2.2.1 on nothing is deleted until you set `YQ_REPORT_RETENTION_DAYS` or `YQ_REPORT_RETENTION_MAX`. SAML sign-in works on a standard installation; if you set `YQ_SAML_*` before, check the points in the section |
-| [2.2.0](#upgrading-to-220) | Install 2.2.4 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
+| [2.2.0](#upgrading-to-220) | Install 2.2.5 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
 | [2.1.0](#upgrading-to-210) | Nothing to do; the database changes run by themselves. A scan update now closes a finding that the report itself marks as fixed, a false positive or not open, and reopens a finding you set to **Inactive** when the report lists it as open. For SAML sign-in, install 2.2.1 or later |
 | [2.0.4](#upgrading-to-204) | Nothing to do. The messages about the license are clearer |
 | [2.0.3](#upgrading-to-203) | Nothing to do; a security release, recommended for every installation. Changing your own password now ends your API token: give scripts that use it a new one. Only a superuser can relax the 1.x API, password sign-in, password length and inactivity settings |
@@ -59,11 +60,124 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 
 ## Every upgrade
 
+* *(New in 2.2.5)* Check the signature of the package before you unpack it ([Verify and
+  extract](installation.md#3-verify-and-extract)). It shows who made the package.
 * Your settings, certificates, data, backups and license are kept, and the upgrade takes a backup first.
 * Database changes are applied by the upgrade itself.
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System status** and fix anything it lists.
+
+## Upgrading to 2.2.5
+
+With 2.2.5, messages to Microsoft Teams work again with the addresses that Teams makes today, Qualys can be read with
+its newest interface, and **System status** says early what has to change on your side before a later version of Yaqiz.
+It is a drop-in upgrade from 2.2.4, 2.2.3, 2.2.2, 2.2.1, 2.2.0 and 2.1.x: your data, license and settings are kept, and
+2.2.5 brings no database migration. Coming from an older version, the database changes of the versions between run by
+themselves. Run the upgrade as usual ([installation guide](installation.md#upgrade)):
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.2.5-images.tar.gz
+```
+
+**Before the upgrade**
+
+* **A single server on 2.2.4**: nothing to do, unless you have a flow of your own for the messages to Teams (next point).
+* **A flow of your own**, for example in Power Automate, that reads `title` and `text` of the messages to Teams: change it
+  together with the upgrade, because it finds no text any more. The new form is an Adaptive Card under `attachments`.
+* **Kubernetes or your own image registry**: push the images of 2.2.5 first, as for every version.
+* **From 2.2.3 or older**: read [Upgrading to 2.2.4](#upgrading-to-224) first. With Kubernetes or your own image
+  registry, there is more to do before the upgrade, and with a virtual machine after it.
+* **Signature**: 2.2.5 is the first package that has one. Check it before you unpack the package ([Verify and
+  extract](installation.md#3-verify-and-extract)).
+
+**After the upgrade**
+
+Open **Settings › System status**. It says which of the first four points concern you. Apart from a flow of your own (see
+above), what worked with 2.2.4 still works, so you have time until the days below.
+
+* **Microsoft Teams, now**: Microsoft switched the old addresses for Teams (`….webhook.office.com`) off in May 2026, so
+  messages to them do not arrive. Make a new address in Teams, copy it into Yaqiz and into the playbooks that have their
+  own, and send a test message ([Microsoft Teams](connectors/04-notifications.md#microsoft-teams-changed-in-225)). If
+  your firewall or proxy allows only named servers, allow the one in the new address: it ends with
+  `.api.powerplatform.com` (HTTPS). Addresses with `logic.azure.com` that somebody made with Workflows in Teams ended as
+  well, on 30 November 2025: copy the new one from the flow. System status cannot tell them from addresses of Azure Logic
+  Apps, which still work, so send a test message.
+* **Certificates of your own authorities, before spring 2027**: Yaqiz then moves to a newer version of Python, which
+  checks certificates more strictly. System status names the certificates in `deploy/ca/` and in your connectors that it
+  will refuse. It does not look at the certificates of your servers: check them yourself ([Certificates of your own
+  authorities](support/05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225)).
+* **Your own PostgreSQL server, before autumn 2027**: a version of Yaqiz planned for then needs PostgreSQL 16 or newer.
+  Versions 14 and 15 still work ([Your own PostgreSQL server](installation.md#your-own-postgresql-server)). The database
+  in our package is not concerned.
+* **Passwords**: your installation keeps its minimum length, and every password that exists keeps working. When the
+  minimum is below 15 characters and two-step verification is not required for everybody, System status recommends to
+  raise it ([Local accounts](administration/02-sign-in.md#local-accounts)).
+* **Qualys**: look at your connectors yourself, because System status does not name them. Does one use version 2.0?
+  Change it now: Qualys names December 2026 as the end of its host list and its KnowledgeBase. After that, syncs fail,
+  but no finding is closed. In **Qualys VMDR**, choose 6.0 under **API version**, and in **Qualys Web Application
+  Scanning** 4.0 under **KnowledgeBase version**. Then press **Test connection** and save. Version 5.0 of Qualys VMDR ends
+  in August 2027: do the same before that. Until you change it, a connector keeps its version ([Qualys
+  VMDR](tools/02-api-connectors.md#qualys-vmdr), [Qualys Web Application
+  Scanning](tools/02-api-connectors.md#qualys-web-application-scanning)).
+
+**What you will see after the upgrade**
+
+* **Messages to Teams** are cards with the text and the button **Open in Yaqiz**. Teams shows the text exactly as it is.
+  In 1.1.0 to 2.2.4, the title of a finding from a scan could become a link in the channel. Write your own message in a
+  playbook as plain text.
+* **A test message** to Slack or Teams, under **Settings › System status** ([Send a test
+  message](connectors/04-notifications.md#send-a-test-message-new-in-225)).
+* **Outbox**: a message of a playbook that was answered with a redirect is now **Failed**. Up to 2.2.4 it was **Sent**,
+  but it never arrived.
+* **End of support**: servers with Debian 11, Amazon Linux 2 or Oracle Linux 7 get an end-of-life finding within a day
+  after the upgrade. If you pay the maker for longer support, change the day of the entry or switch it off
+  ([End-of-support list](administration/04-end-of-support-list.md#change-a-date-or-the-severity)).
+* **Qualys**: when Qualys writes into its answer that a version ends, Yaqiz still reads the whole list. Before, it could
+  miss the rest of a long list and close the findings of the hosts in it.
+* **The web app** is built with the current versions of its libraries, because some of the old ones got no corrections
+  any more. The pages look and work as before.
+* **Charts**: long names beside the bars stand on one line. When one chart cannot be drawn, it says so in its own place,
+  and the rest of the page stays. In 1.1.0 to 2.2.4, the name of a tag could take a whole dashboard away ("This page
+  could not be displayed").
+* **SAML**: an answer with a document type declaration (DTD) is refused. Identity providers do not send one, so nothing
+  changes for your people.
+* **Scans of our images**: the package has a file for scanners with the known weaknesses that do not affect Yaqiz ([A
+  scanner names weaknesses in the images of
+  Yaqiz](support/05-troubleshooting.md#a-scanner-names-weaknesses-in-the-images-of-yaqiz-new-in-225)).
+* **Requirements**: the pages name versions of Docker, Linux, PostgreSQL and Helm that still get corrections, and the
+  oldest browsers that a later version of Yaqiz will work with ([What you need](installation.md#what-you-need)). What ran
+  with 2.2.4 still runs.
+
+**For scripts**
+
+* A new call sends a test message to Slack or Teams, and System status has two more checks ([API
+  overview](automation/04-api.md#new-in-225)).
+
+### Going back from 2.2.5
+
+How to go back is described in the installation guide in the package (`docs/on-prem-installation.md`, section 7). To go
+back to 2.2.4, your data needs no other step. But look into `deploy/ca/` first (with Kubernetes: into the Secret that
+`extraCASecret` names), because 2.2.4 does not start with a file there that it cannot read:
+
+1. Take every file out that **System status** cannot read.
+2. Save every certificate in the binary format (DER) as PEM. This command names the files that are not PEM:
+
+   ```bash
+   cd /opt/yaqiz && grep -L BEGIN deploy/ca/*.crt
+   ```
+
+   For each of them, do this with its name in the place of `company-ca.crt`. The name stays, so a setting that names the
+   file, such as `YQ_LDAP_CA_FILE` in `.env`, still finds it:
+
+   ```bash
+   sudo openssl x509 -inform der -in deploy/ca/company-ca.crt -out company-ca.pem \
+     && sudo cp company-ca.pem deploy/ca/company-ca.crt
+   ```
+
+To go back further, also read [Going back from 2.2.4](#going-back-from-224).
+
+[2.2.5 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.5)
 
 ## Upgrading to 2.2.4
 
@@ -285,7 +399,7 @@ package (`docs/on-prem-installation.md`, section 4a).
 
 ## Upgrading to 2.2.0
 
-**Install 2.2.4 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
+**Install 2.2.5 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
 after 90 days ([Upgrading to 2.2.1](#upgrading-to-221)). On a server that still runs 2.2.0, set
 `YQ_REPORT_RETENTION_DAYS=0` in `.env` and run `docker compose up -d`.
 

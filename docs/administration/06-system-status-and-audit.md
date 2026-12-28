@@ -4,9 +4,10 @@
 
 Two pages tell administrators how the installation is doing and who did what. **System status** checks that Yaqiz is
 configured and healthy; the **audit log** records changes and sign-ins. This page explains both, how to send a test
-email, the addresses a monitoring system can ask *(new in 2.2.0)*, and the alerts and notifications that reach
-administrators. Fixes on the server are described in the [support guide](../support/README.md); routing notifications
-to Slack, Teams and email in [Notifications](../connectors/04-notifications.md).
+email or, *new in 2.2.5*, a test message to Slack or Teams, the addresses a monitoring system can ask *(new in 2.2.0)*,
+and the alerts and notifications that reach administrators. Fixes on the server are described in the [support
+guide](../support/README.md); routing notifications to Slack, Teams and email in
+[Notifications](../connectors/04-notifications.md).
 
 ## System status
 
@@ -21,16 +22,18 @@ fix.
 | Check | What it tells you |
 |---|---|
 | **Background jobs** | The worker and scheduler run; without them background uploads, reports *(2.2.0)*, playbooks, emails and syncs stop |
-| **Database** | The database is reachable, its version and size. *(New in 2.2.4)* With your own database server also what the connection really does: a warning when it is not encrypted, a hint when the server's certificate is not checked |
+| **Database** | The database is reachable, its version and size. *(New in 2.2.4)* With your own database server also what the connection really does: a warning when it is not encrypted, a hint when the server's certificate is not checked. *(New in 2.2.5)* Says so when your own server runs PostgreSQL 14 (amber) or 15 (grey): a version of Yaqiz planned for autumn 2027 needs 16 or newer |
 | **Disk space** | Free space on the data disk: amber below 15% or 10 GB, red below 5% or 2 GB |
 | **Backups** | The last backup, its encryption and location, and the copy to another server |
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted and readable |
 | **Email** | A mail server is configured and the last playbook email did not fail |
+| **Slack and Microsoft Teams** *(new in 2.2.5)* | Messages that do not arrive: an old address of Teams, no address at all, or a last message that was refused; grey when a channel is switched on but no event is chosen |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed |
+| **Your own certificate authorities** *(new in 2.2.5)* | The certificates in `deploy/ca/` and in your connectors: which one has expired, cannot be read, is not in use before a restart, or will be refused by a later version of Yaqiz |
 | **License** | Valid, in trial, expiring, in grace or expired; a license for another installation; a server clock behind the latest date seen *(1.1.21)*; a license that names no installation *(1.1.25)*; a license that cannot be verified, or an Installation ID that has changed *(2.0.4)*. The fix names the Installation ID |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded; amber after 3 days without an update |
 | **Owners and routing** *(new in 1.1.28)* | Assets that have waited more than an hour for their owners and vulnerability routing |
-| **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; what is wrong with the SAML settings *(2.2.1)*; administrators without MFA |
+| **Sign-in** | The active sign-in methods; incomplete LDAP or single sign-on settings; what is wrong with the SAML settings *(2.2.1)*; administrators without MFA; *(new in 2.2.5)* a recommendation when new passwords may have fewer than 15 characters and two-step verification is not required for everybody |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address |
 | **1.x API for scripts** *(new in 2.0.0)* | Whether scripts may still use `/api/v2/`, how many script calls it answered (or refused) in the last 30 days, and who called last |
 | **Time zone and clock** | The server time zone and time |
@@ -64,12 +67,37 @@ downloaded or is not valid, when a file cannot be read, or when the site is not 
 stops answering, people can still sign in with the metadata read before, for up to a day; the check says so
 ([Single sign-on (SAML 2.0)](02-sign-in.md#single-sign-on-saml-20)).
 
-![System status with two warnings listed first](../user-guide/images/07-system-status.png)
+**Slack and Microsoft Teams** *(new in 2.2.5)*. Nobody notices a message that does not arrive, so this check looks for
+it. It is there when Slack or Teams is set up, for team alerts or in a playbook. It is amber when Yaqiz still has an
+address that Microsoft switched off in May 2026 ([Microsoft
+Teams](../connectors/04-notifications.md#microsoft-teams-changed-in-225)), when team alerts or a playbook have no
+address to send to, and when the last message was refused, whether it came from a team alert, a playbook or a test. It
+is grey when a channel is switched on but nothing is sent, because no event is chosen under **Settings › Notifications ›
+Team alerts**. An old address and a refused test make it amber only when something uses the address: an event is chosen
+for the channel, or a playbook sends to it. The card **Send a test message** always shows how the test ended. Teams only
+says that it has taken a message: when the flow in Teams fails after that, only the history of the flow shows it. The
+check looks at the messages of the last 30 days and at playbooks that are enabled and **Live**, and names a playbook
+only to people who may open it.
+
+**Your own certificate authorities** *(new in 2.2.5)*. This check is there when you gave Yaqiz certificates of your own
+authorities, in `deploy/ca/` or in a connector that is enabled. It names each one that has expired, that Yaqiz cannot
+read, or that is not in use yet, because Yaqiz reads the folder only when it starts. It also names those that a later
+version will refuse, with the reason: in spring 2027, Yaqiz moves to a newer version of Python, which checks
+certificates more strictly. Until then, everything works as before. What such a certificate needs, and how to look at
+the certificates of your servers, is in [Certificates of your own
+authorities](../support/05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225).
+
+![System status with two warnings listed first: Slack and Microsoft Teams with an old address, and Your own certificate
+authorities with a certificate that a later version of Yaqiz will refuse](../user-guide/images/07-system-status.png)
 
 **Send a test email.** In the **Send a test email** card, enter a **Recipient** (your own address by default) and click
 **Send test email**. The card shows what the mail server answered: accepted, or the reason it refused. This is the
-same path as notifications and the email action of playbooks. The button is off while email is not configured; up to 10
-test emails can be sent per hour.
+same path as notifications and the email action of playbooks. The button is off while email is not configured.
+
+**Send a test message** *(new in 2.2.5)*. This card is there when an address for Slack or Teams is stored. Click **Send
+to Slack** or **Send to Microsoft Teams**: the card shows what came back ([Send a test
+message](../connectors/04-notifications.md#send-a-test-message-new-in-225)). Up to 10 tests can be sent per hour, emails
+and messages together.
 
 ## Addresses for a monitoring system *(new in 2.2.0)*
 
@@ -174,5 +202,7 @@ check yours after the upgrade ([Notifications](../connectors/04-notifications.md
 * [System settings](07-system-settings.md)
 * [License](05-license.md)
 * [Sign-in](02-sign-in.md)
+* [Certificates of your own
+  authorities](../support/05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225)
 * [Support guide](../support/README.md): server commands and troubleshooting
 * [Notifications](../connectors/04-notifications.md)

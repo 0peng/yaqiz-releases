@@ -6,8 +6,17 @@ Connectors link Yaqiz with the tools around it. Connected tools pull findings fr
 report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; ticketing
 opens tickets for findings in Jira, ServiceDesk Plus and other trackers and keeps them in step; notifications reach
 people in the alert bell, by email, in Slack and Teams, and other systems through outbound webhooks. Written for Yaqiz
-2.2.4; what each release added is marked with its version, such as *(new in 1.1.23)*. 1.1.27, 2.0.2 to 2.0.4 and 2.2.1
+2.2.5; what each release added is marked with its version, such as *(new in 1.1.23)*. 1.1.27, 2.0.2 to 2.0.4 and 2.2.1
 change nothing in this section.
+
+New in 2.2.5: messages to Microsoft Teams need a new address, because Microsoft switched the old ones off in May 2026
+([Microsoft Teams](04-notifications.md#microsoft-teams-changed-in-225)). **Settings › System status** says when messages
+to Slack or Teams do not arrive, and sends a [test message](04-notifications.md#send-a-test-message-new-in-225).
+**Qualys VMDR** can be read with version 6.0 of the Qualys interface. Change Qualys connectors with version 2.0 now, and
+those with 5.0 before August 2027 ([API connectors](../tools/02-api-connectors.md#qualys-vmdr)). Certificates in
+`deploy/ca/` can also have the binary format of Windows, and System status names those that a later version of Yaqiz will
+refuse ([Certificates of your own
+authorities](../support/05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225)).
 
 New in 2.2.3: when a control is approved in steps, the people who have to decide get an alert in the bell: "Confirm
 control: …" or "Approve control: …" ([Alerts about controls](04-notifications.md#alerts-about-controls-new-in-222)).
@@ -88,7 +97,7 @@ tracker forms say what each tracker uses, and GitHub issues that Yaqiz closes ge
 | [Introduction to connectors](01-introduction.md) | Connected tools and ticketing, how a sync works and finds existing assets *(new in 1.1.23)*, records, who can set them up, network |
 | [Scanner connectors](02-scanner-connectors.md) | **Intake › Connected tools**: API connectors, **Test connection** and asset inventory connectors *(new in 1.1.23)*, the business owner from Endpoint Central *(new in 1.1.28)*, report files, mapping records, the license's asset limit *(new in 1.1.23)*, schedules, what a sync does, short interruptions *(new in 2.2.0)*, run summaries |
 | [Issue trackers](03-issue-trackers.md) | **Respond › Ticketing**: trackers, mappings, push modes, tickets, the risk of a finding with a control *(new in 2.2.2)*, the **Payload format** of a generic webhook *(new in 2.0.0)* |
-| [Notifications](04-notifications.md) | Slack, Teams, email, outbound webhooks and their **Payload format** *(new in 2.0.0)*, my alerts and team alerts, SLA alerts in steps *(changed in 2.2.0)*, alerts about controls *(new in 2.2.2)*, **Asset added** *(new in 1.1.28)*, advisory alerts |
+| [Notifications](04-notifications.md) | Slack, Teams with its new addresses *(changed in 2.2.5)*, a test message *(new in 2.2.5)*, email, outbound webhooks and their **Payload format** *(new in 2.0.0)*, my alerts and team alerts, SLA alerts in steps *(changed in 2.2.0)*, alerts about controls *(new in 2.2.2)*, **Asset added** *(new in 1.1.28)*, advisory alerts |
 
 ## Related sections
 

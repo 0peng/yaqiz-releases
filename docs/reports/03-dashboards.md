@@ -479,6 +479,9 @@ instead of a value, so these two options matter for asset and assessment ranking
 
 The widget menu (⋮) offers **Refresh**, and **Download CSV** for charts and tables.
 
+*(Changed in 2.2.5)* When one chart cannot be drawn, it says "This chart could not be displayed" in its own place, and
+the rest of the dashboard stays. In 1.1.0 to 2.2.4, the name of a tag could take a whole dashboard away.
+
 ## Related
 
 * [End of life dashboard](04-end-of-life-dashboard.md)

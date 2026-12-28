@@ -25,13 +25,22 @@ How to install Yaqiz on your own server, license it, upgrade it, run it day to d
 
 | Item | Requirement |
 |---|---|
-| Server | Linux **x86_64**: Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 12 (a VM is fine) |
+| Server | Linux **x86_64** that its makers still correct, for example Ubuntu 24.04 or 26.04, Debian 13, RHEL or Rocky Linux 9 (a VM is fine) *(changed in 2.2.5)* |
 | Size | 4 vCPU, 8 GB RAM, 50 GB disk (more disk for several hundred thousand findings) |
-| Software | **Docker Engine 24+** with the **Compose** plugin |
-| Network | A DNS name for the server (e.g. `vm.example.com`); inbound TCP **443** and **80**. Internet access is **not** required (outbound HTTPS is only needed for the optional vulnerability and advisory feeds and for cloud tools) |
+| Software | **Docker Engine 29** with the **Compose** plugin 2.17 or newer *(changed in 2.2.5)*, `bash`, `tar` and `openssl` |
+| Browsers | Chrome or Edge 111, Firefox 128, Safari 16.4, or newer *(new in 2.2.5)* |
+| Network | A DNS name for the server (e.g. `vm.example.com`); inbound TCP **443** and **80**. Internet access is **not** required (outbound HTTPS is only needed for the optional vulnerability and advisory feeds, for cloud tools, and for messages to Slack and Teams) |
 | Certificate | Your TLS certificate (full chain) and private key, or a self-signed one for a trial |
 | Time | Server clock synchronized (NTP) |
 | Access | `root` or `sudo` on the server |
+
+*(Changed in 2.2.5)* The versions of Linux and of the Docker Engine above still get corrections of weaknesses. What ran
+with 2.2.4 still runs, but check yours:
+
+* **Docker** corrects weaknesses only in version 29. Older ones from 24 on are not refused. A Docker that comes with
+  your Linux system is fine as long as the makers of this system correct it.
+* **Browsers** that worked with 2.2.4 still work. The versions above are the oldest ones that a later version of Yaqiz
+  will work with. They are from 2023 and 2024: keep your browsers up to date.
 
 To prepare the server with your IT team, use the pre-installation checklist in the package:
 `docs/pre-installation-checklist.md`. It lists everything to have ready before the installation day.
@@ -59,10 +68,11 @@ Run all the following commands in the same terminal. Set the version you are ins
 the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)):
 
 ```bash
-VERSION=2.2.4
+VERSION=2.2.5
 ```
 
-**Server with internet access** — download both files directly on the server:
+**Server with internet access** — download the three files directly on the server: the package, its checksum and,
+*new in 2.2.5*, its signature:
 
 ```bash
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
@@ -72,18 +82,60 @@ curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaq
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 ```
 
-**Air-gapped server** — download both files from the [Releases page](https://github.com/0peng/yaqiz-releases/releases/latest)
-on a computer with internet access, then copy them to the server with your approved transfer method (USB drive, file
-share, SCP).
+```bash
+curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sig
+```
+
+**Air-gapped server** — download the three files from the [Releases
+page](https://github.com/0peng/yaqiz-releases/releases/latest) on a computer with internet access. If 2.2.5 or a newer
+version is not installed yet, also get the public key there (step 3). Then copy them to the server with your approved
+transfer method (USB drive, file share, SCP).
 
 ### 3. Verify and extract
+
+The checksum shows that the download is complete:
 
 ```bash
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
 ```
 
-It must print `OK` (on your server: `shasum -a 256 -c …`). Extract into the installation folder — keep this folder, upgrades
-are done in the same place:
+It must print `OK` (on a Mac: `shasum -a 256 -c …`).
+
+*(New in 2.2.5)* The signature shows that your vendor made the package and that nobody changed it. Check it before you
+unpack the package. How you do it depends on what is installed:
+
+**First installation, or 2.2.4 or older is installed.** Get the public key
+[yaqiz-release.pub](../yaqiz-release.pub) from this repository:
+
+```bash
+curl -LO https://raw.githubusercontent.com/0peng/yaqiz-releases/main/yaqiz-release.pub
+```
+
+The next command shows the checksum of this key. Compare it with the one on the [release
+page](https://github.com/0peng/yaqiz-releases/releases/latest), and with the one that your vendor gives you in another
+way, for example by e-mail or by phone. If you do not have it yet, ask your vendor for it before you go on:
+
+```bash
+sha256sum yaqiz-release.pub
+```
+
+Then check the package. The command must answer `Verified OK`:
+
+```bash
+openssl dgst -sha256 -verify yaqiz-release.pub -signature yaqiz-$VERSION-onprem.tar.gz.sig yaqiz-$VERSION-onprem.tar.gz
+```
+
+**2.2.5 or newer is installed.** This version has brought the public key along, with a script. The script must answer
+`GOOD: …`:
+
+```bash
+/opt/yaqiz/deploy/check-package.sh yaqiz-$VERSION-onprem.tar.gz
+```
+
+If a check fails, do not unpack the package. Download the files again. If it fails again, tell your vendor.
+
+When the package is good, extract it into the installation folder — keep this folder, upgrades are done in the same
+place:
 
 ```bash
 sudo mkdir -p /opt/yaqiz && sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
@@ -97,7 +149,9 @@ sudo cp fullchain.pem /opt/yaqiz/deploy/certs/tls.crt && sudo cp private.key /op
 
 For a trial without a certificate, skip this step and use `--tls self-signed` below. If Yaqiz must trust an internal
 CA (LDAPS, an internal identity provider, internal Jira or GitLab, a TLS-inspecting proxy), copy those CA certificates
-to `/opt/yaqiz/deploy/ca/*.crt`.
+to `/opt/yaqiz/deploy/ca/*.crt`: readable for everybody, as PEM or *(new in 2.2.5)* in the binary format of Windows (DER).
+From spring 2027 on, Yaqiz checks them more strictly: what they need is in [Certificates of your own
+authorities](support/05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225).
 
 ### 5. Install
 
@@ -124,14 +178,19 @@ minutes.
 | `--admin-email ADDRESS` | Email address of the initial administrator |
 | `--smtp-host NAME` with `--smtp-from`, `--smtp-user`, `--smtp-port`, `--smtp-security` | Your mail server, for notifications and the playbooks' emails |
 | `--smtp-test ADDRESS` | Send a test email; the installation fails if your mail server refuses it |
-| `--db-host NAME` with `--db-name`, `--db-user`, `--db-ca`, `--db-sslmode` | Your own PostgreSQL 14–19 server instead of the bundled database (see [below](#your-own-postgresql-server)) |
+| `--db-host NAME` with `--db-name`, `--db-user`, `--db-ca`, `--db-sslmode` | Your own PostgreSQL 16–19 server instead of the bundled database (see [below](#your-own-postgresql-server)) |
 | `--time-zone NAME`, `--backup-time HH:MM`, `--backup-keep N` | Time zone (default: the server's), the time of the nightly backup (02:30) and how many backups to keep (14) |
 | `--backup-dir PATH` with `--backup-target share`, `--backup-encrypt-to KEY`, `--backup-offsite USER@HOST:PATH` with `--backup-offsite-key FILE` | Write the backups to a mounted share, encrypt them, copy them to another server (see [Operations](#operations)) |
 
 #### Your own PostgreSQL server
 
-Create an empty database and a user that owns it on your PostgreSQL 14 to 19 server, then install with `--db-host`,
+Create an empty database and a user that owns it on your PostgreSQL 16 to 19 server, then install with `--db-host`,
 `--db-name` and `--db-user`; the installer asks for the password and connects before it starts anything.
+
+*(Changed in 2.2.5)* PostgreSQL 14 and 15 still work, but a version of Yaqiz planned for autumn 2027 needs PostgreSQL 16
+or newer. PostgreSQL 14 has had no corrections of weaknesses since 12 November 2026, and version 15 gets them only until
+11 November 2027. If you use one of them, **Settings › System status** and the installer say so. The bundled database is
+not concerned.
 
 *(Changed in 2.2.4)* A new database server must offer an encrypted connection. If it does not, the installer stops and
 names the two ways out: switch TLS on at the server, or accept clear text on purpose with `--db-sslmode disable`. With
@@ -169,7 +228,9 @@ section 8, in the package.
 
    Full access starts at once, without a restart. The page then shows who the installation is licensed to, the
    expiry date and the usage.
-4. **Settings › System status**: fix anything it lists, and send a test email.
+4. **Settings › System status**: fix anything it lists, and send a test email. *(New in 2.2.5)* For messages to Slack or
+   Teams, first enter the address under **Settings › System settings**, section **Notifications**. Then send a test
+   message here ([Send a test message](connectors/04-notifications.md#send-a-test-message-new-in-225)).
 5. Connect **LDAP / Active Directory** or **single sign-on** (OpenID Connect or, *from 2.2.1 on*, SAML 2.0;
    [Sign-in](administration/02-sign-in.md)), and create users, groups and roles. *(New in 2.1.0)* The groups of your
    directory or identity provider can fill the groups of Yaqiz under **Settings › SSO group mappings**. To give a team
@@ -218,9 +279,18 @@ disruption budgets and a network policy for all pods. Two example value files ar
 - `deploy/kubernetes/yaqiz/values-airgapped.yaml` — in-cluster datastores and an internal image registry, for a
   cluster with no internet access.
 
+*(Changed in 2.2.5)* You need:
+
+- a Kubernetes version that its makers still correct ([list](https://kubernetes.io/releases/)); the chart accepts 1.23
+  and newer;
+- Helm 4, or Helm 3.14 or newer: the Helm project ends version 3 on 10 February 2027;
+- an Ingress controller that still gets corrections. ingress-nginx of the Kubernetes project has had none since March
+  2026: do not start with it. With another controller, set the largest size of an upload in the way it asks for, for
+  example under `ingress.annotations`: the chart sets it only for ingress-nginx.
+
 First push the four images `yaqiz/api`, `yaqiz/web`, `yaqiz/postgres` and `yaqiz/valkey` (loaded from the package's
 images tarball) to a registry your cluster can reach. *(Changed in 2.2.4: before, only the first two.)* Then, in the
-extracted package (`/opt/yaqiz`):
+extracted package (`/opt/yaqiz`), with the name of your Ingress class, which `kubectl get ingressclass` shows:
 
 ```bash
 helm install yaqiz deploy/kubernetes/yaqiz \
@@ -228,7 +298,7 @@ helm install yaqiz deploy/kubernetes/yaqiz \
   --set image.registry=registry.example.com/yaqiz \
   --set siteUrl=https://vm.example.com \
   --set ingress.host=vm.example.com \
-  --set ingress.className=nginx
+  --set ingress.className=your-ingress-class
 ```
 
 Secrets (`YQ_SECRET_KEY`, `YQ_DATA_KEYS`, and the passwords of the database, the job queue and the administrator) are
@@ -264,11 +334,19 @@ the upgrade takes a backup first.
 
 1. **Read the release notes** of the new version on its release page and, if you skip versions, the
    [upgrade notes](upgrade-notes.md): they start with a table of what each version asks of you.
-2. **Download and verify** the new version as in [steps 2 and 3](#2-download-the-release).
-3. **Extract it over your installation folder and upgrade:**
+2. **Download** the new version with its `.sha256` and its `.sig` file as in [step 2](#2-download-the-release).
+3. **Verify it, extract it over your installation folder and upgrade:**
 
    ```bash
-   VERSION=2.2.4
+   VERSION=2.2.5
+   ```
+
+   *(New in 2.2.5)* Check the package before you extract it, with its `.sig` file beside it. When 2.2.4 or older is
+   installed, do this as in [step 3](#3-verify-and-extract), and leave out the next command. When 2.2.5 or newer is
+   installed, its script checks the package:
+
+   ```bash
+   /opt/yaqiz/deploy/check-package.sh yaqiz-$VERSION-onprem.tar.gz
    ```
 
    ```bash
@@ -302,21 +380,23 @@ the server setting `YQ_API_DOCS` for the interactive API documentation page (see
 [Server commands](support/01-server-commands.md)) and ships an optional Kubernetes install (see [Kubernetes](#kubernetes)):
 read [Upgrading to 2.0.1](upgrade-notes.md#upgrading-to-201) and [Upgrading to 2.0.2](upgrade-notes.md#upgrading-to-202).
 
-*(New in 2.2.4)* 2.0.3 to 2.2.4 are drop-in upgrades too: their database changes run by themselves, and you need not
-change any setting. Upgrade straight to 2.2.4, not to 2.2.0, which deletes generated reports older than 90 days. If you
-use your own image registry, push all images of the package. Coming
-from 2.1.0 or earlier, expect SLA alerts soon after the upgrade if **Notify on SLA breach** is on. Coming from 2.0.2 or
-earlier, also tell your users that changing their own password now ends their API token: see [Upgrading to
-2.2.4](upgrade-notes.md#upgrading-to-224) and the sections below it. The upgrade does not add new settings to your
+*(New in 2.2.5)* 2.0.3 to 2.2.5 are drop-in upgrades too: their database changes run by themselves, and the upgrade
+needs no change of a setting. Upgrade straight to 2.2.5, not to 2.2.0, which deletes generated reports older than 90
+days. If you use Kubernetes or your own image registry, push the images of the package first. Afterwards, **Settings ›
+System status** names what has to change on your side, for example an old address of Microsoft Teams. Coming from 2.1.0
+or earlier, expect SLA alerts soon after the upgrade if **Notify on SLA breach** is on. Coming from 2.0.2 or earlier,
+also tell your users that changing their own password now ends their API token: see [Upgrading to
+2.2.5](upgrade-notes.md#upgrading-to-225) and the sections below it. The upgrade does not add new settings to your
 `.env`: to use one, such as SAML single sign-on, copy its lines from the new `.env.example`.
 
 Each release page also lists the exact commands for that version. Afterwards you can delete the previous
 `yaqiz-<old version>-images.tar.gz` to free disk space. Coming from **1.1.7 or earlier**, the upgrade also moves the
 bundled database to PostgreSQL 19: check the free disk space first (see
 [Upgrading to 1.1.8](upgrade-notes.md#upgrading-to-118)). Going back to the previous version is described in
-`docs/on-prem-installation.md`, section 7, in the package. Before you go back from 2.2.4, 2.2.3 or
-2.2.2, read [Going back from 2.2.4](upgrade-notes.md#going-back-from-224) *(new in 2.2.4)*: versions before 2.2.3 do not
-know everything that these store.
+`docs/on-prem-installation.md`, section 7, in the package. Before you go back from 2.2.5, 2.2.4, 2.2.3 or 2.2.2, read
+[Going back from 2.2.5](upgrade-notes.md#going-back-from-225) *(new in 2.2.5)*: 2.2.4 does not start when `deploy/ca/`
+holds a file that it cannot read, for example a certificate in the binary format of Windows, and versions before 2.2.3
+do not know everything that the newer ones store.
 
 ## Operations
 
@@ -326,6 +406,8 @@ Run these in `/opt/yaqiz`:
 |---|---|
 | Status, configuration check and recent errors | `sudo ./deploy/status.sh` (the same as **Settings › System status**) |
 | Every command for operating and troubleshooting | `sudo ./deploy/help.sh` (one topic: `sudo ./deploy/help.sh backup`, or `database`, `queue`, `tls`, …), explained in **`docs/cli-reference.md`** in the package and in the [support guide](support/01-server-commands.md). Every script answers `--help` without changing anything |
+| Check a downloaded package before you unpack it *(new in 2.2.5)* | `./deploy/check-package.sh /path/to/yaqiz-<version>-onprem.tar.gz` ([Verify and extract](#3-verify-and-extract)) |
+| Scan the parts of Yaqiz for known weaknesses *(new in 2.2.5)* | With your own scanner, for example Trivy: `trivy sbom sbom/api.cdx.json --vex sbom/yaqiz.openvex.json`. The file after `--vex` names the weaknesses that do not affect Yaqiz ([explanation](support/05-troubleshooting.md#a-scanner-names-weaknesses-in-the-images-of-yaqiz-new-in-225)) |
 | Backup (database, files, settings, certificates), checked after writing | Nightly by default; now: `sudo ./deploy/backup.sh --keep 14` |
 | Check the backup settings / check a backup | `sudo ./deploy/backup.sh --check` / `sudo ./deploy/backup.sh --verify` (add `--identity <key file>` to also read the content of an encrypted backup) |
 | Encrypt the backups | `sudo ./deploy/backup.sh --new-key yaqiz-backup.key` creates a key pair (keep the key file off the server), then `sudo ./deploy/install.sh --host vm.example.com --backup-encrypt-to age1…` with the public key it prints |

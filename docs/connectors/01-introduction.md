@@ -122,7 +122,8 @@ See [Users, groups and roles](../administration/01-users-groups-roles.md).
   moment, most connectors send the request up to three times ([What a sync
   does](02-scanner-connectors.md#what-a-sync-does)).
 * Keep **Verify TLS certificate** on. For a server with a certificate from an internal CA, the server administrator
-  puts the CA certificate into `deploy/ca/` ([Certificates](../support/05-troubleshooting.md#certificates)).
+  puts the CA certificate into `deploy/ca/` ([Certificates of your own
+  authorities](../support/05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225), *changed in 2.2.5*).
 * Passwords, tokens and keys are stored encrypted and never shown again. When you edit a connector, leave a secret
   field empty to keep the stored value.
 

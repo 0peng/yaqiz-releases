@@ -5,7 +5,7 @@
 Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, upload
 reports, change statuses, manage accepted risks and controls, read dashboards. This page explains the basics every
 script needs: the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys,
-and what each release up to 2.2.4 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
+and what each release up to 2.2.5 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
 ready-to-run call for every function is in [API queries](../support/03-api-queries.md), and every filter key in
 [Filter queries](../support/02-filter-queries.md). To get a token, see [API tokens](03-api-tokens.md).
 
@@ -115,6 +115,25 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 *(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`, and
 so does the list of bulk changes (`/change-plans/`) *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter
 keys of bulk changes."]}`.
+
+## New in 2.2.5
+
+Scripts work as before. What is new:
+
+* **Test message**: `POST /api/v3/system-status/test-message/` with `{"chat": "slack"}` or `{"chat": "teams"}` sends a
+  test message to the stored address and answers whether it was accepted ([API
+  queries](../support/03-api-queries.md#send-a-test-message-to-slack-or-teams-changes-data-sends-a-message)). It needs
+  `config.settings`.
+* **System status**: `GET /api/v3/system-status/` has the checks `chat` (**Slack and Microsoft Teams**) and
+  `authorities` (**Your own certificate authorities**), each only when there is something to check. `chat` also has
+  `chats`: which of the two have a stored address and can be tested (`slack`, `teams`). The address itself is never shown.
+* **Outbox**: in `/api/v3/deliveries/`, a message that was answered with a redirect has the `status` `failed`. Before,
+  it was `sent`.
+* **Settings**: `minimum_password_length` is 15 on a new installation. Before, it was 9; an installation that exists
+  keeps its number. A script that creates people needs passwords of this length.
+* **`/api/v2/`** changes in the same way.
+
+What the upgrade changes on the screens is in [Upgrading to 2.2.5](../upgrade-notes.md#upgrading-to-225).
 
 ## New in 2.2.4
 

@@ -4,7 +4,7 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 2.2.4**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
+Written for **Yaqiz 2.2.5**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
 Statistics, Playbooks, Accepted risks …; see [what was renamed](../upgrade-notes.md#upgrading-to-200)) and since 1.1.29
 (Assessments, Scans, Upload scan, Open, Fixed …). The walkthrough was first written for 1.1.12; the passages that later
 releases changed say so, marked *(new in …)* or *(changed in …)*. What changed since 1.1.12:
@@ -63,6 +63,11 @@ releases changed say so, marked *(new in …)* or *(changed in …)*. What chang
   SLA date within a level; and the menu highlights the list you opened.
 * **2.2.3**: controls can be approved in steps, first by the owner of the finding and then for example by AppSec and the
   VAPT lead; the dialog **Add control** says who decides; and **My tasks** starts with **Waiting for your decision**.
+* **2.2.4**: people who may see only some of the organizations find only the teams of these organizations, and wide
+  tables in PDF reports are no longer cut off.
+* **2.2.5**: messages to Microsoft Teams with the addresses that Teams makes today, a test message to Slack and Teams,
+  two more checks of **System status**, version 6.0 of the Qualys interface, and passwords of 15 characters on a new
+  installation.
 
 Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on, email, backups) is covered by
 the installation guide, `docs/on-prem-installation.md`, in the release package, and summarized in
@@ -106,9 +111,9 @@ dashboards and reports with ready-made queries, the API calls, read-only databas
 | [2. Inventory](02-inventory.md) | Organizations, assets, the asset structure and bulk changes, assessments and scans, members and roles, giving access to many assets at once, the server owner and application owner *(new in 1.1.24)*, how many findings were fixed (**Remediated**, *new in 2.1.0*), the controls of an asset *(new in 2.2.2)* | Everyone; asset owners |
 | [3. Bringing in findings](03-bringing-in-findings.md) | Uploading scanner reports, **Preview changes** *(new in 2.1.0)*, one upload for many assets (matched by host or by an Asset column), Excel / Word / CSV findings, custom formats, also for Excel files *(new in 2.2.0)*, updating a scan, the 49 API connectors and the tool catalog, **Test connection** *(new in 1.1.23)*, collecting report files, CI/CD | Analysts, DevOps |
 | [4. Working with findings](04-working-with-findings.md) | Finding lists and filters (category, end of life, age, owner), **Fix first** *(new in 2.1.0)*, saved views *(new in 2.2.0)*, what a number opens, the finding page, statuses, retests *(new in 2.1.0)*, accepted risks and their approval, controls that lower a risk *(new in 2.2.2)*, bundles and write-ups, the Vulnerability explorer, Advisories | Analysts, asset owners |
-| [5. Automation and integrations](05-automation.md) | Playbooks, run history and outbox, incoming webhooks, playbooks and controls *(new in 2.2.2)*, ticketing in Jira, ServiceDesk Plus and other issue trackers, Slack and Teams, advisory alerts | Analysts, team leads |
+| [5. Automation and integrations](05-automation.md) | Playbooks, run history and outbox, incoming webhooks, playbooks and controls *(new in 2.2.2)*, ticketing in Jira, ServiceDesk Plus and other issue trackers, Slack and Teams *(changed in 2.2.5)*, advisory alerts | Analysts, team leads |
 | [6. Dashboards and reports](06-dashboards-and-reports.md) | Home and the posture score, the **Snapshot** *(new in 1.1.23)*, **Reduced with controls** *(changed in 2.2.2)*, dashboards, statistics with their filters (owner, category, age), Statistics pages of your own *(new in 1.1.18)*, cards and charts that open the findings they count, reports (also PDF, *new in 2.1.0*, with your logo and color, *new in 2.2.0*), layouts and schedules, how long reports are kept *(changed in 2.2.1)*, the calendar | Team leads, managers |
-| [7. Administration](07-administration.md) | Users, groups and roles, who approves controls *(new in 2.2.2)*, sign-in and sign-out after inactivity, SAML and **SSO group mappings** *(new in 2.1.0)*, unlocking accounts *(new in 2.0.0)*, resetting two-step verification, the landing page *(new in 1.1.19)*, the **Calendar** and **Bundles** switches *(changed in 1.1.26)*, SLAs and risk models, the end-of-support list, vulnerability routing *(new in 1.1.24)*, advisory feeds, notifications, the API and the 1.x API switch *(new in 2.0.0)*, optional features, license, System status, audit logs, command-line help | Administrators |
+| [7. Administration](07-administration.md) | Users, groups and roles, who approves controls *(new in 2.2.2)*, sign-in and sign-out after inactivity, SAML and **SSO group mappings** *(new in 2.1.0)*, unlocking accounts *(new in 2.0.0)*, resetting two-step verification, the landing page *(new in 1.1.19)*, the **Calendar** and **Bundles** switches *(changed in 1.1.26)*, SLAs and risk models, the end-of-support list, vulnerability routing *(new in 1.1.24)*, advisory feeds, notifications, the API and the 1.x API switch *(new in 2.0.0)*, optional features, license, System status with a test message to Slack and Teams *(new in 2.2.5)*, audit logs, command-line help | Administrators |
 
 New to Yaqiz? Read chapters 1 to 4 in order: after them you can upload your first report and work through its
 findings. Administrators setting up a new installation start with [chapter 7](07-administration.md), section

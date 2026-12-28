@@ -1,7 +1,7 @@
 # 3. API queries
 
 The REST API calls behind every function of Yaqiz, for administrators who script against Yaqiz and for the vendor's
-support engineers. Written for **Yaqiz 2.2.4** and its API `/api/v3/`; what each release added or changed is marked
+support engineers. Written for **Yaqiz 2.2.5** and its API `/api/v3/`; what each release added or changed is marked
 with its version, such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the
 permission it needs, its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run
 against a 1.1.11 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in
@@ -32,7 +32,8 @@ against the 1.1.30 code. *(2.0.0)* Every call on this page was moved to `/api/v3
 the 2.0.0 code; the 1.x names that changed are listed in [Upgrading to 2.0.0](../upgrade-notes.md#upgrading-to-200).
 What 2.0.2 to 2.2.3 added or changed (marked with its version, for example *(new in 2.2.0)*) was checked against the
 code of 2.2.1, 2.2.2 and 2.2.3; the new calls that only read were also run against a 2.2.1 installation filled with
-fictional data.
+fictional data. What 2.2.5 added was checked against its code, and the new call was run against an installation filled
+with fictional data.
 
 **Words in 2.0.0.** *(2.0.0)* `/api/v3/` uses the words of the screens: its paths, field names, parameters and values
 say assessment, scan, scanner, upload, bundle, write-up, custom format, risk model, confirmed and fixed. (From 1.1.29
@@ -384,7 +385,7 @@ unknown keys since 1.1.12.
 | Sign-in calls (`/auth/login/`, `/auth/token/`, two-step codes) per client address | 20 per minute | `YQ_LOGIN_RATE` |
 | Failed sign-ins before an account is locked for one client address | 10, locked for 15 minutes | `YQ_LOGIN_LOCKOUT_ATTEMPTS`, `YQ_LOGIN_LOCKOUT_SECONDS` |
 | Failed sign-ins from all addresses before the account is locked for everyone (browsers that signed in before keep working) | 50 | `YQ_LOGIN_LOCKOUT_ACCOUNT_ATTEMPTS` |
-| Test emails (section 14) | 10 per hour | |
+| Test emails and, *(2.2.5)*, test messages (section 14), together | 10 per hour | |
 | Calls of incoming webhooks (`/hooks/…`, section 12) per client address *(2.0.3)* | 120 per minute | `YQ_WEBHOOK_RATE` |
 
 A throttled request answers 429 with a `Retry-After` header (seconds). A locked account answers 429 to sign-in calls
@@ -5054,12 +5055,13 @@ curl -s --cacert tls.crt -H "Authorization: Token $TOKEN" "$YQ/deliveries/?statu
 ```json
 {"count": 12, "next": "https://yaqiz.example.com/api/v3/deliveries/?limit=5&offset=5&status=failed", "previous": null, "results": [
   {"id": 75, "run": 12, "rule_name": "Critical internet-facing findings", "channel": "msteams",
-   "destination": "https://example.webhook.office.com/…", "status": "failed", "attempts": 1, "response_code": null,
-   "response_body": "Connection timed out (example.webhook.office.com)", "created": "2026-11-30T09:57:32.653835Z", "sent": null}
+   "destination": "https://example.12.environment.api.powerplatform.com/…", "status": "failed", "attempts": 1, "response_code": null,
+   "response_body": "Connection timed out (example.12.environment.api.powerplatform.com)", "created": "2026-11-30T09:57:32.653835Z", "sent": null}
 ]}
 ```
 
-`response_body` holds `HTTP <status>` when the destination answered, or why it could not be reached.
+`response_body` holds `HTTP <status>` when the destination answered, or why it could not be reached. *(changed in
+2.2.5)* A message that was answered with a redirect is `failed`, because it never arrived; before, it was `sent`.
 
 ---
 
@@ -5402,15 +5404,15 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" "$YQ/notificat
 ### Slack and Microsoft Teams
 
 The Slack and Teams addresses for platform events are system settings (**Settings › System settings**, section
-**Notifications**); there is no API call that sends a test message to Slack or Teams. Rules can post to other
-addresses (section 11).
+**Notifications**). *(new in 2.2.5)* `POST /system-status/test-message/` sends a test message to them (section 14). Rules can
+post to other addresses (section 11).
 
 `PATCH /settings/` · `config.settings` or `config.notifications` (**changes data**)
 
 | Field | Meaning |
 |---|---|
 | `slack_notifications`, `slack_webhook_url` | Slack incoming webhook |
-| `teams_notifications`, `teams_url` | Teams webhook |
+| `teams_notifications`, `teams_url` | the address that Workflows in Teams makes for a channel *(changed in 2.2.5: [Microsoft Teams](../connectors/04-notifications.md#microsoft-teams-changed-in-225))* |
 | `email_notifications`, `mail_notifications_to` | email recipients of team alerts, comma-separated |
 | `webhook_notifications` | send events to the outbound webhooks above |
 
@@ -5419,7 +5421,7 @@ curl -s --cacert tls.crt -X PATCH -H "Authorization: Token $TOKEN" -H "Content-T
 ```
 
 ```json
-{"slack_notifications": true, "slack_webhook_url": "https://hooks.slack.com/…", "teams_url": "https://example.webhook.office.com/…"}
+{"slack_notifications": true, "slack_webhook_url": "https://hooks.slack.com/…", "teams_url": "https://example.12.environment.api.powerplatform.com/…"}
 ```
 
 The addresses are secrets: answers show only their start. Send a value ending in `…` (or leave the field out) to keep
@@ -5819,14 +5821,17 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 ### System status
 
-The checks of **Settings › System status**: background jobs, database, disk, backups, stored credentials, email, TLS
-certificate, license, vulnerability feeds, owners and routing, sign-in, site address, *(2.0.0)* the 1.x API for
-scripts and clock. `?summary=1` gives only the counts.
+The checks of **Settings › System status**: background jobs, database, disk, backups, stored credentials, email,
+*(2.2.5)* Slack and Teams, TLS certificate, *(2.2.5)* certificates of your own authorities, license, vulnerability
+feeds, owners and routing, sign-in, site address, *(2.0.0)* the 1.x API for scripts and clock. `?summary=1` gives only
+the counts.
 
 *(2.0.0)* The check `legacy_api` (**1.x API for scripts**) shows how much scripts still use `/api/v2/`: while it is on,
 the calls of the last 30 days and who made the last one; while it is off, a warning when it refused calls.
 *(2.2.1)* The check `sign_in` (**Sign-in**) also checks the SAML settings, for example that the provider's metadata can
-be read.
+be read. *(2.2.5)* The checks `chat` (**Slack and Microsoft Teams**) and `authorities` (**Your own certificate
+authorities**) are there only when there is something to check. `chat` also has `chats`: which of the two have a stored
+address and can be tested (`slack`, `teams`). The address itself is never shown.
 
 `GET /system-status/` · superuser or `config.settings`
 
@@ -5874,6 +5879,24 @@ curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Ty
 
 `"accepted": false` with status 502 carries the mail server's refusal; 409 means email is not configured
 (`"configured": false`).
+
+### Send a test message to Slack or Teams (**changes data**: sends a message)
+
+*(new in 2.2.5)* `POST /system-status/test-message/` with `{"chat": "slack"}` or `{"chat": "teams"}` sends a message to
+the address stored in the system settings · superuser or `config.settings` · at most 10 per hour, together with the test
+emails
+
+```bash
+curl -s --cacert tls.crt -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" "$YQ/system-status/test-message/" -d '{"chat": "teams"}'
+```
+
+```json
+{"accepted": true, "configured": true, "chat": "teams",
+ "detail": "Accepted: the receiver answered HTTP 202 Accepted. It passes the message on by itself, so look there whether it arrived."}
+```
+
+`"accepted": false` with status 502 says why the message was not delivered, never what the receiver wrote. 409 means
+that no address is stored (`"configured": false`).
 
 ### Audit log
 
@@ -5959,7 +5982,8 @@ their start.
 shows one), with superuser-only fields (read-only mode, allowed outbound destinations, switching two-step verification
 off). *(changed in 2.0.3)* Other settings can be made stricter by everyone with `config.settings` and relaxed only by a
 superuser: turning `legacy_api` or `allow_local_login` on again, a lower `minimum_password_length`, and a higher
-`session_idle_minutes` or `0` (403, for example "Only superusers can lower the minimum password length."). *(2.0.0)*
+`session_idle_minutes` or `0` (403, for example "Only superusers can lower the minimum password length."). *(2.2.5)*
+`minimum_password_length` is 15 on a new installation (before: 9); an installation that exists keeps its number. *(2.0.0)*
 `/system-settings/` on `/api/v2/`.
 
 ```bash
@@ -6087,7 +6111,7 @@ default** does.
 
 *(new in 1.1.13)* The operating systems and the dates their vendors stop supporting them (**Settings › Risk &
 matching › End of support (EOS/EOL)**). An asset whose operating system matches an enabled entry is end of life from
-that date on and gets one "Unsupported operating system" finding. 28 entries are built in.
+that date on and gets one "Unsupported operating system" finding. 31 entries are built in *(28 before 2.2.5)*.
 
 | Call | Who may call it |
 |---|---|

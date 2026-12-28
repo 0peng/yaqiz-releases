@@ -4,7 +4,7 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 2.2.4**, with the menu, roles and API of 2.0.0 (**Statistics**, **Playbooks**, **Accepted
+Written for **Yaqiz 2.2.5**, with the menu, roles and API of 2.0.0 (**Statistics**, **Playbooks**, **Accepted
 risks**, **Viewer**, **Analyst**, `/api/v3/` …; see [what was renamed](upgrade-notes.md#upgrading-to-200)) and the names
 its screens use since 1.1.29 (Assessments, Scans, Upload scan, Open, Fixed …; see
 [Upgrading to 1.1.29](upgrade-notes.md#upgrading-to-1129)); 1.1.30 brought back the asset **Grade** (A–F) and
@@ -25,12 +25,15 @@ and puts the findings with the highest risk on top of **Fix first**
 ([Upgrading to 2.2.2](upgrade-notes.md#upgrading-to-222)). 2.2.3 lets you say who decides about a control: first the owner
 of the finding, then for example AppSec and the VAPT lead ([Upgrading to
 2.2.3](upgrade-notes.md#upgrading-to-223)). 2.2.4 is a security release: the names of other organizations stay private
-everywhere ([Upgrading to 2.2.4](upgrade-notes.md#upgrading-to-224)). What a version adds or changes is marked *(new in 2.2.0)*,
-*(changed in 2.0.0)* and so on. Features new in 1.1.28 keep the mark *(new in 1.1.28)*, and so do those of 1.1.27, which
-was not released on its own and comes with 1.1.28; those of 1.1.26, 1.1.25, 1.1.24, 1.1.23, 1.1.22, 1.1.21, 1.1.20,
-1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the
-server are described in [Installation](installation.md) and in the installation guide in the release package; what
-changes in each version when you upgrade is in the [upgrade notes](upgrade-notes.md).
+everywhere ([Upgrading to 2.2.4](upgrade-notes.md#upgrading-to-224)). With 2.2.5, messages to Microsoft Teams work again
+when you give Yaqiz a new address from Teams, Qualys can be read with its newest interface, **System status** says early
+what has to change on your side, and every package has a signature ([Upgrading to
+2.2.5](upgrade-notes.md#upgrading-to-225)). What a version adds or changes is marked *(new in 2.2.0)*, *(changed in
+2.0.0)* and so on. Features new in 1.1.28 keep the mark *(new in 1.1.28)*, and so do those of 1.1.27, which was not
+released on its own and comes with 1.1.28; those of 1.1.26, 1.1.25, 1.1.24, 1.1.23, 1.1.22, 1.1.21, 1.1.20, 1.1.19,
+1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the server are
+described in [Installation](installation.md) and in the installation guide in the release package; what changes in each
+version when you upgrade is in the [upgrade notes](upgrade-notes.md).
 
 <table>
   <tr>
@@ -89,7 +92,7 @@ changes in each version when you upgrade is in the [upgrade notes](upgrade-notes
       save it <em>(new in 1.1.23)</em>, push tickets to Jira and other trackers, and notify Slack, Teams and email.
       Take the business owner from Endpoint Central and announce new assets with <b>Asset added</b> notifications
       <em>(new in 1.1.28)</em>. Choose the payload format of webhooks <em>(new in 2.0.0)</em>. Get SLA alerts 14, 7 and
-      1 days before the date <em>(changed in 2.2.0)</em>.
+      1 days before the date <em>(changed in 2.2.0)</em>. Send a test message to Slack or Teams <em>(new in 2.2.5)</em>.
     </td>
     <td width="25%" valign="top">
       <a href="automation/README.md"><img src="images/icons/automation.svg" width="48" height="48" alt="Automation &amp; API"></a>

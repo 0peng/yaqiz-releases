@@ -107,8 +107,10 @@ finding, opens a Jira issue, emails the asset owner and posts to a Microsoft Tea
 
 * The asset, or its organization, is mapped to a Jira project under **Respond › Ticketing** (see
   [Ticketing](#ticketing)).
-* You have a Teams webhook URL for the channel, or an administrator has set one under
-  **Settings › System settings** (section **Notifications**).
+* You have an address for the channel, or an administrator has set one under **Settings › System settings** (section
+  **Notifications**). *(Changed in 2.2.5)* In Teams, open the menu of the channel, choose **Workflows** and then **Send
+  webhook alerts to a channel**. The old addresses with `webhook.office.com` do not work any more ([Microsoft
+  Teams](../connectors/04-notifications.md#microsoft-teams-changed-in-225)).
 
 1. Open **Respond › Playbooks › Playbooks** and click **New playbook**. The editor opens with an **On Finding Event**
    trigger on the canvas. A new playbook starts in **Dry run** mode.
@@ -127,9 +129,10 @@ finding, opens a Jira issue, emails the asset owner and posts to a Microsoft Tea
 8. Click **Send an Email**. In **Recipients (comma separated)**, enter the owner's address, for example
    `app-owner@example.com`. Recipients are fixed addresses. The email is a digest that lists up to **Max rows**
    findings.
-9. Click **Send a Microsoft Teams Message**. Paste the channel's webhook into **Webhook URL (empty = system
+9. Click **Send a Microsoft Teams Message**. Paste the address of the channel into **Webhook URL (empty = system
    setting)**, or leave it empty to use the system setting. Turn on **One message per item** to post one card per
-   finding.
+   finding. *(Changed in 2.2.5)* Write the **Message** as plain text: Teams shows stars and links in Markdown as you typed
+   them.
 10. Click an empty part of the canvas. The **Playbook overview** panel should show **0** warnings. Click **Save** or
     press Ctrl+S. The page header shows the version, for example **v1**.
 
@@ -230,13 +233,20 @@ Common reasons for **Failed**:
   **Recipients**.
 * **The mail server refused the message**: the result quotes the server's error, for example a refused recipient.
 * **Webhook, Slack or Teams**: the result shows the HTTP status, for example `HTTP 404`, or a connection error that
-  names the host. Check the URL and the secret.
+  names the host. Check the URL and the secret. *(Changed in 2.2.5)* A redirect, such as `HTTP 302`, is **Failed** too: Yaqiz
+  does not follow it, so the message does not arrive. Enter the final URL. Up to 2.2.4 such a message was **Sent**.
+* **Teams** *(new in 2.2.5)*: an address with `webhook.office.com` was switched off by Microsoft in May 2026. Make a new
+  one ([Microsoft Teams](../connectors/04-notifications.md#microsoft-teams-changed-in-225)).
 * **Ticket**: "No issue tracker mapping for this finding's asset or organization", or "Finding severity is below the
   mapping minimum". Fix the mapping under **Respond › Ticketing**.
 
 If no message appears in the outbox at all, no item reached the node, or the node had nothing to send to. A Slack or
 Teams node with an empty **Webhook URL** and no URL in **System settings** sends nothing, and an email node without
-recipients does the same.
+recipients does the same. *(New in 2.2.5)* **Settings › System status** says so when an active playbook sends to Slack or
+Teams without an address.
+
+A Teams message that is **Sent** can still be missing in the channel. Teams only says that it has taken the message:
+look into the history of the flow in Power Automate.
 
 ![Outbox with the drawer of a failed email delivery](images/05-deliveries.png)
 
@@ -385,6 +395,9 @@ the fields mean:
   node. When that field is empty, they use **Slack incoming webhook URL** or **Teams webhook URL** from
   **Settings › System settings** (section **Notifications**). **Call a Webhook** posts JSON to any URL, with an
   optional **Bearer secret**.
+* **A test message** *(new in 2.2.5)*: an administrator can send one to the addresses of the system settings, under
+  **Settings › System status** ([Send a test
+  message](../connectors/04-notifications.md#send-a-test-message-new-in-225)).
 * **Platform events**, such as uploads, SLA breaches, accepted risks, controls *(new in 2.2.2)*, retest requests *(new
   in 2.1.0)* and new advisories ([Advisory alerts](#advisory-alerts)), are routed to Slack, Teams, email and outbound
   webhooks under **Settings › Notifications › Team alerts**. JSON receivers for those events are set up under **Settings

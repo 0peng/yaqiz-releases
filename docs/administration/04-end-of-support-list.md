@@ -38,7 +38,7 @@ Use the search box above the table to filter the entries by name or pattern.
 
 ## Built-in entries
 
-Yaqiz ships 28 entries with the vendors' dates:
+Yaqiz ships 31 entries with the vendors' dates *(28 before 2.2.5)*:
 
 | Operating systems | End of support |
 |---|---|
@@ -52,12 +52,20 @@ Yaqiz ships 28 entries with the vendors' dates:
 | Red Hat Enterprise Linux 5; 6; 7 | 31 Mar 2017; 30 Nov 2020; 30 Jun 2024 |
 | Ubuntu 14.04 LTS; 16.04 LTS; 18.04 LTS; 20.04 LTS | 30 Apr 2019; 30 Apr 2021; 31 May 2023; 31 May 2025 |
 | Debian 8 (jessie); Debian 9 (stretch); Debian 10 (buster) | 30 Jun 2020; 30 Jun 2022; 30 Jun 2024 |
+| Debian 11 (bullseye) *(new in 2.2.5)* | 31 Aug 2026 |
+| Amazon Linux 2 *(new in 2.2.5)* | 30 Jun 2026 |
+| Oracle Linux 7 *(new in 2.2.5)* | 31 Dec 2024 |
 | SUSE Linux Enterprise Server 11; 12 | 31 Mar 2019; 31 Oct 2024 |
 
 * The dates are the end of extended support for Windows, of the maintenance phase for Red Hat Enterprise Linux and
-  CentOS, of standard support for Ubuntu LTS, of long-term support for Debian, and of general support for SUSE Linux
-  Enterprise Server. Paid extensions are not counted: record a server covered by one with a
-  [risk acceptance](../findings/04-risk-acceptances.md) on its end-of-life finding.
+  CentOS, of standard support for Ubuntu LTS, of long-term support for Debian, of general support for SUSE Linux
+  Enterprise Server, and of premier support for Oracle Linux. Paid extensions are not counted: record a server covered by
+  one with a [risk acceptance](../findings/04-risk-acceptances.md) on its end-of-life finding.
+* *(New in 2.2.5)* The upgrade to 2.2.5 adds the three new entries. Servers with one of these systems get an end-of-life
+  finding with the next daily check, within a day after the upgrade. On the server,
+  `docker compose exec api python manage.py recompute_end_of_life` does it at once. "Amazon Linux 2" does not match
+  Amazon Linux 2023. If you pay the maker for longer support for all these servers, you can also [change the day of the
+  entry](#change-a-date-or-the-severity) or [switch it off](#disable-or-delete-an-entry).
 * Windows Server 2016 is still supported; its servers are flagged on 12 January 2027. Windows 10 does not match LTSC
   or LTSB editions or server builds.
 * Every built-in entry creates High findings by default.

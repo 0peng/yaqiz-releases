@@ -93,7 +93,8 @@ a new password if you lose yours.
 2. In the **Change password** card, fill in **Current password**, **New password** and **Confirm new password**.
 3. Click **Change password**. You stay signed in.
 
-The new password must have at least 9 characters (your administrator may require more), must differ from the
+*(Changed in 2.2.5)* Your administrator decides how many characters the new password needs: 15 on a new installation,
+often 9 on an older one. When it is too short, the message names the number. The new password must differ from the
 current one, and is refused when it is too common, entirely numeric or too similar to your user name or email.
 
 *(Changed in 2.0.3)* A new password also ends your API token, if you have one. Create a new token (see [Your

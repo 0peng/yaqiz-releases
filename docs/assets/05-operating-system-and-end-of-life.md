@@ -95,9 +95,10 @@ filled in by the next scan that states one.
 ## How Yaqiz decides end of life
 
 The end-of-support list, under **Settings › Risk & matching › End of support (EOS/EOL)**, holds operating systems with
-the date their vendor stops supporting them. It ships with 28 built-in entries, from Windows Server 2003 to 2016,
-Windows XP to 10, CentOS, Red Hat Enterprise Linux, Ubuntu, Debian and SUSE Linux Enterprise Server. Administrators
-add their own entries (network firmware, appliances), change a date or the finding's severity, and switch entries off
+the date their vendor stops supporting them. It ships with 31 built-in entries, from Windows Server 2003 to 2016,
+Windows XP to 10, CentOS, Red Hat Enterprise Linux, Ubuntu, Debian and SUSE Linux Enterprise Server, and *(new in 2.2.5)*
+Debian 11, Amazon Linux 2 and Oracle Linux 7. Administrators add their own entries (network firmware, appliances), change a
+date or the finding's severity, and switch entries off
 ([End-of-support list](../administration/04-end-of-support-list.md)).
 
 * Each entry has a pattern that is searched in the operating system text, in any letter case, so the many ways

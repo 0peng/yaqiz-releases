@@ -22,8 +22,12 @@ above the form is the **Login banner** (**Settings › System settings**, sectio
 A user administrator creates local accounts under **Settings › Users** ([Users, groups and
 roles](01-users-groups-roles.md)) and gives the person an initial password.
 
-* Passwords have at least 9 characters; raise the minimum with **Minimum password length** (section **Users**). A
-  password is also refused when it is too common, entirely numeric or too similar to the user name or email.
+* *(Changed in 2.2.5)* On a new installation, a new password needs at least 15 characters, as NIST recommends when a
+  password is the only proof. An installation made with an earlier version keeps its number: 9, unless somebody changed
+  it. When it is below 15 and two-step verification is not required for everybody, **Settings › System status**
+  recommends to raise it with **Minimum password length** (section **Users**; never less than 9). Passwords that exist
+  keep working.
+* A password is also refused when it is too common, entirely numeric or too similar to the user name or email.
 * People change their password under **Profile › Change password**. Yaqiz does not force a change at first sign-in, so
   ask people to change an initial password at once. *(Changed in 2.0.3)* Changing their own password also revokes their
   API token: scripts that use it need a new one ([API tokens](../automation/03-api-tokens.md)).
@@ -70,6 +74,12 @@ Then:
 * *(new in 2.1.0)* the groups of the directory can decide the teams ([SSO group
   mappings](#sso-group-mappings-new-in-210));
 * the user's page shows **Sign-in: Directory (LDAP)**. Passwords are changed in the directory, not in Yaqiz.
+
+*(Changed in 2.2.5)* When an authority of your own signed the certificate of the directory, the file of this authority
+(`YQ_LDAP_CA_FILE`, or a `.crt` file in `deploy/ca/`) may be PEM or the binary format of Windows (DER). From spring 2027
+on, Yaqiz checks these certificates more strictly, and **Settings › System status** already names those that will not
+pass ([Certificates of your own
+authorities](../support/05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225)).
 
 ## Single sign-on (OpenID Connect)
 
@@ -129,7 +139,8 @@ Then:
   that account gets another user name;
 * the user's page shows **Sign-in: Single sign-on (SAML)**. Two-step verification is the identity provider's job;
 * **Sign out** ends the session in Yaqiz only. A sign-out at the provider also ends it in Yaqiz, if the provider sends
-  its logout by redirect.
+  its logout by redirect;
+* *(new in 2.2.5)* an answer with a document type declaration (DTD) is refused. Identity providers do not send one.
 
 <img src="../images/sign-in-sso.png" width="420" alt="The sign-in form with the button Sign in with Corporate SSO above the fields for the user name and the password">
 

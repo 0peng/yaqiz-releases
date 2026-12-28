@@ -377,7 +377,7 @@ erDiagram
 
 ```mermaid
 flowchart TB
-  subgraph fe["Frontend: React 18 + TypeScript + Vite + Tailwind"]
+  subgraph fe["Frontend: React 19 + TypeScript + Vite + Tailwind"]
     UI["Pages: Command Center, Findings, Scope, Statistics,<br/>Dashboards, Reports, Playbooks, Settings"]
     RQ["TanStack Query API client<br/>(session cookie + CSRF)"]
     UI --> RQ
@@ -423,11 +423,11 @@ flowchart TB
 
 ## Quick start
 
-You need a Linux x86_64 server (Ubuntu 22.04 / 24.04, RHEL / Rocky 9 or Debian 12) with 4 vCPU, 8 GB RAM, 50 GB disk
-and Docker Engine 24+ with the Compose plugin, a DNS name and your TLS certificate.
+You need a Linux x86_64 server (Ubuntu 24.04 or 26.04, Debian 13, RHEL or Rocky Linux 9) with 4 vCPU, 8 GB RAM, 50 GB
+disk and Docker Engine 29 with the Compose plugin 2.17 or newer, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=2.2.4
+VERSION=2.2.5
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -470,7 +470,7 @@ Email, LDAP and single sign-on, an external database, backups and the first step
 - **Kubernetes** (optional): a Helm chart in the package (`deploy/kubernetes/`) runs the same images across a cluster
   for horizontal scaling, self-healing and rolling upgrades, with example values for managed datastores and for an
   air-gapped cluster. The single-server install stays the default. See [Kubernetes](docs/installation.md#kubernetes).
-- **External PostgreSQL**: your own PostgreSQL 14–19 server (`--db-host`; see
+- **External PostgreSQL**: your own PostgreSQL 16–19 server (`--db-host`; see
   [Your own PostgreSQL server](docs/installation.md#your-own-postgresql-server)).
 - **Air-gapped**: the release package contains every container image, so the server needs no internet access.
 - **Connected**: with outbound HTTPS, Yaqiz also fetches EPSS, CISA KEV, NVD and advisory feeds and reaches cloud tools.
@@ -481,13 +481,21 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=2.2.4
+VERSION=2.2.5
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Upgrading to 2.2.5? It is a drop-in upgrade from 2.2.4. After it, open **Settings › System status**: it names what has to
+change on your side, for example an old address of Microsoft Teams. If you use Qualys, choose the new version of its
+interface: now when a connector still uses version 2.0, otherwise before August 2027. From 2.2.5 on, every package has a
+signature that shows who made it: check it before you unpack the package ([Verify and
+extract](docs/installation.md#3-verify-and-extract)). More is in [Upgrading to
+2.2.5](docs/upgrade-notes.md#upgrading-to-225) and in the [release
+notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.5).
 
 Upgrading to 2.2.4? On a single server there is nothing to do: the versions since 2.0.2 are drop-in upgrades, and their
 database changes run by themselves. 2.2.4 is a security release that we recommend for every installation; with Kubernetes

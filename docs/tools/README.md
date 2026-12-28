@@ -6,12 +6,14 @@ Yaqiz reads the reports of 143 tools and formats, from network and web scanners 
 container scanners, penetration tests and bug bounty programs. It pulls findings or, *(new in 1.1.23)*, assets from 49
 tool APIs, and it collects the report files of every supported tool from web servers, shared folders, S3 buckets and CI
 systems. The pages of this section list them all, with the file types and the settings each one needs. Written for Yaqiz
-2.2.4, with the menu and API names of 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)) and the names its
+2.2.5, with the menu and API names of 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)) and the names its
 screens use since 1.1.29 ([Upgrading to 1.1.29](../upgrade-notes.md#upgrading-to-1129)); what each release added is
 marked with its version, such as *(new in 1.1.23)*. The lists are generated from the parser and connector registries of
-Yaqiz 1.1.13. Up to 2.2.3, no release adds a report format, and only 1.1.23 adds connectors, so the lists hold for 2.2.3
-too. *(New in 2.2.0:)* reports of Snyk, Semgrep, Black Duck and govulncheck fill in the **Reachability** of new findings
-([Report formats](01-report-formats.md#how-to-use-this-list)); custom formats read Excel files ([Custom
+Yaqiz 1.1.13. Up to 2.2.5, no release adds a report format, and only 1.1.23 adds connectors, so the lists hold for 2.2.5
+too. *(New in 2.2.5:)* **Qualys VMDR** can be read with version 6.0 of the Qualys interface. Change Qualys connectors with
+version 2.0 now, and those with 5.0 before August 2027 ([Qualys VMDR](02-api-connectors.md#qualys-vmdr)). *(New in
+2.2.0:)* reports of Snyk, Semgrep, Black Duck and govulncheck fill in the **Reachability** of new findings ([Report
+formats](01-report-formats.md#how-to-use-this-list)); custom formats read Excel files ([Custom
 formats](../import/04-universal-parser.md)); and most connectors try again when a tool is busy for a moment ([What a
 sync does](../connectors/02-scanner-connectors.md#what-a-sync-does)). *(New in 2.1.0:)* a scan update closes the
 findings that the report itself calls fixed, and a Generic findings file can say so in a **Status** column ([Updating a

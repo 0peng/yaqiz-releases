@@ -52,7 +52,9 @@ Home.
 * **Read-only mode** (superusers only) blocks changes by everyone else, for example during maintenance. Signing in,
   viewing, exporting and revoking API tokens keep working, and a red banner explains the situation.
 * In **Notifications**, **Recipients for system emails** takes up to 50 addresses. The Slack and Teams URLs are stored
-  secrets: only their start is shown, and you replace them to change them. Email needs a mail server set up on the
+  secrets: only their start is shown, and you replace them to change them. *(Changed in 2.2.5)* Teams needs a new kind of
+  address, and the section says so when yours is an old one that Microsoft switched off ([Microsoft
+  Teams](../connectors/04-notifications.md#microsoft-teams-changed-in-225)). Email needs a mail server set up on the
   server; the section says so when it is missing.
 * **Announcement** is shown at the top of every page; tick **Users can dismiss it** to let people hide it.
 * **Report accent colour** and **Report logo** (section **Banners**, *new in 2.2.0*) give HTML and PDF reports your
@@ -97,6 +99,9 @@ Home.
   **Settings › System status** shows how many script calls `/api/v2/` answered in the last 30 days and who called last
   ([System status and audit log](06-system-status-and-audit.md#system-status)): move those scripts to `/api/v3/`, then
   turn the switch off.
+* **Minimum password length** (section **Users**) counts for new passwords. *(Changed in 2.2.5)* A new installation
+  starts with 15 characters. An installation made with an earlier version keeps its number: 9, unless somebody changed
+  it ([Local accounts](02-sign-in.md#local-accounts)).
 
 *(Changed in 2.0.0)* Three settings that had no effect are gone from this page and from the API: **Remember false
 positives** (false positive history), retroactive false positive history and **Asset grading** (the product grade
@@ -218,7 +223,9 @@ new CVEs, exploited vulnerabilities and vendor advisories. Changing it needs **E
 Notifications reach people in the bell, by email, in Slack or Teams, and as webhooks to your own systems.
 
 1. **Channels.** In **System settings**, section **Notifications**, switch on **Email**, **Slack**, **Microsoft Teams**
-   or **Webhooks** and fill in their addresses or URLs.
+   or **Webhooks** and fill in their addresses or URLs. *(New in 2.2.5)* Then send a test message to Slack or Teams under
+   **Settings › System status** ([Send a test
+   message](../connectors/04-notifications.md#send-a-test-message-new-in-225)).
 2. **Routing.** Under **Settings › Notifications › Team alerts**, tick which events go to which channel
    ([System status and audit log](06-system-status-and-audit.md)).
 3. **Webhooks.** Under **Settings › Notifications › Outbound webhooks**, click **New webhook** and enter a **Name**, the
@@ -260,7 +267,8 @@ adds the new regulations without renaming or deleting yours; see
 3. **Settings › System settings**: set the **Team name**; under **Notifications**, set up email and the Slack or Teams
    URLs; under **Users**, choose the **Default group**, decide on two-step verification and **Sign out after
    inactivity**; under **Banners**, add a **Login banner** if your policy needs one, and your **Report logo** *(new in
-   2.2.0)*. Click **Save settings**.
+   2.2.0)*. Click **Save settings**. *(New in 2.2.5)* Then send a test message to Slack or Teams under **Settings › System
+   status**.
 4. **Settings › Roles** and **Settings › Groups**: create one group per team and decide its roles
    ([Users, groups and roles](01-users-groups-roles.md)). *(New in 1.1.28)* A team that is to own assets or
    vulnerabilities needs access to them itself, through its global role or a membership: its members' access does not

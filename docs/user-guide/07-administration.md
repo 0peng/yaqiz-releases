@@ -38,7 +38,8 @@ permission. Users who may configure assets (`asset.configure`) but hold no confi
    page**; under **Notifications** turn on **Email** and set the recipients and the Slack or Teams URLs; under
    **Users** choose the **Default group**, decide on **Require two-step verification** and set **Sign out after
    inactivity** (30 minutes by default); under **Banners** add a **Login banner** if your policy needs one, and your
-   **Report logo** *(new in 2.2.0)*. Click **Save settings**.
+   **Report logo** *(new in 2.2.0)*. Click **Save settings**. *(New in 2.2.5)* Then send a test message to Slack or Teams
+   under **Settings › System status**.
 4. **Settings › Roles** and **Settings › Groups**: create one group per team and decide which roles they get.
 5. **Settings › Users**: create accounts, or let LDAP and single sign-on users create theirs at first sign-in. Create a
    service user for each CI/CD pipeline. *(New in 2.1.0)* With LDAP or single sign-on, let the groups of your directory
@@ -226,10 +227,10 @@ values, then click **Save settings**, or **Discard**. All sections need **Edit s
 | **Assessments** | **Auto-finish assessments** and its **Days after the end date** |
 | **Uploads** | **Background uploads from the UI** (since 1.1.14 it switches **Run in background** on for uploads on **Upload scan**), **Background uploads from the API**, **Background threshold** |
 | **API** | *(New in 2.0.0)* **1.x API for scripts (/api/v2/)**; see [API](#api) |
-| **Notifications** | **Email** and **Recipients for system emails**, **Slack** and its URL, **Microsoft Teams** and its URL, **Webhooks** and **Webhook timeout** |
+| **Notifications** | **Email** and **Recipients for system emails**, **Slack** and its URL, **Microsoft Teams** and its URL (*changed in 2.2.5*: Teams needs a new kind of address, [Microsoft Teams](../connectors/04-notifications.md#microsoft-teams-changed-in-225)), **Webhooks** and **Webhook timeout** |
 | **Enrichment** | **EPSS scores**, **CISA KEV catalog** and their feed URLs |
 | **Banners** | **Announcement** with style, **Login banner**, **Report disclaimer**; *(new in 2.2.0)* **Report accent colour** and **Report logo** for HTML and PDF reports |
-| **Users** | **Default group**, **Role in the default group**, **Minimum password length**, **Sign out after inactivity**, **Require two-step verification**, **Require two-step verification for administrators**, **Allow password sign-in**, sign-in protection |
+| **Users** | **Default group**, **Role in the default group**, **Minimum password length** (*changed in 2.2.5*: 15 characters on a new installation, before 9; an installation that exists keeps its number), **Sign out after inactivity**, **Require two-step verification**, **Require two-step verification for administrators**, **Allow password sign-in**, sign-in protection |
 | **Outbound connections** | **Allowed internal destinations** (superusers only); see [Outbound connections](#outbound-connections) |
 
 ![System settings, API and Notifications sections](images/07-system-settings.png)
@@ -351,16 +352,18 @@ server; the installation guide explains them.
 | Check | What it tells you |
 |---|---|
 | **Background jobs** | The worker and scheduler run. If not, background scan uploads, playbooks, emails, connector syncs, reports and SLA checks stop. |
-| **Database** | The database is reachable, its version and size. Amber when an external database server is newer than PostgreSQL 19, which the backup cannot dump. |
+| **Database** | The database is reachable, its version and size. Amber when an external database server is newer than PostgreSQL 19, which the backup cannot dump. *(New in 2.2.5)* Also says so when your own server runs PostgreSQL 14 or 15: a version of Yaqiz planned for autumn 2027 needs 16 or newer. |
 | **Disk space** | Free space on the data disk. Amber below 15% or 10 GB, red below 5% or 2 GB. |
 | **Backups** | When the last backup ran and its size, whether it is encrypted, the folder or mounted share it is in, and whether it was copied to another server. Amber when no backup is recorded, after 36 hours without one, or when the copy to the other server failed; red after 7 days. Grey when the backups are only on the server's own disk, where a disk failure, a lost server or ransomware takes them together with the data. |
 | **Stored credentials** | Tracker tokens, webhook secrets and similar are encrypted with a dedicated data key. |
 | **Email** | A mail server is configured, the sender address is real, and the last playbook email did not fail. Amber when email is not configured but notifications or playbooks use it. |
+| **Slack and Microsoft Teams** *(new in 2.2.5)* | Messages that do not arrive. Amber when messages still go to an address of Teams that Microsoft switched off, when team alerts or a playbook have no address, or when the last message was refused. Grey when a channel is switched on, but no event is chosen for it, also when a test message was refused. |
 | **TLS certificate** | Validity, expiry within 30 days, host name match, self-signed. |
+| **Your own certificate authorities** *(new in 2.2.5)* | The certificates in `deploy/ca/` and in your connectors: those that have expired, cannot be read or are not in use yet, and those that a later version of Yaqiz will refuse ([Certificates of your own authorities](../support/05-troubleshooting.md#certificates-of-your-own-authorities-new-in-225)). |
 | **License** | Valid, in trial, expiring, in grace or expired; a license for another installation, or *(new in 1.1.25)* one that names no installation; a server clock behind the latest date seen; *(new in 2.0.4)* a license that cannot be verified, or an Installation ID that has changed. |
 | **Vulnerability feeds (EPSS, KEV)** | When the feeds last loaded. Amber after 3 days without an update. |
 | **Owners and routing** *(new in 1.1.28)* | Amber when assets have waited more than an hour for their owners and vulnerability routing, usually because the background worker is stopped. The nightly ownership check takes them up ([System status](../administration/06-system-status-and-audit.md#system-status)). |
-| **Sign-in** | Which sign-in methods are active, and whether LDAP or single sign-on settings are incomplete; *(new in 2.2.1)* what is wrong with the SAML settings, for example metadata that could not be downloaded. |
+| **Sign-in** | Which sign-in methods are active, and whether LDAP or single sign-on settings are incomplete; *(new in 2.2.1)* what is wrong with the SAML settings, for example metadata that could not be downloaded; *(new in 2.2.5)* a recommendation when new passwords may have fewer than 15 characters and two-step verification is not required for everybody. |
 | **Site address and administrator email** | Links in emails work, and superusers have a real email address. |
 | **1.x API for scripts** *(new in 2.0.0)* | Whether the 1.x API (`/api/v2/`) is on, how many script calls it answered in the last 30 days and who called last; amber when it is off and script calls were refused. See [API](#api). |
 | **Time zone and clock** | The server time zone and time. |
@@ -371,14 +374,17 @@ installation guide, section 6. *(New in 2.2.0)* A monitoring system can ask Yaqi
 system](../administration/06-system-status-and-audit.md#addresses-for-a-monitoring-system-new-in-220)).
 
 **Send a test email** sends a message to the address you enter (your own by default) and shows the mail server's
-answer: accepted, or the reason it was refused. The button is off while email is not configured. You can send up to
-10 test emails per hour.
+answer: accepted, or the reason it was refused. The button is off while email is not configured.
+
+**Send a test message** *(new in 2.2.5)* sends a message to the stored address of Slack or Teams and shows what came
+back ([Send a test message](../connectors/04-notifications.md#send-a-test-message-new-in-225)). You can send up to 10
+tests per hour, emails and messages together.
 
 **The admin banner.** When a check is amber or red, superusers and holders of **Edit system settings** see a colored
 bar on every other page: "This installation needs attention: …". It is red for problems and amber for warnings. Click
 **View system status**, or **Dismiss** to hide it until the counts change.
 
-![System status with 2 warnings listed first, Email and TLS certificate (a self-signed certificate), then Backups, Vulnerability feeds (EPSS, KEV), 1.x API for scripts and Time zone and clock as information, and Background jobs as OK](images/07-system-status.png)
+![System status with 2 warnings listed first, Slack and Microsoft Teams (an old address of Teams) and Your own certificate authorities (a certificate that a later version of Yaqiz will refuse), then Backups, Sign-in and Time zone and clock as information, and Background jobs as OK](images/07-system-status.png)
 
 ## Risk & matching
 
@@ -518,7 +524,8 @@ These pages are under **Settings › Notifications**.
   `/settings/notifications`.
 * **Team alerts** (called **System** before 2.0.0): routes events instance-wide to **Slack**, **Teams**, **Email** and
   **Webhooks**. Chips at the top show which channels are enabled; a disabled channel delivers nothing. Configure the
-  channels under **System settings** (section **Notifications**). Needs **Manage team alerts**.
+  channels under **System settings** (section **Notifications**). Needs **Manage team alerts**. *(New in 2.2.5)* When
+  **Slack** or **Teams** is switched on but no event is ticked for it, **Settings › System status** says so.
 * **Outbound webhooks** (called **Webhooks** before 2.0.0): click **New webhook** and enter a **Name**, a **URL**,
   optionally **Auth header name** and **Auth header value** (write-only), and the **Payload format**. Events arrive as
   JSON POST requests with an `X-Yaqiz-Event` header. Use **Send test event** in the row menu. After failed deliveries

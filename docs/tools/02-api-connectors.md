@@ -38,10 +38,13 @@ Plus** and **ManageEngine Endpoint Central**. Searching for Desktop Central or U
 * *(new in 2.2.0)* Most connectors send a request again when the tool does not answer or is busy for a moment ([What a
   sync does](../connectors/02-scanner-connectors.md#what-a-sync-does) says how, and names the exceptions).
 
-This list is generated from the connector registry of Yaqiz 1.1.13. Up to 2.2.3, only 1.1.23 adds connectors: *(new
+This list is generated from the connector registry of Yaqiz 1.1.13. Up to 2.2.5, only 1.1.23 adds connectors: *(new
 in 1.1.23)* the group **Asset inventory** is added, and every connector has **Test connection** in its form
 ([Add an API connector](../connectors/02-scanner-connectors.md#add-an-api-connector)). *(new in 1.1.28)* ManageEngine
-Endpoint Central has the option **Owner from Endpoint Central** ([below](#manageengine-endpoint-central)).
+Endpoint Central has the option **Owner from Endpoint Central** ([below](#manageengine-endpoint-central)). *(changed in
+2.2.5)* Qualys VMDR can be read with version 6.0 of the Qualys interface ([below](#qualys-vmdr)), and the option **API
+version** of Qualys Web Application Scanning is now called **KnowledgeBase version**
+([below](#qualys-web-application-scanning)).
 
 | Group | API connectors |
 |---|---|
@@ -97,6 +100,21 @@ details), on Qualys Cloud Platform or a Private Cloud Platform. One record per h
 * **Optional**: **Records**, **Only hosts in asset groups**, **Potential vulnerabilities**, **API version**, **Verify
   TLS certificate**.
 * **Scanner**: Qualys VMDR.
+
+*(changed in 2.2.5)* **API version** is the version of the Qualys interface that Yaqiz reads:
+
+| API version | Until when |
+|---|---|
+| **6.0 (newest)** | Qualys names no end |
+| **5.0 (Qualys ends it in August 2027)** | Qualys supports it until February 2027 and names August 2027 as its end. This is the default; before 2.2.5 it was called **Current (recommended)** |
+| **2.0 (Qualys ends it in December 2026, its detections in June 2027)** | Qualys names December 2026 as the end of its host list and its KnowledgeBase. After that, syncs fail, but no finding is closed |
+
+* Before August 2027, open each connector, choose **6.0**, press **Test connection** and save. The test says which
+  versions answered. It also asks for one entry of the KnowledgeBase, because a sync needs it. If your platform does not
+  know 6.0 yet, the test says so: stay with 5.0 and try again later.
+* Does a connector use 2.0? Change it now.
+* Until you change it, a connector keeps its version.
+* We could not try 6.0 with a real Qualys subscription. It follows the tools and descriptions that Qualys has published.
 
 ### Rapid7 InsightVM / Nexpose
 
@@ -254,8 +272,11 @@ or a Private Cloud Platform. One record per web application.
 
 * **Needs**: **API server URL** (default `https://qualysapi.qualys.com`), **Username**, **Password**.
 * **Optional**: **Only web applications with tag**, **Only web applications whose name or URL contains**, **Sensitive
-  content findings**, **Threat, impact and solution text**, **API version**, **Verify TLS certificate**.
+  content findings**, **Threat, impact and solution text**, **KnowledgeBase version**, **Verify TLS certificate**.
 * **Scanner**: Qualys WAS.
+* *(changed in 2.2.5)* **KnowledgeBase version** (before: **API version**) says where the threat, impact and solution
+  texts come from: **4.0 (newest)**, the default, or **2.0 (Qualys ends it in December 2026)**. Does a connector use
+  2.0? Change it to 4.0 now.
 
 ### StackHawk
 
