@@ -115,7 +115,7 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-<version>-images.tar.g
   to root, the open-source parts are up to date, and every package is checked for known
   weaknesses before it is published. Recommended for every installation.
 
-Every later release contains these fixes: an installation on **2.2.5** has them all.
+Every later release contains these fixes: an installation on **2.2.6** has them all.
 
 ## Our practice
 

@@ -18,12 +18,13 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 
 | Upgrading to | Before or after the upgrade |
 |---|---|
+| [2.2.6](#upgrading-to-226) | On a single server there is nothing to do; a drop-in upgrade from 2.2.5 without a database migration. The dialog **Add control** no longer shows who decides: the request goes by itself to the people who confirm and approve it, and its page shows who they are. **Kubernetes or your own image registry**: push the images of 2.2.6 first. From 2.2.4 or older, read [Upgrading to 2.2.5](#upgrading-to-225) as well |
 | [2.2.5](#upgrading-to-225) | On a single server there is nothing to do before the upgrade, unless a flow of your own, for example in Power Automate, reads the messages to Teams; a drop-in upgrade from 2.2.4 without a database migration. **Kubernetes or your own image registry**: push the images of 2.2.5 first. After the upgrade, open **Settings › System status**: it names an old address of Microsoft Teams, certificates of your own authorities that a later version refuses, and your own database server when it runs PostgreSQL 14 or 15. **Microsoft Teams**: messages to addresses with `webhook.office.com` do not arrive any more, so make a new address in Teams. **Qualys**: a connector with version 2.0 needs another version now, one with 5.0 before August 2027. Servers with Debian 11, Amazon Linux 2 or Oracle Linux 7 get an end-of-life finding within a day. From this version on, every package has a signature. Before you go back, read [Going back](#going-back-from-225) |
 | [2.2.4](#upgrading-to-224) | A security release, recommended for every installation. On a single server there is nothing to do; a drop-in upgrade from 2.2.3 without a database change. People who may see only some of the organizations now find only the teams of these organizations. **Kubernetes**: before the upgrade, push four images, and add programs of yours that connect to the database of the chart to `networkPolicy.dataStores.extraFrom`. **Your own image registry**: push all images of the package. **A virtual machine built from an older package**: the upgrade tells you at its end what to change on it |
 | [2.2.3](#upgrading-to-223) | Nothing to do; a drop-in upgrade from 2.2.2, and its database changes run by themselves. A superuser can ask for more than one approval of controls: first the owner of the finding, then for example AppSec and the VAPT lead. Until you set this up, one approval is enough, as before. Only a superuser can switch off **Block self-approval** now. Before you go back, read [Going back](#going-back-from-223) |
 | [2.2.2](#upgrading-to-222) | Nothing to do; a drop-in upgrade from 2.2.1, 2.2.0 and 2.1.x, and its database change runs by itself. A **control**, for example a web application firewall, can lower the risk of a finding after a second person has approved it; no risk changes before that. The Home tile **Reduced with controls** counts these findings now. **Findings › Fix first** has a new order: the risk level comes first, and the SLA date sorts within a level. Scripts that use `o=worklist` get the new order too, and webhooks for accepted risks get the messages about controls. Before you go back to 2.2.1, read [Going back](#going-back-from-222) |
 | [2.2.1](#upgrading-to-221) | Nothing to do; a drop-in upgrade from 2.2.0 and 2.1.x. Generated reports are kept: 2.2.0 deleted those older than 90 days, from 2.2.1 on nothing is deleted until you set `YQ_REPORT_RETENTION_DAYS` or `YQ_REPORT_RETENTION_MAX`. SAML sign-in works on a standard installation; if you set `YQ_SAML_*` before, check the points in the section |
-| [2.2.0](#upgrading-to-220) | Install 2.2.5 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
+| [2.2.0](#upgrading-to-220) | Install 2.2.6 instead. On 2.2.0, set `YQ_REPORT_RETENTION_DAYS=0` in `.env` to keep generated reports that are older than 90 days. The database changes run by themselves. With **Notify on SLA breach** on, the first hourly check announces the open findings that are past their SLA date or due within 14 days. New findings can get a slightly higher or a lower priority, because reachability now counts. Scripts: `POST /reports/` answers before the report is ready |
 | [2.1.0](#upgrading-to-210) | Nothing to do; the database changes run by themselves. A scan update now closes a finding that the report itself marks as fixed, a false positive or not open, and reopens a finding you set to **Inactive** when the report lists it as open. For SAML sign-in, install 2.2.1 or later |
 | [2.0.4](#upgrading-to-204) | Nothing to do. The messages about the license are clearer |
 | [2.0.3](#upgrading-to-203) | Nothing to do; a security release, recommended for every installation. Changing your own password now ends your API token: give scripts that use it a new one. Only a superuser can relax the 1.x API, password sign-in, password length and inactivity settings |
@@ -67,6 +68,52 @@ which 1.1.30 brings back ([Upgrading to 1.1.30](#upgrading-to-1130)). Those befo
 * Browser tabs left open during an upgrade keep the previous version of the app until they are reloaded: reload Yaqiz
   after upgrading (sessions are kept).
 * Afterwards, open **Settings › System status** and fix anything it lists.
+
+## Upgrading to 2.2.6
+
+2.2.6 is a small version, in which the dialog **Add control** is shorter. It is a drop-in upgrade from 2.2.5: your data,
+license and settings are kept, and 2.2.6 brings no database migration. Check the new package before you unpack it, with
+its `.sig` file beside it. The script must answer `GOOD: …`:
+
+```bash
+/opt/yaqiz/deploy/check-package.sh yaqiz-2.2.6-onprem.tar.gz
+```
+
+Then unpack the package over your installation and run the upgrade as usual ([installation
+guide](installation.md#upgrade)):
+
+```bash
+sudo tar xzf yaqiz-2.2.6-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
+```
+
+```bash
+cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.2.6-images.tar.gz
+```
+
+**Before the upgrade**
+
+* **A single server on 2.2.5**: nothing to do.
+* **Kubernetes or your own image registry**: push the images of 2.2.6 first, as for every version.
+* **From 2.2.4 or older**: read [Upgrading to 2.2.5](#upgrading-to-225) as well. It says what to do before and after the
+  upgrade, for example for Microsoft Teams and Qualys. These versions do not have the script that checks a package:
+  check it as for a first installation ([Verify and extract](installation.md#3-verify-and-extract)).
+
+**What you will see after the upgrade**
+
+* The dialog **Add control** no longer has the box **Who decides**. Nothing else changes: the request goes by itself to
+  the people who confirm and approve it, they find it under **My tasks**, and the risk stays as it is until the last
+  approval.
+* The page of the request shows who they are, and who has decided already, as before.
+* When nobody can decide about a request, a message above the buttons of the dialog says so, and what you can do about
+  it ([Ask for a control](findings/09-controls.md#ask-for-a-control)).
+
+### Going back from 2.2.6
+
+How to go back is described in the installation guide in the package (`docs/on-prem-installation.md`, section 7). To go
+back to 2.2.5, your data needs no other step. To go back further, also read [Going back from
+2.2.5](#going-back-from-225).
+
+[2.2.6 release notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.6)
 
 ## Upgrading to 2.2.5
 
@@ -253,7 +300,8 @@ cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-2.2.3-images.tar.gz
 **What you will see after the upgrade**
 
 * **Who decides.** The dialog **Add control** names the people who can approve the request. When nobody else can, it says
-  so before you send the request.
+  so before you send the request. *(Changed in 2.2.6: only the page of the request names them, [Upgrading to
+  2.2.6](#upgrading-to-226).)*
 * **Approval in steps, when you want it.** Under **Settings › System settings**, section **Accepted risks**, a superuser
   can ask the owner of the finding to confirm a control first, and choose who has to approve it, for example AppSec and
   the VAPT lead. Until then, one approval is enough, as before ([Who approves
@@ -399,7 +447,7 @@ package (`docs/on-prem-installation.md`, section 4a).
 
 ## Upgrading to 2.2.0
 
-**Install 2.2.5 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
+**Install 2.2.6 instead.** It has everything that 2.2.0 adds, and it keeps the generated reports that 2.2.0 deletes
 after 90 days ([Upgrading to 2.2.1](#upgrading-to-221)). On a server that still runs 2.2.0, set
 `YQ_REPORT_RETENTION_DAYS=0` in `.env` and run `docker compose up -d`.
 

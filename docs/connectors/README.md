@@ -6,8 +6,8 @@ Connectors link Yaqiz with the tools around it. Connected tools pull findings fr
 report files your pipelines write, and *(new in 1.1.23)* assets from your asset inventory, on a schedule; ticketing
 opens tickets for findings in Jira, ServiceDesk Plus and other trackers and keeps them in step; notifications reach
 people in the alert bell, by email, in Slack and Teams, and other systems through outbound webhooks. Written for Yaqiz
-2.2.5; what each release added is marked with its version, such as *(new in 1.1.23)*. 1.1.27, 2.0.2 to 2.0.4 and 2.2.1
-change nothing in this section.
+2.2.6; what each release added is marked with its version, such as *(new in 1.1.23)*. 1.1.27, 2.0.2 to 2.0.4, 2.2.1 and
+2.2.6 change nothing in this section.
 
 New in 2.2.5: messages to Microsoft Teams need a new address, because Microsoft switched the old ones off in May 2026
 ([Microsoft Teams](04-notifications.md#microsoft-teams-changed-in-225)). **Settings › System status** says when messages

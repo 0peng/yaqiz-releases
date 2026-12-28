@@ -5,7 +5,7 @@
 A finding is one vulnerability or weakness on one of your assets. The pages of this section explain how to read a
 finding, how to move it to a decision (fixed, false positive, out of scope or accepted risk), how a control lowers its
 risk until it is fixed *(new in 2.2.2)*, how Yaqiz handles duplicates, and how to find the findings that matter with
-filters, the Vulnerability explorer and advisories. They are for analysts and asset owners. Written for Yaqiz 2.2.5,
+filters, the Vulnerability explorer and advisories. They are for analysts and asset owners. Written for Yaqiz 2.2.6,
 with the names its menu and screens use since 2.0.0 ([what was renamed](../upgrade-notes.md#upgrading-to-200)); what
 each release added is marked with its version, such as *(new in 1.1.24)*.
 
@@ -26,7 +26,8 @@ New to triage? Read the introduction, then [Finding statuses and triage](02-stat
 
 New in 2.2.3: a control can need more than one person. The owner of the finding confirms it, then the people your
 administrator chose approve it, for example AppSec and the VAPT lead ([Approval in
-steps](09-controls.md#approval-in-steps-new-in-223)). The dialog **Add control** says who decides.
+steps](09-controls.md#approval-in-steps-new-in-223)). *(Changed in 2.2.6)* The page of the request says who decides, no
+longer the dialog **Add control**.
 
 New in 2.2.2: a finding can get a **control**, for example a web application firewall in front of its asset that blocks
 the attack or makes it harder. When a second person has approved it, the finding stays open with a lower risk until an

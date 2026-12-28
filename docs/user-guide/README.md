@@ -4,7 +4,7 @@ A walkthrough of Yaqiz for the people who use it every day: security analysts, a
 administrators. It follows the path a finding takes, from the scanner report to the fix, and shows each screen you
 use along the way.
 
-Written for **Yaqiz 2.2.5**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
+Written for **Yaqiz 2.2.6**, with the menu and names its screens use since 2.0.0 (Workspace, Respond, Scope, Intake;
 Statistics, Playbooks, Accepted risks …; see [what was renamed](../upgrade-notes.md#upgrading-to-200)) and since 1.1.29
 (Assessments, Scans, Upload scan, Open, Fixed …). The walkthrough was first written for 1.1.12; the passages that later
 releases changed say so, marked *(new in …)* or *(changed in …)*. What changed since 1.1.12:
@@ -62,12 +62,14 @@ releases changed say so, marked *(new in …)* or *(changed in …)*. What chang
   approved them; **Reduced with controls** on Home counts these findings; **Fix first** sorts by risk level first and by
   SLA date within a level; and the menu highlights the list you opened.
 * **2.2.3**: controls can be approved in steps, first by the owner of the finding and then for example by AppSec and the
-  VAPT lead; the dialog **Add control** says who decides; and **My tasks** starts with **Waiting for your decision**.
+  VAPT lead; the dialog **Add control** says who decides (until 2.2.5); and **My tasks** starts with
+  **Waiting for your decision**.
 * **2.2.4**: people who may see only some of the organizations find only the teams of these organizations, and wide
   tables in PDF reports are no longer cut off.
 * **2.2.5**: messages to Microsoft Teams with the addresses that Teams makes today, a test message to Slack and Teams,
   two more checks of **System status**, version 6.0 of the Qualys interface, and passwords of 15 characters on a new
   installation.
+* **2.2.6**: the dialog **Add control** is shorter. The page of the request says who decides.
 
 Installing, upgrading and operating the server (TLS, directory sign-in, single sign-on, email, backups) is covered by
 the installation guide, `docs/on-prem-installation.md`, in the release package, and summarized in

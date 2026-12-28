@@ -5,7 +5,7 @@
 Everything you do in the Yaqiz web interface can also be done through its REST API: list and filter findings, upload
 reports, change statuses, manage accepted risks and controls, read dashboards. This page explains the basics every
 script needs: the base URL, authentication, the request format, paging, errors and the refusal of unknown filter keys,
-and what each release up to 2.2.5 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
+and what each release up to 2.2.6 changed, such as the API with Yaqiz's own names under `/api/v3/` *(new in 2.0.0)*. A
 ready-to-run call for every function is in [API queries](../support/03-api-queries.md), and every filter key in
 [Filter queries](../support/02-filter-queries.md). To get a token, see [API tokens](03-api-tokens.md).
 
@@ -115,6 +115,11 @@ dashboards, reports and schedules have refused unknown keys since 1.1.12. The li
 *(new in 1.1.15)* refuse them too, for example `{"severty": ["Unknown filter. Use the filter keys of software."]}`, and
 so does the list of bulk changes (`/change-plans/`) *(new in 1.1.16)*: `{"kindd": ["Unknown filter. Use the filter
 keys of bulk changes."]}`.
+
+## New in 2.2.6
+
+The API itself does not change in 2.2.6, so scripts and integrations need no changes. What the upgrade changes on the
+screens is in [Upgrading to 2.2.6](../upgrade-notes.md#upgrading-to-226).
 
 ## New in 2.2.5
 

@@ -1,7 +1,7 @@
 # Yaqiz support guide
 
 Commands and queries for running, checking and troubleshooting a Yaqiz installation, for administrators and for the
-vendor's support engineers. Written for **Yaqiz 2.2.5**; what each release added is marked with its version, such as
+vendor's support engineers. Written for **Yaqiz 2.2.6**; what each release added is marked with its version, such as
 *(new in 1.1.24)* or *(1.1.25)*. Screens are named as they are since 1.1.29 (assessments, scans, **Upload scan**,
 **Open**, **Fixed** …; see [what was renamed](../upgrade-notes.md#upgrading-to-1129)); *(1.1.30)* the asset **Grade**
 (A to F) and **Deduplicate findings** have their names back

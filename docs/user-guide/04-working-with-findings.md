@@ -425,8 +425,10 @@ this risk. Use a control when something stands in the way of the attack until th
    **Medium** when it is blocked.
 5. Under **Proof**, write how you know that it works, and add a log or a screenshot with **Add file**. Check the last
    day under **Valid until** (90 days are suggested, 180 are the maximum).
-6. The dialog shows who decides about your request *(new in 2.2.3)* and the risk after the approval. You do not choose
-   anybody. Click **Ask for approval**.
+6. The dialog shows the risk after the approval. It does not show who decides *(changed in 2.2.6)*, and you do not
+   choose anybody: the request goes by itself to the people who confirm and approve it, and its page shows who they are.
+   Only when nobody can decide about it, a message above the buttons says so, and what you can do about it. Click
+   **Ask for approval**.
 
    ![The dialog Add control: CVE-2021-44228 on Payment Gateway, filled in, with the line Risk after approval: Urgent (88.6) becomes Medium (27.0)](../images/controls-dialog.png)
 

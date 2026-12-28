@@ -8,7 +8,7 @@ the software inventory is checked against NVD, who owns a new vulnerability *(ne
 by default *(new in 1.1.28)*, the license, the health of the installation and the system-wide settings. Most pages are
 under **Settings** in the sidebar, which appears only for superusers and for users who hold at least one configuration
 permission. Server tasks such as TLS, the mail server, backups and upgrades are done on the server: see the [support
-guide](../support/README.md) for the server commands. Written for Yaqiz 2.2.5; what each release added is marked with
+guide](../support/README.md) for the server commands. Written for Yaqiz 2.2.6; what each release added is marked with
 its version, such as *(new in 1.1.24)*.
 
 | Page | What it covers |

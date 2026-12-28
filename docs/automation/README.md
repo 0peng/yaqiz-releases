@@ -5,7 +5,7 @@
 Yaqiz can do the routine part of vulnerability management for you. Playbooks assign owners, set priorities, open
 tickets and send messages when findings arrive or change. CI/CD pipelines upload their scan results on every build. And
 everything you do in the web interface can also be scripted through the REST API with an API token. The pages of this
-section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 2.2.5; 2.2.3 added the
+section are for analysts, team leads, DevOps engineers and administrators. Written for Yaqiz 2.2.6; 2.2.3 added the
 approval of controls in steps to the API, 2.2.2 the controls. 2.2.0 makes reports in the background and adds saved
 views, the explanation of a score and health checks to the API, 2.1.0 the preview of an upload, retests and SSO group
 mappings; 2.0.3 ends your API token when you change your password. 2.0.0 calls triage rules playbooks and gives scripts

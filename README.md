@@ -427,7 +427,7 @@ You need a Linux x86_64 server (Ubuntu 24.04 or 26.04, Debian 13, RHEL or Rocky 
 disk and Docker Engine 29 with the Compose plugin 2.17 or newer, a DNS name and your TLS certificate.
 
 ```bash
-VERSION=2.2.5
+VERSION=2.2.6
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz
 curl -LO https://github.com/0peng/yaqiz-releases/releases/download/v$VERSION/yaqiz-$VERSION-onprem.tar.gz.sha256
 sha256sum -c yaqiz-$VERSION-onprem.tar.gz.sha256
@@ -481,13 +481,17 @@ Extract the new release over your installation folder and run the upgrade. Your 
 and license are kept, and the upgrade takes a backup first.
 
 ```bash
-VERSION=2.2.5
+VERSION=2.2.6
 sudo tar xzf yaqiz-$VERSION-onprem.tar.gz --strip-components=1 -C /opt/yaqiz
 cd /opt/yaqiz && sudo ./deploy/upgrade.sh --offline yaqiz-$VERSION-images.tar.gz
 ```
 
 Read the release notes of the new version first. If you skip versions, the [upgrade notes](docs/upgrade-notes.md) list
 what each one asks of you. The full procedure is in [Installation › Upgrade](docs/installation.md#upgrade).
+
+Upgrading to 2.2.6? It is a drop-in upgrade from 2.2.5, and there is nothing to do. From 2.2.4 or older, read the next
+paragraph as well. More is in [Upgrading to 2.2.6](docs/upgrade-notes.md#upgrading-to-226) and in the [release
+notes](https://github.com/0peng/yaqiz-releases/releases/tag/v2.2.6).
 
 Upgrading to 2.2.5? It is a drop-in upgrade from 2.2.4. After it, open **Settings › System status**: it names what has to
 change on your side, for example an old address of Microsoft Teams. If you use Qualys, choose the new version of its

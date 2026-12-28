@@ -1,7 +1,7 @@
 # 3. API queries
 
 The REST API calls behind every function of Yaqiz, for administrators who script against Yaqiz and for the vendor's
-support engineers. Written for **Yaqiz 2.2.5** and its API `/api/v3/`; what each release added or changed is marked
+support engineers. Written for **Yaqiz 2.2.6** and its API `/api/v3/`; what each release added or changed is marked
 with its version, such as *(new in 1.1.24)* or *(1.1.21)*. Each call shows what it is for, the method and path, the
 permission it needs, its main parameters, a `curl` command and a trimmed example answer. Every call on this page was run
 against a 1.1.11 server, and the calls that 1.1.12 changed were run again against 1.1.12. The calls new or changed in

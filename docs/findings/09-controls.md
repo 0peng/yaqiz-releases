@@ -88,8 +88,9 @@ lower risk, use a control. A control also works on an asset that does not allow 
    mode, and a test request was refused on 20 December." With **Add file** you can add a log or a screenshot (the file
    types and the size are those of [finding attachments](01-introduction.md#the-parts-of-a-finding-page)).
 7. Check **Valid until**. 90 days are suggested, and 180 days are the maximum.
-8. **Who decides** *(new in 2.2.3)* names the people who can approve your request, or the steps it takes. You do not
-   choose anybody. When nobody can decide about your request, the dialog says so, and what you can do about it.
+8. The dialog does not show who decides *(changed in 2.2.6)*, and you do not choose anybody: the request goes by itself
+   to the people who confirm and approve it. Only when nobody can decide about it, a message above the buttons says so,
+   and what you can do about it.
 9. The bottom of the dialog shows the risk after the approval: "Risk after approval: **Urgent** (88.6) becomes
    **Medium** (27.0)". Click **Ask for approval**.
 
@@ -98,7 +99,7 @@ lower risk, use a control. A control also works on an asset that does not allow 
    approval: Urgent (88.6) becomes Medium (27.0)](../images/controls-dialog.png)
 
 The request is now **Pending approval**, and the risk stays as it is until it is approved. The people who can decide
-about it find it under **My tasks**.
+about it find it under **My tasks**. The page of the request shows who they are, and who has decided already.
 
 **For several findings of one asset:**
 

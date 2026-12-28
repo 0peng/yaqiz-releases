@@ -3,7 +3,7 @@
 Every command that installs, operates, checks and troubleshoots a Yaqiz server, for administrators and for the vendor's
 support engineers. A version of this page ships in every release package as `docs/cli-reference.md` (`less
 docs/cli-reference.md` on the server), and `./deploy/help.sh` prints its short version (`./deploy/help.sh backup` shows
-one topic). Written for **Yaqiz 2.2.5**; what each release added is marked with its version, such as *(1.1.25)*.
+one topic). Written for **Yaqiz 2.2.6**; what each release added is marked with its version, such as *(1.1.25)*.
 *(2.0.0)* **Unlock** on Settings › Users does what `unlock_account` does, the health check is also at
 `/api/v3/health/`, and `status.sh` lists only real errors. *(2.2.0)* The log can be written as JSON or sent to a syslog
 server (section 4), and two more addresses say whether Yaqiz runs (section 7). *(2.2.5)* `check-package.sh` checks the
@@ -257,7 +257,7 @@ Run as `docker compose exec api python manage.py <command> [options]`. `--help` 
 
 For `postgres` and `redis` maintenance use the commands in sections 5 and 6, not `manage.py shell`.
 
-**2.0.0 to 2.2.5** add no management command. 2.0.1 to 2.0.4, 2.2.1, 2.2.4 and 2.2.5 bring no migration either; the
+**2.0.0 to 2.2.6** add no management command. 2.0.1 to 2.0.4, 2.2.1 and 2.2.4 to 2.2.6 bring no migration either; the
 migrations of 2.0.0, 2.1.0, 2.2.0, 2.2.2 and 2.2.3 are listed below. **1.1.30** adds one management command,
 `prune_location_links` (above); its migrations add no table or column (below). **1.1.17 to 1.1.29** add no management
 command. *(1.1.21)* `install_license` gained `--installation-id` and `--reset-clock`, which `./deploy/license.sh --id`

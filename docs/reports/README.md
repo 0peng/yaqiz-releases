@@ -5,7 +5,7 @@
 Yaqiz shows the state of your vulnerability program in several places: the Command Center on Home with its Posture
 Score, six Statistics pages that answer standard questions, dashboards you build from widgets, and reports that are
 generated on demand or sent by email on a schedule. Every number counts only the organizations and assets you may see,
-and almost every number opens the findings or assets it counted. Written for Yaqiz 2.2.5; what each release added is
+and almost every number opens the findings or assets it counted. Written for Yaqiz 2.2.6; what each release added is
 marked with its version, such as *(new in 2.1.0)*. With 2.2.5, a chart that cannot be drawn says so in its own place, and
 the rest of the dashboard stays *(changed in 2.2.5)*. 2.2.2 counts a finding with a control in place by its lower risk,
 shows on Home how many there are, and writes both risks into reports *(new in 2.2.2)*. 2.2.1 keeps generated reports

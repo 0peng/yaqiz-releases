@@ -1,6 +1,6 @@
 # 4. Database queries
 
-Read-only SQL queries that check every function of Yaqiz 2.2.5 directly in its PostgreSQL database, for
+Read-only SQL queries that check every function of Yaqiz 2.2.6 directly in its PostgreSQL database, for
 administrators and for the vendor's support engineers. Use them when a page in Yaqiz does not show what you expect, or
 to answer a question faster than clicking through the pages. Every query was run on a PostgreSQL database built from
 the 1.1.11 migrations (PostgreSQL 16) and filled with example data; 1.1.12 changes no table, so they apply unchanged.
@@ -18,7 +18,7 @@ of assets, the `software` category, end of life set by hand, the asset category 
 changes, and section 3.9, were written from the migrations and models of those versions. 2.1.0 and 2.2.0 add retests,
 SSO group mappings, saved views, the score breakdown and the steps of the SLA alerts (sections 1.3, 1.4, 3.13 to 3.15,
 5.7 and 5.8); those queries, and section 6.3, were run on a 2.2.1 database (PostgreSQL 16) with fictional data. Written
-for **Yaqiz 2.2.5**; what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL
+for **Yaqiz 2.2.6**; what each release added is marked with its version, such as *(1.1.24)*. The queries use only SQL
 that PostgreSQL 14 to 19 support.
 
 *(1.1.29)* 1.1.29 gives the screens Yaqiz's own words (assessments, scans, scanners, **Open**, **Fixed** …) and keeps
@@ -36,7 +36,7 @@ Viewer, Uploader and Analyst, and ends quick acceptance ([Conventions](#conventi
 *(2.1.0 and 2.2.0)* Both add tables and columns and rename none, so every query for an earlier version still works
 (section 1.4). 2.0.1 to 2.0.4 and 2.2.1 change nothing in the database. *(2.2.2)* 2.2.2 adds tables and columns for the
 controls and renames none, so every query for an earlier version still works. *(2.2.3)* 2.2.3 adds a table and columns
-for the approval in steps and renames none, so the same is true for it. 2.2.4 and 2.2.5 change no table and no column;
+for the approval in steps and renames none, so the same is true for it. 2.2.4 to 2.2.6 change no table and no column;
 2.2.5 adds three rows to the end-of-support list (section 2.8).
 
 **The rule.** These queries only read. Changes are made in the web interface, the API or the management commands
@@ -284,7 +284,7 @@ ORDER BY app;
 ```
 
 On 2.2.0 and 2.2.1 the Yaqiz parts show these latest migrations. On 2.2.2, `findings` shows the migration `0021`
-instead, on 2.2.3 to 2.2.5 `core` shows `0027_control_approvers` and `findings` `0022_control_decisions`, and the others
+instead, on 2.2.3 to 2.2.6 `core` shows `0027_control_approvers` and `findings` `0022_control_decisions`, and the others
 are the same:
 
 | `app` | `latest_migration` |
@@ -299,8 +299,8 @@ are the same:
 | `inventory` | `0020_no_quick_acceptance` |
 | `software` | `0002_softwareitem_source_connector` |
 
-1.1.17, 1.1.20, 1.1.22, 1.1.25, 1.1.26, 2.0.1 to 2.0.4, 2.2.1, 2.2.4 and 2.2.5 add none: 1.1.25 and 1.1.26 show the same
-as 1.1.24, 2.0.1 to 2.0.4 the same as 2.0.0, 2.2.1 the same as 2.2.0, and 2.2.4 and 2.2.5 the same as 2.2.3.
+1.1.17, 1.1.20, 1.1.22, 1.1.25, 1.1.26, 2.0.1 to 2.0.4, 2.2.1 and 2.2.4 to 2.2.6 add none: 1.1.25 and 1.1.26 show the
+same as 1.1.24, 2.0.1 to 2.0.4 the same as 2.0.0, 2.2.1 the same as 2.2.0, and 2.2.4 to 2.2.6 the same as 2.2.3.
 
 *(2.2.2)* 2.2.2 added one, `findings` `0021`: the controls of assets, their requests and approvals, and what they do to
 a finding ([Controls](../findings/09-controls.md)). It renames nothing and rewrites no row. To check controls, use

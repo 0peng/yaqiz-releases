@@ -128,7 +128,8 @@ You can also use just one of the two, the confirmation or the approvers. Without
 
 * The approvers also need the right to approve on the asset, for example with the role Maintainer. When somebody does not
   have it on any asset, a yellow box under the list names them after you save. When none of them has it on the asset
-  of a control, the dialog **Add control** and the page of the control say so, and a superuser approves instead.
+  of a control, the page of the control says so, and a superuser approves instead. *(Changed in 2.2.6)* The dialog
+  **Add control** says so only when no superuser can approve it either.
 * A superuser can approve instead of one of the approvers, or of all of them. So a control does not wait for ever when
   somebody is away.
 * Requests that wait already follow the new settings as soon as you save, and the people who can decide now get an alert.

@@ -3,7 +3,7 @@
 Symptoms that administrators and support meet most often, each with the check that finds the cause and the fix. The
 examples use the address `vm.example.com` and the IP address `192.0.2.10`: put in your own. Commands run on the server in
 the installation folder (`cd /opt/yaqiz`), with `sudo` when you are not `root`; they are explained in
-[1. Server commands](01-server-commands.md). Written for **Yaqiz 2.2.5**; what each release added is marked with its
+[1. Server commands](01-server-commands.md). Written for **Yaqiz 2.2.6**; what each release added is marked with its
 version, such as *(1.1.24)*. *(2.0.0)* The menu paths are those of 2.0.0 (**Workspace**, **Findings**, **Respond**,
 **Scope**, **Intake**, **Settings**), and the rows marked *(2.0.0)* cover locked accounts, the 1.x API, accepted risks
 that wait for approval and the webhook payload format. Those marked *(2.0.3)* to *(2.2.5)* cover SAML and the teams of
@@ -606,9 +606,9 @@ A scanner such as Trivy or Grype compares only the version of each part. It cann
 not contain, the function with the weakness. So it can name weaknesses that do not affect Yaqiz.
 
 The package has a file for scanners, `sbom/yaqiz.openvex.json` (VEX). It says for each of these weaknesses why Yaqiz is
-not affected, and the scanner leaves them out. In 2.2.5, it names Pillow (CVE-2026-137940) and all Critical and High
-ones in the programs and libraries of Debian: 28 on 27 December 2026. We looked at each of them, and Debian has no
-correction yet. The lists on the release page (`yaqiz-<version>-sbom.zip`) hold the same file.
+not affected, and the scanner leaves them out. In 2.2.5 and 2.2.6, it names Pillow (CVE-2026-137940) and all Critical
+and High ones in the programs and libraries of Debian: 28 on 27 December 2026. We looked at each of them, and Debian has
+no correction yet. The lists on the release page (`yaqiz-<version>-sbom.zip`) hold the same file.
 
 In the installation folder, with Trivy, or with Grype from version 0.108 on:
 

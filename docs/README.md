@@ -4,7 +4,7 @@ Yaqiz brings the findings of your scanners, penetration tests and cloud tools in
 prioritizes them by the business context of each asset, and follows them until they are fixed. This documentation is
 organised by topic: pick a section below, or start with [Where to start](#where-to-start).
 
-Written for **Yaqiz 2.2.5**, with the menu, roles and API of 2.0.0 (**Statistics**, **Playbooks**, **Accepted
+Written for **Yaqiz 2.2.6**, with the menu, roles and API of 2.0.0 (**Statistics**, **Playbooks**, **Accepted
 risks**, **Viewer**, **Analyst**, `/api/v3/` …; see [what was renamed](upgrade-notes.md#upgrading-to-200)) and the names
 its screens use since 1.1.29 (Assessments, Scans, Upload scan, Open, Fixed …; see
 [Upgrading to 1.1.29](upgrade-notes.md#upgrading-to-1129)); 1.1.30 brought back the asset **Grade** (A–F) and
@@ -28,7 +28,8 @@ of the finding, then for example AppSec and the VAPT lead ([Upgrading to
 everywhere ([Upgrading to 2.2.4](upgrade-notes.md#upgrading-to-224)). With 2.2.5, messages to Microsoft Teams work again
 when you give Yaqiz a new address from Teams, Qualys can be read with its newest interface, **System status** says early
 what has to change on your side, and every package has a signature ([Upgrading to
-2.2.5](upgrade-notes.md#upgrading-to-225)). What a version adds or changes is marked *(new in 2.2.0)*, *(changed in
+2.2.5](upgrade-notes.md#upgrading-to-225)). 2.2.6 makes the dialog **Add control** shorter ([Upgrading to
+2.2.6](upgrade-notes.md#upgrading-to-226)). What a version adds or changes is marked *(new in 2.2.0)*, *(changed in
 2.0.0)* and so on. Features new in 1.1.28 keep the mark *(new in 1.1.28)*, and so do those of 1.1.27, which was not
 released on its own and comes with 1.1.28; those of 1.1.26, 1.1.25, 1.1.24, 1.1.23, 1.1.22, 1.1.21, 1.1.20, 1.1.19,
 1.1.18, 1.1.17, 1.1.16, 1.1.15, 1.1.14 and 1.1.13 keep their marks. Installing, upgrading and operating the server are
